@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from typing import Protocol
 
+from scout.domain.agency_profile import AgencyAwardSummary
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
 
 
@@ -21,4 +22,13 @@ class AwardRepository(Protocol):
 
     def find_suppliers(self, query: str, limit: int) -> Sequence[SupplierTotal]:
         """Suppliers whose name contains every word of the query, biggest first."""
+        ...
+
+    def agency_summary(
+        self,
+        agency_code: str,
+        rubro_codes: Sequence[str] = (),
+        top_limit: int = 5,
+    ) -> AgencyAwardSummary | None:
+        """Aggregated award metrics and top suppliers for one agency, or None if no awards."""
         ...
