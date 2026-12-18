@@ -1,0 +1,119 @@
+import sqlite3
+from collections import defaultdict
+from collections.abc import Sequence
+from datetime import datetime
+from pathlib import Path
+
+from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tenders (
+    code TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    status TEXT NOT NULL,
+    currency TEXT NOT NULL,
+    estimated_amount REAL,
+    published_at TEXT,
+    closes_at TEXT,
+    agency_code TEXT NOT NULL,
+    agency_name TEXT NOT NULL,
+    unit_name TEXT NOT NULL,
+    region TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tender_items (
+    tender_code TEXT NOT NULL REFERENCES tenders(code) ON DELETE CASCADE,
+    product_code INTEGER NOT NULL,
+    category TEXT NOT NULL,
+    name TEXT NOT NULL,
+    quantity REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tender_items_by_code ON tender_items(tender_code);
+"""
+
+
+def to_text(value: datetime | None) -> str | None:
+    return value.isoformat() if value else None
+
+
+def from_text(value: str | None) -> datetime | None:
+    return datetime.fromisoformat(value) if value else None
+
+
+class SqliteTenderRepository:
+    def __init__(self, path: str | Path = ":memory:") -> None:
+        self._connection = sqlite3.connect(str(path))
+        self._connection.execute("PRAGMA foreign_keys = ON")
+        self._connection.executescript(SCHEMA)
+
+    def known_codes(self) -> frozenset[str]:
+        rows = self._connection.execute("SELECT code FROM tenders")
+        return frozenset(code for (code,) in rows)
+
+    def save(self, detail: TenderDetail) -> None:
+        with self._connection:
+            self._connection.execute("DELETE FROM tenders WHERE code = ?", (detail.code,))
+            self._connection.execute(
+                "INSERT INTO tenders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    detail.code,
+                    detail.name,
+                    detail.description,
+                    detail.status,
+                    detail.currency,
+                    detail.estimated_amount,
+                    to_text(detail.published_at),
+                    to_text(detail.closes_at),
+                    detail.buyer.agency_code,
+                    detail.buyer.agency_name,
+                    detail.buyer.unit_name,
+                    detail.buyer.region,
+                ),
+            )
+            self._connection.executemany(
+                "INSERT INTO tender_items VALUES (?, ?, ?, ?, ?)",
+                [
+                    (detail.code, item.product_code, item.category, item.name, item.quantity)
+                    for item in detail.items
+                ],
+            )
+
+    def list_all(self) -> Sequence[TenderDetail]:
+        items: dict[str, list[TenderItem]] = defaultdict(list)
+        for code, product_code, category, name, quantity in self._connection.execute(
+            "SELECT tender_code, product_code, category, name, quantity FROM tender_items"
+        ):
+            items[code].append(TenderItem(product_code, category, name, quantity))
+        rows = self._connection.execute(
+            "SELECT code, name, description, status, currency, estimated_amount, published_at,"
+            " closes_at, agency_code, agency_name, unit_name, region"
+            " FROM tenders ORDER BY closes_at, code"
+        )
+        return [
+            TenderDetail(
+                code=code,
+                name=name,
+                description=description,
+                status=status,
+                currency=currency,
+                estimated_amount=amount,
+                published_at=from_text(published_at),
+                closes_at=from_text(closes_at),
+                buyer=Buyer(agency_code, agency_name, unit_name, region),
+                items=tuple(items[code]),
+            )
+            for (
+                code,
+                name,
+                description,
+                status,
+                currency,
+                amount,
+                published_at,
+                closes_at,
+                agency_code,
+                agency_name,
+                unit_name,
+                region,
+            ) in rows
+        ]
