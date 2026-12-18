@@ -68,6 +68,13 @@ class FakeRepository:
     def list_all(self) -> Sequence[TenderDetail]:
         return list(self.saved.values())
 
+    def list_open(self, at: datetime) -> Sequence[TenderDetail]:
+        return [
+            tender
+            for tender in self.saved.values()
+            if tender.closes_at is None or tender.closes_at >= at
+        ]
+
     def codes_missing_commune(self) -> frozenset[str]:
         return frozenset(code for code, tender in self.saved.items() if not tender.buyer.commune)
 
