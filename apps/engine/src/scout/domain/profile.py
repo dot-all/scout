@@ -10,3 +10,4 @@ class Profile:
     region_codes: tuple[str, ...] = ()
     communes: tuple[str, ...] = ()
     agency_codes: tuple[str, ...] = ()
+    rubro_codes: tuple[str, ...] = ()

@@ -7,6 +7,7 @@ from scout.domain.tender_detail import TenderDetail
 from scout.domain.text import normalize
 
 UNSPSC_SEGMENT_DIVISOR = 1_000_000
+UNSPSC_CLASS_DIVISOR = 100
 
 
 NAME_WEIGHT = 3
@@ -69,10 +70,14 @@ def agency_matches(profile: Profile, tender: TenderDetail) -> bool:
 
 
 def segment_matches(profile: Profile, tender: TenderDetail) -> bool:
-    if not profile.segments:
+    """Items must fall in a chosen category or class (both are the rubro dimension)."""
+    if not profile.segments and not profile.rubro_codes:
         return True
+    classes = {int(code) // UNSPSC_CLASS_DIVISOR for code in profile.rubro_codes}
     return any(
-        item.product_code // UNSPSC_SEGMENT_DIVISOR in profile.segments for item in tender.items
+        item.product_code // UNSPSC_SEGMENT_DIVISOR in profile.segments
+        or item.product_code // UNSPSC_CLASS_DIVISOR in classes
+        for item in tender.items
     )
 
 

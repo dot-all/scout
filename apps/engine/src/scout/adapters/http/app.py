@@ -13,6 +13,7 @@ from scout.domain.catalogs import segments
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
 from scout.domain.regions import REGIONS
+from scout.domain.rubro_search import search_rubros
 from scout.ports.tender_repository import TenderRepository
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
@@ -44,6 +45,19 @@ class RegionOut(BaseModel):
 class SegmentOut(BaseModel):
     code: int
     name: str
+
+
+class RubroOut(BaseModel):
+    code: str
+    name: str
+    path: str
+    kind: str
+    reason: str
+
+
+class RubroSearchOut(BaseModel):
+    did_you_mean: str | None
+    items: list[RubroOut]
 
 
 class CommuneOut(BaseModel):
@@ -101,6 +115,17 @@ def create_app(repository: TenderRepository, now: Callable[[], datetime] = datet
     def segment_options() -> list[SegmentOut]:
         return [SegmentOut(code=int(segment.code), name=segment.name) for segment in segments()]
 
+    @app.get("/rubros")
+    def rubros(query: str = "", limit: Annotated[int, Query(ge=1, le=50)] = 15) -> RubroSearchOut:
+        result = search_rubros(query, limit)
+        return RubroSearchOut(
+            did_you_mean=result.did_you_mean,
+            items=[
+                RubroOut(code=h.code, name=h.name, path=h.path, kind=h.kind, reason=h.reason)
+                for h in result.hits
+            ],
+        )
+
     @app.get("/communes")
     def communes(
         query: str = "",
@@ -127,6 +152,7 @@ def create_app(repository: TenderRepository, now: Callable[[], datetime] = datet
         commune: Annotated[list[str] | None, Query()] = None,
         agency_code: Annotated[list[str] | None, Query()] = None,
         segment: Annotated[list[int] | None, Query()] = None,
+        rubro: Annotated[list[str] | None, Query()] = None,
         min_amount: Annotated[float | None, Query(ge=0)] = None,
         open_only: bool = True,
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
@@ -136,6 +162,7 @@ def create_app(repository: TenderRepository, now: Callable[[], datetime] = datet
             keywords=tuple(keyword or ()),
             regions=tuple(region or ()),
             segments=tuple(segment or ()),
+            rubro_codes=tuple(rubro or ()),
             min_amount=min_amount,
             region_codes=tuple(region_code or ()),
             communes=tuple(commune or ()),
