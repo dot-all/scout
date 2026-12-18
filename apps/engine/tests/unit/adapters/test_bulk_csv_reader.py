@@ -4,14 +4,16 @@ from pathlib import Path
 import pytest
 
 from scout.adapters.sources.bulk_csv.reader import (
+    AWARD_COLUMNS,
     REQUIRED_COLUMNS,
     BulkFileError,
     parse_amount,
     parse_currency,
+    read_awards,
     read_tenders,
 )
 
-COLUMNS = sorted(REQUIRED_COLUMNS) + ["RutProveedor"]
+COLUMNS = sorted(REQUIRED_COLUMNS | AWARD_COLUMNS) + ["RutProveedor", "RazonSocialProveedor"]
 
 
 def make_row(**overrides: str) -> dict[str, str]:
@@ -36,6 +38,12 @@ def make_row(**overrides: str) -> dict[str, str]:
         "Nombre producto genrico": "RECOLECCIÓN GENERICA",
         "Cantidad": "1",
         "RutProveedor": "99.538.350-0",
+        "RazonSocialProveedor": "JUAN PEREZ SOTO",
+        "CodigoProveedor": "55",
+        "NombreProveedor": "Panadería Don Juan",
+        "Oferta seleccionada": "Seleccionada",
+        "MontoLineaAdjudica": "1000",
+        "Moneda de la Oferta": "Peso Chileno",
     }
     return {**row, **overrides}
 
@@ -112,3 +120,42 @@ def test_parse_amount(text: str, expected: float | None) -> None:
 )
 def test_parse_currency(text: str, expected: str) -> None:
     assert parse_currency(text) == expected
+
+
+def test_awards_sum_the_selected_lines_per_tender_and_supplier(tmp_path: Path) -> None:
+    rows = [
+        make_row(Codigoitem="1", MontoLineaAdjudica="1000"),
+        make_row(Codigoitem="2", MontoLineaAdjudica="500,5"),
+        make_row(Codigoitem="1", CodigoProveedor="56", NombreProveedor="Otra"),
+        make_row(**{"Oferta seleccionada": "No Seleccionada", "CodigoProveedor": "57"}),
+    ]
+
+    awards = list(read_awards(write_csv(tmp_path / "lic.csv", rows)))
+
+    assert {(a.supplier_code, a.amount) for a in awards} == {("55", 1500.5), ("56", 1000.0)}
+    first = next(a for a in awards if a.supplier_code == "55")
+    assert (first.agency_code, first.currency) == ("102316", "CLP")
+
+
+def test_awards_keep_the_trade_name_and_never_the_legal_name_or_tax_id(tmp_path: Path) -> None:
+    [award] = read_awards(write_csv(tmp_path / "lic.csv", [make_row()]))
+
+    assert award.supplier_name == "Panadería Don Juan"
+    assert "PEREZ" not in repr(award)
+    assert "99.538" not in repr(award)
+
+
+def test_awards_need_the_expected_columns(tmp_path: Path) -> None:
+    path = write_csv(tmp_path / "lic.csv", [{"Otro": "x"}], columns=["Otro"])
+
+    with pytest.raises(BulkFileError, match="missing columns"):
+        list(read_awards(path))
+
+
+def test_implausible_amounts_are_zeroed_but_the_award_is_kept(tmp_path: Path) -> None:
+    rows = [make_row(MontoLineaAdjudica="7779240000000000")]
+
+    [award] = read_awards(write_csv(tmp_path / "lic.csv", rows))
+
+    assert award.supplier_code == "55"
+    assert award.amount == 0.0
