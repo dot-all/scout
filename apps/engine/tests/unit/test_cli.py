@@ -2,8 +2,14 @@ import io
 
 import pytest
 
-from scout.cli import build_parser, run_ingest
-from tests.unit.fakes import FakeRepository, FakeSource
+from scout.cli import build_parser, run_alert, run_ingest
+from scout.domain.profile import Profile
+from tests.unit.fakes import (
+    FakeAlertLog,
+    FakeNotifier,
+    FakeRepository,
+    FakeSource,
+)
 
 
 def test_run_ingest_prints_a_summary() -> None:
@@ -49,3 +55,58 @@ def test_parser_reads_the_serve_options() -> None:
     assert args.command == "serve"
     assert args.port == 9000
     assert args.host == "127.0.0.1"
+
+
+def test_parser_reads_the_alert_options() -> None:
+    args = build_parser().parse_args(
+        ["alert", "--to", "a@example.com", "--keyword", "pan", "--keyword", "vigas", "--dry-run"]
+    )
+
+    assert args.to == "a@example.com"
+    assert args.keyword == ["pan", "vigas"]
+    assert args.dry_run
+
+
+def test_alert_requires_a_recipient() -> None:
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["alert"])
+
+
+def test_run_alert_sends_and_reports() -> None:
+    out = io.StringIO()
+    notifier = FakeNotifier()
+
+    result = run_alert(
+        FakeRepository(known=["a"]),
+        FakeAlertLog(),
+        notifier,
+        "o@example.com",
+        Profile(),
+        25,
+        False,
+        out,
+    )
+
+    assert result.sent
+    assert notifier.deliveries == [("o@example.com", ["a"])]
+    assert "sent 1 tenders to o@example.com" in out.getvalue()
+
+
+def test_run_alert_dry_run_prints_a_preview_and_sends_nothing() -> None:
+    out = io.StringIO()
+    notifier = FakeNotifier()
+
+    run_alert(
+        FakeRepository(known=["a"]),
+        FakeAlertLog(),
+        notifier,
+        "o@example.com",
+        Profile(),
+        25,
+        True,
+        out,
+    )
+
+    assert "[preview] 1 licitación nueva para tu perfil" in out.getvalue()
+    assert "dry run: nothing was sent" in out.getvalue()
+    assert notifier.deliveries == []

@@ -7,12 +7,25 @@ from typing import TextIO
 import uvicorn
 
 from scout.adapters.http.app import create_app
+from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_for
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
+from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
+from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
+from scout.application.send_alerts import DEFAULT_MAX_ITEMS, AlertResult, SendAlerts
 from scout.config import MissingSettingError, load_settings
+from scout.domain.matching import Match
+from scout.domain.profile import Profile
+from scout.ports.alert_log import AlertLog
+from scout.ports.notifier import NotificationError, Notifier
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import TenderSource, TenderSourceError
+
+
+class NoopNotifier:
+    def notify(self, recipient: str, matches: Sequence[Match]) -> None:
+        return None
 
 
 def run_ingest(
@@ -32,6 +45,30 @@ def run_ingest(
     return result
 
 
+def run_alert(
+    repository: TenderRepository,
+    log: AlertLog,
+    notifier: Notifier,
+    recipient: str,
+    profile: Profile,
+    max_items: int,
+    dry_run: bool,
+    out: TextIO,
+) -> AlertResult:
+    use_case = SendAlerts(FindMatchingTenders(repository), log, notifier)
+    result = use_case.run(recipient, profile, max_items=max_items, dry_run=dry_run)
+    print(f"matching: {result.matched} | new for {recipient}: {result.new}", file=out)
+    if dry_run and result.batch:
+        print(f"\n[preview] {subject_for(len(result.batch))}\n", file=out)
+        print(render_text(result.batch), file=out)
+        print("dry run: nothing was sent", file=out)
+    elif result.sent:
+        print(f"sent {len(result.batch)} tenders to {recipient}", file=out)
+    else:
+        print("nothing new to send", file=out)
+    return result
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="scout")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -42,6 +79,15 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--db", type=Path, help="path of the SQLite database")
+    alert = commands.add_parser("alert", help="email the new tenders that match a profile")
+    alert.add_argument("--to", required=True, help="recipient email address")
+    alert.add_argument("--keyword", action="append", default=[], help="repeatable")
+    alert.add_argument("--region", action="append", default=[], help="repeatable")
+    alert.add_argument("--segment", action="append", type=int, default=[], help="repeatable")
+    alert.add_argument("--min-amount", type=float)
+    alert.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS)
+    alert.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
+    alert.add_argument("--db", type=Path, help="path of the SQLite database")
     return parser
 
 
@@ -54,6 +100,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":
             uvicorn.run(create_app(repository), host=args.host, port=args.port)
+        elif args.command == "alert":
+            profile = Profile(
+                keywords=tuple(args.keyword),
+                regions=tuple(args.region),
+                segments=tuple(args.segment),
+                min_amount=args.min_amount,
+            )
+            notifier = (
+                EmailNotifier(settings.require_smtp()) if not args.dry_run else NoopNotifier()
+            )
+            run_alert(
+                repository,
+                SqliteAlertLog(database_path),
+                notifier,
+                args.to,
+                profile,
+                args.max_items,
+                args.dry_run,
+                sys.stdout,
+            )
         else:
             run_ingest(
                 MercadoPublicoSource(settings.require_ticket()),
@@ -64,6 +130,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except MissingSettingError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    except NotificationError as error:
+        print(
+            f"error: {error}. Nothing was marked as sent; run the command again.", file=sys.stderr
+        )
+        return 1
     except TenderSourceError as error:
         print(
             f"\nerror: {error}. Progress is saved; run the command again to resume.",
