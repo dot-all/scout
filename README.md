@@ -2,7 +2,7 @@
 
 Open-source radar for Chilean public tenders. Scout watches [Mercado Público](https://www.mercadopublico.cl), matches new tenders against a business profile and sends an alert, so small companies stop missing opportunities.
 
-> **Status:** early development. The domain model and the project skeleton exist; ingestion, matching and alerts are not implemented yet. See the [roadmap](#roadmap).
+> **Status:** early development. The engine ingests active tenders, matches them against a profile, serves them over HTTP and can email alerts. See the [roadmap](#roadmap).
 
 ## Why
 
@@ -93,6 +93,17 @@ python3 scripts/probe_api.py --burst 20
 
 The probe prints the shape of the responses and how the API behaves under sequential requests. `.env` is git-ignored; never commit your ticket.
 
+### Run it
+
+```sh
+cd apps/engine
+uv run scout ingest --limit 100     # store the details of new active tenders
+uv run scout serve                  # API and radar page at http://127.0.0.1:8000
+uv run scout alert --to you@example.com --keyword colaciones --dry-run
+```
+
+`alert` prints the email without sending it when `--dry-run` is set. To send for real, set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (and optionally `SMTP_PORT` and `SMTP_FROM`) in `.env`. Each tender is emailed to a recipient only once, so the command is safe to schedule daily.
+
 ## Data sources
 
 - Bulk downloads: https://datos-abiertos.chilecompra.cl/descargas
@@ -104,13 +115,15 @@ Scout is an independent project and is not affiliated with ChileCompra.
 ## Roadmap
 
 - [x] Project skeleton with enforced layer boundaries
-- [x] `Tender` domain entity
-- [ ] Measure API limits and response shapes
-- [ ] Tender source port and Mercado Público adapter
-- [ ] Incremental ingestion with a storage port
-- [ ] Profiles and matching rules
-- [ ] Email alerts
-- [ ] Web app and buyer-supplier map
+- [x] Measure API limits and response shapes
+- [x] Tender source port and Mercado Público adapter with throttling and retries
+- [x] Incremental ingestion into SQLite
+- [x] Profiles and matching rules
+- [x] HTTP API and an interim radar page
+- [x] Email alerts
+- [ ] Historical bulk files and the buyer-supplier map
+- [ ] Subscriptions stored per user, with unsubscribe links
+- [ ] Web app in Astro and React
 - [ ] Container image and one-command deployment
 
 ## Contributing
