@@ -75,6 +75,7 @@ def test_tenders_exposes_the_fields_the_interface_needs() -> None:
     assert item["region"] == "Región Metropolitana de Santiago"
     assert item["item_count"] == 1
     assert item["matched_keywords"] == ["colaciones"]
+    assert item["match_scope"] == "name"
     assert item["closes_at"] == "2026-12-30T15:00:00"
 
 
