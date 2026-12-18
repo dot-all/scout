@@ -77,10 +77,7 @@ def create_app(repository: TenderRepository, now: Callable[[], datetime] = datet
             segments=tuple(segment or ()),
             min_amount=min_amount,
         )
-        found = finder.run(profile)
-        if open_only:
-            moment = now()
-            found = [m for m in found if not m.tender.closes_at or m.tender.closes_at >= moment]
+        found = finder.run(profile, open_at=now() if open_only else None)
         page = found[offset : offset + limit]
         return TenderPage(total=len(found), items=[to_output(item) for item in page])
 

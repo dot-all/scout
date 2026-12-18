@@ -1,7 +1,10 @@
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
+from datetime import datetime
 
+from scout.domain.matching import Match
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
+from scout.ports.notifier import NotificationError
 from scout.ports.tender_source import TenderNotFoundError, TenderSourceError
 
 
@@ -9,7 +12,7 @@ def make_tender(code: str) -> Tender:
     return Tender(code=code, name=f"Tender {code}", status_code=5)
 
 
-def make_detail(code: str) -> TenderDetail:
+def make_detail(code: str, closes_at: datetime | None = None) -> TenderDetail:
     buyer = Buyer(agency_code="1", agency_name="Agency", unit_name="Unit", region="RM")
     return TenderDetail(
         code=code,
@@ -18,6 +21,7 @@ def make_detail(code: str) -> TenderDetail:
         status="Publicada",
         buyer=buyer,
         currency="CLP",
+        closes_at=closes_at,
     )
 
 
@@ -54,3 +58,25 @@ class FakeRepository:
 
     def list_all(self) -> Sequence[TenderDetail]:
         return list(self.saved.values())
+
+
+class FakeAlertLog:
+    def __init__(self) -> None:
+        self.sent: dict[str, set[str]] = {}
+
+    def sent_codes(self, recipient: str) -> frozenset[str]:
+        return frozenset(self.sent.get(recipient, set()))
+
+    def mark_sent(self, recipient: str, codes: Iterable[str], sent_at: datetime) -> None:
+        self.sent.setdefault(recipient, set()).update(codes)
+
+
+class FakeNotifier:
+    def __init__(self, fail: bool = False) -> None:
+        self.deliveries: list[tuple[str, list[str]]] = []
+        self._fail = fail
+
+    def notify(self, recipient: str, matches: Sequence[Match]) -> None:
+        if self._fail:
+            raise NotificationError("smtp down")
+        self.deliveries.append((recipient, [found.tender.code for found in matches]))
