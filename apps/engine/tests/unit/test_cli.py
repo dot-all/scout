@@ -2,7 +2,7 @@ import io
 
 import pytest
 
-from scout.cli import build_parser, run_alert, run_ingest
+from scout.cli import build_parser, profile_from_args, run_alert, run_ingest
 from scout.domain.profile import Profile
 from tests.unit.fakes import (
     FakeAlertLog,
@@ -65,6 +65,31 @@ def test_parser_reads_the_alert_options() -> None:
     assert args.to == "a@example.com"
     assert args.keyword == ["pan", "vigas"]
     assert args.dry_run
+
+
+def test_alert_options_build_a_profile_with_the_code_filters() -> None:
+    args = build_parser().parse_args(
+        [
+            "alert", "--to", "a@example.com",
+            "--keyword", "pan",
+            "--region-code", "13", "--region-code", "05",
+            "--commune", "Santiago",
+            "--agency-code", "6925",
+            "--rubro", "78111800",
+            "--segment", "50",
+            "--min-amount", "1000000",
+        ]
+    )  # fmt: skip
+
+    profile = profile_from_args(args)
+
+    assert profile.keywords == ("pan",)
+    assert profile.region_codes == ("13", "05")
+    assert profile.communes == ("Santiago",)
+    assert profile.agency_codes == ("6925",)
+    assert profile.rubro_codes == ("78111800",)
+    assert profile.segments == (50,)
+    assert profile.min_amount == 1_000_000
 
 
 def test_alert_requires_a_recipient() -> None:
