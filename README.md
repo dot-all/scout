@@ -111,7 +111,7 @@ unzip 2025-10.zip        # produces lic_2025-10.csv
 uv run scout import-bulk lic_2025-10.csv
 ```
 
-A month loads in a couple of seconds. Tenders already stored are skipped, so it is safe to rerun. Very recent months can be missing or empty while the portal regenerates them.
+A month loads in a couple of seconds, including who won each tender (supplier trade name and awarded amount, never tax ids). Tenders already stored are skipped, so it is safe to rerun. Very recent months can be missing or empty while the portal regenerates them.
 
 `alert` prints the email without sending it when `--dry-run` is set. To send for real, set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (and optionally `SMTP_PORT` and `SMTP_FROM`) in `.env`. Each tender is emailed to a recipient only once, so the command is safe to schedule daily.
 

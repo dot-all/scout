@@ -10,7 +10,8 @@ from scout.adapters.http.app import create_app
 from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_for
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
-from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_tenders
+from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
+from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
@@ -20,6 +21,7 @@ from scout.config import MissingSettingError, load_settings
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
 from scout.ports.alert_log import AlertLog
+from scout.ports.award_repository import AwardRepository
 from scout.ports.notifier import NotificationError, Notifier
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import TenderSource, TenderSourceError
@@ -51,10 +53,13 @@ def run_ingest(
     return result
 
 
-def run_import(repository: TenderRepository, path: Path, out: TextIO) -> ImportResult:
-    result = ImportTenders(repository).run(read_tenders(path))
+def run_import(
+    repository: TenderRepository, awards: AwardRepository, path: Path, out: TextIO
+) -> ImportResult:
+    result = ImportTenders(repository, awards).run(read_tenders(path), read_awards(path))
     print(
-        f"read: {result.read} | already stored: {result.already_known} | saved now: {result.saved}",
+        f"read: {result.read} | already stored: {result.already_known} | "
+        f"saved now: {result.saved} | awards: {result.awards}",
         file=out,
     )
     return result
@@ -124,7 +129,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "serve":
             uvicorn.run(create_app(repository), host=args.host, port=args.port)
         elif args.command == "import-bulk":
-            run_import(repository, args.file, sys.stdout)
+            run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)
         elif args.command == "alert":
             profile = Profile(
                 keywords=tuple(args.keyword),

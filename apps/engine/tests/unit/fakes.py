@@ -2,6 +2,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 
+from scout.domain.award import AgencyTotal, Award, SupplierTotal
 from scout.domain.matching import Match
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
@@ -105,3 +106,21 @@ class FakeNotifier:
         if self._fail:
             raise NotificationError("smtp down")
         self.deliveries.append((recipient, [found.tender.code for found in matches]))
+
+
+class FakeAwardRepository:
+    def __init__(self) -> None:
+        self.awards: list[Award] = []
+
+    def replace_awards(self, awards: Sequence[Award]) -> None:
+        codes = {award.tender_code for award in awards}
+        self.awards = [a for a in self.awards if a.tender_code not in codes] + list(awards)
+
+    def top_suppliers(self, agency_code: str, limit: int) -> Sequence[SupplierTotal]:
+        raise NotImplementedError
+
+    def top_agencies(self, supplier_code: str, limit: int) -> Sequence[AgencyTotal]:
+        raise NotImplementedError
+
+    def find_suppliers(self, query: str, limit: int) -> Sequence[SupplierTotal]:
+        raise NotImplementedError
