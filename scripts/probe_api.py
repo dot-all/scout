@@ -78,6 +78,7 @@ def burst(ticket, code, count, delay):
     print(f"\nburst: {count} sequential detail requests, {delay}s apart")
     times, statuses = [], {}
     for index in range(count):
+        time.sleep(delay)
         status, _, body, elapsed, _ = request(ticket, codigo=code)
         statuses[status] = statuses.get(status, 0) + 1
         times.append(elapsed)
@@ -85,7 +86,6 @@ def burst(ticket, code, count, delay):
             print(f"stopped at request {index + 1}: status={status}")
             print(redact(body[:300].decode("utf-8", "replace"), ticket))
             break
-        time.sleep(delay)
     print(f"statuses: {statuses}")
     print(f"latency: median={statistics.median(times):.2f}s max={max(times):.2f}s")
 
