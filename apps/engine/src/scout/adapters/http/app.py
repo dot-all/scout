@@ -1,26 +1,30 @@
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from scout.application.find_matching_tenders import FindMatchingTenders
+from scout.application.ordering import Order, sort_matches
 from scout.application.search_filters import SearchFilters
 from scout.domain.catalogs import segments
+from scout.domain.follow import FollowStatus
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
 from scout.domain.regions import REGIONS
 from scout.domain.rubro_search import search_rubros
 from scout.ports.award_repository import AwardRepository
+from scout.ports.follow_repository import FollowRepository
 from scout.ports.tender_repository import TenderRepository
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
 
 
 class TenderOut(BaseModel):
+    follow: str | None
     code: str
     name: str
     description: str
@@ -68,6 +72,16 @@ class TenderDetailOut(BaseModel):
     closes_at: datetime | None
     items: list[ItemOut]
     awards: list[AwardOut]
+
+
+class FollowIn(BaseModel):
+    status: FollowStatus
+
+
+class FollowOut(BaseModel):
+    tender_code: str
+    status: FollowStatus
+    updated_at: datetime
 
 
 class RegionOut(BaseModel):
@@ -124,9 +138,10 @@ class TenderPage(BaseModel):
     items: list[TenderOut]
 
 
-def to_output(found: Match) -> TenderOut:
+def to_output(found: Match, follow: str | None) -> TenderOut:
     tender = found.tender
     return TenderOut(
+        follow=follow,
         code=tender.code,
         name=tender.name,
         description=tender.description,
@@ -148,6 +163,7 @@ def to_output(found: Match) -> TenderOut:
 def create_app(
     repository: TenderRepository,
     awards: AwardRepository,
+    follows: FollowRepository,
     now: Callable[[], datetime] = datetime.now,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
@@ -240,6 +256,8 @@ def create_app(
         rubro: Annotated[list[str] | None, Query()] = None,
         min_amount: Annotated[float | None, Query(ge=0)] = None,
         open_only: bool = True,
+        view: Literal["radar", "saved", "discarded"] = "radar",
+        sort: Order = "relevance",
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
         offset: Annotated[int, Query(ge=0)] = 0,
     ) -> TenderPage:
@@ -253,9 +271,47 @@ def create_app(
             communes=tuple(commune or ()),
             agency_codes=tuple(agency_code or ()),
         )
-        found = finder.run(profile, open_at=now() if open_only else None)
+        decided = {f.tender_code: f.status for f in follows.all()}
+        if view == "radar":
+            found = [
+                m
+                for m in finder.run(profile, open_at=now() if open_only else None)
+                if decided.get(m.tender.code) != FollowStatus.DISCARDED
+            ]
+        else:
+            wanted = FollowStatus.SAVED if view == "saved" else FollowStatus.DISCARDED
+            stored = (repository.get(code) for code, s in decided.items() if s == wanted)
+            found = [Match(tender, (), 0, "") for tender in stored if tender is not None]
+        found = sort_matches(found, sort)
         page = found[offset : offset + limit]
-        return TenderPage(total=len(found), items=[to_output(item) for item in page])
+        return TenderPage(
+            total=len(found),
+            items=[
+                to_output(
+                    item, decided[item.tender.code].value if item.tender.code in decided else None
+                )
+                for item in page
+            ],
+        )
+
+    @app.get("/follows")
+    def list_follows() -> list[FollowOut]:
+        return [
+            FollowOut(tender_code=f.tender_code, status=f.status, updated_at=f.updated_at)
+            for f in follows.all()
+        ]
+
+    @app.put("/follows/{code}")
+    def set_follow(code: str, body: FollowIn) -> FollowOut:
+        if repository.get(code) is None:
+            raise HTTPException(status_code=404, detail="Tender not found")
+        at = now()
+        follows.set_status(code, body.status, at)
+        return FollowOut(tender_code=code, status=body.status, updated_at=at)
+
+    @app.delete("/follows/{code}", status_code=204)
+    def clear_follow(code: str) -> None:
+        follows.remove(code)
 
     @app.get("/tenders/{code}")
     def tender_detail(code: str) -> TenderDetailOut:

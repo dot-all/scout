@@ -11,6 +11,7 @@ from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_f
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
+from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.application.find_matching_tenders import FindMatchingTenders
@@ -144,7 +145,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         database_path.parent.mkdir(parents=True, exist_ok=True)
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":
-            app = create_app(repository, SqliteAwardRepository(database_path))
+            app = create_app(
+                repository,
+                SqliteAwardRepository(database_path),
+                SqliteFollowRepository(database_path),
+            )
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":
             run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)

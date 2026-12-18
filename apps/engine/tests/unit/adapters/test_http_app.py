@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from scout.adapters.http.app import create_app
 from scout.domain.award import Award
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
-from tests.unit.fakes import FakeAwardRepository, FakeRepository
+from tests.unit.fakes import FakeAwardRepository, FakeFollowRepository, FakeRepository
 
 NOW = datetime(2026, 12, 17, 12, 0)
 
@@ -63,7 +63,7 @@ def build_client() -> TestClient:
             Award("3", "s2", "Aseo Total", "77", "Municipalidad", 900.0, "CLP"),
         ]
     )
-    return TestClient(create_app(repository, awards, now=lambda: NOW))
+    return TestClient(create_app(repository, awards, FakeFollowRepository(), now=lambda: NOW))
 
 
 def test_health_reports_ok() -> None:
@@ -243,3 +243,54 @@ def test_tender_detail_returns_items_and_awards() -> None:
 
 def test_tender_detail_is_404_when_unknown() -> None:
     assert build_client().get("/tenders/nope").status_code == 404
+
+
+def test_saved_tenders_are_listed_in_their_own_view_and_flagged_in_the_radar() -> None:
+    client = build_client()
+
+    assert client.put("/follows/3", json={"status": "saved"}).status_code == 200
+
+    saved = client.get("/tenders", params={"view": "saved"}).json()
+    assert [item["code"] for item in saved["items"]] == ["3"]
+    radar = client.get("/tenders").json()
+    assert {i["code"]: i["follow"] for i in radar["items"]}["3"] == "saved"
+
+
+def test_saved_view_ignores_the_profile_and_includes_closed_tenders() -> None:
+    client = build_client()
+    client.put("/follows/4", json={"status": "saved"})
+
+    body = client.get("/tenders", params={"view": "saved", "keyword": "nada"}).json()
+
+    assert [item["code"] for item in body["items"]] == ["4"]
+
+
+def test_discarded_tenders_leave_the_radar_and_come_back_when_cleared() -> None:
+    client = build_client()
+    client.put("/follows/3", json={"status": "discarded"})
+
+    hidden = client.get("/tenders").json()
+    assert "3" not in {item["code"] for item in hidden["items"]}
+    assert [
+        i["code"] for i in client.get("/tenders", params={"view": "discarded"}).json()["items"]
+    ] == ["3"]
+
+    assert client.delete("/follows/3").status_code == 204
+    assert "3" in {item["code"] for item in client.get("/tenders").json()["items"]}
+
+
+def test_following_an_unknown_tender_is_a_404() -> None:
+    assert build_client().put("/follows/nope", json={"status": "saved"}).status_code == 404
+
+
+def test_tenders_can_be_sorted_by_closing_date_and_amount() -> None:
+    client = build_client()
+
+    by_amount = [
+        i["code"] for i in client.get("/tenders", params={"sort": "amount"}).json()["items"]
+    ]
+    assert by_amount[:2] == ["1", "3"]
+    by_closing = [
+        i["code"] for i in client.get("/tenders", params={"sort": "closing"}).json()["items"]
+    ]
+    assert by_closing[-1] == "5"

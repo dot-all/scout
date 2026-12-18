@@ -61,6 +61,7 @@
   .btn:hover { background: #f1efe7; }
   .btn:active { background: #e9e6da; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
   .btn.primary:hover { background: #095848; }
   .btn.quiet { border-color: transparent; background: none; color: var(--mute); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   .btn.quiet:hover { color: var(--ink); background: none; }
@@ -155,6 +156,25 @@
   .rank .track { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: #ece9df; overflow: hidden; }
   .rank .fill { height: 100%; border-radius: 99px; background: var(--accent); }
 
+  /* views, sort, actions */
+  .views { display: flex; gap: var(--space-1); margin-top: var(--space-4); padding: 3px; background: #eceae1; border-radius: var(--radius); width: fit-content; max-width: 100%; overflow-x: auto; }
+  .views button { min-height: 38px; padding: 4px 14px; border: 0; border-radius: 8px; background: none; color: var(--mute); font-weight: 500; white-space: nowrap; }
+  .views button:hover { color: var(--ink); }
+  .views button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(27, 26, 23, .12); }
+  .views .n { font-variant-numeric: tabular-nums; color: var(--mute); font-weight: 500; margin-left: 2px; }
+  #radar[data-view="saved"] .only-radar, #radar[data-view="discarded"] .only-radar { display: none; }
+  .count-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-4) 0 var(--space-3); }
+  .count-row .count { margin: 0; }
+  .sort { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--mute); }
+  .sort select { min-height: 36px; padding: 4px 28px 4px 10px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+  .act { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); font-size: 13px; font-weight: 500; }
+  .act:hover { background: #f1efe7; }
+  .act[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); font-weight: 600; }
+  .act.plain { border-color: transparent; background: none; color: var(--mute); }
+  .act.plain:hover { color: var(--ink); background: #f1efe7; }
+  svg.icon.filled { fill: currentColor; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--space-3); max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 14px; box-shadow: 0 10px 24px -6px rgba(27, 26, 23, .35); }
+  .toast button { background: none; border: 0; color: #9fe0cf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
   /* detail */
   .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-4); padding: 6px 0; background: none; border: 0; color: var(--mute); font-weight: 500; min-height: 44px; }
   .back:hover { color: var(--ink); }
@@ -208,19 +228,33 @@
 
 <main id="main">
   <section id="radar" class="on" role="tabpanel" aria-labelledby="tab-radar">
-    <div class="toolbar">
+    <div class="toolbar only-radar">
       <label class="search">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="quick" type="search" placeholder="Busca por palabra: panadería, aseo, vigas…" autocomplete="off" aria-label="Buscar licitaciones por palabra">
       </label>
       <button class="btn" id="openProfile" type="button">Filtros</button>
     </div>
-    <div class="chips" id="activeFilters" aria-label="Filtros activos"></div>
-    <div id="banner" class="banner" hidden>
+    <div class="chips only-radar" id="activeFilters" aria-label="Filtros activos"></div>
+    <div id="banner" class="banner only-radar" hidden>
       <p><strong>Estás viendo todo lo que hay abierto.</strong>Dinos qué vendes y dónde, y te mostramos solo lo que te sirve.</p>
       <button class="btn primary" id="personalize" type="button">Personalizar</button>
     </div>
-    <p class="count" id="count" aria-live="polite"></p>
+    <div class="views" role="group" aria-label="Qué ver">
+      <button type="button" data-view="radar" aria-pressed="true">Para ti</button>
+      <button type="button" data-view="saved" aria-pressed="false">Guardadas <span class="n" id="savedCount"></span></button>
+      <button type="button" data-view="discarded" aria-pressed="false">Descartadas</button>
+    </div>
+    <div class="count-row">
+      <p class="count" id="count" aria-live="polite"></p>
+      <label class="sort">Ordenar por
+        <select id="sort">
+          <option value="relevance">Relevancia</option>
+          <option value="closing">Cierre más próximo</option>
+          <option value="amount">Mayor monto</option>
+        </select>
+      </label>
+    </div>
     <div id="list"></div>
     <div class="more"><button class="btn" id="more" type="button" hidden>Ver más</button></div>
   </section>
@@ -315,6 +349,7 @@
   </section>
 </main>
 
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 const PAGE = 20;
 const STORAGE_KEY = "scout.profile";
@@ -333,13 +368,14 @@ function el(tag, className, text) {
 
 const ICONS = {
   x: "M6 6l12 12M18 6 6 18",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
 };
 
-function icon(name) {
+function icon(name, filled) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("class", "icon");
+  svg.setAttribute("class", filled ? "icon filled" : "icon");
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
   svg.setAttribute("stroke-width", "2");
@@ -405,7 +441,8 @@ function loadProfile() {
 }
 
 let profile = loadProfile();
-const view = { offset: 0, total: 0 };
+const view = { offset: 0, total: 0, mode: "radar", sort: localStorage.getItem("scout.sort") || "relevance" };
+const follows = new Map();
 
 function hasFilters(current) {
   return Boolean(current.keywords.trim() || current.minAmount || current.regions.length || current.segments.length
@@ -459,6 +496,8 @@ function buildQuery(current, offset) {
   current.communes.forEach((commune) => params.append("commune", commune));
   current.agencies.forEach((agency) => params.append("agency_code", agency.code));
   if (current.minAmount) params.append("min_amount", current.minAmount);
+  params.append("view", view.mode);
+  params.append("sort", view.sort);
   return params.toString();
 }
 
@@ -478,6 +517,84 @@ function closingInfo(tender) {
 
 function tenderUrl(code) {
   return "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=" + encodeURIComponent(code);
+}
+
+let toastTimer = 0;
+function toast(message, undo) {
+  const box = $("toast");
+  box.replaceChildren(el("span", "", message));
+  if (undo) {
+    const button = el("button", "", "Deshacer");
+    button.type = "button";
+    button.addEventListener("click", () => { box.hidden = true; undo(); });
+    box.append(button);
+  }
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.hidden = true; }, 7000);
+}
+
+function updateSavedCount() {
+  const saved = [...follows.values()].filter((status) => status === "saved").length;
+  $("savedCount").textContent = saved ? String(saved) : "";
+}
+
+async function setFollow(code, status) {
+  const before = follows.get(code) || null;
+  if (status) follows.set(code, status); else follows.delete(code);
+  updateSavedCount();
+  try {
+    const response = status
+      ? await fetch("/follows/" + encodeURIComponent(code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })
+      : await fetch("/follows/" + encodeURIComponent(code), { method: "DELETE" });
+    if (!response.ok) throw new Error(response.status);
+    return true;
+  } catch {
+    if (before) follows.set(code, before); else follows.delete(code);
+    updateSavedCount();
+    toast("No pudimos guardar el cambio. Inténtalo de nuevo.");
+    return false;
+  }
+}
+
+function belongsToView(code) {
+  const status = follows.get(code) || null;
+  if (view.mode === "saved") return status === "saved";
+  if (view.mode === "discarded") return status === "discarded";
+  return status !== "discarded";
+}
+
+function followButtons(tender, card) {
+  const save = el("button", "act");
+  const discard = el("button", "act plain");
+  save.type = discard.type = "button";
+  const paint = () => {
+    const status = follows.get(tender.code) || null;
+    save.setAttribute("aria-pressed", String(status === "saved"));
+    save.replaceChildren(icon("star", status === "saved"), document.createTextNode(status === "saved" ? "Guardada" : "Guardar"));
+    discard.textContent = status === "discarded" ? "Recuperar" : "No me interesa";
+  };
+  paint();
+  const apply = async (next, message) => {
+    const previous = follows.get(tender.code) || null;
+    if (!(await setFollow(tender.code, next))) return;
+    paint();
+    if (!belongsToView(tender.code)) {
+      card.remove();
+      view.total = Math.max(0, view.total - 1);
+      refreshCount();
+    }
+    if (message) toast(message, () => { setFollow(tender.code, previous).then(() => load(true)); });
+  };
+  save.addEventListener("click", () => {
+    const saved = follows.get(tender.code) === "saved";
+    apply(saved ? null : "saved", saved ? "Quitada de guardadas." : "Guardada. Está en «Guardadas».");
+  });
+  discard.addEventListener("click", () => {
+    const dismissed = follows.get(tender.code) === "discarded";
+    apply(dismissed ? null : "discarded", dismissed ? null : "Descartada. No volverá a aparecer.");
+  });
+  return [save, discard];
 }
 
 function renderTender(tender) {
@@ -502,6 +619,7 @@ function renderTender(tender) {
     : el("span", "amount", (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount)));
   tender.matched_keywords.forEach((word) => foot.append(el("span", "pill match", word)));
   if (tender.match_scope === "description") foot.append(el("span", "pill weak", "solo en la descripción"));
+  followButtons(tender, card).forEach((button) => foot.append(button));
   const out = el("a", "tender-link", "Ver en Mercado Público");
   out.href = tenderUrl(tender.code);
   out.target = "_blank";
@@ -543,6 +661,29 @@ function queueLoad() {
   loadTimer = setTimeout(() => load(true), 250);
 }
 
+function refreshCount() {
+  const total = view.total;
+  const noun = view.mode === "saved" ? (total === 1 ? "guardada" : "guardadas")
+    : view.mode === "discarded" ? (total === 1 ? "descartada" : "descartadas")
+    : (total === 1 ? "licitación abierta" : "licitaciones abiertas") + (hasFilters(profile) ? " para tu perfil" : "");
+  const count = el("span");
+  count.append(el("strong", "", PESOS.format(total)), " " + noun);
+  $("count").replaceChildren(count);
+}
+
+function emptyState() {
+  if (view.mode === "saved") return stateBox("Aún no guardas ninguna", "Usa «Guardar» en una licitación para tenerla a mano aquí.", "Ver el radar", () => setView("radar"));
+  if (view.mode === "discarded") return stateBox("No has descartado ninguna", "Lo que descartes con «No me interesa» queda aquí por si te arrepientes.", "Ver el radar", () => setView("radar"));
+  return stateBox("Ninguna licitación abierta calza con estos filtros", "Prueba con menos filtros o con palabras más generales.", "Quitar todos los filtros", clearFilters);
+}
+
+function setView(mode) {
+  view.mode = mode;
+  $("radar").dataset.view = mode;
+  document.querySelectorAll(".views [data-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === mode)));
+  load(true);
+}
+
 async function load(reset) {
   const request = ++latestRequest;
   if (reset) {
@@ -557,16 +698,15 @@ async function load(reset) {
     if (request !== latestRequest) return;
     if (reset) $("list").replaceChildren();
     view.total = page.total;
+    page.items.forEach((tender) => {
+      if (tender.follow) follows.set(tender.code, tender.follow); else follows.delete(tender.code);
+    });
+    updateSavedCount();
     page.items.forEach((tender) => $("list").append(renderTender(tender)));
     view.offset += page.items.length;
-    const scope = hasFilters(profile) ? " para tu perfil" : "";
-    const count = el("span");
-    count.append(el("strong", "", PESOS.format(page.total)), ` ${page.total === 1 ? "licitación abierta" : "licitaciones abiertas"}${scope}`);
-    $("count").replaceChildren(count);
+    refreshCount();
     $("showResults").textContent = page.total ? `Ver ${plural(page.total, "licitación", "licitaciones")}` : "Ver licitaciones";
-    if (page.total === 0) {
-      $("list").replaceChildren(stateBox("Ninguna licitación abierta calza con estos filtros", "Prueba con menos filtros o con palabras más generales.", "Quitar todos los filtros", clearFilters));
-    }
+    if (page.total === 0) $("list").replaceChildren(emptyState());
     const left = view.total - view.offset;
     $("more").hidden = left <= 0;
     $("more").textContent = `Ver ${Math.min(PAGE, Math.max(left, 0))} más`;
@@ -717,6 +857,13 @@ function setupProfileControls() {
   $("personalize").addEventListener("click", () => goTo("perfil"));
   $("openProfile").addEventListener("click", () => goTo("perfil"));
   $("more").addEventListener("click", () => load(false));
+  $("sort").value = view.sort;
+  $("sort").addEventListener("change", (event) => {
+    view.sort = event.target.value;
+    localStorage.setItem("scout.sort", view.sort);
+    load(true);
+  });
+  document.querySelectorAll(".views [data-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
 }
 
 /* ---------- map ---------- */
@@ -880,7 +1027,19 @@ async function showDetail(code) {
     const agency = el("button", "btn", "Qué le compra este organismo");
     agency.type = "button";
     agency.addEventListener("click", () => { goTo("mapa"); showMap("agency", tender.agency_code, tender.agency); });
-    actions.append(out, agency);
+    const star = el("button", "btn");
+    star.type = "button";
+    const paintStar = () => {
+      const saved = follows.get(tender.code) === "saved";
+      star.setAttribute("aria-pressed", String(saved));
+      star.replaceChildren(icon("star", saved), document.createTextNode(saved ? "Guardada" : "Guardar"));
+    };
+    paintStar();
+    star.addEventListener("click", async () => {
+      const saved = follows.get(tender.code) === "saved";
+      if (await setFollow(tender.code, saved ? null : "saved")) paintStar();
+    });
+    actions.append(star, out, agency);
     nodes.push(actions);
     target.replaceChildren(...nodes);
   } catch {
@@ -946,6 +1105,10 @@ $("back").addEventListener("click", () => {
   renderFilters();
   load(true);
   route();
+  try {
+    (await getJson("/follows")).forEach((item) => follows.set(item.tender_code, item.status));
+    updateSavedCount();
+  } catch { /* the radar still works without the saved count */ }
   try { regions = await getJson("/regions"); } catch { regions = []; }
 })();
 </script>
