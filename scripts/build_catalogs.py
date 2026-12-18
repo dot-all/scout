@@ -27,6 +27,17 @@ def build_segments(path: Path) -> list[tuple[str, str]]:
     return sorted((code, next(iter(found))) for code, found in names.items())
 
 
+def build_rubros(path: Path) -> list[tuple[str, str, str, str]]:
+    rows = []
+    with path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            code = row["codigo_categoria"].strip()
+            parts = [" ".join(part.split()) for part in row["categoria"].split(" / ")]
+            if len(code) == 8 and code.isdigit() and len(parts) == 3 and all(parts):
+                rows.append((code, parts[0], parts[1], parts[2]))
+    return sorted(rows)
+
+
 def build_agencies(path: Path) -> list[tuple[str, str, str]]:
     rows = []
     with path.open(encoding="utf-8", newline="") as handle:
@@ -50,6 +61,7 @@ def write(name: str, header: list[str], rows: list[tuple[str, ...]]) -> None:
 def main() -> None:
     categories, agencies = Path(sys.argv[1]), Path(sys.argv[2])
     write("segments.csv", ["code", "name"], build_segments(categories))
+    write("rubros.csv", ["code", "segment", "family", "name"], build_rubros(categories))
     write("agencies.csv", ["code", "name", "sector"], build_agencies(agencies))
 
 
