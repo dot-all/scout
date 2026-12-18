@@ -74,7 +74,7 @@ Requirements: Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 cd apps/engine
-uv sync
+uv sync                # creates the virtual environment and installs dependencies
 uv run pytest
 uv run ruff check .
 uv run mypy
@@ -114,6 +114,18 @@ uv run scout import-bulk lic_2025-10.csv
 A month loads in a couple of seconds, including who won each tender (supplier trade name and awarded amount, never tax ids). Tenders already stored are skipped, so it is safe to rerun. Very recent months can be missing or empty while the portal regenerates them.
 
 `alert` prints the email without sending it when `--dry-run` is set. To send for real, set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (and optionally `SMTP_PORT` and `SMTP_FROM`) in `.env`. Each tender is emailed to a recipient only once, so the command is safe to schedule daily.
+
+### Move the database to another machine
+
+The database is a single SQLite file, `apps/engine/data/scout.db`, and it is git-ignored, so a fresh clone starts empty. Either rebuild it on the new machine with `ingest` and `import-bulk`, or copy the file.
+
+Do not copy it with `cp` while the server or an ingest is running: SQLite keeps recent writes in a side file and the copy can miss them. Make a consistent snapshot instead:
+
+```sh
+sqlite3 apps/engine/data/scout.db ".backup /path/to/scout-backup.db"
+```
+
+Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. The radar profile lives in the browser, not in the database, so it does not travel with the file.
 
 ## Data sources
 
