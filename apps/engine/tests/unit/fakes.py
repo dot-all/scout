@@ -247,6 +247,7 @@ class FakeAwardRepository:
             suppliers=suppliers_count,
             top_suppliers=tuple(ranked),
         )
+
     def supplier_name(self, supplier_code: str) -> str | None:
         names = [a.supplier_name for a in self.awards if a.supplier_code == supplier_code]
         return max(names) if names else None
