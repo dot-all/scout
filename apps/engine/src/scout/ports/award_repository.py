@@ -32,3 +32,11 @@ class AwardRepository(Protocol):
     ) -> AgencyAwardSummary | None:
         """Aggregated award metrics and top suppliers for one agency, or None if no awards."""
         ...
+
+    def supplier_name(self, supplier_code: str) -> str | None:
+        """Stored name for a supplier if it has at least one award."""
+        ...
+
+    def for_suppliers(self, supplier_codes: Sequence[str]) -> Sequence[Award]:
+        """All awards won by any of the given suppliers."""
+        ...

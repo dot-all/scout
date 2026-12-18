@@ -184,3 +184,15 @@ def test_agency_summary_with_rubro_returns_none_when_items_table_missing() -> No
     repository = make_repository()
 
     assert repository.agency_summary("a1", rubro_codes=("50202300",)) is None
+
+
+def test_supplier_name_and_for_suppliers_lookup() -> None:
+    repository = make_repository()
+
+    assert repository.supplier_name("s1") == "Proveedor s1"
+    assert repository.supplier_name("s3") == "Proveedor s3"
+    assert repository.supplier_name("missing") is None
+
+    found = repository.for_suppliers(["s2", "s3", "s2"])
+    assert sorted((a.tender_code, a.supplier_code) for a in found) == [("t3", "s2"), ("t5", "s3")]
+    assert repository.for_suppliers([]) == []

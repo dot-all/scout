@@ -154,3 +154,24 @@ class SqliteAwardRepository:
             suppliers=supplier_count,
             top_suppliers=tuple(SupplierTotal(*row) for row in top_rows),
         )
+
+    def supplier_name(self, supplier_code: str) -> str | None:
+        with self._lock:
+            row = self._connection.execute(
+                "SELECT MAX(supplier_name) FROM awards WHERE supplier_code = ?",
+                (supplier_code,),
+            ).fetchone()
+        return str(row[0]) if row and row[0] is not None else None
+
+    def for_suppliers(self, supplier_codes: Sequence[str]) -> Sequence[Award]:
+        codes = list(dict.fromkeys(supplier_codes))
+        if not codes:
+            return []
+        placeholders = ", ".join("?" for _ in codes)
+        with self._lock:
+            rows = self._connection.execute(
+                "SELECT tender_code, supplier_code, supplier_name, agency_code, agency_name,"
+                f" amount, currency FROM awards WHERE supplier_code IN ({placeholders})",
+                codes,
+            ).fetchall()
+        return [Award(*row) for row in rows]
