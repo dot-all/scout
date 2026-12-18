@@ -53,7 +53,7 @@
   /* shared controls */
   .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 var(--space-1); }
   .field-help { font-size: 13px; color: var(--mute); margin: 0 0 var(--space-2); }
-  input[type="text"], input[type="search"], input[type="number"] { width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  input[type="text"], input[type="password"], input[type="search"], input[type="number"] { width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
   input::placeholder { color: #77746a; }
   input:hover { border-color: #aaa595; }
   input:focus-visible { outline-offset: 0; border-color: var(--accent); }
@@ -157,6 +157,17 @@
   .rank .fill { height: 100%; border-radius: 99px; background: var(--accent); }
 
   /* views, sort, actions */
+  .ticket-state { display: grid; gap: 2px; margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); }
+  .ticket-state[data-on="true"] { background: var(--accent-soft); color: var(--accent-text); }
+  .ticket-state span { font-size: .9rem; }
+  .group p a { color: var(--accent-text); }
+  .ticket-row { display: flex; gap: var(--space-2); }
+  .ticket-row .btn { flex: none; }
+  .ticket-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .ticket-msg { min-height: 1.4em; margin: var(--space-3) 0 0; }
+  .ticket-msg[data-tone="error"] { color: var(--danger); }
+  .ticket-msg[data-tone="ok"] { color: var(--accent-text); }
+  .ticket-msg[data-tone="warn"] { color: var(--warn); }
   .views.first { margin-top: 0; margin-bottom: var(--space-4); }
   .views { position: relative; display: flex; gap: var(--space-1); margin-top: var(--space-4); padding: 3px; background: #eceae1; border-radius: var(--radius); width: fit-content; max-width: 100%; overflow-x: auto; }
   .views button { position: relative; z-index: 1; min-height: 38px; padding: 4px 14px; border: 0; border-radius: 8px; background: none; color: var(--mute); font-weight: 500; white-space: nowrap; }
@@ -300,6 +311,7 @@
       <button role="tab" id="tab-explorar" data-tab="explorar" aria-controls="explorar" aria-selected="false" tabindex="-1">Explorar</button>
       <button role="tab" id="tab-perfil" data-tab="perfil" aria-controls="perfil" aria-selected="false" tabindex="-1">Mi perfil</button>
       <button role="tab" id="tab-mapa" data-tab="mapa" aria-controls="mapa" aria-selected="false" tabindex="-1">Mapa</button>
+      <button role="tab" id="tab-ajustes" data-tab="ajustes" aria-controls="ajustes" aria-selected="false" tabindex="-1">Ajustes</button>
     </nav>
   </div>
 </header>
@@ -427,6 +439,28 @@
     <div class="panel detail" id="detail"></div>
   </section>
 
+  <section id="ajustes" role="tabpanel" aria-labelledby="tab-ajustes">
+    <p class="intro">Aquí guardas las claves que Scout necesita. Se cifran en este computador y nunca vuelven a mostrarse completas.</p>
+    <div class="panel">
+      <div class="group">
+        <h2>Ticket de Mercado Público</h2>
+        <p>Scout lo usa para pedir las licitaciones abiertas. Es gratis: lo solicitas con tu Clave Única en <a href="https://www.chilecompra.cl/api/" target="_blank" rel="noopener noreferrer">chilecompra.cl/api</a>.</p>
+        <div id="ticketState" class="ticket-state" role="status"></div>
+        <form id="ticketForm" class="ticket-form" autocomplete="off">
+          <label class="field-label" for="ticketInput" id="ticketLabel">Pega tu ticket</label>
+          <div class="ticket-row">
+            <input id="ticketInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
+            <button type="button" class="btn" id="ticketShow" aria-pressed="false">Mostrar</button>
+          </div>
+          <div class="ticket-actions">
+            <button type="submit" class="btn primary" id="ticketSave">Guardar ticket</button>
+            <button type="button" class="btn" id="ticketRemove" hidden>Eliminar el guardado</button>
+          </div>
+          <p class="ticket-msg" id="ticketMsg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
   <section id="mapa" role="tabpanel" aria-labelledby="tab-mapa">
     <p class="intro">Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.</p>
     <div class="panel">
@@ -1006,6 +1040,93 @@ function setupProfileControls() {
   placePill(false);
 }
 
+/* ---------- settings ---------- */
+const STORAGE_TEXT = {
+  keychain: "en el llavero de tu sistema",
+  file: "en un archivo dentro de la carpeta de datos de Scout",
+};
+
+function ticketMessage(text, tone) {
+  const box = $("ticketMsg");
+  box.textContent = text;
+  box.dataset.tone = tone || "";
+}
+
+function renderTicketState(settings) {
+  const ticket = settings.ticket;
+  const box = $("ticketState");
+  box.replaceChildren();
+  box.dataset.on = String(ticket.configured);
+  if (!ticket.configured) {
+    box.append(el("strong", "", "Aún no hay ticket"), el("span", "", "Sin él Scout no puede traer licitaciones nuevas."));
+  } else if (ticket.source === "environment") {
+    box.append(el("strong", "", `Ticket en uso (termina en ${ticket.hint})`), el("span", "", "Viene de la configuración del servidor (.env) y tiene prioridad sobre uno guardado aquí."));
+  } else {
+    box.append(el("strong", "", `Ticket guardado (termina en ${ticket.hint})`), el("span", "", `Está cifrado y guardado ${STORAGE_TEXT[settings.storage] || "en este computador"}.`));
+  }
+  const stored = ticket.configured && ticket.source === "stored";
+  $("ticketRemove").hidden = !stored;
+  $("ticketLabel").textContent = stored ? "Reemplazar por otro ticket" : "Pega tu ticket";
+  $("ticketSave").textContent = stored ? "Reemplazar ticket" : "Guardar ticket";
+}
+
+async function loadSettings() {
+  try {
+    renderTicketState(await getJson("/settings"));
+  } catch {
+    $("ticketState").replaceChildren(el("strong", "", "No pudimos leer la configuración"), el("span", "", "Ajustes solo funciona abriendo Scout desde este mismo computador."));
+  }
+}
+
+async function saveTicket(event) {
+  event.preventDefault();
+  const input = $("ticketInput");
+  const value = input.value.trim();
+  if (!value) { ticketMessage("Pega primero tu ticket.", "error"); input.focus(); return; }
+  const button = $("ticketSave");
+  button.disabled = true;
+  ticketMessage("Comprobando con Mercado Público…");
+  try {
+    const response = await fetch("/settings/ticket", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: value }) });
+    if (response.status === 422) {
+      ticketMessage("Mercado Público no reconoce ese ticket. Revisa que lo copiaste completo.", "error");
+      return;
+    }
+    if (!response.ok) throw new Error(response.status);
+    const result = await response.json();
+    input.value = "";
+    ticketMessage(result.verified ? "Listo: el ticket funciona y quedó guardado." : "Quedó guardado, pero no pudimos comprobarlo ahora. Revisa tu conexión.", result.verified ? "ok" : "warn");
+    await loadSettings();
+  } catch {
+    ticketMessage("No pudimos guardarlo. Inténtalo de nuevo.", "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function removeTicket() {
+  if (!confirm("¿Eliminar el ticket guardado? Scout dejará de traer licitaciones nuevas hasta que pegues otro.")) return;
+  try {
+    const response = await fetch("/settings/ticket", { method: "DELETE" });
+    if (!response.ok) throw new Error(response.status);
+    ticketMessage("Ticket eliminado.", "ok");
+    await loadSettings();
+  } catch {
+    ticketMessage("No pudimos eliminarlo. Inténtalo de nuevo.", "error");
+  }
+}
+
+function setupSettings() {
+  $("ticketForm").addEventListener("submit", saveTicket);
+  $("ticketRemove").addEventListener("click", removeTicket);
+  $("ticketShow").addEventListener("click", () => {
+    const shown = $("ticketInput").type === "text";
+    $("ticketInput").type = shown ? "password" : "text";
+    $("ticketShow").setAttribute("aria-pressed", String(!shown));
+    $("ticketShow").textContent = shown ? "Mostrar" : "Ocultar";
+  });
+}
+
 /* ---------- map ---------- */
 async function showMap(kind, code, name) {
   const isAgency = kind === "agency";
@@ -1554,7 +1675,7 @@ async function showDetail(code) {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["radar", "seguimiento", "explorar", "perfil", "mapa"];
+const TABS = ["radar", "seguimiento", "explorar", "perfil", "mapa", "ajustes"];
 
 function show(tab) {
   TABS.forEach((name) => {
@@ -1567,6 +1688,7 @@ function show(tab) {
   $("licitacion").classList.remove("on");
   if (tab === "explorar") enterFeed();
   if (tab === "seguimiento") loadBoard();
+  if (tab === "ajustes") loadSettings();
 }
 
 function route() {
@@ -1609,6 +1731,7 @@ $("back").addEventListener("click", () => {
 /* ---------- start ---------- */
 (async function start() {
   setupProfileControls();
+  setupSettings();
   setupMap();
   setupFeed();
   renderFilters();
