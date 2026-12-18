@@ -1,14 +1,18 @@
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Query
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
 from scout.ports.tender_repository import TenderRepository
+
+STATIC_DIRECTORY = Path(__file__).parent / "static"
 
 
 class TenderOut(BaseModel):
@@ -80,4 +84,5 @@ def create_app(repository: TenderRepository, now: Callable[[], datetime] = datet
         page = found[offset : offset + limit]
         return TenderPage(total=len(found), items=[to_output(item) for item in page])
 
+    app.mount("/", StaticFiles(directory=STATIC_DIRECTORY, html=True), name="radar")
     return app

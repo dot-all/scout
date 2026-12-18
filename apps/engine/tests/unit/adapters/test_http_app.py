@@ -105,3 +105,15 @@ def test_pagination_returns_the_total_and_a_slice() -> None:
 
 def test_invalid_limit_is_rejected() -> None:
     assert build_client().get("/tenders", params={"limit": 0}).status_code == 422
+
+
+def test_root_serves_the_radar_page() -> None:
+    response = build_client().get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Scout" in response.text
+
+
+def test_api_routes_win_over_the_page() -> None:
+    assert build_client().get("/health").json() == {"status": "ok"}
