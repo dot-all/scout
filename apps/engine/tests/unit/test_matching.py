@@ -134,3 +134,53 @@ def test_without_keywords_the_score_is_zero() -> None:
 
     assert found is not None
     assert (found.score, found.scope) == (0, "")
+
+
+def make_located(agency_code: str, region: str, commune: str) -> TenderDetail:
+    return TenderDetail(
+        code="1-1-LE26",
+        name="Servicio",
+        description="",
+        status="Publicada",
+        buyer=Buyer(
+            agency_code=agency_code,
+            agency_name="Municipalidad",
+            unit_name="U",
+            region=region,
+            commune=commune,
+        ),
+        currency="CLP",
+    )
+
+
+def test_region_code_matches_whatever_the_spelling() -> None:
+    tender = make_located("1", "Región del Biobío ", "Concepción")
+
+    assert match(Profile(region_codes=("08",)), tender) is not None
+    assert match(Profile(region_codes=("13",)), tender) is None
+
+
+def test_commune_matches_ignoring_case_and_accents() -> None:
+    tender = make_located("1", "Región del Maule", "Constitución")
+
+    assert match(Profile(communes=("CONSTITUCION",)), tender) is not None
+    assert match(Profile(communes=("Talca",)), tender) is None
+
+
+def test_tenders_without_commune_do_not_match_a_commune_filter() -> None:
+    assert match(Profile(communes=("Talca",)), make_located("1", "Maule", "")) is None
+
+
+def test_agency_code_matches_exactly() -> None:
+    tender = make_located("6925", "Región del Maule", "Talca")
+
+    assert match(Profile(agency_codes=("6925",)), tender) is not None
+    assert match(Profile(agency_codes=("692",)), tender) is None
+
+
+def test_code_filters_combine() -> None:
+    tender = make_located("6925", "Región del Maule", "Talca")
+    profile = Profile(region_codes=("07",), communes=("Talca",), agency_codes=("6925",))
+
+    assert match(profile, tender) is not None
+    assert match(Profile(region_codes=("07",), communes=("Linares",)), tender) is None

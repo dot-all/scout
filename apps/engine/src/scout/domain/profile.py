@@ -7,3 +7,6 @@ class Profile:
     regions: tuple[str, ...] = ()
     segments: tuple[int, ...] = ()
     min_amount: float | None = None
+    region_codes: tuple[str, ...] = ()
+    communes: tuple[str, ...] = ()
+    agency_codes: tuple[str, ...] = ()

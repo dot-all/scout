@@ -1,3 +1,4 @@
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 
@@ -65,6 +66,20 @@ class FakeRepository:
 
     def list_all(self) -> Sequence[TenderDetail]:
         return list(self.saved.values())
+
+    def commune_counts(self) -> Sequence[tuple[str, str, int]]:
+        counts = Counter(
+            (tender.buyer.commune, tender.buyer.region)
+            for tender in self.saved.values()
+            if tender.buyer.commune
+        )
+        return [(commune, region, count) for (commune, region), count in counts.items()]
+
+    def agency_counts(self) -> Sequence[tuple[str, str, int]]:
+        counts = Counter(
+            (tender.buyer.agency_code, tender.buyer.agency_name) for tender in self.saved.values()
+        )
+        return [(code, name, count) for (code, name), count in counts.items()]
 
 
 class FakeAlertLog:

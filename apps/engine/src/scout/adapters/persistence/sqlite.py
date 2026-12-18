@@ -92,6 +92,21 @@ class SqliteTenderRepository:
                 ],
             )
 
+    def commune_counts(self) -> Sequence[tuple[str, str, int]]:
+        with self._lock:
+            rows = self._connection.execute(
+                "SELECT commune, region, COUNT(*) FROM tenders WHERE commune <> ''"
+                " GROUP BY commune, region"
+            ).fetchall()
+        return [(commune, region, count) for commune, region, count in rows]
+
+    def agency_counts(self) -> Sequence[tuple[str, str, int]]:
+        with self._lock:
+            rows = self._connection.execute(
+                "SELECT agency_code, MAX(agency_name), COUNT(*) FROM tenders GROUP BY agency_code"
+            ).fetchall()
+        return [(code, name, count) for code, name, count in rows]
+
     def list_all(self) -> Sequence[TenderDetail]:
         with self._lock:
             item_rows = self._connection.execute(
