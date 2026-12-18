@@ -97,6 +97,10 @@
   [hidden] { display: none !important; }
   h1, h2, h3, p { margin: 0; }
   button { font: inherit; color: inherit; cursor: pointer; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  h1 { font-size: 24px; line-height: 1.25; letter-spacing: -.015em; font-weight: 650; }
+  .page-head { margin-bottom: var(--space-5); }
+  .page-sub { margin-top: 4px; color: var(--mute); }
   .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 20; }
   .skip:focus { left: 8px; }
 
@@ -175,12 +179,12 @@
   svg.icon { width: 16px; height: 16px; flex: none; }
 
   /* radar */
-  .toolbar { display: flex; gap: var(--space-2); }
-  .search { position: relative; flex: 1; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .search { position: relative; flex: 1 1 260px; }
   .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--mute); pointer-events: none; }
   .search input { padding-left: 40px; }
   #activeFilters { margin-top: var(--space-3); }
-  .count { margin: var(--space-4) 0 var(--space-3); font-size: 14px; color: var(--mute); }
+  .count { margin: var(--space-4) 0 var(--space-3); font-size: 14px; color: var(--mute); min-height: 21px; }
   .count strong { color: var(--ink); font-variant-numeric: tabular-nums; }
   .banner { margin-top: var(--space-4); padding: var(--space-4); background: var(--accent-soft); border-radius: var(--radius); display: flex; gap: var(--space-4); align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .banner p { max-width: 52ch; color: var(--accent-text); }
@@ -193,18 +197,30 @@
   .tender h3 a { color: inherit; text-decoration: none; }
   .tender h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tender-meta { margin-top: var(--space-1); font-size: 13px; color: var(--mute); }
-  .tender-desc { margin-top: var(--space-2); font-size: 14px; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 75ch; }
   .tender-foot { margin-top: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-  .amount { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .amount.unknown { font-weight: 400; color: var(--mute); font-size: 13px; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--fill); color: var(--mute); }
+  #list:has(.trow) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); padding: var(--space-4) 20px; border-top: 1px solid var(--line); transition: background-color .12s ease-out; }
+  .trow:first-child { border-top: 0; }
+  .trow:hover { background: var(--hover); }
+  .trow h3 { font-size: 15.5px; line-height: 1.4; font-weight: 600; }
+  .trow h3 a { color: var(--ink); text-decoration: none; }
+  .trow h3 a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .trow .who { margin-top: 2px; font-size: 14px; color: var(--mute); }
+  .trow .what { margin-top: 6px; font-size: 13.5px; color: var(--faint); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 75ch; }
+  .trow .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .trow-side { display: grid; justify-items: end; align-content: start; gap: 6px; text-align: right; }
+  .trow .acts { display: flex; gap: 2px; margin-top: 2px; }
+  .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--faint); text-decoration: none; transition: background-color .12s ease-out, color .12s ease-out; }
+  .icon-btn:hover { background: var(--hover); color: var(--ink); }
+  .icon-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
+  .icon-btn svg.icon { width: 18px; height: 18px; }
+  .amount { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .amount.unknown { font-weight: 400; color: var(--faint); font-size: 14px; }
+  .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--fill); color: var(--mute); }
   .pill.soon { background: var(--warn-soft); color: var(--warn); }
   .pill.urgent { background: var(--danger-soft); color: var(--danger); }
-  .pill.match { background: var(--accent-soft); color: var(--accent-text); font-weight: 500; }
-  .pill.weak { font-weight: 500; }
-  .tender-link { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--accent-text); text-decoration: none; }
-  .tender-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-
+  .pill.match { height: 22px; padding: 0 9px; background: var(--accent-soft); color: var(--accent-text); font-weight: 500; font-size: 12.5px; }
+  .pill.weak { height: 22px; font-weight: 500; font-size: 12.5px; }
   .skeleton { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); margin-bottom: var(--space-3); }
   .skeleton i { display: block; height: 12px; border-radius: 6px; background: var(--fill); margin-bottom: 10px; animation: pulse 1.2s ease-in-out infinite; }
   .skeleton i:nth-child(1) { width: 70%; height: 16px; }
@@ -268,24 +284,21 @@
   .ticket-msg[data-tone="error"] { color: var(--danger); }
   .ticket-msg[data-tone="ok"] { color: var(--accent-text); }
   .ticket-msg[data-tone="warn"] { color: var(--warn); }
-  .views.first { margin-top: 0; margin-bottom: var(--space-4); }
-  .views { position: relative; display: flex; gap: var(--space-1); margin-top: var(--space-4); padding: 3px; background: var(--fill); border-radius: var(--radius); width: fit-content; max-width: 100%; overflow-x: auto; }
-  .views button { position: relative; z-index: 1; min-height: 38px; padding: 4px 14px; border: 0; border-radius: 8px; background: none; color: var(--mute); font-weight: 500; white-space: nowrap; }
+  .views { position: relative; display: flex; gap: var(--space-5); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .views::-webkit-scrollbar { display: none; }
+  .views button { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0 12px; border: 0; background: none; color: var(--mute); font-weight: 500; white-space: nowrap; transition: color .15s ease-out; }
   .views button:hover { color: var(--ink); }
-  .views button { transition: color .2s ease; }
   .views button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-  .views .pill { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 8px; background: var(--surface); box-shadow: 0 1px 2px var(--shadow); pointer-events: none; transition: transform .28s cubic-bezier(.32, .72, 0, 1), width .28s cubic-bezier(.32, .72, 0, 1); }
-  .views .pill.still { transition: none; }
+  .views .slider { position: absolute; left: 0; bottom: -1px; width: 0; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none; transition: transform .28s cubic-bezier(.32, .72, 0, 1), width .28s cubic-bezier(.32, .72, 0, 1); }
+  .views .slider.still { transition: none; }
   @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
   #list.swap > * { animation: enter .3s cubic-bezier(.23, 1, .32, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
-  .views .n { font-variant-numeric: tabular-nums; color: var(--mute); font-weight: 500; margin-left: 2px; }
+  .views .n { min-width: 20px; padding: 0 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); color: var(--mute); font-size: 12px; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
+  .views .n:empty { display: none; }
   #radar[data-view="saved"] .only-radar, #radar[data-view="discarded"] .only-radar { display: none; }
   #list { min-height: 45vh; transition: opacity .15s ease-out .12s; }
   #list.busy { opacity: .4; pointer-events: none; }
-  .count-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-4) 0 var(--space-3); }
-  .count-row .count { margin: 0; }
-  .sort { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--mute); }
-  .sort select { min-height: 36px; padding: 4px 28px 4px 10px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+  .sort select { min-height: 44px; padding: 4px 12px; }
   .act { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); font-size: 13px; font-weight: 500; }
   .act:hover { background: var(--hover); }
   .act[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); font-weight: 600; }
@@ -395,11 +408,14 @@
     .toast { bottom: 84px; }
   }
   @media (max-width: 640px) {
+    .trow { grid-template-columns: 1fr; padding: var(--space-4); }
+    .trow-side { grid-template-columns: auto 1fr; justify-items: start; align-items: center; text-align: left; gap: var(--space-2) var(--space-3); }
+    .trow-side .amount { justify-self: end; }
+    .trow .acts { grid-column: 1 / -1; margin: 0 0 0 -10px; }
     .slide-card { padding: var(--space-4); }
     .panel { padding: var(--space-4); }
     .two { grid-template-columns: 1fr; }
     .tender-head { flex-direction: column; gap: var(--space-2); }
-    .tender-link { margin-left: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -456,35 +472,37 @@
     </header>
 <main id="main">
   <section id="radar" class="on" role="tabpanel" aria-labelledby="tab-radar">
-    <div class="views first" role="group" aria-label="Qué ver">
-      <button type="button" data-view="radar" aria-pressed="true">Para ti</button>
-      <button type="button" data-view="saved" aria-pressed="false">Guardadas <span class="n" id="savedCount"></span></button>
-      <button type="button" data-view="discarded" aria-pressed="false">Descartadas</button>
+    <header class="page-head">
+      <h1 data-i18n="radar.title">Licitaciones abiertas</h1>
+      <p class="page-sub" data-i18n="radar.subtitle">Lo que se publicó en Mercado Público y calza con tu negocio.</p>
+    </header>
+    <div class="views first" role="group" data-i18n-aria="radar.views" aria-label="Qué ver">
+      <button type="button" data-view="radar" aria-pressed="true" data-i18n="radar.view.radar">Para ti</button>
+      <button type="button" data-view="saved" aria-pressed="false"><span data-i18n="radar.view.saved">Guardadas</span> <span class="n" id="savedCount"></span></button>
+      <button type="button" data-view="discarded" aria-pressed="false" data-i18n="radar.view.discarded">Descartadas</button>
     </div>
     <div class="toolbar only-radar">
       <label class="search">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="quick" type="search" placeholder="Busca por palabra: panadería, aseo, vigas…" autocomplete="off" aria-label="Buscar licitaciones por palabra">
+        <input id="quick" type="search" data-i18n-placeholder="radar.search.placeholder" placeholder="Busca: panadería, aseo, vigas…" autocomplete="off" data-i18n-aria="radar.search.label" aria-label="Buscar licitaciones por palabra">
       </label>
-      <button class="btn" id="openProfile" type="button">Filtros</button>
-    </div>
-    <div class="chips only-radar" id="activeFilters" aria-label="Filtros activos"></div>
-    <div id="banner" class="banner only-radar" hidden>
-      <p><strong>Estás viendo todo lo que hay abierto.</strong>Dinos qué vendes y dónde, y te mostramos solo lo que te sirve.</p>
-      <button class="btn primary" id="personalize" type="button">Personalizar</button>
-    </div>
-    <div class="count-row">
-      <p class="count" id="count" aria-live="polite"></p>
-      <label class="sort">Ordenar por
-        <select id="sort">
-          <option value="relevance">Relevancia</option>
-          <option value="closing">Cierre más próximo</option>
-          <option value="amount">Mayor monto</option>
+      <button class="btn" id="openProfile" type="button" data-i18n="radar.filters">Filtros</button>
+      <label class="sort"><span class="sr-only" data-i18n="radar.sort">Ordenar por</span>
+        <select id="sort" class="btn">
+          <option value="relevance" data-i18n="radar.sort.relevance">Relevancia</option>
+          <option value="closing" data-i18n="radar.sort.closing">Cierre más próximo</option>
+          <option value="amount" data-i18n="radar.sort.amount">Mayor monto</option>
         </select>
       </label>
     </div>
+    <div class="chips only-radar" id="activeFilters" data-i18n-aria="radar.filters.active" aria-label="Filtros activos"></div>
+    <div id="banner" class="banner only-radar" hidden>
+      <p><strong data-i18n="radar.banner.title">Estás viendo todo lo que hay abierto.</strong><span data-i18n="radar.banner.text">Dinos qué vendes y dónde, y te mostramos solo lo que te sirve.</span></p>
+      <button class="btn primary" id="personalize" type="button" data-i18n="radar.banner.action">Personalizar</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
     <div id="list"></div>
-    <div class="more"><button class="btn" id="more" type="button" hidden>Ver más</button></div>
+    <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
   </section>
 
   <section id="seguimiento" role="tabpanel" aria-labelledby="tab-seguimiento">
@@ -675,6 +693,79 @@ const MESSAGES = {
     "palette.hint.nav": "navegar",
     "palette.hint.open": "abrir",
     "palette.hint.close": "cerrar",
+    "unit.tender.one": "{n} licitación",
+    "unit.tender.other": "{n} licitaciones",
+    "unit.award.one": "{n} adjudicación",
+    "unit.award.other": "{n} adjudicaciones",
+    "unit.item.one": "{n} ítem",
+    "unit.item.other": "{n} ítems",
+    "money.million.one": "${n} millón",
+    "money.million.other": "${n} millones",
+    "money.from": "Desde {amount}",
+    "closing.none": "Sin fecha de cierre",
+    "closing.closed": "Cerrada",
+    "closing.today": "Cierra hoy {time}",
+    "closing.tomorrow": "Cierra mañana {time}",
+    "closing.days": "Cierra en {n} días",
+    "closing.date": "Cierra el {date}",
+    "step.saved": "Por revisar",
+    "step.pending": "Pendiente de postular",
+    "step.applied": "Postulé",
+    "step.won": "Adjudicada",
+    "step.lost": "No ganada",
+    "common.undo": "Deshacer",
+    "common.remove": "Quitar {label}",
+    "common.all_category": "{name} (toda la categoría)",
+    "radar.title": "Licitaciones abiertas",
+    "radar.subtitle": "Lo que se publicó en Mercado Público y calza con tu negocio.",
+    "radar.views": "Qué ver",
+    "radar.view.radar": "Para ti",
+    "radar.view.saved": "Guardadas",
+    "radar.view.discarded": "Descartadas",
+    "radar.search.placeholder": "Busca: panadería, aseo, vigas…",
+    "radar.search.label": "Buscar licitaciones por palabra",
+    "radar.filters": "Filtros",
+    "radar.filters.active": "Filtros activos",
+    "radar.banner.title": "Estás viendo todo lo que hay abierto.",
+    "radar.banner.text": "Dinos qué vendes y dónde, y te mostramos solo lo que te sirve.",
+    "radar.banner.action": "Personalizar",
+    "radar.sort": "Ordenar por",
+    "radar.sort.relevance": "Relevancia",
+    "radar.sort.closing": "Cierre más próximo",
+    "radar.sort.amount": "Mayor monto",
+    "radar.more": "Ver {n} más",
+    "radar.count.radar.one": "licitación abierta",
+    "radar.count.radar.other": "licitaciones abiertas",
+    "radar.count.profile": " para tu perfil",
+    "radar.count.saved.one": "guardada",
+    "radar.count.saved.other": "guardadas",
+    "radar.count.discarded.one": "descartada",
+    "radar.count.discarded.other": "descartadas",
+    "radar.show.some": "Ver {tenders}",
+    "radar.show.none": "Ver licitaciones",
+    "radar.empty.saved.title": "Aún no guardas ninguna",
+    "radar.empty.saved.text": "Usa «Guardar» en una licitación para tenerla a mano aquí.",
+    "radar.empty.discarded.title": "No has descartado ninguna",
+    "radar.empty.discarded.text": "Lo que descartes queda aquí por si te arrepientes.",
+    "radar.empty.radar.title": "Ninguna licitación abierta calza con estos filtros",
+    "radar.empty.radar.text": "Prueba con menos filtros o con palabras más generales.",
+    "radar.empty.action": "Ver el radar",
+    "radar.empty.clear": "Quitar todos los filtros",
+    "radar.error.title": "No pudimos conectar con Scout",
+    "radar.error.text": "Revisa que el servidor siga en marcha e inténtalo de nuevo.",
+    "radar.error.action": "Reintentar",
+    "tender.amount.unknown": "Monto no informado",
+    "tender.only_description": "solo en la descripción",
+    "tender.save": "Guardar",
+    "tender.saved": "Guardada",
+    "tender.discard": "No me interesa",
+    "tender.restore": "Recuperar",
+    "tender.external": "Ver en Mercado Público",
+    "tender.toast.saved": "Guardada. Está en «Guardadas» y en «Mi lista».",
+    "tender.toast.removed": "Quitada de tu lista.",
+    "tender.toast.discarded": "Descartada. No volverá a aparecer.",
+    "tender.toast.failed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    "tender.confirm.unsave": "Esta licitación está en tu lista como «{step}». ¿Quitarla de la lista?",
   },
   en: {
     "title": "Scout · Public tenders for your business",
@@ -709,6 +800,79 @@ const MESSAGES = {
     "palette.hint.nav": "navigate",
     "palette.hint.open": "open",
     "palette.hint.close": "close",
+    "unit.tender.one": "{n} tender",
+    "unit.tender.other": "{n} tenders",
+    "unit.award.one": "{n} award",
+    "unit.award.other": "{n} awards",
+    "unit.item.one": "{n} item",
+    "unit.item.other": "{n} items",
+    "money.million.one": "${n} million",
+    "money.million.other": "${n} million",
+    "money.from": "From {amount}",
+    "closing.none": "No closing date",
+    "closing.closed": "Closed",
+    "closing.today": "Closes today {time}",
+    "closing.tomorrow": "Closes tomorrow {time}",
+    "closing.days": "Closes in {n} days",
+    "closing.date": "Closes {date}",
+    "step.saved": "To review",
+    "step.pending": "Ready to apply",
+    "step.applied": "Applied",
+    "step.won": "Awarded",
+    "step.lost": "Not won",
+    "common.undo": "Undo",
+    "common.remove": "Remove {label}",
+    "common.all_category": "{name} (whole category)",
+    "radar.title": "Open tenders",
+    "radar.subtitle": "What was published on Mercado Público and fits your business.",
+    "radar.views": "What to show",
+    "radar.view.radar": "For you",
+    "radar.view.saved": "Saved",
+    "radar.view.discarded": "Dismissed",
+    "radar.search.placeholder": "Search: bakery, cleaning, beams…",
+    "radar.search.label": "Search tenders by keyword",
+    "radar.filters": "Filters",
+    "radar.filters.active": "Active filters",
+    "radar.banner.title": "You are seeing everything that is open.",
+    "radar.banner.text": "Tell us what you sell and where, and we will show only what is useful to you.",
+    "radar.banner.action": "Personalize",
+    "radar.sort": "Sort by",
+    "radar.sort.relevance": "Relevance",
+    "radar.sort.closing": "Closing soonest",
+    "radar.sort.amount": "Highest amount",
+    "radar.more": "Show {n} more",
+    "radar.count.radar.one": "open tender",
+    "radar.count.radar.other": "open tenders",
+    "radar.count.profile": " for your profile",
+    "radar.count.saved.one": "saved",
+    "radar.count.saved.other": "saved",
+    "radar.count.discarded.one": "dismissed",
+    "radar.count.discarded.other": "dismissed",
+    "radar.show.some": "Show {tenders}",
+    "radar.show.none": "Show tenders",
+    "radar.empty.saved.title": "You have not saved any yet",
+    "radar.empty.saved.text": "Use “Save” on a tender to keep it handy here.",
+    "radar.empty.discarded.title": "You have not dismissed any",
+    "radar.empty.discarded.text": "Whatever you dismiss stays here in case you change your mind.",
+    "radar.empty.radar.title": "No open tender matches these filters",
+    "radar.empty.radar.text": "Try fewer filters or more general words.",
+    "radar.empty.action": "Back to the radar",
+    "radar.empty.clear": "Clear all filters",
+    "radar.error.title": "We could not reach Scout",
+    "radar.error.text": "Check that the server is still running and try again.",
+    "radar.error.action": "Try again",
+    "tender.amount.unknown": "Amount not reported",
+    "tender.only_description": "only in the description",
+    "tender.save": "Save",
+    "tender.saved": "Saved",
+    "tender.discard": "Not interested",
+    "tender.restore": "Restore",
+    "tender.external": "View on Mercado Público",
+    "tender.toast.saved": "Saved. It is in “Saved” and in “My list”.",
+    "tender.toast.removed": "Removed from your list.",
+    "tender.toast.discarded": "Dismissed. It will not show up again.",
+    "tender.toast.failed": "We could not save the change. Try again.",
+    "tender.confirm.unsave": "This tender is in your list as “{step}”. Remove it from the list?",
   },
 };
 
@@ -723,6 +887,11 @@ const locale = LOCALES[lang];
 function t(key, params) {
   const text = MESSAGES[lang][key] ?? MESSAGES.es[key] ?? key;
   return params ? text.replace(/\{(\w+)\}/g, (_, name) => params[name] ?? "") : text;
+}
+
+function tn(key, count) {
+  const rule = new Intl.PluralRules(locale).select(count) === "one" ? "one" : "other";
+  return t(`${key}.${rule}`, { n: PESOS.format(count) });
 }
 
 function applyI18n(root = document) {
@@ -791,6 +960,8 @@ const ICONS = {
   x: "M6 6l12 12M18 6 6 18",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  bookmark: "M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z",
+  undo: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
 };
 
 function icon(name, filled) {
@@ -837,7 +1008,7 @@ function plural(count, one, many) {
 }
 
 function formatPesos(amount) {
-  if (amount >= 1e6) return `$${PESOS.format(Math.round(amount / 1e6))} millones`;
+  if (amount >= 1e6) return tn("money.million", Math.round(amount / 1e6));
   return "$" + PESOS.format(Math.round(amount));
 }
 
@@ -846,7 +1017,7 @@ function chip(label, onRemove) {
   node.append(el("span", "", label));
   const remove = el("button");
   remove.type = "button";
-  remove.setAttribute("aria-label", "Quitar " + label);
+  remove.setAttribute("aria-label", t("common.remove", { label }));
   remove.append(icon("x"));
   remove.addEventListener("click", onRemove);
   node.append(remove);
@@ -864,20 +1035,14 @@ function loadProfile() {
 let profile = loadProfile();
 const view = { offset: 0, total: 0, mode: "radar", sort: localStorage.getItem("scout.sort") || "relevance" };
 const follows = new Map();
-const STEPS = [
-  { key: "saved", label: "Por revisar" },
-  { key: "pending", label: "Pendiente de postular" },
-  { key: "applied", label: "Postulé" },
-  { key: "won", label: "Adjudicada" },
-  { key: "lost", label: "No ganada" },
-];
+const STEPS = ["saved", "pending", "applied", "won", "lost"].map((key) => ({ key, get label() { return t("step." + key); } }));
 const stepLabel = (key) => (STEPS.find((step) => step.key === key) || {}).label || "";
 const isKept = (code) => { const status = follows.get(code); return Boolean(status) && status !== "discarded"; };
 
 async function toggleSaved(code) {
   const status = follows.get(code) || null;
   if (status && status !== "saved" && status !== "discarded"
-      && !confirm(`Esta licitación está en tu lista como «${stepLabel(status)}». ¿Quitarla de la lista?`)) return false;
+      && !confirm(t("tender.confirm.unsave", { step: stepLabel(status) }))) return false;
   return setFollow(code, isKept(code) ? null : "saved");
 }
 
@@ -897,12 +1062,12 @@ function change(mutator) {
 function activeFilterChips() {
   const drop = (key, item) => () => change((p) => { p[key] = p[key].filter((other) => other !== item); });
   return [
-    ...profile.segments.map((item) => ({ label: `${item.name} (toda la categoría)`, remove: drop("segments", item) })),
+    ...profile.segments.map((item) => ({ label: t("common.all_category", { name: item.name }), remove: drop("segments", item) })),
     ...profile.rubros.map((item) => ({ label: item.name, remove: drop("rubros", item) })),
     ...profile.regions.map((item) => ({ label: item.name, remove: drop("regions", item) })),
     ...profile.communes.map((item) => ({ label: item, remove: drop("communes", item) })),
     ...profile.agencies.map((item) => ({ label: titleCase(item.name), remove: drop("agencies", item) })),
-    ...(profile.minAmount ? [{ label: `Desde ${formatPesos(Number(profile.minAmount))}`, remove: () => change((p) => { p.minAmount = ""; }) }] : []),
+    ...(profile.minAmount ? [{ label: t("money.from", { amount: formatPesos(Number(profile.minAmount)) }), remove: () => change((p) => { p.minAmount = ""; }) }] : []),
   ];
 }
 
@@ -910,7 +1075,7 @@ function renderFilters() {
   const chips = activeFilterChips();
   $("activeFilters").replaceChildren(...chips.map((item) => chip(item.label, item.remove)));
   const groups = {
-    rubroChips: [...profile.segments.map((i) => ["segments", i, `${i.name} (toda la categoría)`]), ...profile.rubros.map((i) => ["rubros", i, i.name])],
+    rubroChips: [...profile.segments.map((i) => ["segments", i, t("common.all_category", { name: i.name })]), ...profile.rubros.map((i) => ["rubros", i, i.name])],
     regionChips: profile.regions.map((i) => ["regions", i, i.name]),
     communeChips: profile.communes.map((i) => ["communes", i, i]),
     agencyChips: profile.agencies.map((i) => ["agencies", i, titleCase(i.name)]),
@@ -941,16 +1106,16 @@ function buildQuery(current, offset) {
 
 /* ---------- tender cards ---------- */
 function closingInfo(tender) {
-  if (!tender.closes_at) return { text: "Sin fecha de cierre", level: "" };
+  if (!tender.closes_at) return { text: t("closing.none"), level: "" };
   const closes = new Date(tender.closes_at);
   const startOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const days = Math.round((startOf(closes) - startOf(new Date())) / 86400000);
-  const clock = closes.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false });
-  if (closes < new Date()) return { text: "Cerrada", level: "" };
-  if (days <= 0) return { text: `Cierra hoy ${clock}`, level: "urgent" };
-  if (days === 1) return { text: `Cierra mañana ${clock}`, level: "urgent" };
-  if (days <= 5) return { text: `Cierra en ${days} días`, level: "soon" };
-  return { text: "Cierra el " + closes.toLocaleDateString("es-CL", { day: "numeric", month: "short" }), level: "" };
+  const time = closes.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+  if (closes < new Date()) return { text: t("closing.closed"), level: "" };
+  if (days <= 0) return { text: t("closing.today", { time }), level: "urgent" };
+  if (days === 1) return { text: t("closing.tomorrow", { time }), level: "urgent" };
+  if (days <= 5) return { text: t("closing.days", { n: days }), level: "soon" };
+  return { text: t("closing.date", { date: closes.toLocaleDateString(locale, { day: "numeric", month: "short" }) }), level: "" };
 }
 
 function tenderUrl(code) {
@@ -962,7 +1127,7 @@ function toast(message, undo) {
   const box = $("toast");
   box.replaceChildren(el("span", "", message));
   if (undo) {
-    const button = el("button", "", "Deshacer");
+    const button = el("button", "", t("common.undo"));
     button.type = "button";
     button.addEventListener("click", () => { box.hidden = true; undo(); });
     box.append(button);
@@ -991,7 +1156,7 @@ async function setFollow(code, status) {
   } catch {
     if (before) follows.set(code, before); else follows.delete(code);
     updateSavedCount();
-    toast("No pudimos guardar el cambio. Inténtalo de nuevo.");
+    toast(t("tender.toast.failed"));
     return false;
   }
 }
@@ -1003,16 +1168,22 @@ function belongsToView(code) {
   return status !== "discarded";
 }
 
-function followButtons(tender, card) {
-  const save = el("button", "act");
-  const discard = el("button", "act plain");
+function rowActions(tender, card) {
+  const save = el("button", "icon-btn");
+  const discard = el("button", "icon-btn");
   save.type = discard.type = "button";
   const paint = () => {
     const status = follows.get(tender.code) || null;
     const kept = isKept(tender.code);
+    const saveLabel = t(kept ? "tender.saved" : "tender.save");
     save.setAttribute("aria-pressed", String(kept));
-    save.replaceChildren(icon("star", kept), document.createTextNode(kept ? "Guardada" : "Guardar"));
-    discard.textContent = status === "discarded" ? "Recuperar" : "No me interesa";
+    save.setAttribute("aria-label", saveLabel);
+    save.title = saveLabel;
+    save.replaceChildren(icon("bookmark", kept));
+    const discardLabel = t(status === "discarded" ? "tender.restore" : "tender.discard");
+    discard.setAttribute("aria-label", discardLabel);
+    discard.title = discardLabel;
+    discard.replaceChildren(icon(status === "discarded" ? "undo" : "x"));
   };
   paint();
   const apply = async (next, message, action) => {
@@ -1028,46 +1199,55 @@ function followButtons(tender, card) {
   };
   save.addEventListener("click", () => {
     const kept = isKept(tender.code);
-    apply(null, kept ? "Quitada de tu lista." : "Guardada. Está en «Guardadas» y en «Mi lista».", () => toggleSaved(tender.code));
+    apply(null, t(kept ? "tender.toast.removed" : "tender.toast.saved"), () => toggleSaved(tender.code));
   });
   discard.addEventListener("click", () => {
     const dismissed = follows.get(tender.code) === "discarded";
-    apply(dismissed ? null : "discarded", dismissed ? null : "Descartada. No volverá a aparecer.");
+    apply(dismissed ? null : "discarded", dismissed ? null : t("tender.toast.discarded"));
   });
-  return [save, discard];
+  const out = el("a", "icon-btn");
+  out.href = tenderUrl(tender.code);
+  out.target = "_blank";
+  out.rel = "noopener";
+  out.setAttribute("aria-label", t("tender.external"));
+  out.title = t("tender.external");
+  out.append(icon("external"));
+  return [save, discard, out];
 }
 
 function renderTender(tender) {
-  const card = el("article", "tender");
-  const head = el("div", "tender-head");
+  const row = el("article", "trow");
+  const main = el("div", "trow-main");
   const title = el("h3");
   const link = el("a", "", sentenceCase(tender.name));
   link.href = "#licitacion/" + encodeURIComponent(tender.code);
   title.append(link);
-  const closing = closingInfo(tender);
-  head.append(title, el("span", `pill ${closing.level}`.trim(), closing.text));
-  card.append(head);
-
   const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
-  card.append(el("p", "tender-meta", `${titleCase(tender.agency)} · ${place}`));
+  main.append(title, el("p", "who", `${titleCase(tender.agency)} · ${place}`));
+  const asks = (tender.item_names || []).slice(0, 2).join(" · ");
   const description = sentenceCase((tender.description || "").trim());
-  if (description && fold(description) !== fold(tender.name)) card.append(el("p", "tender-desc", description));
+  const what = asks || (description && fold(description) !== fold(tender.name) ? description : "");
+  if (what) main.append(el("p", "what", what));
+  if (tender.matched_keywords.length || tender.match_scope === "description") {
+    const tags = el("div", "tags");
+    tender.matched_keywords.forEach((word) => tags.append(el("span", "pill match", word)));
+    if (tender.match_scope === "description") tags.append(el("span", "pill weak", t("tender.only_description")));
+    main.append(tags);
+  }
 
-  const foot = el("div", "tender-foot");
-  foot.append(tender.estimated_amount === null
-    ? el("span", "amount unknown", "Monto no informado")
-    : el("span", "amount", (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount)));
-  tender.matched_keywords.forEach((word) => foot.append(el("span", "pill match", word)));
-  if (tender.match_scope === "description") foot.append(el("span", "pill weak", "solo en la descripción"));
-  followButtons(tender, card).forEach((button) => foot.append(button));
-  const out = el("a", "tender-link", "Ver en Mercado Público");
-  out.href = tenderUrl(tender.code);
-  out.target = "_blank";
-  out.rel = "noopener";
-  out.append(icon("external"));
-  foot.append(out);
-  card.append(foot);
-  return card;
+  const closing = closingInfo(tender);
+  const side = el("div", "trow-side");
+  side.append(
+    el("span", `pill ${closing.level}`.trim(), closing.text),
+    tender.estimated_amount === null
+      ? el("span", "amount unknown", t("tender.amount.unknown"))
+      : el("span", "amount", (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount)),
+  );
+  const acts = el("div", "acts");
+  rowActions(tender, row).forEach((control) => acts.append(control));
+  side.append(acts);
+  row.append(main, side);
+  return row;
 }
 
 function skeletons() {
@@ -1103,33 +1283,32 @@ function queueLoad() {
 
 function refreshCount() {
   const total = view.total;
-  const noun = view.mode === "saved" ? (total === 1 ? "guardada" : "guardadas")
-    : view.mode === "discarded" ? (total === 1 ? "descartada" : "descartadas")
-    : (total === 1 ? "licitación abierta" : "licitaciones abiertas") + (hasFilters(profile) ? " para tu perfil" : "");
+  const rule = new Intl.PluralRules(locale).select(total) === "one" ? "one" : "other";
+  const noun = t(`radar.count.${view.mode}.${rule}`) + (view.mode === "radar" && hasFilters(profile) ? t("radar.count.profile") : "");
   const count = el("span");
   count.append(el("strong", "", PESOS.format(total)), " " + noun);
   $("count").replaceChildren(count);
 }
 
 function emptyState() {
-  if (view.mode === "saved") return stateBox("Aún no guardas ninguna", "Usa «Guardar» en una licitación para tenerla a mano aquí.", "Ver el radar", () => setView("radar"));
-  if (view.mode === "discarded") return stateBox("No has descartado ninguna", "Lo que descartes con «No me interesa» queda aquí por si te arrepientes.", "Ver el radar", () => setView("radar"));
-  return stateBox("Ninguna licitación abierta calza con estos filtros", "Prueba con menos filtros o con palabras más generales.", "Quitar todos los filtros", clearFilters);
+  if (view.mode === "saved") return stateBox(t("radar.empty.saved.title"), t("radar.empty.saved.text"), t("radar.empty.action"), () => setView("radar"));
+  if (view.mode === "discarded") return stateBox(t("radar.empty.discarded.title"), t("radar.empty.discarded.text"), t("radar.empty.action"), () => setView("radar"));
+  return stateBox(t("radar.empty.radar.title"), t("radar.empty.radar.text"), t("radar.empty.clear"), clearFilters);
 }
 
 function placePill(animate = true) {
   const group = document.querySelector(".views.first");
   const active = group.querySelector('[aria-pressed="true"]');
   if (!active) return;
-  let pill = group.querySelector(".pill");
-  if (!pill) {
-    pill = el("span", "pill");
-    pill.setAttribute("aria-hidden", "true");
-    group.prepend(pill);
+  let slider = group.querySelector(".slider");
+  if (!slider) {
+    slider = el("span", "slider");
+    slider.setAttribute("aria-hidden", "true");
+    group.prepend(slider);
   }
-  pill.classList.toggle("still", !animate);
-  pill.style.width = active.offsetWidth + "px";
-  pill.style.transform = `translateX(${active.offsetLeft}px)`;
+  slider.classList.toggle("still", !animate);
+  slider.style.width = active.offsetWidth + "px";
+  slider.style.transform = `translateX(${active.offsetLeft}px)`;
 }
 
 function setView(mode) {
@@ -1171,16 +1350,16 @@ async function load(reset) {
     }
     view.offset += page.items.length;
     refreshCount();
-    $("showResults").textContent = page.total ? `Ver ${plural(page.total, "licitación", "licitaciones")}` : "Ver licitaciones";
+    $("showResults").textContent = page.total ? t("radar.show.some", { tenders: tn("unit.tender", page.total) }) : t("radar.show.none");
     if (page.total === 0) $("list").replaceChildren(emptyState());
     const left = view.total - view.offset;
     $("more").hidden = left <= 0;
-    $("more").textContent = `Ver ${Math.min(PAGE, Math.max(left, 0))} más`;
+    $("more").textContent = t("radar.more", { n: Math.min(PAGE, Math.max(left, 0)) });
   } catch {
     if (request !== latestRequest) return;
     $("list").classList.remove("busy");
     $("count").replaceChildren();
-    $("list").replaceChildren(stateBox("No pudimos conectar con Scout", "Revisa que el servidor siga en marcha e inténtalo de nuevo.", "Reintentar", () => load(true)));
+    $("list").replaceChildren(stateBox(t("radar.error.title"), t("radar.error.text"), t("radar.error.action"), () => load(true)));
     $("more").hidden = true;
   }
 }
@@ -1308,14 +1487,14 @@ function setupProfileControls() {
       const inRegions = profile.regions.length ? " en las regiones elegidas" : "";
       return { items: found, empty: typed ? `No hay comunas con licitaciones que calcen con «${typed}»${inRegions}.` : `Aún no hay comunas con licitaciones${inRegions}.` };
     },
-    describe: (item) => ({ title: item.name, sub: plural(item.tenders, "licitación", "licitaciones") }),
+    describe: (item) => ({ title: item.name, sub: tn("unit.tender", item.tenders) }),
     pick: (item) => change((p) => { if (!p.communes.includes(item.name)) p.communes.push(item.name); }),
   });
 
   combobox({
     input: $("agencyInput"), list: $("agencyList"), openOnFocus: true,
     search: async (typed) => ({ items: await getJson(`/agencies?${new URLSearchParams({ query: typed, limit: 15 })}`) }),
-    describe: (item) => ({ title: titleCase(item.name), sub: plural(item.tenders, "licitación", "licitaciones") }),
+    describe: (item) => ({ title: titleCase(item.name), sub: tn("unit.tender", item.tenders) }),
     pick: (item) => change((p) => { if (!p.agencies.some((chosen) => chosen.code === item.code)) p.agencies.push({ code: item.code, name: item.name }); }),
   });
 
@@ -1443,7 +1622,7 @@ async function showMap(kind, code, name) {
       who.type = "button";
       who.addEventListener("click", () => { showMap(isAgency ? "supplier" : "agency", row.code, row.name); window.scrollTo({ top: 0 }); });
       const money = row.amount > 0 ? formatPesos(row.amount) : "monto no informado";
-      item.append(who, el("span", "figure", `${money} · ${plural(row.tenders, "licitación", "licitaciones")}`));
+      item.append(who, el("span", "figure", `${money} · ${tn("unit.tender", row.tenders)}`));
       const track = el("div", "track");
       const fill = el("div", "fill");
       fill.style.width = Math.max(2, (row.amount / biggest) * 100) + "%";
@@ -1468,8 +1647,8 @@ function setupMap() {
       ]);
       return {
         items: [
-          ...agencies.map((item) => ({ kind: "agency", code: item.code, name: item.name, count: plural(item.tenders, "licitación", "licitaciones") })),
-          ...suppliers.map((item) => ({ kind: "supplier", code: item.code, name: item.name, count: plural(item.tenders, "adjudicación", "adjudicaciones") })),
+          ...agencies.map((item) => ({ kind: "agency", code: item.code, name: item.name, count: tn("unit.tender", item.tenders) })),
+          ...suppliers.map((item) => ({ kind: "supplier", code: item.code, name: item.name, count: tn("unit.award", item.tenders) })),
         ],
       };
     },
@@ -1898,7 +2077,7 @@ async function showDetail(code) {
       nodes.push(el("h3", "", "Descripción"), el("p", "body", description));
     }
     if (tender.items.length) {
-      nodes.push(el("h3", "", `Qué piden (${plural(tender.items.length, "ítem", "ítems")})`));
+      nodes.push(el("h3", "", `Qué piden (${tn("unit.item", tender.items.length)})`));
       const list = el("ul", "lines");
       tender.items.forEach((item) => {
         const row = el("li");
