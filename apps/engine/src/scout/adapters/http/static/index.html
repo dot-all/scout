@@ -32,6 +32,12 @@
   .empty { text-align:center; color:var(--mute); padding:32px 0; }
   button.primary { margin-top:16px; padding:9px 16px; background:var(--ink); color:#fff; border:0; border-radius:8px; font:inherit; cursor:pointer; }
   button.more { display:block; margin:8px auto 0; padding:8px 16px; background:#fff; border:1px solid var(--line); border-radius:8px; font:inherit; cursor:pointer; }
+  select { width:100%; padding:9px 11px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:#eef4fd; color:var(--acc); border-radius:99px; padding:3px 6px 3px 10px; font-size:13px; }
+  .chip button { border:0; background:none; color:inherit; cursor:pointer; font-size:15px; line-height:1; padding:0 4px; }
+  button.link-button { margin-left:12px; background:none; border:0; color:var(--mute); font:inherit; cursor:pointer; text-decoration:underline; }
+  .hint { font-size:12px; color:var(--mute); margin:4px 0 0; }
   @media (max-width:520px) { .grid { grid-template-columns:1fr; } .row { flex-direction:column; } }
 </style>
 </head>
@@ -53,10 +59,36 @@
       <label for="keywords">Palabras clave (separadas por coma)</label>
       <input id="keywords" placeholder="panadería, alimentación, colaciones">
       <div class="grid">
-        <div><label for="region">Región</label><input id="region" placeholder="Metropolitana"></div>
-        <div><label for="minAmount">Monto mínimo (CLP)</label><input id="minAmount" type="number" min="0" placeholder="1000000"></div>
+        <div>
+          <label for="segmentPick">Rubro</label>
+          <select id="segmentPick"></select>
+          <div class="chips" id="segmentChips"></div>
+        </div>
+        <div>
+          <label for="regionPick">Región</label>
+          <select id="regionPick"></select>
+          <div class="chips" id="regionChips"></div>
+        </div>
       </div>
+      <p class="hint">La región y la comuna son las del organismo que compra, no necesariamente las del lugar de entrega.</p>
+      <div class="grid">
+        <div>
+          <label for="communeInput">Comuna</label>
+          <input id="communeInput" list="communeList" placeholder="Escribe para buscar" autocomplete="off">
+          <datalist id="communeList"></datalist>
+          <div class="chips" id="communeChips"></div>
+        </div>
+        <div>
+          <label for="agencyInput">Organismo comprador</label>
+          <input id="agencyInput" list="agencyList" placeholder="Escribe para buscar" autocomplete="off">
+          <datalist id="agencyList"></datalist>
+          <div class="chips" id="agencyChips"></div>
+        </div>
+      </div>
+      <label for="minAmount">Monto mínimo (CLP)</label>
+      <input id="minAmount" type="number" min="0" placeholder="1000000">
       <button class="primary" id="save">Guardar y ver el radar</button>
+      <button class="link-button" id="clear" type="button">Limpiar filtros</button>
     </div>
     <p class="note">Las licitaciones sin monto informado se muestran igual.</p>
   </section>
@@ -64,7 +96,7 @@
 <script>
 const PAGE = 20;
 const STORAGE_KEY = "scout.profile";
-const DEFAULT_PROFILE = { keywords: "", region: "", minAmount: "" };
+const DEFAULT_PROFILE = { keywords: "", minAmount: "", regions: [], segments: [], communes: [], agencies: [] };
 const state = { offset: 0, total: 0 };
 
 const $ = (id) => document.getElementById(id);
@@ -74,21 +106,16 @@ function loadProfile() {
   catch { return { ...DEFAULT_PROFILE }; }
 }
 
-function readForm() {
-  return { keywords: $("keywords").value, region: $("region").value, minAmount: $("minAmount").value };
-}
-
-function fillForm(profile) {
-  $("keywords").value = profile.keywords;
-  $("region").value = profile.region;
-  $("minAmount").value = profile.minAmount;
-}
+let draft = loadProfile();
 
 function buildQuery(profile, offset) {
   const params = new URLSearchParams({ limit: PAGE, offset });
   profile.keywords.split(",").map((word) => word.trim()).filter(Boolean)
     .forEach((word) => params.append("keyword", word));
-  if (profile.region.trim()) params.append("region", profile.region.trim());
+  profile.regions.forEach((region) => params.append("region_code", region.code));
+  profile.segments.forEach((segment) => params.append("segment", segment.code));
+  profile.communes.forEach((commune) => params.append("commune", commune));
+  profile.agencies.forEach((agency) => params.append("agency_code", agency.code));
   if (profile.minAmount) params.append("min_amount", profile.minAmount);
   return params.toString();
 }
@@ -118,7 +145,8 @@ function renderTender(tender) {
   const row = element("div", "row");
   const left = element("div");
   left.append(element("div", "title", tender.name));
-  left.append(element("div", "meta", `${tender.agency} - ${tender.region} - ${tender.code}`));
+  const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
+  left.append(element("div", "meta", `${tender.agency} - ${place} - ${tender.code}`));
   row.append(left, element("div", "amount", formatAmount(tender)));
   card.append(row);
   tender.matched_keywords.forEach((word) => card.append(element("span", "tag", word)));
@@ -163,14 +191,122 @@ function show(tab) {
 }
 
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+
+function renderChips(containerId, items, label, key) {
+  const box = $(containerId);
+  box.replaceChildren();
+  items.forEach((item) => {
+    const chip = element("span", "chip", label(item));
+    const remove = element("button", "", "×");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "Quitar " + label(item));
+    remove.addEventListener("click", () => {
+      draft[key] = draft[key].filter((other) => other !== item);
+      renderAllChips();
+    });
+    chip.append(remove);
+    box.append(chip);
+  });
+}
+
+function renderAllChips() {
+  renderChips("segmentChips", draft.segments, (item) => item.name, "segments");
+  renderChips("regionChips", draft.regions, (item) => item.name, "regions");
+  renderChips("communeChips", draft.communes, (item) => item, "communes");
+  renderChips("agencyChips", draft.agencies, (item) => item.name, "agencies");
+}
+
+function fillSelect(id, placeholder, options) {
+  const select = $(id);
+  select.replaceChildren(new Option(placeholder, ""));
+  options.forEach((option) => select.append(new Option(option.name, option.code)));
+}
+
+function pickFromSelect(id, key, options) {
+  $(id).addEventListener("change", (event) => {
+    const chosen = options.find((option) => String(option.code) === event.target.value);
+    if (chosen && !draft[key].some((item) => item.code === chosen.code)) draft[key].push(chosen);
+    event.target.value = "";
+    renderAllChips();
+  });
+}
+
+function autocomplete({ input, list, endpoint, extra, labelOf, onPick, detail }) {
+  let timer = 0;
+  let options = new Map();
+  input.addEventListener("input", () => {
+    const typed = input.value.trim();
+    if (options.has(typed)) {
+      onPick(options.get(typed));
+      input.value = "";
+      return;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const params = new URLSearchParams({ query: typed, limit: 15 });
+      (extra ? extra() : []).forEach(([name, value]) => params.append(name, value));
+      try {
+        const response = await fetch(`${endpoint}?${params}`);
+        if (!response.ok) return;
+        const found = await response.json();
+        options = new Map(found.map((item) => [labelOf(item), item]));
+        list.replaceChildren(...found.map((item) => {
+          const option = new Option(labelOf(item));
+          option.label = detail(item);
+          return option;
+        }));
+      } catch { /* the page keeps working without suggestions */ }
+    }, 200);
+  });
+}
+
+async function loadCatalogs() {
+  const [regions, segments] = await Promise.all([
+    fetch("/regions").then((r) => r.json()), fetch("/segments").then((r) => r.json()),
+  ]);
+  fillSelect("regionPick", "Agregar región…", regions);
+  fillSelect("segmentPick", "Agregar rubro…", segments);
+  pickFromSelect("regionPick", "regions", regions);
+  pickFromSelect("segmentPick", "segments", segments);
+}
+
+function setupAutocomplete() {
+  const regionCodes = () => draft.regions.map((region) => ["region_code", region.code]);
+  autocomplete({
+    input: $("communeInput"), list: $("communeList"), endpoint: "/communes", extra: regionCodes,
+    labelOf: (item) => item.name, detail: (item) => `${item.tenders} licitaciones`,
+    onPick: (item) => { if (!draft.communes.includes(item.name)) draft.communes.push(item.name); renderAllChips(); },
+  });
+  autocomplete({
+    input: $("agencyInput"), list: $("agencyList"), endpoint: "/agencies",
+    labelOf: (item) => item.name, detail: (item) => `${item.tenders} licitaciones`,
+    onPick: (item) => { if (!draft.agencies.some((a) => a.code === item.code)) draft.agencies.push({ code: item.code, name: item.name }); renderAllChips(); },
+  });
+}
+
+function fillForm() {
+  $("keywords").value = draft.keywords;
+  $("minAmount").value = draft.minAmount;
+  renderAllChips();
+}
+
 $("save").addEventListener("click", () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(readForm()));
+  draft.keywords = $("keywords").value;
+  draft.minAmount = $("minAmount").value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
   show("radar");
   load(true);
 });
+$("clear").addEventListener("click", () => {
+  draft = { ...DEFAULT_PROFILE, regions: [], segments: [], communes: [], agencies: [] };
+  fillForm();
+});
 $("more").addEventListener("click", () => load(false));
 
-fillForm(loadProfile());
+if (location.hash === "#perfil") show("profile");
+fillForm();
+loadCatalogs();
+setupAutocomplete();
 load(true);
 </script>
 </body>
