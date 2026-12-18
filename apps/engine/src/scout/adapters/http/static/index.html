@@ -381,28 +381,41 @@
   .add-row input { flex: 1; }
   .progress-line { font-size: 13px; color: var(--mute); margin-top: var(--space-1); }
   /* tracking board */
-  .board-alert { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 500; }
-  .board { display: grid; grid-template-columns: 1fr; gap: var(--space-5); align-items: start; }
-  .lane { min-width: 0; }
-  .lane.empty { display: none; }
-  .lane h2 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); font-size: 14px; margin-bottom: var(--space-3); padding-bottom: var(--space-2); border-bottom: 2px solid var(--line-strong); }
-  .lane h2 .n { font-variant-numeric: tabular-nums; color: var(--mute); font-weight: 500; }
-  .lane[data-step="pending"] h2 { border-bottom-color: var(--warn); }
-  .lane[data-step="applied"] h2 { border-bottom-color: var(--accent); }
-  .lane[data-step="won"] h2 { border-bottom-color: var(--ok); }
-  .lane .tender { padding: var(--space-3); margin-bottom: var(--space-2); }
-  .lane .tender h3 { font-size: 14px; }
-  .lane .tender-foot { margin-top: var(--space-2); gap: var(--space-2); }
-  .lane select { width: 100%; min-height: 36px; margin-top: var(--space-2); padding: 4px 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
-  .lane-empty { font-size: 13px; color: var(--mute); padding: var(--space-3) 0; }
+  .board-alert { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-4); padding: 10px 14px; border-radius: 9px; background: var(--warn-soft); color: var(--warn); font-weight: 500; }
+  .board-alert[hidden] { display: none; }
+  .page-head.with-action { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+  .board { display: grid; grid-template-columns: repeat(5, minmax(196px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+  .board > .state { grid-column: 1 / -1; }
+  .lane { min-width: 0; min-height: 140px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--side); scroll-snap-align: start; transition: border-color .12s, background-color .12s; }
+  .lane.over { border-color: var(--accent); background: var(--accent-soft); }
+  .lane h2 { display: flex; align-items: center; gap: 8px; margin: 4px 6px 10px; font-size: 13px; font-weight: 600; }
+  .lane h2 i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .lane h2 .n { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--faint); font-weight: 500; }
+  .lane[data-step="pending"] h2 i { background: var(--dot-amber); }
+  .lane[data-step="applied"] h2 i { background: var(--accent); }
+  .lane[data-step="won"] h2 i { background: var(--ok); }
+  .lane[data-step="lost"] h2 i { background: var(--danger); }
+  .kcard { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: 0 1px 2px var(--shadow); cursor: grab; transition: border-color .12s, transform .12s, opacity .12s; }
+  .kcard + .kcard { margin-top: 8px; }
+  .kcard:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .kcard.dragging { opacity: .4; }
+  .kcard .org { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-width: 0; }
+  .kcard .av { width: 24px; height: 24px; border-radius: 6px; font-size: 10px; }
+  .kcard .org small { color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kcard h3 { margin-bottom: 10px; font-size: 14px; line-height: 1.35; font-weight: 580; }
+  .kcard h3 a { color: var(--ink); text-decoration: none; }
+  .kcard h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .kcard .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--mute); }
+  .prog { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .prog i { width: 36px; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .prog u { display: block; height: 100%; background: var(--ok); }
+  .kcard .amount { font-size: 13px; }
+  .kcard select { width: 100%; min-height: 32px; margin-top: 10px; padding: 3px 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+  .lane-empty { padding: 22px 8px; text-align: center; font-size: 13px; color: var(--faint); }
   .tracker { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
   .tracker label { font-weight: 600; }
   .tracker select { min-height: 44px; padding: 8px 12px; font: inherit; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
-  @media (min-width: 900px) {
-    .board { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); }
-    .lane.empty { display: block; }
-    .lane.empty .lane-empty { border: 1px dashed var(--line-strong); border-radius: var(--radius); text-align: center; }
-  }
+  @media (max-width: 860px) { .board { grid-template-columns: repeat(5, 260px); margin-inline: -14px; padding-inline: 14px; } }
   /* explore feed */
   .feed-wrap { position: relative; max-width: 560px; margin: 0 auto; padding-inline: var(--space-3); }
   .feed { height: calc(100dvh - var(--bar) - 28px - var(--space-6)); overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; border-radius: 16px; }
@@ -570,7 +583,10 @@
   </section>
 
   <section id="seguimiento" role="tabpanel" aria-labelledby="tab-seguimiento">
-    <p class="intro">Lo que guardaste, ordenado por cómo va tu postulación. Cambia el estado de cada una para no perder plazos.</p>
+    <header class="page-head">
+      <h1 data-i18n="board.title">Mi lista</h1>
+      <p class="page-sub" data-i18n="board.subtitle">Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.</p>
+    </header>
     <p class="board-alert" id="boardAlert" hidden></p>
     <div class="board" id="board"></div>
   </section>
@@ -780,6 +796,21 @@ const MESSAGES = {
     "common.undo": "Deshacer",
     "common.remove": "Quitar {label}",
     "common.all_category": "{name} (toda la categoría)",
+    "board.title": "Mi lista",
+    "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
+    "board.empty.title": "Aún no tienes nada en tu lista",
+    "board.empty.text": "Guarda licitaciones desde el radar o desde Explorar y síguelas aquí.",
+    "board.empty.action": "Explorar licitaciones",
+    "board.alert": "{count} esta semana. La más próxima: {next}.",
+    "board.alert.count.one": "{n} licitación pendiente de postular cierra",
+    "board.alert.count.other": "{n} licitaciones pendientes de postular cierran",
+    "board.lane.empty": "Vacío",
+    "board.docs": "Documentos listos",
+    "board.status_of": "Estado de {name}",
+    "board.remove": "Quitar de mi lista",
+    "board.error.title": "No pudimos cargar tu lista",
+    "board.error.text": "Inténtalo de nuevo en unos segundos.",
+    "board.error.action": "Reintentar",
     "radar.col.tender": "Licitación",
     "radar.col.closing": "Cierre",
     "radar.col.amount": "Monto",
@@ -903,6 +934,21 @@ const MESSAGES = {
     "common.undo": "Undo",
     "common.remove": "Remove {label}",
     "common.all_category": "{name} (whole category)",
+    "board.title": "My list",
+    "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
+    "board.empty.title": "Nothing in your list yet",
+    "board.empty.text": "Save tenders from the radar or Explore and follow them here.",
+    "board.empty.action": "Explore tenders",
+    "board.alert": "{count} this week. Closest: {next}.",
+    "board.alert.count.one": "{n} tender pending to bid on closes",
+    "board.alert.count.other": "{n} tenders pending to bid on close",
+    "board.lane.empty": "Empty",
+    "board.docs": "Documents ready",
+    "board.status_of": "Status of {name}",
+    "board.remove": "Remove from my list",
+    "board.error.title": "We couldn't load your list",
+    "board.error.text": "Try again in a few seconds.",
+    "board.error.action": "Retry",
     "radar.col.tender": "Tender",
     "radar.col.closing": "Closes",
     "radar.col.amount": "Amount",
@@ -1097,10 +1143,6 @@ function titleCase(text) {
   if (!isShouting(text)) return text;
   return text.toLowerCase().split(/(\s+)/).map((word, index) =>
     index > 0 && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)).join("");
-}
-
-function plural(count, one, many) {
-  return `${PESOS.format(count)} ${count === 1 ? one : many}`;
 }
 
 function formatPesos(amount) {
@@ -1907,64 +1949,101 @@ function setupMap() {
 let boardItems = [];
 let boardTracking = new Map();
 
+function boardAmount(item) {
+  return (item.currency === "CLP" ? "$" : item.currency + " ") + PESOS.format(item.estimated_amount);
+}
+
+function moveCard(item, value, previous) {
+  return setFollow(item.code, value || null).then((ok) => {
+    if (!ok) return false;
+    item.follow = value || null;
+    renderBoard();
+    return true;
+  }).catch(() => { item.follow = previous; return false; });
+}
+
 function renderBoard() {
   const board = $("board");
   const kept = boardItems.filter((item) => item.follow && item.follow !== "discarded");
   if (!kept.length) {
-    board.replaceChildren(stateBox("Aún no tienes nada en tu lista", "Guarda licitaciones desde el radar o desde Explorar y síguelas aquí.", "Explorar licitaciones", () => goTo("explorar")));
+    board.replaceChildren(stateBox(t("board.empty.title"), t("board.empty.text"), t("board.empty.action"), () => goTo("explorar")));
     $("boardAlert").hidden = true;
     return;
   }
   const soon = kept.filter((item) => item.follow === "pending" && item.closes_at
     && new Date(item.closes_at) > new Date() && new Date(item.closes_at) - new Date() < 7 * 86400000);
   if (soon.length) {
-    $("boardAlert").textContent = `${plural(soon.length, "licitación pendiente de postular cierra", "licitaciones pendientes de postular cierran")} esta semana. La más próxima: ${closingInfo(soon[0]).text.toLowerCase()}.`;
+    $("boardAlert").textContent = t("board.alert", { count: tn("board.alert.count", soon.length), next: closingInfo(soon[0]).text.toLowerCase() });
     $("boardAlert").hidden = false;
   } else {
     $("boardAlert").hidden = true;
   }
   board.replaceChildren(...STEPS.map((step) => {
     const cards = kept.filter((item) => item.follow === step.key);
-    const lane = el("section", cards.length ? "lane" : "lane empty");
+    const lane = el("section", "lane");
     lane.dataset.step = step.key;
-    const heading = el("h2", "", step.label);
-    heading.append(el("span", "n", String(cards.length)));
+    const heading = el("h2");
+    heading.append(el("i"), step.label, el("span", "n", String(cards.length)));
     lane.append(heading);
-    if (!cards.length) lane.append(el("p", "lane-empty", "Vacío"));
+    if (!cards.length) lane.append(el("p", "lane-empty", t("board.lane.empty")));
     cards.forEach((item) => lane.append(renderBoardCard(item)));
+    lane.addEventListener("dragover", (event) => { event.preventDefault(); lane.classList.add("over"); });
+    lane.addEventListener("dragleave", (event) => { if (!lane.contains(event.relatedTarget)) lane.classList.remove("over"); });
+    lane.addEventListener("drop", (event) => {
+      event.preventDefault();
+      lane.classList.remove("over");
+      const item = boardItems.find((entry) => entry.code === event.dataTransfer.getData("text/plain"));
+      if (item && item.follow !== step.key) moveCard(item, step.key, item.follow);
+    });
     return lane;
   }));
 }
 
 function renderBoardCard(item) {
-  const card = el("article", "tender");
+  const card = el("article", "kcard");
+  card.draggable = true;
+  card.addEventListener("dragstart", (event) => {
+    event.dataTransfer.setData("text/plain", item.code);
+    event.dataTransfer.effectAllowed = "move";
+    card.classList.add("dragging");
+  });
+  card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  const org = el("div", "org");
+  org.append(avatar(item.agency), el("small", "", titleCase(item.agency)));
   const title = el("h3");
   const link = el("a", "", sentenceCase(item.name));
   link.href = "#licitacion/" + encodeURIComponent(item.code);
   title.append(link);
-  card.append(title, el("p", "tender-meta", titleCase(item.agency)));
-  const foot = el("div", "tender-foot");
+  card.append(org, title);
+  const meta = el("div", "meta");
   const closing = closingInfo(item);
-  const urgent = item.follow === "pending" && closing.level ? closing.level : "";
-  foot.append(el("span", `pill ${urgent}`.trim(), closing.text));
-  if (item.estimated_amount !== null) foot.append(el("span", "amount", (item.currency === "CLP" ? "$" : item.currency + " ") + PESOS.format(item.estimated_amount)));
+  const level = item.follow === "pending" && closing.level ? closing.level : "";
+  const when = el("span", `when ${level}`.trim());
+  when.append(el("i"), closing.text);
+  meta.append(when);
   const prep = boardTracking.get(item.code);
-  if (prep && prep.total) foot.append(el("span", "pill " + (prep.done === prep.total ? "match" : ""), `Documentos ${prep.done}/${prep.total}`));
-  if (prep && prep.has_note) foot.append(el("span", "pill", "Con notas"));
-  card.append(foot);
+  if (prep && prep.total) {
+    const prog = el("span", "prog");
+    const track = el("i");
+    const fill = el("u");
+    fill.style.width = Math.round((prep.done / prep.total) * 100) + "%";
+    track.append(fill);
+    prog.append(track, `${prep.done}/${prep.total}`);
+    prog.title = t("board.docs");
+    meta.append(prog);
+  }
+  if (item.estimated_amount !== null) meta.append(el("span", "amount", boardAmount(item)));
+  card.append(meta);
   const select = el("select");
-  select.setAttribute("aria-label", "Estado de " + sentenceCase(item.name));
+  select.setAttribute("aria-label", t("board.status_of", { name: sentenceCase(item.name) }));
   STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
-  const drop = el("option", "", "Quitar de mi lista");
+  const drop = el("option", "", t("board.remove"));
   drop.value = "";
   select.append(drop);
   select.value = item.follow;
   select.addEventListener("change", async () => {
-    const value = select.value;
     const previous = item.follow;
-    if (!(await setFollow(item.code, value || null))) { select.value = previous; return; }
-    item.follow = value || null;
-    renderBoard();
+    if (!(await moveCard(item, select.value, previous))) select.value = previous;
   });
   card.append(select);
   return card;
@@ -1982,7 +2061,7 @@ async function loadBoard() {
     boardItems.forEach((item) => follows.set(item.code, item.follow));
     renderBoard();
   } catch {
-    $("board").replaceChildren(stateBox("No pudimos cargar tu lista", "Inténtalo de nuevo en unos segundos.", "Reintentar", loadBoard));
+    $("board").replaceChildren(stateBox(t("board.error.title"), t("board.error.text"), t("board.error.action"), loadBoard));
   }
 }
 
