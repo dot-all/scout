@@ -448,13 +448,23 @@
   /* detail */
   .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-4); padding: 6px 0; background: none; border: 0; color: var(--mute); font-weight: 500; min-height: 44px; }
   .back:hover { color: var(--ink); }
-  .detail h2 { font-size: 22px; line-height: 1.3; letter-spacing: -.01em; max-width: 40ch; }
-  .detail .code { margin-top: var(--space-1); font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-4); margin: var(--space-5) 0; padding: var(--space-4) 0; border-block: 1px solid var(--line); }
-  .fact dt { font-size: 13px; color: var(--mute); }
-  .fact dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .fact dd.unknown { font-weight: 400; color: var(--mute); }
-  .detail h3 { font-size: 16px; margin: var(--space-5) 0 var(--space-2); }
+  #licitacion { max-width: 1120px; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+  .detail-head { display: grid; gap: 10px; justify-items: start; }
+  .detail h2 { font-size: 26px; line-height: 1.25; letter-spacing: -.02em; font-weight: 650; max-width: 36ch; }
+  .detail .org { display: flex; align-items: center; gap: 12px; color: var(--mute); }
+  .detail-side { position: sticky; top: calc(var(--top) + 20px); display: grid; gap: 16px; }
+  .side-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--pop); }
+  .side-card .props { grid-template-columns: 96px minmax(0, 1fr); }
+  .side-card .props dd.unknown { font-weight: 400; color: var(--faint); }
+  .side-card .tracker { margin-top: 16px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .side-card .tracker select { min-height: 36px; }
+  .side-actions { display: grid; gap: 8px; margin-top: 16px; }
+  .side-actions .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); box-shadow: none; }
+  @media (max-width: 960px) { .detail { grid-template-columns: minmax(0, 1fr); } .detail-side { position: static; } }
+  .prep > .btn { margin-top: var(--space-2); }
+  .detail h3 { font-size: 14px; font-weight: 600; color: var(--mute); margin: var(--space-5) 0 var(--space-2); }
+  .detail .sec h3 { margin-top: 0; }
   .detail .body { white-space: pre-line; max-width: 70ch; color: var(--ink-soft); }
   .lines { list-style: none; margin: 0; padding: 0; }
   .lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding: 10px 0; border-top: 1px solid var(--line); }
@@ -675,9 +685,9 @@
     </div>
   </section>
 
-  <section id="licitacion" role="tabpanel" aria-label="Ficha de la licitación">
-    <button class="back" id="back" type="button"><span aria-hidden="true">←</span> Volver</button>
-    <div class="panel detail" id="detail"></div>
+  <section id="licitacion" role="tabpanel" data-i18n-aria="detail.label" aria-label="Ficha de la licitación">
+    <button class="back" id="back" type="button"><span aria-hidden="true">←</span> <span data-i18n="common.back">Volver</span></button>
+    <div class="detail" id="detail"></div>
   </section>
 
   <section id="ajustes" role="tabpanel" aria-labelledby="tab-ajustes">
@@ -818,6 +828,47 @@ const MESSAGES = {
     "explore.done.action": "Ir a Mi lista",
     "explore.error.title": "No pudimos conectar con Scout",
     "explore.error.text": "Revisa que el servidor siga en marcha.",
+    "common.back": "Volver",
+    "detail.label": "Ficha de la licitación",
+    "detail.notfound.title": "No encontramos esta licitación",
+    "detail.notfound.text": "Puede que no esté en la base cargada.",
+    "detail.notfound.action": "Volver al radar",
+    "detail.error.title": "No pudimos cargar la licitación",
+    "detail.error.text": "Inténtalo de nuevo en unos segundos.",
+    "detail.description": "Descripción",
+    "detail.items": "Qué piden ({count})",
+    "detail.awards": "A quién se adjudicó",
+    "detail.award.unknown": "monto no informado",
+    "detail.awards.none": "Sin adjudicación registrada en los datos cargados.",
+    "detail.closing": "Cierre",
+    "detail.closing.none": "Sin fecha de cierre",
+    "detail.unit": "Unidad",
+    "detail.code": "Código",
+    "detail.unknown": "No informado",
+    "detail.not_reported": "No informada",
+    "detail.no_date": "Sin fecha",
+    "detail.tracker": "Cómo va tu postulación",
+    "detail.agency": "Qué le compra este organismo",
+    "prep.title": "Mis notas y documentos",
+    "prep.help": "Anota lo que piden las bases y marca lo que ya tienes listo. Revisa siempre las bases: cada licitación pide lo suyo.",
+    "prep.notes": "Notas",
+    "prep.notes.placeholder": "Ej.: pedir certificado a la mutual, consultar plazo de preguntas…",
+    "prep.add": "Agregar",
+    "prep.add.placeholder": "Agregar un documento o tarea",
+    "prep.add.label": "Nuevo documento o tarea",
+    "prep.typical": "Agregar los documentos típicos",
+    "prep.progress": "{done} de {total} listos",
+    "prep.saving": "Guardando…",
+    "prep.saved": "Guardado",
+    "prep.save_error": "No se pudo guardar. Inténtalo de nuevo.",
+    "prep.load_error": "No pudimos cargar tus notas.",
+    "prep.doc.read": "Leer las bases administrativas y técnicas",
+    "prep.doc.register": "Inscripción vigente en ChileProveedores",
+    "prep.doc.affidavit": "Declaración jurada simple de inhabilidades",
+    "prep.doc.f30": "Certificado de antecedentes laborales y previsionales (F30)",
+    "prep.doc.guarantee": "Garantía de seriedad de la oferta",
+    "prep.doc.technical": "Oferta técnica",
+    "prep.doc.economic": "Oferta económica",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -973,6 +1024,47 @@ const MESSAGES = {
     "explore.done.action": "Go to My list",
     "explore.error.title": "We couldn't reach Scout",
     "explore.error.text": "Check that the server is still running.",
+    "common.back": "Back",
+    "detail.label": "Tender details",
+    "detail.notfound.title": "We couldn't find this tender",
+    "detail.notfound.text": "It may not be in the loaded data.",
+    "detail.notfound.action": "Back to the radar",
+    "detail.error.title": "We couldn't load the tender",
+    "detail.error.text": "Try again in a few seconds.",
+    "detail.description": "Description",
+    "detail.items": "Requested ({count})",
+    "detail.awards": "Who it was awarded to",
+    "detail.award.unknown": "amount not reported",
+    "detail.awards.none": "No award recorded in the loaded data.",
+    "detail.closing": "Closes",
+    "detail.closing.none": "No closing date",
+    "detail.unit": "Unit",
+    "detail.code": "Code",
+    "detail.unknown": "Not reported",
+    "detail.not_reported": "Not reported",
+    "detail.no_date": "No date",
+    "detail.tracker": "How your bid is going",
+    "detail.agency": "What this agency buys",
+    "prep.title": "My notes and documents",
+    "prep.help": "Write down what the terms ask for and tick what you already have. Always read the terms: every tender asks for its own.",
+    "prep.notes": "Notes",
+    "prep.notes.placeholder": "E.g.: ask the mutual for a certificate, check the questions deadline…",
+    "prep.add": "Add",
+    "prep.add.placeholder": "Add a document or task",
+    "prep.add.label": "New document or task",
+    "prep.typical": "Add the typical documents",
+    "prep.progress": "{done} of {total} ready",
+    "prep.saving": "Saving…",
+    "prep.saved": "Saved",
+    "prep.save_error": "Could not save. Try again.",
+    "prep.load_error": "We couldn't load your notes.",
+    "prep.doc.read": "Read the administrative and technical terms",
+    "prep.doc.register": "Active ChileProveedores registration",
+    "prep.doc.affidavit": "Sworn statement of no disqualifications",
+    "prep.doc.f30": "Labor and social security compliance certificate (F30)",
+    "prep.doc.guarantee": "Bid bond",
+    "prep.doc.technical": "Technical offer",
+    "prep.doc.economic": "Economic offer",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -1519,8 +1611,12 @@ function renderPreview(tender) {
   box.replaceChildren(head, body, foot);
 
   const request = ++previewSeq;
-  getJson("/agencies/" + encodeURIComponent(tender.agency_code) + "/profile").then((profile) => {
-    if (request !== previewSeq || !profile.top_suppliers.length) return;
+  fillWinners(winners, tender.agency_code, () => request === previewSeq);
+}
+
+function fillWinners(box, agencyCode, stillWanted) {
+  getJson("/agencies/" + encodeURIComponent(agencyCode) + "/profile").then((profile) => {
+    if (!stillWanted() || !profile.top_suppliers.length) return;
     const bars = el("div", "bars");
     profile.top_suppliers.slice(0, 3).forEach((supplier) => {
       const line = el("div", "bar");
@@ -1533,8 +1629,8 @@ function renderPreview(tender) {
       bars.append(line);
     });
     const share = Math.round(profile.top_supplier_share * 100);
-    winners.replaceChildren(el("h3", "", t("preview.winners")), bars, el("p", "note", t("preview.winners.note", { n: PESOS.format(profile.awards), pct: share })));
-    winners.hidden = false;
+    box.replaceChildren(el("h3", "", t("preview.winners")), bars, el("p", "note", t("preview.winners.note", { n: PESOS.format(profile.awards), pct: share })));
+    box.hidden = false;
   }).catch(() => {});
 }
 
@@ -2288,53 +2384,46 @@ function setupFeed() {
 }
 
 /* ---------- notes and document checklist ---------- */
-const TYPICAL_DOCS = [
-  "Leer las bases administrativas y técnicas",
-  "Inscripción vigente en ChileProveedores",
-  "Declaración jurada simple de inhabilidades",
-  "Certificado de antecedentes laborales y previsionales (F30)",
-  "Garantía de seriedad de la oferta",
-  "Oferta técnica",
-  "Oferta económica",
-];
+const TYPICAL_KEYS = ["read", "register", "affidavit", "f30", "guarantee", "technical", "economic"];
+const typicalDocs = () => TYPICAL_KEYS.map((key) => t("prep.doc." + key));
 
 function trackingPanel(code) {
   const state = { note: "", checklist: [] };
   let timer = 0;
   const root = el("section", "prep");
-  root.append(el("h3", "", "Mis notas y documentos"));
-  root.append(el("p", "field-help", "Anota lo que piden las bases y marca lo que ya tienes listo. Revisa siempre las bases: cada licitación pide lo suyo."));
+  root.append(el("h3", "", t("prep.title")));
+  root.append(el("p", "field-help", t("prep.help")));
   const note = el("textarea");
-  note.setAttribute("aria-label", "Notas");
-  note.placeholder = "Ej.: pedir certificado a la mutual, consultar plazo de preguntas…";
+  note.setAttribute("aria-label", t("prep.notes"));
+  note.placeholder = t("prep.notes.placeholder");
   const status = el("p", "save-state");
   status.setAttribute("aria-live", "polite");
   const progress = el("p", "progress-line");
   const list = el("ul", "checks");
   const input = el("input");
-  input.type = "text"; input.maxLength = 200; input.placeholder = "Agregar un documento o tarea";
-  input.setAttribute("aria-label", "Nuevo documento o tarea");
-  const add = el("button", "btn", "Agregar");
+  input.type = "text"; input.maxLength = 200; input.placeholder = t("prep.add.placeholder");
+  input.setAttribute("aria-label", t("prep.add.label"));
+  const add = el("button", "btn", t("prep.add"));
   add.type = "button";
-  const typical = el("button", "act plain", "Agregar los documentos típicos");
+  const typical = el("button", "btn", t("prep.typical"));
   typical.type = "button";
 
   async function persist() {
-    status.textContent = "Guardando…";
+    status.textContent = t("prep.saving");
     try {
       const response = await fetch(`/tenders/${encodeURIComponent(code)}/tracking`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: state.note, checklist: state.checklist }),
       });
       if (!response.ok) throw new Error(response.status);
-      status.textContent = "Guardado";
-    } catch { status.textContent = "No se pudo guardar. Inténtalo de nuevo."; }
+      status.textContent = t("prep.saved");
+    } catch { status.textContent = t("prep.save_error"); }
   }
-  const queueSave = () => { status.textContent = "Guardando…"; clearTimeout(timer); timer = setTimeout(persist, 600); };
+  const queueSave = () => { status.textContent = t("prep.saving"); clearTimeout(timer); timer = setTimeout(persist, 600); };
 
   function paint() {
     const done = state.checklist.filter((item) => item.done).length;
-    progress.textContent = state.checklist.length ? `${done} de ${state.checklist.length} listos` : "";
+    progress.textContent = state.checklist.length ? t("prep.progress", { done, total: state.checklist.length }) : "";
     list.replaceChildren(...state.checklist.map((item, index) => {
       const row = el("li", item.done ? "done" : "");
       const label = el("label");
@@ -2344,13 +2433,13 @@ function trackingPanel(code) {
       label.append(box, el("span", "", item.label));
       const drop = el("button", "drop");
       drop.type = "button";
-      drop.setAttribute("aria-label", "Quitar " + item.label);
+      drop.setAttribute("aria-label", t("common.remove", { label: item.label }));
       drop.append(icon("x"));
       drop.addEventListener("click", () => { state.checklist.splice(index, 1); paint(); queueSave(); });
       row.append(label, drop);
       return row;
     }));
-    typical.hidden = TYPICAL_DOCS.every((doc) => state.checklist.some((item) => fold(item.label) === fold(doc)));
+    typical.hidden = typicalDocs().every((doc) => state.checklist.some((item) => fold(item.label) === fold(doc)));
   }
   const addItem = (label) => {
     const text = label.trim();
@@ -2361,7 +2450,7 @@ function trackingPanel(code) {
   const submit = () => { addItem(input.value); input.value = ""; paint(); queueSave(); input.focus(); };
   add.addEventListener("click", submit);
   input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } });
-  typical.addEventListener("click", () => { TYPICAL_DOCS.forEach(addItem); paint(); queueSave(); });
+  typical.addEventListener("click", () => { typicalDocs().forEach(addItem); paint(); queueSave(); });
   note.addEventListener("input", () => { state.note = note.value; queueSave(); });
 
   const addRow = el("div", "add-row");
@@ -2371,7 +2460,7 @@ function trackingPanel(code) {
   getJson(`/tenders/${encodeURIComponent(code)}/tracking`).then((stored) => {
     state.note = stored.note; state.checklist = stored.checklist;
     note.value = stored.note; status.textContent = ""; paint();
-  }).catch(() => { status.textContent = "No pudimos cargar tus notas."; });
+  }).catch(() => { status.textContent = t("prep.load_error"); });
   return root;
 }
 
@@ -2381,9 +2470,9 @@ let cameFrom = "radar";
 function formatDate(value, withTime) {
   if (!value) return null;
   const date = new Date(value);
-  const day = date.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+  const day = date.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
   if (!withTime) return day;
-  return day + ", " + date.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return day + ", " + date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 function fact(label, value, unknownText) {
@@ -2403,7 +2492,7 @@ async function showDetail(code) {
   try {
     const response = await fetch("/tenders/" + encodeURIComponent(code));
     if (response.status === 404) {
-      target.replaceChildren(stateBox("No encontramos esta licitación", "Puede que no esté en la base cargada.", "Volver al radar", () => goTo("radar")));
+      target.replaceChildren(stateBox(t("detail.notfound.title"), t("detail.notfound.text"), t("detail.notfound.action"), () => goTo("radar")));
       return;
     }
     if (!response.ok) throw new Error(response.status);
@@ -2413,26 +2502,18 @@ async function showDetail(code) {
     const closing = closingInfo(tender);
     const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
 
-    const head = el("div");
-    head.append(el("h2", "", sentenceCase(tender.name)), el("p", "code", "Código " + tender.code));
+    const main = el("div", "detail-main");
+    const head = el("div", "detail-head");
+    head.append(el("span", `pill ${closing.level}`.trim(), closing.text), el("h2", "", sentenceCase(tender.name)));
+    const org = el("div", "org");
+    org.append(avatar(tender.agency), el("span", "", `${titleCase(tender.agency)} · ${place}`));
+    head.append(org);
+    main.append(head);
 
-    const facts = el("dl", "facts");
-    facts.append(
-      fact("Cierre", tender.closes_at ? formatDate(tender.closes_at, true) + (closing.level ? " (" + closing.text.toLowerCase() + ")" : "") : null, "Sin fecha de cierre"),
-      fact("Monto estimado", tender.estimated_amount === null ? null : money(tender.estimated_amount, tender.currency), "No informado"),
-      fact("Organismo", titleCase(tender.agency), ""),
-      fact("Unidad", tender.unit ? titleCase(tender.unit) : null, "No informada"),
-      fact("Ubicación", place, "No informada"),
-      fact("Publicada", formatDate(tender.published_at, false), "Sin fecha"),
-    );
-
-    const nodes = [head, facts];
     const description = sentenceCase((tender.description || "").trim());
-    if (description) {
-      nodes.push(el("h3", "", "Descripción"), el("p", "body", description));
-    }
+    if (description) main.append(el("h3", "", t("detail.description")), el("p", "body", description));
     if (tender.items.length) {
-      nodes.push(el("h3", "", `Qué piden (${tn("unit.item", tender.items.length)})`));
+      main.append(el("h3", "", t("detail.items", { count: tn("unit.item", tender.items.length) })));
       const list = el("ul", "lines");
       tender.items.forEach((item) => {
         const row = el("li");
@@ -2442,47 +2523,68 @@ async function showDetail(code) {
         row.append(label, el("span", "qty", "× " + PESOS.format(item.quantity)));
         list.append(row);
       });
-      nodes.push(list);
+      main.append(list);
     }
     if (tender.awards.length) {
-      nodes.push(el("h3", "", "A quién se adjudicó"));
+      main.append(el("h3", "", t("detail.awards")));
       const list = el("ul", "lines");
       tender.awards.forEach((award) => {
         const row = el("li");
         const who = el("button", "who", titleCase(award.supplier_name));
         who.type = "button";
         who.addEventListener("click", () => { goTo("mapa"); showMap("supplier", award.supplier_code, award.supplier_name); });
-        row.append(who, el("span", "qty", award.amount > 0 ? money(award.amount, award.currency) : "monto no informado"));
+        row.append(who, el("span", "qty", award.amount > 0 ? money(award.amount, award.currency) : t("detail.award.unknown")));
         list.append(row);
       });
-      nodes.push(list);
+      main.append(list);
     } else if (tender.closes_at && new Date(tender.closes_at) < new Date()) {
-      nodes.push(el("h3", "", "A quién se adjudicó"), el("p", "tender-meta", "Sin adjudicación registrada en los datos cargados."));
+      main.append(el("h3", "", t("detail.awards")), el("p", "tender-meta", t("detail.awards.none")));
     }
+    const prep = trackingPanel(tender.code);
+    main.append(prep);
 
-    const actions = el("div", "actions");
-    const out = el("a", "btn primary", "Ver en Mercado Público");
-    out.href = tenderUrl(tender.code);
-    out.target = "_blank";
-    out.rel = "noopener";
-    out.append(icon("external"));
-    const agency = el("button", "btn", "Qué le compra este organismo");
-    agency.type = "button";
-    agency.addEventListener("click", () => { goTo("mapa"); showMap("agency", tender.agency_code, tender.agency); });
-    const star = el("button", "btn");
+    const side = el("aside", "detail-side");
+    const card = el("div", "side-card");
+    const facts = el("dl", "props");
+    const addFact = (label, value, fallback) => facts.append(el("dt", "", label), el("dd", value ? "" : "unknown", value || fallback));
+    addFact(t("detail.closing"), tender.closes_at ? formatDate(tender.closes_at, true) : null, t("detail.closing.none"));
+    addFact(t("preview.amount"), tender.estimated_amount === null ? null : money(tender.estimated_amount, tender.currency), t("detail.unknown"));
+    addFact(t("detail.unit"), tender.unit ? titleCase(tender.unit) : null, t("detail.not_reported"));
+    addFact(t("preview.published"), formatDate(tender.published_at, false), t("detail.no_date"));
+    addFact(t("detail.code"), tender.code, "");
+    card.append(facts);
+
+    const star = el("button", "btn primary");
     star.type = "button";
     const tracker = el("div", "tracker");
-    const trackerLabel = el("label", "", "Cómo va tu postulación");
+    const trackerLabel = el("label", "", t("detail.tracker"));
     trackerLabel.htmlFor = "trackerSelect";
     const select = el("select");
     select.id = "trackerSelect";
     STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
     tracker.append(trackerLabel, select);
-    const prep = trackingPanel(tender.code);
+    const out = el("a", "btn", t("tender.external"));
+    out.href = tenderUrl(tender.code);
+    out.target = "_blank";
+    out.rel = "noopener";
+    out.append(icon("external"));
+    const agency = el("button", "btn", t("detail.agency"));
+    agency.type = "button";
+    agency.addEventListener("click", () => { goTo("mapa"); showMap("agency", tender.agency_code, tender.agency); });
+    const buttons = el("div", "side-actions");
+    buttons.append(star, out, agency);
+    card.append(tracker, buttons);
+
+    const winners = el("div", "side-card sec");
+    winners.hidden = true;
+    side.append(card, winners);
+    fillWinners(winners, tender.agency_code, () => $("detail").contains(winners));
+
     const paintStar = () => {
       const kept = isKept(tender.code);
       star.setAttribute("aria-pressed", String(kept));
-      star.replaceChildren(icon("star", kept), document.createTextNode(kept ? "Guardada" : "Guardar"));
+      star.classList.toggle("primary", !kept);
+      star.replaceChildren(icon("bookmark", kept), document.createTextNode(t(kept ? "tender.saved" : "tender.save")));
       tracker.hidden = !kept;
       prep.hidden = !kept;
       if (kept) select.value = follows.get(tender.code);
@@ -2490,11 +2592,9 @@ async function showDetail(code) {
     paintStar();
     star.addEventListener("click", async () => { if (await toggleSaved(tender.code)) paintStar(); });
     select.addEventListener("change", async () => { if (!(await setFollow(tender.code, select.value))) paintStar(); });
-    actions.append(star, out, agency);
-    nodes.push(tracker, prep, actions);
-    target.replaceChildren(...nodes);
+    target.replaceChildren(main, side);
   } catch {
-    target.replaceChildren(stateBox("No pudimos cargar la licitación", "Inténtalo de nuevo en unos segundos.", "Reintentar", () => showDetail(code)));
+    target.replaceChildren(stateBox(t("detail.error.title"), t("detail.error.text"), t("board.error.action"), () => showDetail(code)));
   }
 }
 
