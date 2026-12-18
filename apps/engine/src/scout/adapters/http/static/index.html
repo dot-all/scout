@@ -57,7 +57,7 @@
   input::placeholder { color: #77746a; }
   input:hover { border-color: #aaa595; }
   input:focus-visible { outline-offset: 0; border-color: var(--accent); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; transition: background-color .15s ease-out, border-color .15s ease-out; }
+  .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; transition: background-color .15s ease-out, border-color .15s ease-out; }
   .btn:hover { background: #f1efe7; }
   .btn:active { background: #e9e6da; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -155,6 +155,25 @@
   .rank .track { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: #ece9df; overflow: hidden; }
   .rank .fill { height: 100%; border-radius: 99px; background: var(--accent); }
 
+  /* detail */
+  .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-4); padding: 6px 0; background: none; border: 0; color: var(--mute); font-weight: 500; min-height: 44px; }
+  .back:hover { color: var(--ink); }
+  .detail h2 { font-size: 22px; line-height: 1.3; letter-spacing: -.01em; max-width: 40ch; }
+  .detail .code { margin-top: var(--space-1); font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-4); margin: var(--space-5) 0; padding: var(--space-4) 0; border-block: 1px solid var(--line); }
+  .fact dt { font-size: 13px; color: var(--mute); }
+  .fact dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fact dd.unknown { font-weight: 400; color: var(--mute); }
+  .detail h3 { font-size: 16px; margin: var(--space-5) 0 var(--space-2); }
+  .detail .body { white-space: pre-line; max-width: 70ch; color: #3d3b35; }
+  .lines { list-style: none; margin: 0; padding: 0; }
+  .lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding: 10px 0; border-top: 1px solid var(--line); }
+  .lines li:first-child { border-top: 0; }
+  .lines small { display: block; color: var(--mute); font-size: 12px; }
+  .lines .qty { flex: none; font-variant-numeric: tabular-nums; color: var(--mute); }
+  .lines button.who { text-align: left; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .lines button.who:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .detail .actions { margin-top: var(--space-5); }
   @media (max-width: 640px) {
     main { padding-top: var(--space-4); }
     .panel { padding: var(--space-4); }
@@ -275,6 +294,11 @@
         <button class="btn quiet" id="clear" type="button">Limpiar filtros</button>
       </div>
     </div>
+  </section>
+
+  <section id="licitacion" role="tabpanel" aria-label="Ficha de la licitación">
+    <button class="back" id="back" type="button"><span aria-hidden="true">←</span> Volver</button>
+    <div class="panel detail" id="detail"></div>
   </section>
 
   <section id="mapa" role="tabpanel" aria-labelledby="tab-mapa">
@@ -445,6 +469,7 @@ function closingInfo(tender) {
   const startOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const days = Math.round((startOf(closes) - startOf(new Date())) / 86400000);
   const clock = closes.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false });
+  if (closes < new Date()) return { text: "Cerrada", level: "" };
   if (days <= 0) return { text: `Cierra hoy ${clock}`, level: "urgent" };
   if (days === 1) return { text: `Cierra mañana ${clock}`, level: "urgent" };
   if (days <= 5) return { text: `Cierra en ${days} días`, level: "soon" };
@@ -460,9 +485,7 @@ function renderTender(tender) {
   const head = el("div", "tender-head");
   const title = el("h3");
   const link = el("a", "", sentenceCase(tender.name));
-  link.href = tenderUrl(tender.code);
-  link.target = "_blank";
-  link.rel = "noopener";
+  link.href = "#licitacion/" + encodeURIComponent(tender.code);
   title.append(link);
   const closing = closingInfo(tender);
   head.append(title, el("span", `pill ${closing.level}`.trim(), closing.text));
@@ -764,6 +787,107 @@ function setupMap() {
   });
 }
 
+/* ---------- tender detail ---------- */
+let cameFrom = "radar";
+
+function formatDate(value, withTime) {
+  if (!value) return null;
+  const date = new Date(value);
+  const day = date.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+  if (!withTime) return day;
+  return day + ", " + date.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function fact(label, value, unknownText) {
+  const box = el("div", "fact");
+  box.append(el("dt", "", label), el("dd", value ? "" : "unknown", value || unknownText));
+  return box;
+}
+
+function money(amount, currency) {
+  return (currency === "CLP" ? "$" : currency + " ") + PESOS.format(amount);
+}
+
+async function showDetail(code) {
+  const target = $("detail");
+  target.replaceChildren(...skeletons().slice(0, 2));
+  window.scrollTo({ top: 0 });
+  try {
+    const response = await fetch("/tenders/" + encodeURIComponent(code));
+    if (response.status === 404) {
+      target.replaceChildren(stateBox("No encontramos esta licitación", "Puede que no esté en la base cargada.", "Volver al radar", () => goTo("radar")));
+      return;
+    }
+    if (!response.ok) throw new Error(response.status);
+    const tender = await response.json();
+    document.title = `${sentenceCase(tender.name)} · Scout`;
+    const closing = closingInfo(tender);
+    const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
+
+    const head = el("div");
+    head.append(el("h2", "", sentenceCase(tender.name)), el("p", "code", "Código " + tender.code));
+
+    const facts = el("dl", "facts");
+    facts.append(
+      fact("Cierre", tender.closes_at ? formatDate(tender.closes_at, true) + (closing.level ? " (" + closing.text.toLowerCase() + ")" : "") : null, "Sin fecha de cierre"),
+      fact("Monto estimado", tender.estimated_amount === null ? null : money(tender.estimated_amount, tender.currency), "No informado"),
+      fact("Organismo", titleCase(tender.agency), ""),
+      fact("Unidad", tender.unit ? titleCase(tender.unit) : null, "No informada"),
+      fact("Ubicación", place, "No informada"),
+      fact("Publicada", formatDate(tender.published_at, false), "Sin fecha"),
+    );
+
+    const nodes = [head, facts];
+    const description = sentenceCase((tender.description || "").trim());
+    if (description) {
+      nodes.push(el("h3", "", "Descripción"), el("p", "body", description));
+    }
+    if (tender.items.length) {
+      nodes.push(el("h3", "", `Qué piden (${plural(tender.items.length, "ítem", "ítems")})`));
+      const list = el("ul", "lines");
+      tender.items.forEach((item) => {
+        const row = el("li");
+        const label = el("span");
+        label.append(sentenceCase(item.name));
+        if (item.category) label.append(el("small", "", item.category));
+        row.append(label, el("span", "qty", "× " + PESOS.format(item.quantity)));
+        list.append(row);
+      });
+      nodes.push(list);
+    }
+    if (tender.awards.length) {
+      nodes.push(el("h3", "", "A quién se adjudicó"));
+      const list = el("ul", "lines");
+      tender.awards.forEach((award) => {
+        const row = el("li");
+        const who = el("button", "who", titleCase(award.supplier_name));
+        who.type = "button";
+        who.addEventListener("click", () => { goTo("mapa"); showMap("supplier", award.supplier_code, award.supplier_name); });
+        row.append(who, el("span", "qty", award.amount > 0 ? money(award.amount, award.currency) : "monto no informado"));
+        list.append(row);
+      });
+      nodes.push(list);
+    } else if (tender.closes_at && new Date(tender.closes_at) < new Date()) {
+      nodes.push(el("h3", "", "A quién se adjudicó"), el("p", "tender-meta", "Sin adjudicación registrada en los datos cargados."));
+    }
+
+    const actions = el("div", "actions");
+    const out = el("a", "btn primary", "Ver en Mercado Público");
+    out.href = tenderUrl(tender.code);
+    out.target = "_blank";
+    out.rel = "noopener";
+    out.append(icon("external"));
+    const agency = el("button", "btn", "Qué le compra este organismo");
+    agency.type = "button";
+    agency.addEventListener("click", () => { goTo("mapa"); showMap("agency", tender.agency_code, tender.agency); });
+    actions.append(out, agency);
+    nodes.push(actions);
+    target.replaceChildren(...nodes);
+  } catch {
+    target.replaceChildren(stateBox("No pudimos cargar la licitación", "Inténtalo de nuevo en unos segundos.", "Reintentar", () => showDetail(code)));
+  }
+}
+
 /* ---------- tabs ---------- */
 const TABS = ["radar", "perfil", "mapa"];
 
@@ -775,10 +899,27 @@ function show(tab) {
     button.tabIndex = selected ? 0 : -1;
     $(name).classList.toggle("on", selected);
   });
+  $("licitacion").classList.remove("on");
+}
+
+function route() {
+  const hash = location.hash.slice(1);
+  if (hash.startsWith("licitacion/")) {
+    TABS.forEach((name) => $(name).classList.remove("on"));
+    $("licitacion").classList.add("on");
+    TABS.forEach((name) => { $("tab-" + name).setAttribute("aria-selected", String(name === cameFrom)); });
+    showDetail(decodeURIComponent(hash.slice("licitacion/".length)));
+    return;
+  }
+  document.title = "Scout · Licitaciones públicas para tu negocio";
+  if (TABS.includes(hash)) { cameFrom = hash; show(hash); }
+  else show(cameFrom);
 }
 
 function goTo(tab) {
   history.replaceState(null, "", "#" + tab);
+  cameFrom = tab;
+  document.title = "Scout · Licitaciones públicas para tu negocio";
   show(tab);
   window.scrollTo({ top: 0 });
 }
@@ -793,16 +934,18 @@ document.querySelectorAll('[role="tab"]').forEach((button) => {
     $("tab-" + next).focus();
   });
 });
-window.addEventListener("hashchange", () => { const tab = location.hash.slice(1); if (TABS.includes(tab)) show(tab); });
+window.addEventListener("hashchange", route);
+$("back").addEventListener("click", () => {
+  if (history.length > 1) history.back(); else goTo(cameFrom);
+});
 
 /* ---------- start ---------- */
 (async function start() {
-  const tab = location.hash.slice(1);
-  show(TABS.includes(tab) ? tab : "radar");
   setupProfileControls();
   setupMap();
   renderFilters();
   load(true);
+  route();
   try { regions = await getJson("/regions"); } catch { regions = []; }
 })();
 </script>
