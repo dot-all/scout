@@ -1,0 +1,78 @@
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import FastAPI, Query
+from pydantic import BaseModel
+
+from scout.application.find_matching_tenders import FindMatchingTenders
+from scout.domain.matching import Match
+from scout.domain.profile import Profile
+from scout.ports.tender_repository import TenderRepository
+
+
+class TenderOut(BaseModel):
+    code: str
+    name: str
+    description: str
+    status: str
+    agency: str
+    region: str
+    currency: str
+    estimated_amount: float | None
+    published_at: datetime | None
+    closes_at: datetime | None
+    item_count: int
+    matched_keywords: list[str]
+
+
+class TenderPage(BaseModel):
+    total: int
+    items: list[TenderOut]
+
+
+def to_output(found: Match) -> TenderOut:
+    tender = found.tender
+    return TenderOut(
+        code=tender.code,
+        name=tender.name,
+        description=tender.description,
+        status=tender.status,
+        agency=tender.buyer.agency_name,
+        region=tender.buyer.region,
+        currency=tender.currency,
+        estimated_amount=tender.estimated_amount,
+        published_at=tender.published_at,
+        closes_at=tender.closes_at,
+        item_count=len(tender.items),
+        matched_keywords=list(found.keywords),
+    )
+
+
+def create_app(repository: TenderRepository) -> FastAPI:
+    app = FastAPI(title="Scout")
+    finder = FindMatchingTenders(repository)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/tenders")
+    def tenders(
+        keyword: Annotated[list[str] | None, Query()] = None,
+        region: Annotated[list[str] | None, Query()] = None,
+        segment: Annotated[list[int] | None, Query()] = None,
+        min_amount: Annotated[float | None, Query(ge=0)] = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+        offset: Annotated[int, Query(ge=0)] = 0,
+    ) -> TenderPage:
+        profile = Profile(
+            keywords=tuple(keyword or ()),
+            regions=tuple(region or ()),
+            segments=tuple(segment or ()),
+            min_amount=min_amount,
+        )
+        found = finder.run(profile)
+        page = found[offset : offset + limit]
+        return TenderPage(total=len(found), items=[to_output(item) for item in page])
+
+    return app
