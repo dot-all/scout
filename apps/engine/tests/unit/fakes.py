@@ -3,6 +3,7 @@ from collections.abc import Iterable, Sequence
 from datetime import datetime
 
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
+from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
@@ -116,6 +117,20 @@ class FakeNotifier:
         if self._fail:
             raise NotificationError("smtp down")
         self.deliveries.append((recipient, [found.tender.code for found in matches]))
+
+
+class FakeFollowRepository:
+    def __init__(self) -> None:
+        self.follows: dict[str, Follow] = {}
+
+    def set_status(self, tender_code: str, status: FollowStatus, at: datetime) -> None:
+        self.follows[tender_code] = Follow(tender_code, status, at)
+
+    def remove(self, tender_code: str) -> None:
+        self.follows.pop(tender_code, None)
+
+    def all(self) -> Sequence[Follow]:
+        return sorted(self.follows.values(), key=lambda f: f.updated_at, reverse=True)
 
 
 class FakeAwardRepository:
