@@ -1,0 +1,102 @@
+from scout.domain.matching import find_matches, match
+from scout.domain.profile import Profile
+from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
+
+
+def make_tender(
+    name: str = "Servicio de colaciones para jardin infantil",
+    region: str = "Región Metropolitana de Santiago",
+    amount: float | None = 4_800_000,
+    items: tuple[TenderItem, ...] = (),
+    description: str = "",
+) -> TenderDetail:
+    return TenderDetail(
+        code="1-1-LE26",
+        name=name,
+        description=description,
+        status="Publicada",
+        buyer=Buyer(agency_code="1", agency_name="Municipalidad", unit_name="U", region=region),
+        currency="CLP",
+        estimated_amount=amount,
+        items=items,
+    )
+
+
+def test_empty_profile_matches_everything() -> None:
+    assert match(Profile(), make_tender()) is not None
+
+
+def test_keyword_matches_ignoring_case_and_accents() -> None:
+    profile = Profile(keywords=("COLACIÓN",))
+
+    found = match(profile, make_tender())
+
+    assert found is not None
+    assert found.keywords == ("COLACIÓN",)
+
+
+def test_keyword_matches_the_start_of_a_word_only() -> None:
+    assert match(Profile(keywords=("ion",)), make_tender()) is None
+
+
+def test_keyword_is_searched_in_description_and_items() -> None:
+    item = TenderItem(product_code=50000000, category="Alimentos", name="Pan amasado", quantity=10)
+    tender = make_tender(name="Compra", description="entrega diaria", items=(item,))
+
+    assert match(Profile(keywords=("pan",)), tender) is not None
+    assert match(Profile(keywords=("diaria",)), tender) is not None
+
+
+def test_no_keyword_hit_rejects_the_tender() -> None:
+    assert match(Profile(keywords=("vigas",)), make_tender()) is None
+
+
+def test_any_matching_keyword_is_enough_and_all_hits_are_reported() -> None:
+    profile = Profile(keywords=("vigas", "colaciones", "jardin"))
+
+    found = match(profile, make_tender())
+
+    assert found is not None
+    assert found.keywords == ("colaciones", "jardin")
+
+
+def test_region_matches_a_fragment_of_the_official_name() -> None:
+    assert match(Profile(regions=("metropolitana",)), make_tender()) is not None
+    assert match(Profile(regions=("Biobío",)), make_tender()) is None
+
+
+def test_any_listed_region_is_enough() -> None:
+    profile = Profile(regions=("Biobío", "Metropolitana"))
+
+    assert match(profile, make_tender()) is not None
+
+
+def test_segment_matches_the_unspsc_prefix_of_any_item() -> None:
+    food = TenderItem(product_code=50202301, category="Alimentos", name="Pan", quantity=1)
+    tender = make_tender(items=(food,))
+
+    assert match(Profile(segments=(50,)), tender) is not None
+    assert match(Profile(segments=(42,)), tender) is None
+
+
+def test_minimum_amount_rejects_smaller_tenders() -> None:
+    assert match(Profile(min_amount=5_000_000), make_tender(amount=4_800_000)) is None
+    assert match(Profile(min_amount=4_000_000), make_tender(amount=4_800_000)) is not None
+
+
+def test_unknown_amount_is_not_rejected() -> None:
+    assert match(Profile(min_amount=5_000_000), make_tender(amount=None)) is not None
+
+
+def test_all_conditions_must_hold_together() -> None:
+    profile = Profile(keywords=("colaciones",), regions=("Biobío",))
+
+    assert match(profile, make_tender()) is None
+
+
+def test_find_matches_keeps_only_the_matching_tenders() -> None:
+    tenders = [make_tender(), make_tender(name="Vigas metalicas para puentes")]
+
+    found = find_matches(Profile(keywords=("vigas",)), tenders)
+
+    assert [m.tender.name for m in found] == ["Vigas metalicas para puentes"]
