@@ -157,12 +157,15 @@
   .rank .fill { height: 100%; border-radius: 99px; background: var(--accent); }
 
   /* views, sort, actions */
+  .views.first { margin-top: 0; margin-bottom: var(--space-4); }
   .views { display: flex; gap: var(--space-1); margin-top: var(--space-4); padding: 3px; background: #eceae1; border-radius: var(--radius); width: fit-content; max-width: 100%; overflow-x: auto; }
   .views button { min-height: 38px; padding: 4px 14px; border: 0; border-radius: 8px; background: none; color: var(--mute); font-weight: 500; white-space: nowrap; }
   .views button:hover { color: var(--ink); }
   .views button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(27, 26, 23, .12); }
   .views .n { font-variant-numeric: tabular-nums; color: var(--mute); font-weight: 500; margin-left: 2px; }
   #radar[data-view="saved"] .only-radar, #radar[data-view="discarded"] .only-radar { display: none; }
+  #list { min-height: 45vh; transition: opacity .15s ease-out .12s; }
+  #list.busy { opacity: .4; pointer-events: none; }
   .count-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-4) 0 var(--space-3); }
   .count-row .count { margin: 0; }
   .sort { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--mute); }
@@ -298,6 +301,11 @@
 
 <main id="main">
   <section id="radar" class="on" role="tabpanel" aria-labelledby="tab-radar">
+    <div class="views first" role="group" aria-label="Qué ver">
+      <button type="button" data-view="radar" aria-pressed="true">Para ti</button>
+      <button type="button" data-view="saved" aria-pressed="false">Guardadas <span class="n" id="savedCount"></span></button>
+      <button type="button" data-view="discarded" aria-pressed="false">Descartadas</button>
+    </div>
     <div class="toolbar only-radar">
       <label class="search">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -309,11 +317,6 @@
     <div id="banner" class="banner only-radar" hidden>
       <p><strong>Estás viendo todo lo que hay abierto.</strong>Dinos qué vendes y dónde, y te mostramos solo lo que te sirve.</p>
       <button class="btn primary" id="personalize" type="button">Personalizar</button>
-    </div>
-    <div class="views" role="group" aria-label="Qué ver">
-      <button type="button" data-view="radar" aria-pressed="true">Para ti</button>
-      <button type="button" data-view="saved" aria-pressed="false">Guardadas <span class="n" id="savedCount"></span></button>
-      <button type="button" data-view="discarded" aria-pressed="false">Descartadas</button>
     </div>
     <div class="count-row">
       <p class="count" id="count" aria-live="polite"></p>
@@ -780,8 +783,8 @@ function emptyState() {
 }
 
 function setView(mode) {
+  if (mode === view.mode) return;
   view.mode = mode;
-  $("radar").dataset.view = mode;
   document.querySelectorAll(".views [data-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === mode)));
   load(true);
 }
@@ -790,15 +793,20 @@ async function load(reset) {
   const request = ++latestRequest;
   if (reset) {
     view.offset = 0;
-    $("list").replaceChildren(...skeletons());
-    $("more").hidden = true;
+    if ($("list").children.length) $("list").classList.add("busy");
+    else $("list").replaceChildren(...skeletons());
   }
   try {
     const response = await fetch("/tenders?" + buildQuery(profile, view.offset));
     if (!response.ok) throw new Error(response.status);
     const page = await response.json();
     if (request !== latestRequest) return;
-    if (reset) $("list").replaceChildren();
+    $("list").classList.remove("busy");
+    if (reset) {
+      $("list").replaceChildren();
+      $("radar").dataset.view = view.mode;
+      $("more").hidden = true;
+    }
     view.total = page.total;
     page.items.forEach((tender) => {
       if (tender.follow) follows.set(tender.code, tender.follow); else follows.delete(tender.code);
@@ -814,6 +822,7 @@ async function load(reset) {
     $("more").textContent = `Ver ${Math.min(PAGE, Math.max(left, 0))} más`;
   } catch {
     if (request !== latestRequest) return;
+    $("list").classList.remove("busy");
     $("count").replaceChildren();
     $("list").replaceChildren(stateBox("No pudimos conectar con Scout", "Revisa que el servidor siga en marcha e inténtalo de nuevo.", "Reintentar", () => load(true)));
     $("more").hidden = true;
