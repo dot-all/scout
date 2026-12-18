@@ -13,6 +13,10 @@ class TenderNotFoundError(TenderSourceError):
     pass
 
 
+class TenderRecordError(TenderSourceError):
+    pass
+
+
 class TenderSource(Protocol):
     def list_active(self) -> Sequence[Tender]: ...
 

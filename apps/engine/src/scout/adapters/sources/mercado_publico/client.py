@@ -8,11 +8,12 @@ from scout.adapters.sources.mercado_publico.mapping import parse_detail, parse_s
 from scout.adapters.sources.mercado_publico.throttle import Throttle
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import TenderDetail
-from scout.ports.tender_source import TenderNotFoundError, TenderSourceError
+from scout.ports.tender_source import TenderNotFoundError, TenderRecordError, TenderSourceError
 
 BASE_URL = "https://api.mercadopublico.cl/servicios/v1/publico/licitaciones.json"
 RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 MIN_INTERVAL_SECONDS = 2.0
+RECORD_ERROR_STATUS = 500
 
 
 class MercadoPublicoSource:
@@ -38,13 +39,13 @@ class MercadoPublicoSource:
         return tuple(parse_summary(raw) for raw in data.get("Listado", []))
 
     def get_detail(self, code: str) -> TenderDetail:
-        data = self._get(codigo=code)
+        data = self._get(record_errors=True, codigo=code)
         records = data.get("Listado") or []
         if not records:
             raise TenderNotFoundError(code)
         return parse_detail(records[0])
 
-    def _get(self, **params: str) -> dict[str, Any]:
+    def _get(self, record_errors: bool = False, **params: str) -> dict[str, Any]:
         last_failure = "no attempt made"
         for attempt in range(self._max_retries + 1):
             self._throttle.wait()
@@ -55,6 +56,8 @@ class MercadoPublicoSource:
             else:
                 if response.status_code == 200:
                     return dict(response.json())
+                if record_errors and response.status_code == RECORD_ERROR_STATUS:
+                    raise TenderRecordError(f"record rejected by the source ({params['codigo']})")
                 if response.status_code not in RETRYABLE_STATUSES:
                     raise TenderSourceError(f"unexpected status {response.status_code}")
                 last_failure = f"status {response.status_code}"
