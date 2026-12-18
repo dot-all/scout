@@ -5,6 +5,10 @@ from enum import StrEnum
 
 class FollowStatus(StrEnum):
     SAVED = "saved"
+    PENDING = "pending"
+    APPLIED = "applied"
+    WON = "won"
+    LOST = "lost"
     DISCARDED = "discarded"
 
 
