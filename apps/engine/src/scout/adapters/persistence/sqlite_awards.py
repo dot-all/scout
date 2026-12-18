@@ -53,6 +53,15 @@ class SqliteAwardRepository:
                 ],
             )
 
+    def for_tender(self, tender_code: str) -> Sequence[Award]:
+        with self._lock:
+            rows = self._connection.execute(
+                "SELECT tender_code, supplier_code, supplier_name, agency_code, agency_name,"
+                " amount, currency FROM awards WHERE tender_code = ? ORDER BY amount DESC",
+                (tender_code,),
+            ).fetchall()
+        return [Award(*row) for row in rows]
+
     def top_suppliers(self, agency_code: str, limit: int) -> Sequence[SupplierTotal]:
         with self._lock:
             rows = self._connection.execute(

@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -36,6 +36,38 @@ class TenderOut(BaseModel):
     item_count: int
     matched_keywords: list[str]
     match_scope: str
+
+
+class ItemOut(BaseModel):
+    product_code: int
+    category: str
+    name: str
+    quantity: float
+
+
+class AwardOut(BaseModel):
+    supplier_code: str
+    supplier_name: str
+    amount: float
+    currency: str
+
+
+class TenderDetailOut(BaseModel):
+    code: str
+    name: str
+    description: str
+    status: str
+    agency_code: str
+    agency: str
+    unit: str
+    region: str
+    commune: str
+    currency: str
+    estimated_amount: float | None
+    published_at: datetime | None
+    closes_at: datetime | None
+    items: list[ItemOut]
+    awards: list[AwardOut]
 
 
 class RegionOut(BaseModel):
@@ -224,6 +256,45 @@ def create_app(
         found = finder.run(profile, open_at=now() if open_only else None)
         page = found[offset : offset + limit]
         return TenderPage(total=len(found), items=[to_output(item) for item in page])
+
+    @app.get("/tenders/{code}")
+    def tender_detail(code: str) -> TenderDetailOut:
+        tender = repository.get(code)
+        if tender is None:
+            raise HTTPException(status_code=404, detail="Tender not found")
+        return TenderDetailOut(
+            code=tender.code,
+            name=tender.name,
+            description=tender.description,
+            status=tender.status,
+            agency_code=tender.buyer.agency_code,
+            agency=tender.buyer.agency_name,
+            unit=tender.buyer.unit_name,
+            region=tender.buyer.region,
+            commune=tender.buyer.commune,
+            currency=tender.currency,
+            estimated_amount=tender.estimated_amount,
+            published_at=tender.published_at,
+            closes_at=tender.closes_at,
+            items=[
+                ItemOut(
+                    product_code=i.product_code,
+                    category=i.category,
+                    name=i.name,
+                    quantity=i.quantity,
+                )
+                for i in tender.items
+            ],
+            awards=[
+                AwardOut(
+                    supplier_code=a.supplier_code,
+                    supplier_name=a.supplier_name,
+                    amount=a.amount,
+                    currency=a.currency,
+                )
+                for a in awards.for_tender(code)
+            ],
+        )
 
     app.mount("/", StaticFiles(directory=STATIC_DIRECTORY, html=True), name="radar")
     return app

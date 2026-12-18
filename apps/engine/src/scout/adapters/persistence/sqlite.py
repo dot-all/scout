@@ -115,6 +115,10 @@ class SqliteTenderRepository:
             ).fetchall()
         return [(code, name, count) for code, name, count in rows]
 
+    def get(self, code: str) -> TenderDetail | None:
+        found = self._load("WHERE code = ?", (code,))
+        return found[0] if found else None
+
     def list_all(self) -> Sequence[TenderDetail]:
         return self._load("", ())
 
