@@ -47,7 +47,7 @@
   [role="tab"]:hover { color: var(--ink); }
   [role="tab"][aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
   main { max-width: 820px; margin: 0 auto; padding: var(--space-5) var(--space-4) 64px; }
-  [role="tabpanel"] { display: none; }
+  [role="tabpanel"] { display: none; scroll-margin-top: 72px; }
   [role="tabpanel"].on { display: block; }
 
   /* shared controls */
@@ -122,7 +122,7 @@
   .group + .group { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--line); }
   .group h2 { font-size: 17px; line-height: 1.3; margin-bottom: var(--space-1); }
   .group > p { font-size: 13px; color: var(--mute); margin-bottom: var(--space-3); }
-  .field + .field { margin-top: var(--space-4); }
+  .group > .field + .field { margin-top: var(--space-4); }
   .field .chips { margin-top: var(--space-2); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
   .actions { margin-top: var(--space-5); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
@@ -444,7 +444,7 @@ function closingInfo(tender) {
   const closes = new Date(tender.closes_at);
   const startOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const days = Math.round((startOf(closes) - startOf(new Date())) / 86400000);
-  const clock = closes.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+  const clock = closes.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false });
   if (days <= 0) return { text: `Cierra hoy ${clock}`, level: "urgent" };
   if (days === 1) return { text: `Cierra mañana ${clock}`, level: "urgent" };
   if (days <= 5) return { text: `Cierra en ${days} días`, level: "soon" };
@@ -585,7 +585,7 @@ function combobox({ input, list, search, describe, pick, openOnFocus = false }) 
     items = result.items;
     list.replaceChildren();
     if (result.note) list.append(note(result.note));
-    if (!items.length) list.append(note(typed ? `Sin resultados para «${typed}».` : "No hay opciones todavía."));
+    if (!items.length) list.append(note(result.empty || (typed ? `Sin resultados para «${typed}».` : "No hay opciones todavía.")));
     items.forEach((item, index) => {
       const info = describe(item);
       const row = el("li", "combo-option");
@@ -674,7 +674,9 @@ function setupProfileControls() {
     search: async (typed) => {
       const params = new URLSearchParams({ query: typed, limit: 15 });
       profile.regions.forEach((region) => params.append("region_code", region.code));
-      return { items: await getJson(`/communes?${params}`) };
+      const found = await getJson(`/communes?${params}`);
+      const inRegions = profile.regions.length ? " en las regiones elegidas" : "";
+      return { items: found, empty: typed ? `No hay comunas con licitaciones que calcen con «${typed}»${inRegions}.` : `Aún no hay comunas con licitaciones${inRegions}.` };
     },
     describe: (item) => ({ title: item.name, sub: plural(item.tenders, "licitación", "licitaciones") }),
     pick: (item) => change((p) => { if (!p.communes.includes(item.name)) p.communes.push(item.name); }),
