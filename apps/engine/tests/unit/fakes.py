@@ -67,6 +67,9 @@ class FakeRepository:
     def list_all(self) -> Sequence[TenderDetail]:
         return list(self.saved.values())
 
+    def codes_missing_commune(self) -> frozenset[str]:
+        return frozenset(code for code, tender in self.saved.items() if not tender.buyer.commune)
+
     def commune_counts(self) -> Sequence[tuple[str, str, int]]:
         counts = Counter(
             (tender.buyer.commune, tender.buyer.region)

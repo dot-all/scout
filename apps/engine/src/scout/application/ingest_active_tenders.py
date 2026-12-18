@@ -28,10 +28,15 @@ class IngestActiveTenders:
         self._repository = repository
 
     def run(
-        self, limit: int | None = None, on_progress: ProgressCallback | None = None
+        self,
+        limit: int | None = None,
+        on_progress: ProgressCallback | None = None,
+        fill_communes: bool = False,
     ) -> IngestResult:
         active = self._source.list_active()
         known = self._repository.known_codes()
+        if fill_communes:
+            known = known - self._repository.codes_missing_commune()
         pending = [tender.code for tender in active if tender.code not in known]
         batch = pending if limit is None else pending[:limit]
         saved = vanished = failed = consecutive_failures = 0

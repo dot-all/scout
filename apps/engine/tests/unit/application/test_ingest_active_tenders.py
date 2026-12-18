@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from scout.application.ingest_active_tenders import IngestActiveTenders
@@ -94,3 +96,25 @@ def test_many_consecutive_rejections_abort_the_run() -> None:
         IngestActiveTenders(source, FakeRepository()).run()
 
     assert len(source.detail_calls) == 5
+
+
+def test_fill_communes_refetches_stored_tenders_without_one() -> None:
+    source = FakeSource(["a", "b"])
+    repository = FakeRepository(known=["a", "b"])
+    with_commune = replace(
+        repository.saved["a"], buyer=replace(repository.saved["a"].buyer, commune="Talca")
+    )
+    repository.save(with_commune)
+
+    IngestActiveTenders(source, repository).run(fill_communes=True)
+
+    assert source.detail_calls == ["b"]
+
+
+def test_without_the_flag_stored_tenders_are_never_refetched() -> None:
+    source = FakeSource(["a"])
+    repository = FakeRepository(known=["a"])
+
+    IngestActiveTenders(source, repository).run()
+
+    assert source.detail_calls == []

@@ -92,6 +92,13 @@ class SqliteTenderRepository:
                 ],
             )
 
+    def codes_missing_commune(self) -> frozenset[str]:
+        with self._lock:
+            rows = self._connection.execute(
+                "SELECT code FROM tenders WHERE commune = ''"
+            ).fetchall()
+        return frozenset(code for (code,) in rows)
+
     def commune_counts(self) -> Sequence[tuple[str, str, int]]:
         with self._lock:
             rows = self._connection.execute(
