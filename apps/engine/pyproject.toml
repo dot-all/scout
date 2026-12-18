@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Engine for Scout: ingestion, matching and alerts for Chilean public tenders."
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.3",
     "httpx>=0.29.0",
+    "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
