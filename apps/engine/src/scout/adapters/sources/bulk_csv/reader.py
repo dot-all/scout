@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
+from scout.domain.award import Award
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 from scout.domain.text import normalize
 
@@ -26,6 +27,13 @@ REQUIRED_COLUMNS = frozenset(
         "Moneda Adquisicion", "MontoEstimado", "FechaPublicacion", "FechaCierre",
         "Codigoitem", "CodigoProductoONU", "Rubro3", "Nombre linea Adquisicion",
         "Nombre producto genrico", "Cantidad",
+    }
+)  # fmt: skip
+
+AWARD_COLUMNS = frozenset(
+    {
+        "CodigoExterno", "CodigoProveedor", "NombreProveedor", "Oferta seleccionada",
+        "MontoLineaAdjudica", "Moneda de la Oferta", "CodigoOrganismo", "NombreOrganismo",
     }
 )  # fmt: skip
 
@@ -121,3 +129,48 @@ def read_tenders(path: Path) -> Iterator[TenderDetail]:
                 items[code].setdefault(row["Codigoitem"], item)
     for code, tender in tenders.items():
         yield replace(tender, items=tuple(items[code].values()))
+
+
+SELECTED = "Seleccionada"
+# Typing mistakes in the source reach 10^15 pesos. Anything above this is not a
+# real award amount, so it is kept as a win but excluded from money totals.
+MAX_PLAUSIBLE_AMOUNT = 500_000_000_000.0
+
+
+def read_awards(path: Path) -> Iterator[Award]:
+    """Yield what each supplier won per tender, summing the awarded lines.
+
+    Only the supplier's trade name is kept: the legal name can be a person's
+    name, and tax ids are never read.
+    """
+    csv.field_size_limit(MAX_FIELD_SIZE)
+    totals: dict[tuple[str, str], Award] = {}
+    with path.open(encoding=ENCODING, newline="") as handle:
+        reader = csv.DictReader(handle, delimiter=DELIMITER)
+        missing = AWARD_COLUMNS - set(reader.fieldnames or ())
+        if missing:
+            raise BulkFileError(f"missing columns: {', '.join(sorted(missing))}")
+        for row in reader:
+            code = row["CodigoExterno"].strip()
+            supplier = row["CodigoProveedor"].strip()
+            if row["Oferta seleccionada"].strip() != SELECTED or not code or not supplier:
+                continue
+            amount = parse_amount(row["MontoLineaAdjudica"]) or 0.0
+            key = (code, supplier)
+            previous = totals.get(key)
+            if previous is None:
+                totals[key] = Award(
+                    tender_code=code,
+                    supplier_code=supplier,
+                    supplier_name=row["NombreProveedor"].strip() or f"Proveedor {supplier}",
+                    agency_code=row["CodigoOrganismo"].strip(),
+                    agency_name=" ".join(row["NombreOrganismo"].split()),
+                    amount=amount,
+                    currency=parse_currency(row["Moneda de la Oferta"]),
+                )
+            else:
+                totals[key] = replace(previous, amount=previous.amount + amount)
+    for award in totals.values():
+        if award.amount > MAX_PLAUSIBLE_AMOUNT:
+            award = replace(award, amount=0.0)
+        yield award
