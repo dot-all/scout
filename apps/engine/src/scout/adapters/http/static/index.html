@@ -37,6 +37,13 @@
   .chip { display:inline-flex; align-items:center; gap:6px; background:#eef4fd; color:var(--acc); border-radius:99px; padding:3px 6px 3px 10px; font-size:13px; }
   .chip button { border:0; background:none; color:inherit; cursor:pointer; font-size:15px; line-height:1; padding:0 4px; }
   button.link-button { margin-left:12px; background:none; border:0; color:var(--mute); font:inherit; cursor:pointer; text-decoration:underline; }
+  .combo { position:relative; }
+  .combo ul { position:absolute; z-index:5; left:0; right:0; top:100%; margin:4px 0 0; padding:4px; list-style:none; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.08); max-height:320px; overflow:auto; }
+  .combo li { padding:7px 10px; border-radius:7px; cursor:pointer; }
+  .combo li.active, .combo li:hover { background:#eef4fd; }
+  .combo li small { display:block; color:var(--mute); font-size:12px; }
+  .combo li.note-row { cursor:default; color:var(--mute); font-size:13px; background:none; }
+  .combo li .kind { float:right; font-size:11px; color:var(--acc); }
   .hint { font-size:12px; color:var(--mute); margin:4px 0 0; }
   @media (max-width:520px) { .grid { grid-template-columns:1fr; } .row { flex-direction:column; } }
 </style>
@@ -60,9 +67,12 @@
       <input id="keywords" placeholder="panadería, alimentación, colaciones">
       <div class="grid">
         <div>
-          <label for="segmentPick">Rubro</label>
-          <select id="segmentPick"></select>
-          <div class="chips" id="segmentChips"></div>
+          <label for="rubroInput">Rubro</label>
+          <div class="combo">
+            <input id="rubroInput" role="combobox" aria-expanded="false" aria-controls="rubroList" aria-autocomplete="list" autocomplete="off" placeholder="Escribe: transporte, aseo, computadores…">
+            <ul id="rubroList" role="listbox" hidden></ul>
+          </div>
+          <div class="chips" id="rubroChips"></div>
         </div>
         <div>
           <label for="regionPick">Región</label>
@@ -96,7 +106,7 @@
 <script>
 const PAGE = 20;
 const STORAGE_KEY = "scout.profile";
-const DEFAULT_PROFILE = { keywords: "", minAmount: "", regions: [], segments: [], communes: [], agencies: [] };
+const DEFAULT_PROFILE = { keywords: "", minAmount: "", regions: [], segments: [], rubros: [], communes: [], agencies: [] };
 const state = { offset: 0, total: 0 };
 
 const $ = (id) => document.getElementById(id);
@@ -114,6 +124,7 @@ function buildQuery(profile, offset) {
     .forEach((word) => params.append("keyword", word));
   profile.regions.forEach((region) => params.append("region_code", region.code));
   profile.segments.forEach((segment) => params.append("segment", segment.code));
+  profile.rubros.forEach((rubro) => params.append("rubro", rubro.code));
   profile.communes.forEach((commune) => params.append("commune", commune));
   profile.agencies.forEach((agency) => params.append("agency_code", agency.code));
   if (profile.minAmount) params.append("min_amount", profile.minAmount);
@@ -192,9 +203,9 @@ function show(tab) {
 
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
 
-function renderChips(containerId, items, label, key) {
+function renderChips(containerId, items, label, key, append = false) {
   const box = $(containerId);
-  box.replaceChildren();
+  if (!append) box.replaceChildren();
   items.forEach((item) => {
     const chip = element("span", "chip", label(item));
     const remove = element("button", "", "×");
@@ -210,7 +221,9 @@ function renderChips(containerId, items, label, key) {
 }
 
 function renderAllChips() {
-  renderChips("segmentChips", draft.segments, (item) => item.name, "segments");
+  $("rubroChips").replaceChildren();
+  renderChips("rubroChips", draft.segments, (item) => item.name + " (toda la categoría)", "segments", true);
+  renderChips("rubroChips", draft.rubros, (item) => item.name, "rubros");
   renderChips("regionChips", draft.regions, (item) => item.name, "regions");
   renderChips("communeChips", draft.communes, (item) => item, "communes");
   renderChips("agencyChips", draft.agencies, (item) => item.name, "agencies");
@@ -261,16 +274,87 @@ function autocomplete({ input, list, endpoint, extra, labelOf, onPick, detail })
 }
 
 async function loadCatalogs() {
-  const [regions, segments] = await Promise.all([
-    fetch("/regions").then((r) => r.json()), fetch("/segments").then((r) => r.json()),
-  ]);
+  const regions = await fetch("/regions").then((r) => r.json());
   fillSelect("regionPick", "Agregar región…", regions);
-  fillSelect("segmentPick", "Agregar rubro…", segments);
   pickFromSelect("regionPick", "regions", regions);
-  pickFromSelect("segmentPick", "segments", segments);
+}
+
+function setupRubroSearch() {
+  const input = $("rubroInput");
+  const list = $("rubroList");
+  let items = [];
+  let active = -1;
+  let timer = 0;
+  let latest = 0;
+
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
+  const highlight = () => list.querySelectorAll("li[role=option]").forEach((row, index) => row.classList.toggle("active", index === active));
+
+  function pick(item) {
+    const target = item.kind === "segment" ? "segments" : "rubros";
+    if (!draft[target].some((chosen) => chosen.code === item.code)) {
+      draft[target].push({ code: item.kind === "segment" ? Number(item.code) : item.code, name: item.name });
+    }
+    input.value = "";
+    close();
+    renderAllChips();
+  }
+
+  function noteRow(text) {
+    const row = element("li", "note-row", text);
+    row.setAttribute("role", "presentation");
+    return row;
+  }
+
+  function render(result, typed) {
+    items = result.items;
+    list.replaceChildren();
+    if (result.did_you_mean) {
+      list.append(noteRow(`No hay «${typed}». Mostrando «${result.did_you_mean}».`));
+    } else if (items.length && items.every((item) => item.reason === "synonym")) {
+      list.append(noteRow(`Rubros relacionados con «${typed}»:`));
+    }
+    if (!items.length) list.append(noteRow(`Sin resultados para «${typed}». Prueba con otra palabra.`));
+    items.forEach((item, index) => {
+      const row = element("li", "", item.name);
+      row.setAttribute("role", "option");
+      if (item.kind === "segment") row.append(element("span", "kind", "categoría completa"));
+      row.append(element("small", "", item.path));
+      row.addEventListener("mousedown", (event) => { event.preventDefault(); pick(item); });
+      row.addEventListener("mousemove", () => { active = index; highlight(); });
+      list.append(row);
+    });
+    active = items.length ? 0 : -1;
+    highlight();
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const typed = input.value.trim();
+    if (!typed) { close(); return; }
+    timer = setTimeout(async () => {
+      const request = ++latest;
+      try {
+        const response = await fetch(`/rubros?${new URLSearchParams({ query: typed })}`);
+        if (!response.ok || request !== latest) return;
+        render(await response.json(), typed);
+      } catch { /* the page keeps working without suggestions */ }
+    }, 150);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (list.hidden || !items.length) return;
+    if (event.key === "ArrowDown") { active = (active + 1) % items.length; highlight(); event.preventDefault(); }
+    else if (event.key === "ArrowUp") { active = (active - 1 + items.length) % items.length; highlight(); event.preventDefault(); }
+    else if (event.key === "Enter" && active >= 0) { pick(items[active]); event.preventDefault(); }
+    else if (event.key === "Escape") close();
+  });
+  input.addEventListener("blur", close);
 }
 
 function setupAutocomplete() {
+  setupRubroSearch();
   const regionCodes = () => draft.regions.map((region) => ["region_code", region.code]);
   autocomplete({
     input: $("communeInput"), list: $("communeList"), endpoint: "/communes", extra: regionCodes,

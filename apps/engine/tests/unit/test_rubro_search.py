@@ -52,7 +52,7 @@ def test_short_words_must_match_whole_words() -> None:
 def test_food_words_lead_with_catering_not_animal_feed() -> None:
     first = search_rubros("colaciones").hits[0]
 
-    assert first.kind == "segment" or "comedor" in first.name.lower()
+    assert first.name == "Servicios de comedor y banquetes"
 
 
 def test_typos_are_corrected_with_a_suggestion() -> None:
