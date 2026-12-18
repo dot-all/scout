@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from scout.application.find_matching_tenders import FindMatchingTenders
+from scout.application.get_agency_profile import GetAgencyProfile
 from scout.application.manage_ticket import ManageTicket
 from scout.application.ordering import Order, sort_matches
 from scout.application.search_filters import SearchFilters
@@ -157,6 +158,25 @@ class AgencyAwardsOut(BaseModel):
     tenders: int
 
 
+class AgencyTopSupplierOut(BaseModel):
+    supplier_code: str
+    supplier_name: str
+    tenders: int
+    amount: float
+    share_of_amount: float
+    share_of_tenders: float
+
+
+class AgencyProfileOut(BaseModel):
+    agency_code: str
+    agency_name: str
+    awards: int
+    total_amount: float
+    suppliers: int
+    top_suppliers: list[AgencyTopSupplierOut]
+    top_supplier_share: float
+
+
 class TicketOut(BaseModel):
     configured: bool
     source: str | None
@@ -227,6 +247,7 @@ def create_app(
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
     filters = SearchFilters(repository)
+    agency_profiles = GetAgencyProfile(awards)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -318,6 +339,37 @@ def create_app(
             )
             for s in found
         ]
+
+    @app.get("/agencies/{agency_code}/profile")
+    def agency_profile(
+        agency_code: str,
+        rubro: Annotated[list[str] | None, Query()] = None,
+    ) -> AgencyProfileOut:
+        try:
+            profile = agency_profiles.run(agency_code, rubro_codes=tuple(rubro or ()))
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        if profile is None:
+            raise HTTPException(status_code=404, detail="Agency has no awards")
+        return AgencyProfileOut(
+            agency_code=profile.agency_code,
+            agency_name=profile.agency_name,
+            awards=profile.awards,
+            total_amount=profile.total_amount,
+            suppliers=profile.suppliers,
+            top_suppliers=[
+                AgencyTopSupplierOut(
+                    supplier_code=s.supplier_code,
+                    supplier_name=s.supplier_name,
+                    tenders=s.tenders,
+                    amount=s.amount,
+                    share_of_amount=s.share_of_amount,
+                    share_of_tenders=s.share_of_tenders,
+                )
+                for s in profile.top_suppliers
+            ],
+            top_supplier_share=profile.top_supplier_share,
+        )
 
     @app.get("/suppliers/{supplier_code}/agencies")
     def supplier_agencies(
