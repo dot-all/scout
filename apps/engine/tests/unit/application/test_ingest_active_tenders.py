@@ -65,3 +65,32 @@ def test_progress_is_reported_after_each_tender() -> None:
     )
 
     assert reports == [(1, 2), (2, 2)]
+
+
+def test_rejected_records_are_skipped_and_counted() -> None:
+    source = FakeSource(["a", "bad", "c"], rejected=["bad"])
+    repository = FakeRepository()
+
+    result = IngestActiveTenders(source, repository).run()
+
+    assert (result.saved, result.failed) == (2, 1)
+    assert repository.known_codes() == {"a", "c"}
+
+
+def test_a_success_resets_the_consecutive_failure_count() -> None:
+    codes = ["x1", "x2", "x3", "x4", "ok", "x5", "x6", "x7", "x8"]
+    rejected = [code for code in codes if code.startswith("x")]
+
+    result = IngestActiveTenders(FakeSource(codes, rejected=rejected), FakeRepository()).run()
+
+    assert (result.saved, result.failed) == (1, 8)
+
+
+def test_many_consecutive_rejections_abort_the_run() -> None:
+    codes = [f"x{index}" for index in range(10)]
+    source = FakeSource(codes, rejected=codes)
+
+    with pytest.raises(TenderSourceError, match="consecutive"):
+        IngestActiveTenders(source, FakeRepository()).run()
+
+    assert len(source.detail_calls) == 5

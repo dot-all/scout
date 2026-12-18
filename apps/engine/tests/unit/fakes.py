@@ -5,7 +5,7 @@ from scout.domain.matching import Match
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
 from scout.ports.notifier import NotificationError
-from scout.ports.tender_source import TenderNotFoundError, TenderSourceError
+from scout.ports.tender_source import TenderNotFoundError, TenderRecordError, TenderSourceError
 
 
 def make_tender(code: str) -> Tender:
@@ -27,9 +27,14 @@ def make_detail(code: str, closes_at: datetime | None = None) -> TenderDetail:
 
 class FakeSource:
     def __init__(
-        self, codes: Sequence[str], missing: Sequence[str] = (), fail_on: str = ""
+        self,
+        codes: Sequence[str],
+        missing: Sequence[str] = (),
+        fail_on: str = "",
+        rejected: Sequence[str] = (),
     ) -> None:
         self._codes = codes
+        self._rejected = set(rejected)
         self._missing = set(missing)
         self._fail_on = fail_on
         self.detail_calls: list[str] = []
@@ -41,6 +46,8 @@ class FakeSource:
         self.detail_calls.append(code)
         if code == self._fail_on:
             raise TenderSourceError("source unavailable")
+        if code in self._rejected:
+            raise TenderRecordError(code)
         if code in self._missing:
             raise TenderNotFoundError(code)
         return make_detail(code)
