@@ -15,13 +15,21 @@ def make_tender(
     region: str,
     amount: float | None,
     closes_at: datetime | None = datetime(2026, 12, 30, 15, 0),
+    commune: str = "",
+    agency_code: str = "1",
 ) -> TenderDetail:
     return TenderDetail(
         code=code,
         name=name,
         description="",
         status="Publicada",
-        buyer=Buyer(agency_code="1", agency_name="Municipalidad", unit_name="U", region=region),
+        buyer=Buyer(
+            agency_code=agency_code,
+            agency_name="Municipalidad",
+            unit_name="U",
+            region=region,
+            commune=commune,
+        ),
         currency="CLP",
         estimated_amount=amount,
         closes_at=closes_at,
@@ -32,7 +40,14 @@ def make_tender(
 def build_client() -> TestClient:
     repository = FakeRepository()
     for tender in (
-        make_tender("1", "Servicio de colaciones", "Región Metropolitana de Santiago", 4_800_000),
+        make_tender(
+            "1",
+            "Servicio de colaciones",
+            "Región Metropolitana de Santiago",
+            4_800_000,
+            commune="Santiago",
+            agency_code="77",
+        ),
         make_tender("2", "Vigas metalicas", "Región de los Lagos", None),
         make_tender("3", "Compra de pan", "Región del Biobío", 900_000),
         make_tender("4", "Licitacion cerrada", "Región Metropolitana", None, datetime(2026, 12, 1)),
@@ -118,3 +133,45 @@ def test_root_serves_the_radar_page() -> None:
 
 def test_api_routes_win_over_the_page() -> None:
     assert build_client().get("/health").json() == {"status": "ok"}
+
+
+def test_regions_lists_the_sixteen_regions_with_codes() -> None:
+    body = build_client().get("/regions").json()
+
+    assert len(body) == 16
+    assert {"code": "13", "name": "Metropolitana de Santiago"} in body
+
+
+def test_segments_lists_names_for_two_digit_codes() -> None:
+    body = build_client().get("/segments").json()
+
+    assert {"code": 50, "name": "Alimentos, bebidas y tabaco"} in body
+
+
+def test_communes_offer_only_what_is_stored() -> None:
+    client = build_client()
+
+    assert client.get("/communes?query=santi").json() == [
+        {"name": "Santiago", "region_code": "13", "tenders": 1}
+    ]
+    assert client.get("/communes?region_code=08").json() == []
+
+
+def test_agencies_are_searched_by_name() -> None:
+    body = build_client().get("/agencies?query=municipal").json()
+
+    assert {item["code"] for item in body} == {"1", "77"}
+    assert body[0]["tenders"] >= body[-1]["tenders"]
+
+
+def test_tenders_filter_by_region_commune_and_agency_codes() -> None:
+    client = build_client()
+
+    by_region = client.get("/tenders?region_code=13").json()
+    by_commune = client.get("/tenders?commune=SANTIAGO").json()
+    by_agency = client.get("/tenders?agency_code=77").json()
+
+    assert [item["code"] for item in by_region["items"]] == ["1", "5"]
+    assert [item["code"] for item in by_commune["items"]] == ["1"]
+    assert [item["code"] for item in by_agency["items"]] == ["1"]
+    assert by_commune["items"][0]["commune"] == "Santiago"

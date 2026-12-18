@@ -8,8 +8,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from scout.application.find_matching_tenders import FindMatchingTenders
+from scout.application.search_filters import SearchFilters
+from scout.domain.catalogs import segments
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
+from scout.domain.regions import REGIONS
 from scout.ports.tender_repository import TenderRepository
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
@@ -20,8 +23,10 @@ class TenderOut(BaseModel):
     name: str
     description: str
     status: str
+    agency_code: str
     agency: str
     region: str
+    commune: str
     currency: str
     estimated_amount: float | None
     published_at: datetime | None
@@ -29,6 +34,28 @@ class TenderOut(BaseModel):
     item_count: int
     matched_keywords: list[str]
     match_scope: str
+
+
+class RegionOut(BaseModel):
+    code: str
+    name: str
+
+
+class SegmentOut(BaseModel):
+    code: int
+    name: str
+
+
+class CommuneOut(BaseModel):
+    name: str
+    region_code: str | None
+    tenders: int
+
+
+class AgencyOut(BaseModel):
+    code: str
+    name: str
+    tenders: int
 
 
 class TenderPage(BaseModel):
@@ -43,8 +70,10 @@ def to_output(found: Match) -> TenderOut:
         name=tender.name,
         description=tender.description,
         status=tender.status,
+        agency_code=tender.buyer.agency_code,
         agency=tender.buyer.agency_name,
         region=tender.buyer.region,
+        commune=tender.buyer.commune,
         currency=tender.currency,
         estimated_amount=tender.estimated_amount,
         published_at=tender.published_at,
@@ -58,15 +87,45 @@ def to_output(found: Match) -> TenderOut:
 def create_app(repository: TenderRepository, now: Callable[[], datetime] = datetime.now) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
+    filters = SearchFilters(repository)
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/regions")
+    def regions() -> list[RegionOut]:
+        return [RegionOut(code=region.code, name=region.name) for region in REGIONS]
+
+    @app.get("/segments")
+    def segment_options() -> list[SegmentOut]:
+        return [SegmentOut(code=int(segment.code), name=segment.name) for segment in segments()]
+
+    @app.get("/communes")
+    def communes(
+        query: str = "",
+        region_code: Annotated[list[str] | None, Query()] = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    ) -> list[CommuneOut]:
+        found = filters.communes(query, tuple(region_code or ()), limit)
+        return [
+            CommuneOut(name=c.name, region_code=c.region_code, tenders=c.tenders) for c in found
+        ]
+
+    @app.get("/agencies")
+    def agencies(
+        query: str = "", limit: Annotated[int, Query(ge=1, le=100)] = 20
+    ) -> list[AgencyOut]:
+        found = filters.agencies(query, limit)
+        return [AgencyOut(code=a.code, name=a.name, tenders=a.tenders) for a in found]
+
     @app.get("/tenders")
     def tenders(
         keyword: Annotated[list[str] | None, Query()] = None,
         region: Annotated[list[str] | None, Query()] = None,
+        region_code: Annotated[list[str] | None, Query()] = None,
+        commune: Annotated[list[str] | None, Query()] = None,
+        agency_code: Annotated[list[str] | None, Query()] = None,
         segment: Annotated[list[int] | None, Query()] = None,
         min_amount: Annotated[float | None, Query(ge=0)] = None,
         open_only: bool = True,
@@ -78,6 +137,9 @@ def create_app(repository: TenderRepository, now: Callable[[], datetime] = datet
             regions=tuple(region or ()),
             segments=tuple(segment or ()),
             min_amount=min_amount,
+            region_codes=tuple(region_code or ()),
+            communes=tuple(commune or ()),
+            agency_codes=tuple(agency_code or ()),
         )
         found = finder.run(profile, open_at=now() if open_only else None)
         page = found[offset : offset + limit]
