@@ -3,8 +3,9 @@ from datetime import datetime
 from fastapi.testclient import TestClient
 
 from scout.adapters.http.app import create_app
+from scout.domain.award import Award
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
-from tests.unit.fakes import FakeRepository
+from tests.unit.fakes import FakeAwardRepository, FakeRepository
 
 NOW = datetime(2026, 12, 17, 12, 0)
 
@@ -54,7 +55,15 @@ def build_client() -> TestClient:
         make_tender("5", "Sin fecha de cierre", "Región Metropolitana", None, None),
     ):
         repository.save(tender)
-    return TestClient(create_app(repository, now=lambda: NOW))
+    awards = FakeAwardRepository()
+    awards.replace_awards(
+        [
+            Award("1", "s1", "Panadería Don Juan", "77", "Municipalidad", 300.0, "CLP"),
+            Award("2", "s1", "Panadería Don Juan", "1", "Otra", 100.0, "CLP"),
+            Award("3", "s2", "Aseo Total", "77", "Municipalidad", 900.0, "CLP"),
+        ]
+    )
+    return TestClient(create_app(repository, awards, now=lambda: NOW))
 
 
 def test_health_reports_ok() -> None:
@@ -197,3 +206,26 @@ def test_tenders_filter_by_rubro_class_code() -> None:
 
     assert hit["total"] == 4
     assert miss["total"] == 0
+
+
+def test_top_suppliers_of_an_agency_are_ranked_by_amount() -> None:
+    body = build_client().get("/agencies/77/suppliers").json()
+
+    assert [(s["code"], s["amount"], s["tenders"]) for s in body] == [
+        ("s2", 900.0, 1),
+        ("s1", 300.0, 1),
+    ]
+
+
+def test_top_agencies_of_a_supplier() -> None:
+    body = build_client().get("/suppliers/s1/agencies").json()
+
+    assert [(g["code"], g["amount"]) for g in body] == [("77", 300.0), ("1", 100.0)]
+
+
+def test_suppliers_are_searched_by_name() -> None:
+    client = build_client()
+
+    assert [s["code"] for s in client.get("/suppliers?query=aseo").json()] == ["s2"]
+    assert client.get("/suppliers?query=nadie").json() == []
+    assert client.get("/agencies/999/suppliers").json() == []

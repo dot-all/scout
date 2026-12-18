@@ -14,6 +14,7 @@ from scout.domain.matching import Match
 from scout.domain.profile import Profile
 from scout.domain.regions import REGIONS
 from scout.domain.rubro_search import search_rubros
+from scout.ports.award_repository import AwardRepository
 from scout.ports.tender_repository import TenderRepository
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
@@ -72,6 +73,20 @@ class AgencyOut(BaseModel):
     tenders: int
 
 
+class SupplierOut(BaseModel):
+    code: str
+    name: str
+    amount: float
+    tenders: int
+
+
+class AgencyAwardsOut(BaseModel):
+    code: str
+    name: str
+    amount: float
+    tenders: int
+
+
 class TenderPage(BaseModel):
     total: int
     items: list[TenderOut]
@@ -98,7 +113,11 @@ def to_output(found: Match) -> TenderOut:
     )
 
 
-def create_app(repository: TenderRepository, now: Callable[[], datetime] = datetime.now) -> FastAPI:
+def create_app(
+    repository: TenderRepository,
+    awards: AwardRepository,
+    now: Callable[[], datetime] = datetime.now,
+) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
     filters = SearchFilters(repository)
@@ -143,6 +162,40 @@ def create_app(repository: TenderRepository, now: Callable[[], datetime] = datet
     ) -> list[AgencyOut]:
         found = filters.agencies(query, limit)
         return [AgencyOut(code=a.code, name=a.name, tenders=a.tenders) for a in found]
+
+    @app.get("/suppliers")
+    def suppliers(query: str, limit: Annotated[int, Query(ge=1, le=50)] = 15) -> list[SupplierOut]:
+        found = awards.find_suppliers(query, limit)
+        return [
+            SupplierOut(
+                code=s.supplier_code, name=s.supplier_name, amount=s.amount, tenders=s.tenders
+            )
+            for s in found
+        ]
+
+    @app.get("/agencies/{agency_code}/suppliers")
+    def agency_suppliers(
+        agency_code: str, limit: Annotated[int, Query(ge=1, le=50)] = 10
+    ) -> list[SupplierOut]:
+        found = awards.top_suppliers(agency_code, limit)
+        return [
+            SupplierOut(
+                code=s.supplier_code, name=s.supplier_name, amount=s.amount, tenders=s.tenders
+            )
+            for s in found
+        ]
+
+    @app.get("/suppliers/{supplier_code}/agencies")
+    def supplier_agencies(
+        supplier_code: str, limit: Annotated[int, Query(ge=1, le=50)] = 10
+    ) -> list[AgencyAwardsOut]:
+        found = awards.top_agencies(supplier_code, limit)
+        return [
+            AgencyAwardsOut(
+                code=g.agency_code, name=g.agency_name, amount=g.amount, tenders=g.tenders
+            )
+            for g in found
+        ]
 
     @app.get("/tenders")
     def tenders(
