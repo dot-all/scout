@@ -175,6 +175,31 @@
   svg.icon.filled { fill: currentColor; }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--space-3); max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 14px; box-shadow: 0 10px 24px -6px rgba(27, 26, 23, .35); }
   .toast button { background: none; border: 0; color: #9fe0cf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  /* explore feed */
+  #explorar { margin-inline: calc(var(--space-4) * -1); }
+  .feed-wrap { position: relative; max-width: 560px; margin: 0 auto; padding-inline: var(--space-3); }
+  .feed { height: calc(100dvh - var(--bar, 58px) - 28px); overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; border-radius: 16px; }
+  .feed::-webkit-scrollbar { display: none; }
+  .slide { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; padding-block: 5px; }
+  .slide-card { height: 100%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: var(--space-5) var(--space-5) var(--space-4); overflow: hidden; }
+  .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); min-height: 0; }
+  .slide .when { align-self: flex-start; font-size: 15px; padding: 5px 14px; }
+  .slide h2 { font-size: clamp(22px, 5.4vw, 30px); line-height: 1.2; letter-spacing: -.015em; }
+  .slide h2 a { color: inherit; text-decoration: none; }
+  .slide .who { color: var(--mute); }
+  .slide .big-amount { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slide .big-amount.unknown { font-size: 15px; font-weight: 400; color: var(--mute); }
+  .slide .summary { color: #3d3b35; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .slide .asks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .slide .asks span { padding: 3px 10px; border-radius: 99px; background: #eeece4; font-size: 13px; }
+  .slide-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  .slide-actions .act { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .slide-links { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: 13px; }
+  .slide-links a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
+  .slide-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .progress { position: absolute; top: 14px; right: 26px; z-index: 2; padding: 2px 10px; border-radius: 99px; background: rgba(245, 244, 239, .92); font-size: 12px; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .hint { margin: var(--space-2) 0 0; text-align: center; font-size: 12px; color: var(--mute); }
+  .slide .state { margin: auto; }
   /* detail */
   .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-4); padding: 6px 0; background: none; border: 0; color: var(--mute); font-weight: 500; min-height: 44px; }
   .back:hover { color: var(--ink); }
@@ -195,6 +220,7 @@
   .lines button.who:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .detail .actions { margin-top: var(--space-5); }
   @media (max-width: 640px) {
+    .slide-card { padding: var(--space-4); }
     main { padding-top: var(--space-4); }
     .panel { padding: var(--space-4); }
     .two { grid-template-columns: 1fr; }
@@ -220,6 +246,7 @@
     </div>
     <nav role="tablist" aria-label="Secciones">
       <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="true">Radar</button>
+      <button role="tab" id="tab-explorar" data-tab="explorar" aria-controls="explorar" aria-selected="false" tabindex="-1">Explorar</button>
       <button role="tab" id="tab-perfil" data-tab="perfil" aria-controls="perfil" aria-selected="false" tabindex="-1">Mi perfil</button>
       <button role="tab" id="tab-mapa" data-tab="mapa" aria-controls="mapa" aria-selected="false" tabindex="-1">Mapa</button>
     </nav>
@@ -257,6 +284,14 @@
     </div>
     <div id="list"></div>
     <div class="more"><button class="btn" id="more" type="button" hidden>Ver más</button></div>
+  </section>
+
+  <section id="explorar" role="tabpanel" aria-labelledby="tab-explorar">
+    <div class="feed-wrap">
+      <span class="progress" id="progress" aria-hidden="true"></span>
+      <div class="feed" id="feed" tabindex="0" aria-label="Licitaciones, una por pantalla"></div>
+      <p class="hint" id="feedHint">Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte · G guarda · X descarta</p>
+    </div>
   </section>
 
   <section id="perfil" role="tabpanel" aria-labelledby="tab-perfil">
@@ -452,6 +487,7 @@ function hasFilters(current) {
 function change(mutator) {
   mutator(profile);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  feedState.dirty = true;
   renderFilters();
   queueLoad();
 }
@@ -934,6 +970,184 @@ function setupMap() {
   });
 }
 
+/* ---------- explore feed ---------- */
+const feedState = { offset: 0, total: 0, loading: false, dirty: true, slides: 0, active: 0 };
+let feedObserver = null;
+
+function measureBar() {
+  document.documentElement.style.setProperty("--bar", document.querySelector(".bar").offsetHeight + "px");
+}
+
+function slideActions(tender) {
+  const row = el("div", "slide-actions");
+  const save = el("button", "act");
+  const discard = el("button", "act plain");
+  save.type = discard.type = "button";
+  const paint = () => {
+    const status = follows.get(tender.code) || null;
+    save.setAttribute("aria-pressed", String(status === "saved"));
+    save.replaceChildren(icon("star", status === "saved"), document.createTextNode(status === "saved" ? "Guardada" : "Guardar"));
+    discard.textContent = status === "discarded" ? "Descartada" : "No me interesa";
+    discard.disabled = status === "discarded";
+  };
+  paint();
+  save.addEventListener("click", async () => {
+    if (await setFollow(tender.code, follows.get(tender.code) === "saved" ? null : "saved")) { paint(); if (follows.get(tender.code) === "saved") nextSlide(350); }
+  });
+  discard.addEventListener("click", async () => {
+    if (await setFollow(tender.code, "discarded")) { paint(); nextSlide(150); }
+  });
+  row.append(save, discard);
+  row.dataset.code = tender.code;
+  row.paint = paint;
+  return row;
+}
+
+function renderSlide(tender) {
+  const slide = el("article", "slide");
+  slide.dataset.code = tender.code;
+  const card = el("div", "slide-card");
+  const body = el("div", "slide-body");
+  const closing = closingInfo(tender);
+  body.append(el("span", `pill when ${closing.level}`.trim(), closing.text));
+  const title = el("h2");
+  const link = el("a", "", sentenceCase(tender.name));
+  link.href = "#licitacion/" + encodeURIComponent(tender.code);
+  title.append(link);
+  body.append(title);
+  const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
+  body.append(el("p", "who", `${titleCase(tender.agency)} · ${place}`));
+  body.append(tender.estimated_amount === null
+    ? el("p", "big-amount unknown", "Monto no informado")
+    : el("p", "big-amount", (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount)));
+  const description = sentenceCase((tender.description || "").trim());
+  if (description && fold(description) !== fold(tender.name)) body.append(el("p", "summary", description));
+  if (tender.item_names.length) {
+    const asks = el("div", "asks");
+    tender.item_names.forEach((name) => asks.append(el("span", "", sentenceCase(name))));
+    if (tender.item_count > tender.item_names.length) asks.append(el("span", "", `+${tender.item_count - tender.item_names.length} más`));
+    body.append(asks);
+  }
+  if (tender.matched_keywords.length) {
+    const why = el("div", "asks");
+    tender.matched_keywords.forEach((word) => why.append(el("span", "pill match", word)));
+    body.append(why);
+  }
+  card.append(body, slideActions(tender));
+  const links = el("div", "slide-links");
+  const detail = el("a", "", "Ver ficha");
+  detail.href = link.href;
+  const out = el("a", "", "Ver en Mercado Público ↗");
+  out.href = tenderUrl(tender.code);
+  out.target = "_blank";
+  out.rel = "noopener";
+  links.append(detail, out);
+  card.append(links);
+  slide.append(card);
+  return slide;
+}
+
+function repaintSlide(code) {
+  document.querySelectorAll(`#feed .slide[data-code="${CSS.escape(code)}"] .slide-actions`).forEach((row) => row.paint());
+}
+
+function endSlide() {
+  const slide = el("article", "slide");
+  const card = el("div", "slide-card");
+  const box = stateBox("Llegaste al final", "No hay más licitaciones abiertas con tu perfil. Prueba ampliando los filtros.", "Cambiar filtros", () => goTo("perfil"));
+  card.append(box);
+  slide.append(card);
+  return slide;
+}
+
+function updateProgress(index) {
+  feedState.active = index;
+  $("progress").textContent = feedState.total ? `${PESOS.format(index + 1)} de ${PESOS.format(feedState.total)}` : "";
+  if (index >= feedState.slides - 3) loadFeed(false);
+}
+
+function nextSlide(delay) {
+  setTimeout(() => {
+    const feed = $("feed");
+    feed.scrollBy({ top: feed.clientHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, delay || 0);
+}
+
+async function loadFeed(reset) {
+  if (feedState.loading) return;
+  if (!reset && feedState.offset >= feedState.total && feedState.total > 0) return;
+  feedState.loading = true;
+  const feed = $("feed");
+  if (reset) {
+    feedState.offset = 0; feedState.total = 0; feedState.slides = 0;
+    feed.replaceChildren(...skeletons().slice(0, 1).map((box) => { const s = el("article", "slide"); const c = el("div", "slide-card"); c.append(box); s.append(c); return s; }));
+    feed.scrollTop = 0;
+  }
+  try {
+    const params = new URLSearchParams(buildQuery(profile, feedState.offset));
+    params.set("view", "radar"); params.set("sort", "relevance");
+    const page = await getJson("/tenders?" + params);
+    if (reset) feed.replaceChildren();
+    feed.querySelector(".end")?.remove();
+    feedState.total = page.total;
+    page.items.forEach((tender) => {
+      if (tender.follow) follows.set(tender.code, tender.follow); else follows.delete(tender.code);
+      const slide = renderSlide(tender);
+      feed.append(slide);
+      feedObserver.observe(slide);
+    });
+    feedState.offset += page.items.length;
+    feedState.slides += page.items.length;
+    if (page.total === 0) feed.replaceChildren(emptyFeed());
+    else if (feedState.offset >= page.total) { const end = endSlide(); end.classList.add("end"); feed.append(end); }
+    updateProgress(feedState.active);
+  } catch {
+    feed.replaceChildren(errorFeed());
+  } finally {
+    feedState.loading = false;
+  }
+}
+
+function emptyFeed() {
+  const slide = el("article", "slide"); const card = el("div", "slide-card");
+  card.append(stateBox("No hay licitaciones para mostrar", "Con estos filtros no hay nada abierto. Prueba con menos filtros.", "Cambiar filtros", () => goTo("perfil")));
+  slide.append(card); return slide;
+}
+function errorFeed() {
+  const slide = el("article", "slide"); const card = el("div", "slide-card");
+  card.append(stateBox("No pudimos conectar con Scout", "Revisa que el servidor siga en marcha.", "Reintentar", () => loadFeed(true)));
+  slide.append(card); return slide;
+}
+
+function enterFeed() {
+  measureBar();
+  if (feedState.dirty) { feedState.dirty = false; loadFeed(true); }
+  else $("feed").querySelectorAll(".slide-actions").forEach((row) => row.paint && row.paint());
+  setTimeout(() => $("feed").focus({ preventScroll: true }), 0);
+}
+
+function setupFeed() {
+  feedObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) updateProgress([...$("feed").children].indexOf(entry.target));
+    });
+  }, { root: $("feed"), threshold: 0.6 });
+  window.addEventListener("resize", measureBar);
+  document.addEventListener("keydown", (event) => {
+    if (!$("explorar").classList.contains("on") || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+    const feed = $("feed");
+    const current = feed.children[feedState.active];
+    const code = current && current.dataset.code;
+    const key = event.key.toLowerCase();
+    if (key === "arrowdown" || key === "j") { feed.scrollBy({ top: feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
+    else if (key === "arrowup" || key === "k") { feed.scrollBy({ top: -feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
+    else if (key === "g" && code) { current.querySelector(".act:not(.plain)")?.click(); }
+    else if (key === "x" && code) { current.querySelector(".act.plain")?.click(); }
+    else if (key === "enter" && code && event.target === feed) { location.hash = "licitacion/" + encodeURIComponent(code); }
+  });
+}
+
 /* ---------- tender detail ---------- */
 let cameFrom = "radar";
 
@@ -1048,7 +1262,7 @@ async function showDetail(code) {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["radar", "perfil", "mapa"];
+const TABS = ["radar", "explorar", "perfil", "mapa"];
 
 function show(tab) {
   TABS.forEach((name) => {
@@ -1059,6 +1273,7 @@ function show(tab) {
     $(name).classList.toggle("on", selected);
   });
   $("licitacion").classList.remove("on");
+  if (tab === "explorar") enterFeed();
 }
 
 function route() {
@@ -1102,6 +1317,7 @@ $("back").addEventListener("click", () => {
 (async function start() {
   setupProfileControls();
   setupMap();
+  setupFeed();
   renderFilters();
   load(true);
   route();
