@@ -13,6 +13,14 @@ class Segment:
 
 
 @dataclass(frozen=True)
+class Rubro:
+    code: str
+    segment: str
+    family: str
+    name: str
+
+
+@dataclass(frozen=True)
 class Agency:
     code: str
     name: str
@@ -27,6 +35,14 @@ def _rows(filename: str) -> list[dict[str, str]]:
 @cache
 def segments() -> tuple[Segment, ...]:
     return tuple(Segment(row["code"], row["name"]) for row in _rows("segments.csv"))
+
+
+@cache
+def rubros() -> tuple[Rubro, ...]:
+    return tuple(
+        Rubro(row["code"], row["segment"], row["family"], row["name"])
+        for row in _rows("rubros.csv")
+    )
 
 
 @cache

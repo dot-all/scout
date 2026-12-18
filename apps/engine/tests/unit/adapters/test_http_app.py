@@ -175,3 +175,25 @@ def test_tenders_filter_by_region_commune_and_agency_codes() -> None:
     assert [item["code"] for item in by_commune["items"]] == ["1"]
     assert [item["code"] for item in by_agency["items"]] == ["1"]
     assert by_commune["items"][0]["commune"] == "Santiago"
+
+
+def test_rubros_search_returns_classes_and_the_hint_for_typos() -> None:
+    client = build_client()
+
+    found = client.get("/rubros?query=transporte&limit=3").json()
+    typo = client.get("/rubros?query=transpotre").json()
+
+    assert found["did_you_mean"] is None
+    assert found["items"][0]["kind"] == "segment"
+    assert typo["did_you_mean"] == "transporte"
+    assert client.get("/rubros?query=xqzvw").json()["items"] == []
+
+
+def test_tenders_filter_by_rubro_class_code() -> None:
+    client = build_client()
+
+    hit = client.get("/tenders?rubro=50202300").json()
+    miss = client.get("/tenders?rubro=78111800").json()
+
+    assert hit["total"] == 4
+    assert miss["total"] == 0

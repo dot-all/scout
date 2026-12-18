@@ -184,3 +184,22 @@ def test_code_filters_combine() -> None:
 
     assert match(profile, tender) is not None
     assert match(Profile(region_codes=("07",), communes=("Linares",)), tender) is None
+
+
+def make_with_item(product_code: int) -> TenderDetail:
+    item = TenderItem(product_code=product_code, category="c", name="n", quantity=1)
+    return make_tender(items=(item,))
+
+
+def test_rubro_code_matches_every_commodity_of_that_class() -> None:
+    tender = make_with_item(78111502)
+
+    assert match(Profile(rubro_codes=("78111500",)), tender) is not None
+    assert match(Profile(rubro_codes=("78111800",)), tender) is None
+
+
+def test_segment_and_rubro_choices_are_alternatives() -> None:
+    tender = make_with_item(78111502)
+
+    assert match(Profile(segments=(50,), rubro_codes=("78111500",)), tender) is not None
+    assert match(Profile(segments=(50,), rubro_codes=("78111800",)), tender) is None
