@@ -2,7 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from scout.config import DEFAULT_DATABASE_PATH, MissingSettingError, load_settings, read_env_file
+from scout.config import (
+    DEFAULT_DATABASE_PATH,
+    MissingSettingError,
+    SmtpSettings,
+    load_settings,
+    read_env_file,
+)
 
 
 def test_reads_key_value_lines_and_skips_comments(tmp_path: Path) -> None:
@@ -48,3 +54,43 @@ def test_requiring_a_missing_ticket_is_an_error(tmp_path: Path) -> None:
 
     with pytest.raises(MissingSettingError, match="MERCADO_PUBLICO_TICKET"):
         settings.require_ticket()
+
+
+def test_smtp_is_disabled_without_a_host(tmp_path: Path) -> None:
+    settings = load_settings(env={}, start=tmp_path)
+
+    assert settings.smtp is None
+    with pytest.raises(MissingSettingError, match="SMTP_HOST"):
+        settings.require_smtp()
+
+
+def test_smtp_settings_are_read_with_defaults(tmp_path: Path) -> None:
+    env = {"SMTP_HOST": "smtp.example.com", "SMTP_USER": "me@example.com", "SMTP_PASSWORD": "pw"}
+
+    settings = load_settings(env=env, start=tmp_path)
+
+    assert settings.smtp == SmtpSettings(
+        host="smtp.example.com",
+        port=587,
+        username="me@example.com",
+        password="pw",
+        sender="me@example.com",
+    )
+
+
+def test_smtp_sender_can_differ_from_the_login(tmp_path: Path) -> None:
+    env = {
+        "SMTP_HOST": "h",
+        "SMTP_USER": "login",
+        "SMTP_FROM": "alerts@example.com",
+        "SMTP_PORT": "465",
+    }
+
+    smtp = load_settings(env=env, start=tmp_path).require_smtp()
+
+    assert (smtp.sender, smtp.port) == ("alerts@example.com", 465)
+
+
+def test_smtp_without_any_sender_is_an_error(tmp_path: Path) -> None:
+    with pytest.raises(MissingSettingError, match="SMTP_FROM"):
+        load_settings(env={"SMTP_HOST": "h"}, start=tmp_path)
