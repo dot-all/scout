@@ -65,6 +65,9 @@ class FakeRepository:
     def save(self, detail: TenderDetail) -> None:
         self.saved[detail.code] = detail
 
+    def get(self, code: str) -> TenderDetail | None:
+        return self.saved.get(code)
+
     def list_all(self) -> Sequence[TenderDetail]:
         return list(self.saved.values())
 
@@ -122,6 +125,11 @@ class FakeAwardRepository:
     def replace_awards(self, awards: Sequence[Award]) -> None:
         codes = {award.tender_code for award in awards}
         self.awards = [a for a in self.awards if a.tender_code not in codes] + list(awards)
+
+    def for_tender(self, tender_code: str) -> Sequence[Award]:
+        return sorted(
+            (a for a in self.awards if a.tender_code == tender_code), key=lambda a: -a.amount
+        )
 
     def top_suppliers(self, agency_code: str, limit: int) -> Sequence[SupplierTotal]:
         sums: dict[tuple[str, str], list[float]] = {}

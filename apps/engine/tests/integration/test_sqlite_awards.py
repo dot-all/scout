@@ -66,3 +66,13 @@ def test_awards_persist_in_a_file(tmp_path: Path) -> None:
     SqliteAwardRepository(path).replace_awards([award("t1", "s1", "a1", 10)])
 
     assert SqliteAwardRepository(path).top_suppliers("a1", 5)[0].amount == 10
+
+
+def test_awards_of_a_tender_are_listed_largest_first() -> None:
+    repository = make_repository()
+    repository.replace_awards([award("t1", "s1", "a1", 100), award("t1", "s9", "a1", 500)])
+
+    found = repository.for_tender("t1")
+
+    assert [(a.supplier_code, a.amount) for a in found] == [("s9", 500), ("s1", 100)]
+    assert repository.for_tender("missing") == []

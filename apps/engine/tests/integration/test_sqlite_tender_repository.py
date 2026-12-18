@@ -149,3 +149,14 @@ def test_list_open_returns_only_tenders_that_have_not_closed() -> None:
 
     assert [tender.code for tender in open_now] == ["undated", "open"]
     assert all(tender.items == ITEMS for tender in open_now)
+
+
+def test_get_returns_one_tender_with_its_items_or_none() -> None:
+    repository = SqliteTenderRepository()
+    repository.save(replace(make_detail("a"), items=ITEMS))
+    repository.save(make_detail("b"))
+
+    found = repository.get("a")
+
+    assert found is not None and found.items == ITEMS
+    assert repository.get("zzz") is None

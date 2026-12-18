@@ -229,3 +229,17 @@ def test_suppliers_are_searched_by_name() -> None:
     assert [s["code"] for s in client.get("/suppliers?query=aseo").json()] == ["s2"]
     assert client.get("/suppliers?query=nadie").json() == []
     assert client.get("/agencies/999/suppliers").json() == []
+
+
+def test_tender_detail_returns_items_and_awards() -> None:
+    body = build_client().get("/tenders/1").json()
+
+    assert body["name"] == "Servicio de colaciones"
+    assert body["items"] == [
+        {"product_code": 50202301, "category": "Alimentos", "name": "Pan", "quantity": 1.0}
+    ]
+    assert [a["supplier_name"] for a in body["awards"]] == ["Panadería Don Juan"]
+
+
+def test_tender_detail_is_404_when_unknown() -> None:
+    assert build_client().get("/tenders/nope").status_code == 404
