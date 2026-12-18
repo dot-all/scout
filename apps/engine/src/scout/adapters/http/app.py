@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated
 
@@ -48,7 +49,7 @@ def to_output(found: Match) -> TenderOut:
     )
 
 
-def create_app(repository: TenderRepository) -> FastAPI:
+def create_app(repository: TenderRepository, now: Callable[[], datetime] = datetime.now) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
 
@@ -62,6 +63,7 @@ def create_app(repository: TenderRepository) -> FastAPI:
         region: Annotated[list[str] | None, Query()] = None,
         segment: Annotated[list[int] | None, Query()] = None,
         min_amount: Annotated[float | None, Query(ge=0)] = None,
+        open_only: bool = True,
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
         offset: Annotated[int, Query(ge=0)] = 0,
     ) -> TenderPage:
@@ -72,6 +74,9 @@ def create_app(repository: TenderRepository) -> FastAPI:
             min_amount=min_amount,
         )
         found = finder.run(profile)
+        if open_only:
+            moment = now()
+            found = [m for m in found if not m.tender.closes_at or m.tender.closes_at >= moment]
         page = found[offset : offset + limit]
         return TenderPage(total=len(found), items=[to_output(item) for item in page])
 
