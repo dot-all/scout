@@ -1,6 +1,8 @@
+from datetime import datetime
+
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.domain.profile import Profile
-from tests.unit.fakes import FakeRepository
+from tests.unit.fakes import FakeRepository, make_detail
 
 
 def test_returns_the_stored_tenders_that_fit_the_profile() -> None:
@@ -15,3 +17,17 @@ def test_empty_profile_returns_everything() -> None:
     found = FindMatchingTenders(FakeRepository(known=["a", "b"])).run(Profile())
 
     assert len(found) == 2
+
+
+def test_closed_tenders_are_dropped_when_an_open_date_is_given() -> None:
+    repository = FakeRepository()
+    for code, closes_at in (
+        ("open", datetime(2026, 12, 30)),
+        ("closed", datetime(2026, 12, 1)),
+        ("undated", None),
+    ):
+        repository.save(make_detail(code, closes_at))
+
+    found = FindMatchingTenders(repository).run(Profile(), open_at=datetime(2026, 12, 17))
+
+    assert {m.tender.code for m in found} == {"open", "undated"}
