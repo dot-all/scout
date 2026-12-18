@@ -13,6 +13,7 @@ from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
 from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
+from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
 from scout.adapters.secrets import open_secret_store
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
@@ -170,6 +171,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     MercadoPublicoTicketVerifier(),
                     settings.ticket,
                 ),
+                watchlist=SqliteWatchlistRepository(database_path),
             )
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":

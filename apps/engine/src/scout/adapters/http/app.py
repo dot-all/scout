@@ -13,6 +13,7 @@ from scout.application.get_agency_profile import GetAgencyProfile
 from scout.application.manage_ticket import ManageTicket
 from scout.application.ordering import Order, sort_matches
 from scout.application.search_filters import SearchFilters
+from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, WatchlistFullError
 from scout.domain.catalogs import segments
 from scout.domain.follow import FollowStatus
 from scout.domain.matching import Match
@@ -26,6 +27,7 @@ from scout.ports.secret_store import SecretStoreError
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.ticket_verifier import TicketCheck
 from scout.ports.tracking_repository import TrackingRepository
+from scout.ports.watchlist_repository import WatchlistRepository
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
 
@@ -197,6 +199,23 @@ class TicketSaved(BaseModel):
     ticket: TicketOut
 
 
+class WatchedSupplierOut(BaseModel):
+    supplier_code: str
+    supplier_name: str
+    added_at: datetime
+
+
+class WatchedAwardOut(BaseModel):
+    supplier_code: str
+    supplier_name: str
+    tender_code: str
+    tender_name: str
+    agency_name: str
+    amount: float
+    currency: str
+    date: datetime | None
+
+
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "testserver"})
 LOCAL_CLIENTS = frozenset({"127.0.0.1", "::1", "testclient"})
 
@@ -243,6 +262,7 @@ def create_app(
     tracking: TrackingRepository,
     now: Callable[[], datetime] = datetime.now,
     ticket: ManageTicket | None = None,
+    watchlist: WatchlistRepository | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -489,6 +509,56 @@ def create_app(
     @app.delete("/follows/{code}", status_code=204)
     def clear_follow(code: str) -> None:
         follows.remove(code)
+
+    if watchlist is not None:
+        watchlist_service = ManageWatchlist(watchlist, awards, repository)
+
+        @app.get("/watchlist")
+        def list_watchlist() -> list[WatchedSupplierOut]:
+            return [
+                WatchedSupplierOut(
+                    supplier_code=s.supplier_code,
+                    supplier_name=s.supplier_name,
+                    added_at=s.added_at,
+                )
+                for s in watchlist_service.all()
+            ]
+
+        @app.get("/watchlist/awards")
+        def watchlist_awards(
+            limit: Annotated[int, Query(ge=1, le=200)] = 50,
+        ) -> list[WatchedAwardOut]:
+            return [
+                WatchedAwardOut(
+                    supplier_code=a.supplier_code,
+                    supplier_name=a.supplier_name,
+                    tender_code=a.tender_code,
+                    tender_name=a.tender_name,
+                    agency_name=a.agency_name,
+                    amount=a.amount,
+                    currency=a.currency,
+                    date=a.date,
+                )
+                for a in watchlist_service.recent_awards(limit)
+            ]
+
+        @app.put("/watchlist/{supplier_code}")
+        def watch_supplier(supplier_code: str) -> WatchedSupplierOut:
+            try:
+                saved = watchlist_service.add(supplier_code, now())
+            except SupplierNotFoundError as error:
+                raise HTTPException(status_code=404, detail="Supplier not found") from error
+            except WatchlistFullError as error:
+                raise HTTPException(status_code=422, detail=str(error)) from error
+            return WatchedSupplierOut(
+                supplier_code=saved.supplier_code,
+                supplier_name=saved.supplier_name,
+                added_at=saved.added_at,
+            )
+
+        @app.delete("/watchlist/{supplier_code}", status_code=204)
+        def unwatch_supplier(supplier_code: str) -> None:
+            watchlist_service.remove(supplier_code)
 
     @app.get("/tenders/{code}")
     def tender_detail(code: str) -> TenderDetailOut:
