@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout</title>
+<style>
+  :root { --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e5e5ea; --acc:#0a64d8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  header, nav, main { max-width:760px; margin:0 auto; padding-left:20px; padding-right:20px; }
+  header { padding-top:24px; padding-bottom:8px; }
+  h1 { font-size:22px; margin:0; letter-spacing:-.02em; }
+  nav { display:flex; gap:4px; border-bottom:1px solid var(--line); }
+  nav button { background:none; border:0; padding:10px 14px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav button.on { color:var(--ink); border-color:var(--ink); font-weight:600; }
+  main { padding-top:20px; padding-bottom:40px; }
+  section { display:none; } section.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+  .row { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .title { font-weight:600; }
+  .meta { color:var(--mute); font-size:13px; }
+  .amount { font-weight:600; white-space:nowrap; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:#eef4fd; color:var(--acc); margin:8px 6px 0 0; }
+  .tag.warn { background:#fff3e6; color:#b25e00; }
+  a.link { display:inline-block; margin-top:10px; font-size:13px; color:var(--acc); text-decoration:none; }
+  label { display:block; font-size:13px; color:var(--mute); margin:14px 0 4px; }
+  input { width:100%; padding:9px 11px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .note { font-size:13px; color:var(--mute); margin:0 0 14px; }
+  .empty { text-align:center; color:var(--mute); padding:32px 0; }
+  button.primary { margin-top:16px; padding:9px 16px; background:var(--ink); color:#fff; border:0; border-radius:8px; font:inherit; cursor:pointer; }
+  button.more { display:block; margin:8px auto 0; padding:8px 16px; background:#fff; border:1px solid var(--line); border-radius:8px; font:inherit; cursor:pointer; }
+  @media (max-width:520px) { .grid { grid-template-columns:1fr; } .row { flex-direction:column; } }
+</style>
+</head>
+<body>
+<header><h1>Scout</h1></header>
+<nav>
+  <button class="on" data-tab="radar">Radar</button>
+  <button data-tab="profile">Perfil</button>
+</nav>
+<main>
+  <section id="radar" class="on">
+    <p class="note" id="count"></p>
+    <div id="list"></div>
+    <button class="more" id="more" hidden>Ver más</button>
+  </section>
+  <section id="profile">
+    <p class="note">Define qué quieres ver. El radar filtra con esto las licitaciones guardadas.</p>
+    <div class="card">
+      <label for="keywords">Palabras clave (separadas por coma)</label>
+      <input id="keywords" placeholder="panadería, alimentación, colaciones">
+      <div class="grid">
+        <div><label for="region">Región</label><input id="region" placeholder="Metropolitana"></div>
+        <div><label for="minAmount">Monto mínimo (CLP)</label><input id="minAmount" type="number" min="0" placeholder="1000000"></div>
+      </div>
+      <button class="primary" id="save">Guardar y ver el radar</button>
+    </div>
+    <p class="note">Las licitaciones sin monto informado se muestran igual.</p>
+  </section>
+</main>
+<script>
+const PAGE = 20;
+const STORAGE_KEY = "scout.profile";
+const DEFAULT_PROFILE = { keywords: "", region: "", minAmount: "" };
+const state = { offset: 0, total: 0 };
+
+const $ = (id) => document.getElementById(id);
+
+function loadProfile() {
+  try { return { ...DEFAULT_PROFILE, ...JSON.parse(localStorage.getItem(STORAGE_KEY)) }; }
+  catch { return { ...DEFAULT_PROFILE }; }
+}
+
+function readForm() {
+  return { keywords: $("keywords").value, region: $("region").value, minAmount: $("minAmount").value };
+}
+
+function fillForm(profile) {
+  $("keywords").value = profile.keywords;
+  $("region").value = profile.region;
+  $("minAmount").value = profile.minAmount;
+}
+
+function buildQuery(profile, offset) {
+  const params = new URLSearchParams({ limit: PAGE, offset });
+  profile.keywords.split(",").map((word) => word.trim()).filter(Boolean)
+    .forEach((word) => params.append("keyword", word));
+  if (profile.region.trim()) params.append("region", profile.region.trim());
+  if (profile.minAmount) params.append("min_amount", profile.minAmount);
+  return params.toString();
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function formatAmount(tender) {
+  if (tender.estimated_amount === null) return "Monto no informado";
+  const prefix = tender.currency === "CLP" ? "$" : tender.currency + " ";
+  return prefix + tender.estimated_amount.toLocaleString("es-CL");
+}
+
+function formatClosing(tender) {
+  if (!tender.closes_at) return "Sin fecha de cierre";
+  const days = Math.ceil((new Date(tender.closes_at) - new Date()) / 86400000);
+  if (days <= 0) return "Cierra hoy";
+  return days === 1 ? "Cierra mañana" : `Cierra en ${days} días`;
+}
+
+function renderTender(tender) {
+  const card = element("div", "card");
+  const row = element("div", "row");
+  const left = element("div");
+  left.append(element("div", "title", tender.name));
+  left.append(element("div", "meta", `${tender.agency} - ${tender.region} - ${tender.code}`));
+  row.append(left, element("div", "amount", formatAmount(tender)));
+  card.append(row);
+  tender.matched_keywords.forEach((word) => card.append(element("span", "tag", word)));
+  card.append(element("span", "tag warn", formatClosing(tender)));
+  const link = element("a", "link", "Ver en Mercado Público");
+  link.href = "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=" + encodeURIComponent(tender.code);
+  link.target = "_blank";
+  link.rel = "noopener";
+  card.append(link);
+  return card;
+}
+
+async function load(reset) {
+  if (reset) { state.offset = 0; $("list").replaceChildren(); }
+  try {
+    const response = await fetch("/tenders?" + buildQuery(loadProfile(), state.offset));
+    if (!response.ok) throw new Error(response.status);
+    const page = await response.json();
+    state.total = page.total;
+    page.items.forEach((tender) => $("list").append(renderTender(tender)));
+    state.offset += page.items.length;
+    $("count").textContent = `${page.total} licitaciones abiertas calzan con tu perfil`;
+    if (page.total === 0) $("list").replaceChildren(element("div", "empty", "Nada por ahora. Prueba ampliando el perfil."));
+    $("more").hidden = state.offset >= state.total;
+  } catch {
+    $("count").textContent = "";
+    $("list").replaceChildren(element("div", "empty", "No se pudo conectar con Scout."));
+    $("more").hidden = true;
+  }
+}
+
+function show(tab) {
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === tab));
+}
+
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+$("save").addEventListener("click", () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(readForm()));
+  show("radar");
+  load(true);
+});
+$("more").addEventListener("click", () => load(false));
+
+fillForm(loadProfile());
+load(true);
+</script>
+</body>
+</html>
