@@ -1,0 +1,69 @@
+from datetime import datetime
+
+from scout.adapters.sources.mercado_publico.mapping import parse_detail, parse_summary
+
+RAW_DETAIL = {
+    "CodigoExterno": "1000-1-LP26",
+    "Nombre": "Insumos clinicos",
+    "Descripcion": "Compra anual",
+    "Estado": "Publicada",
+    "Moneda": "CLP",
+    "MontoEstimado": None,
+    "Fechas": {"FechaPublicacion": "2026-12-01T16:18:39.597", "FechaCierre": "2026-12-21T16:00:00"},
+    "Comprador": {
+        "CodigoOrganismo": "7383",
+        "NombreOrganismo": "HOSPITAL EJEMPLO ",
+        "NombreUnidad": "INSUMOS CLINICOS",
+        "RegionUnidad": "Region Metropolitana",
+        "NombreUsuario": "PERSONA EJEMPLO",
+        "CargoUsuario": "EJECUTIVA",
+    },
+    "EmailResponsableContrato": "persona@example.com",
+    "Items": {
+        "Cantidad": 1,
+        "Listado": [
+            {
+                "CodigoProducto": 42271802,
+                "Categoria": "Equipamiento y suministro",
+                "NombreProducto": "Nebulizadores",
+                "Cantidad": 3600.0,
+            }
+        ],
+    },
+}
+
+
+def test_parse_summary_reads_the_four_listing_fields() -> None:
+    raw = {
+        "CodigoExterno": "1000-1-LP26",
+        "Nombre": "Insumos clinicos",
+        "CodigoEstado": 5,
+        "FechaCierre": "2026-12-21T16:00:00",
+    }
+
+    tender = parse_summary(raw)
+
+    assert tender.code == "1000-1-LP26"
+    assert tender.status_code == 5
+    assert tender.closes_at == datetime(2026, 12, 21, 16, 0)
+
+
+def test_parse_summary_accepts_a_missing_closing_date() -> None:
+    raw = {"CodigoExterno": "1", "Nombre": "x", "CodigoEstado": 5, "FechaCierre": None}
+
+    assert parse_summary(raw).closes_at is None
+
+
+def test_parse_detail_maps_buyer_items_and_dates() -> None:
+    detail = parse_detail(RAW_DETAIL)
+
+    assert detail.buyer.agency_name == "HOSPITAL EJEMPLO"
+    assert detail.items[0].product_code == 42271802
+    assert detail.published_at == datetime(2026, 12, 1, 16, 18, 39, 597000)
+    assert detail.estimated_amount is None
+
+
+def test_parse_detail_drops_personal_contact_fields() -> None:
+    detail = parse_detail(RAW_DETAIL)
+
+    assert "persona" not in repr(detail).lower()
