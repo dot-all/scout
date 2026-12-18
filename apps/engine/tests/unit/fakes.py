@@ -9,6 +9,7 @@ from scout.domain.matching import Match
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
 from scout.domain.tracking import Tracking
+from scout.domain.watchlist import WatchedSupplier
 from scout.ports.notifier import NotificationError
 from scout.ports.tender_source import TenderNotFoundError, TenderRecordError, TenderSourceError
 from scout.ports.ticket_verifier import TicketCheck
@@ -246,6 +247,27 @@ class FakeAwardRepository:
             suppliers=suppliers_count,
             top_suppliers=tuple(ranked),
         )
+    def supplier_name(self, supplier_code: str) -> str | None:
+        names = [a.supplier_name for a in self.awards if a.supplier_code == supplier_code]
+        return max(names) if names else None
+
+    def for_suppliers(self, supplier_codes: Sequence[str]) -> Sequence[Award]:
+        wanted = set(supplier_codes)
+        return [a for a in self.awards if a.supplier_code in wanted]
+
+
+class FakeWatchlistRepository:
+    def __init__(self) -> None:
+        self.suppliers: dict[str, WatchedSupplier] = {}
+
+    def add(self, supplier_code: str, supplier_name: str, added_at: datetime) -> None:
+        self.suppliers[supplier_code] = WatchedSupplier(supplier_code, supplier_name, added_at)
+
+    def remove(self, supplier_code: str) -> None:
+        self.suppliers.pop(supplier_code, None)
+
+    def all(self) -> Sequence[WatchedSupplier]:
+        return sorted(self.suppliers.values(), key=lambda s: s.added_at, reverse=True)
 
 
 class FakeSecretStore:
