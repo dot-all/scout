@@ -41,3 +41,11 @@ def test_parser_reads_the_ingest_options() -> None:
 def test_parser_requires_a_command() -> None:
     with pytest.raises(SystemExit):
         build_parser().parse_args([])
+
+
+def test_parser_reads_the_serve_options() -> None:
+    args = build_parser().parse_args(["serve", "--port", "9000"])
+
+    assert args.command == "serve"
+    assert args.port == 9000
+    assert args.host == "127.0.0.1"
