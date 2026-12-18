@@ -1298,7 +1298,14 @@ async function loadFeed(reset) {
 
 function emptyFeed() {
   const slide = el("article", "slide"); const card = el("div", "slide-card");
-  card.append(stateBox("No hay licitaciones para mostrar", "Con estos filtros no hay nada abierto. Prueba con menos filtros.", "Cambiar filtros", () => goTo("perfil")));
+  if (hasFilters(profile)) {
+    const labels = activeFilterChips().map((item) => item.label);
+    if (profile.keywords.trim()) labels.unshift(`«${profile.keywords.trim()}»`);
+    const clear = () => { clearFilters(); feedState.dirty = false; loadFeed(true); };
+    card.append(stateBox("No hay licitaciones con tus filtros", `Filtros activos: ${labels.join(", ")}.`, "Quitar todos los filtros", clear));
+  } else {
+    card.append(stateBox("Ya viste todo lo abierto", "Lo que guardaste o descartaste no se repite aquí. Míralo en Mi lista o en Descartadas.", "Ir a Mi lista", () => goTo("seguimiento")));
+  }
   slide.append(card); return slide;
 }
 function errorFeed() {
