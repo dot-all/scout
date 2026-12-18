@@ -300,3 +300,21 @@ def test_tender_list_previews_the_requested_items() -> None:
     body = build_client().get("/tenders", params={"keyword": "colaciones"}).json()
 
     assert body["items"][0]["item_names"] == ["Pan"]
+
+
+def test_saved_view_keeps_tenders_as_they_move_through_the_application_steps() -> None:
+    client = build_client()
+    for code, status in (("1", "pending"), ("2", "applied"), ("3", "won"), ("5", "discarded")):
+        assert client.put(f"/follows/{code}", json={"status": status}).status_code == 200
+
+    saved = client.get("/tenders", params={"view": "saved"}).json()
+
+    assert {item["code"]: item["follow"] for item in saved["items"]} == {
+        "1": "pending",
+        "2": "applied",
+        "3": "won",
+    }
+
+
+def test_an_unknown_status_is_rejected() -> None:
+    assert build_client().put("/follows/1", json={"status": "dancing"}).status_code == 422

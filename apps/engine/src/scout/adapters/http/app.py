@@ -281,8 +281,11 @@ def create_app(
                 if decided.get(m.tender.code) != FollowStatus.DISCARDED
             ]
         else:
-            wanted = FollowStatus.SAVED if view == "saved" else FollowStatus.DISCARDED
-            stored = (repository.get(code) for code, s in decided.items() if s == wanted)
+            stored = (
+                repository.get(code)
+                for code, status in decided.items()
+                if (status != FollowStatus.DISCARDED) == (view == "saved")
+            )
             found = [Match(tender, (), 0, "") for tender in stored if tender is not None]
         found = sort_matches(found, sort)
         page = found[offset : offset + limit]
