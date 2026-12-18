@@ -1,0 +1,57 @@
+code,name
+10,Artículos para plantas y animales
+11,"Productos derivados de minerales, plantas y animales"
+12,Productos químicos industriales
+13,"Resinas, cauchos, espumas y elastómeros"
+14,Productos de papel
+15,"Combustibles, lubricantes y anticorrosivos"
+20,Maquinaria para minería y perforación
+21,"Maquinaria para agricultura, pesca y silvicultura"
+22,Maquinaria para construcción y edificación
+23,Maquinaria para fabricación y transformación industrial
+24,Equipamiento para manejo y estiba de materiales
+25,Vehículos y equipamiento en general
+26,Maquinaria para generación y distribución de energía
+27,Herramientas y maquinaria en general
+30,"Artículos para estructuras, obras y construcciones"
+31,Artículos de fabricación y producción
+32,Artículos de electrónica
+39,Artículos eléctricos y de iluminación
+40,"Equipamiento para el acondicionamiento, distribución y filtrado de fluidos"
+41,Equipamiento para laboratorios
+42,Equipamiento y suministros médicos
+43,"Tecnologías de la información, telecomunicaciones y radiodifusión"
+44,"Equipos, accesorios y suministros de oficina"
+45,"Equipos y suministros de imprenta, fotográficos y audiovisuales"
+46,"Equipos y suministros de defensa, orden público, protección y seguridad"
+47,Equipos y suministros de limpieza
+48,"Maquinarias, equipos y suministros para la industria de servicios"
+49,"Equipos, suministros y accesorios deportivos y recreativos"
+50,"Alimentos, bebidas y tabaco"
+51,Medicamentos y productos farmacéuticos
+52,"Muebles, accesorios, electrodomésticos y productos electrónicos"
+53,"Ropa, maletas y productos de aseo personal"
+54,"Productos para relojería, joyería y gemas"
+55,Productos impresos y publicaciones
+56,Muebles y mobiliario
+60,"Instrumentos musicales, juegos, juguetes, artesanías y materiales educativos"
+70,"Servicios agrícolas, pesqueros, forestales y relacionados con la fauna"
+71,"Servicios de perforación de minería, petróleo y gas"
+72,Servicios de construcción y mantenimiento
+73,Servicios de producción y fabricación industrial
+76,Servicios de limpieza industrial
+77,Servicios medioambientales
+78,"Servicios de transporte, almacenaje y correo"
+80,"Servicios profesionales, administrativos y consultorías de gestión empresarial"
+81,"Servicios basados en ingeniería, ciencias sociales y tecnología de la información"
+82,"Servicios editoriales, de diseño, publicidad, gráficos y artistas"
+83,Servicios básicos y de información pública
+84,"Servicios financieros, pensiones y seguros"
+85,"Salud, servicios sanitarios y alimentación"
+86,"Educación, formación, entrenamiento y capacitación"
+90,"Servicios de Viajes, alimentación, alojamiento y entretenimiento"
+91,Servicios de cuidado personal y domésticos
+92,"Servicios de defensa nacional, orden público y seguridad"
+93,"Organizaciones y consultorías políticas, demográficas, económicas, sociales y de administración pública"
+94,"Organizaciones sociales, laborales y clubes"
+99,x
