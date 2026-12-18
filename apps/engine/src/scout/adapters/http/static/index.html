@@ -198,22 +198,76 @@
   .tender h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tender-meta { margin-top: var(--space-1); font-size: 13px; color: var(--mute); }
   .tender-foot { margin-top: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-  #list:has(.trow) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); padding: var(--space-4) 20px; border-top: 1px solid var(--line); transition: background-color .12s ease-out; }
-  .trow:first-child { border-top: 0; }
-  .trow:hover { background: var(--hover); }
-  .trow h3 { font-size: 15.5px; line-height: 1.4; font-weight: 600; }
-  .trow h3 a { color: var(--ink); text-decoration: none; }
-  .trow h3 a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
-  .trow .who { margin-top: 2px; font-size: 14px; color: var(--mute); }
-  .trow .what { margin-top: 6px; font-size: 13.5px; color: var(--faint); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 75ch; }
-  .trow .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .trow-side { display: grid; justify-items: end; align-content: start; gap: 6px; text-align: right; }
-  .trow .acts { display: flex; gap: 2px; margin-top: 2px; }
-  .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--faint); text-decoration: none; transition: background-color .12s ease-out, color .12s ease-out; }
-  .icon-btn:hover { background: var(--hover); color: var(--ink); }
+  #radar { max-width: 1240px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+  .split.open { grid-template-columns: minmax(0, 1fr) 400px; }
+  .table { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .table:not(:has(.tr)) { border: 0; background: none; }
+  .table:not(:has(.tr)) .thead { display: none; }
+  .thead, .tr { display: grid; grid-template-columns: 44px minmax(0, 1fr) 128px 128px 76px; align-items: center; gap: 12px; padding: 0 14px; }
+  .thead { height: 36px; border-bottom: 1px solid var(--line); background: var(--side); color: var(--faint); font-size: 12px; font-weight: 550; }
+  .thead .right, .tr .amount { text-align: right; }
+  .split.open .thead, .split.open .tr { grid-template-columns: 44px minmax(0, 1fr) 140px 0 0; }
+  .split.open .c-amount, .split.open .c-acts, .split.open .thead > :nth-child(n+4) { display: none; }
+  .tr { position: relative; min-height: 62px; padding-block: 10px; border-top: 1px solid var(--line); cursor: pointer; transition: background-color .1s ease-out; }
+  .tr:first-child { border-top: 0; }
+  .tr:hover { background: var(--hover); }
+  .tr[aria-selected="true"] { background: var(--sel); }
+  .tr[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent); }
+  .tr .org { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .tr .name { min-width: 0; }
+  .tr h3 { font-size: 14px; line-height: 1.35; font-weight: 580; letter-spacing: -.005em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tr h3 a { color: var(--ink); text-decoration: none; }
+  .tr h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tr .who { margin-top: 1px; font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tr .acts { display: flex; justify-content: flex-end; gap: 2px; opacity: 0; transition: opacity .1s; }
+  .tr:hover .acts, .tr:focus-within .acts, .tr[aria-selected="true"] .acts { opacity: 1; }
+  .av { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 650; letter-spacing: .02em; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+  .when { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; color: var(--mute); }
+  .when i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .when.urgent { color: var(--danger); } .when.urgent i { background: var(--danger); }
+  .when.soon { color: var(--warn); } .when.soon i { background: var(--dot-amber); }
+  .icon-btn { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 7px; background: none; color: var(--faint); text-decoration: none; transition: background-color .12s ease-out, color .12s ease-out; }
+  .icon-btn:hover { background: var(--press); color: var(--ink); }
   .icon-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
-  .icon-btn svg.icon { width: 18px; height: 18px; }
+  .icon-btn svg.icon { width: 16px; height: 16px; }
+  .preview { display: none; position: sticky; top: calc(var(--top) + 20px); max-height: calc(100vh - var(--top) - 40px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--pop); }
+  .split.open .preview { display: block; animation: slide .22s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes slide { from { opacity: 0; transform: translateX(12px); } }
+  .preview header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .preview header .code { flex: 1; font: 12px var(--mono); color: var(--faint); }
+  .pbody { display: grid; gap: 18px; padding: 18px 16px; }
+  .pbody h2 { margin: 10px 0 4px; font-size: 18px; line-height: 1.3; letter-spacing: -.015em; }
+  .pbody .who { color: var(--mute); }
+  .props { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 12px; margin: 0; }
+  .props dt { color: var(--faint); }
+  .props dd { margin: 0; font-weight: 530; overflow-wrap: anywhere; }
+  .sec h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--mute); }
+  .sec .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bars { display: grid; gap: 10px; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; }
+  .bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar i { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .bar u { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .note { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; }
+  .pfoot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--side); }
+  .pfoot .btn { flex: 1; white-space: nowrap; }
+  .keys { margin: var(--space-3) 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--faint); font-size: 13px; }
+  @media (max-width: 1100px) {
+    .split.open { grid-template-columns: minmax(0, 1fr); }
+    .split.open .preview { position: fixed; inset: auto 0 0 0; z-index: 20; max-height: 82vh; border-radius: 16px 16px 0 0; }
+    .thead, .tr, .split.open .thead, .split.open .tr { grid-template-columns: 44px minmax(0, 1fr) 140px 0 0; }
+    .thead > :nth-child(n+4) { display: none; }
+    .c-amount, .c-acts, .split.open .c-amount, .split.open .c-acts { display: none; }
+    .keys { display: none; }
+  }
+  @media (max-width: 860px) {
+    .thead { display: none; }
+    .tr, .split.open .tr { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "bm name amt" "bm when when"; gap: 2px 10px; padding: 10px 10px; }
+    .tr .c-bm { grid-area: bm; } .tr .org { display: contents; } .tr .av { display: none; } .tr .name { grid-area: name; } .tr .c-when { grid-area: when; }
+    .tr h3 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .tr .c-amount, .split.open .tr .c-amount { display: block; grid-area: amt; font-size: 13px; }
+  }
   .amount { font-weight: 650; font-variant-numeric: tabular-nums; }
   .amount.unknown { font-weight: 400; color: var(--faint); font-size: 14px; }
   .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--fill); color: var(--mute); }
@@ -284,21 +338,22 @@
   .ticket-msg[data-tone="error"] { color: var(--danger); }
   .ticket-msg[data-tone="ok"] { color: var(--accent-text); }
   .ticket-msg[data-tone="warn"] { color: var(--warn); }
-  .views { position: relative; display: flex; gap: var(--space-5); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .views { position: relative; display: flex; gap: 2px; width: fit-content; max-width: 100%; margin-bottom: var(--space-4); padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--side); overflow-x: auto; scrollbar-width: none; }
   .views::-webkit-scrollbar { display: none; }
-  .views button { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0 12px; border: 0; background: none; color: var(--mute); font-weight: 500; white-space: nowrap; transition: color .15s ease-out; }
+  .views button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--mute); font-weight: 550; white-space: nowrap; transition: color .15s ease-out; }
   .views button:hover { color: var(--ink); }
-  .views button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-  .views .slider { position: absolute; left: 0; bottom: -1px; width: 0; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none; transition: transform .28s cubic-bezier(.32, .72, 0, 1), width .28s cubic-bezier(.32, .72, 0, 1); }
+  .views button[aria-pressed="true"] { color: var(--ink); }
+  .views .slider { position: absolute; z-index: 0; left: 0; top: 3px; bottom: 3px; width: 0; border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 1px 2px var(--shadow); pointer-events: none; transition: transform .28s cubic-bezier(.32, .72, 0, 1), width .28s cubic-bezier(.32, .72, 0, 1); }
+  :root[data-theme="dark"] .views .slider { background: #1b1c22; box-shadow: 0 0 0 1px var(--line-strong); }
   .views .slider.still { transition: none; }
   @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
   #list.swap > * { animation: enter .3s cubic-bezier(.23, 1, .32, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
-  .views .n { min-width: 20px; padding: 0 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); color: var(--mute); font-size: 12px; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
+  .views .n { color: var(--faint); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .views .n:empty { display: none; }
   #radar[data-view="saved"] .only-radar, #radar[data-view="discarded"] .only-radar { display: none; }
   #list { min-height: 45vh; transition: opacity .15s ease-out .12s; }
   #list.busy { opacity: .4; pointer-events: none; }
-  .sort select { min-height: 44px; padding: 4px 12px; }
+  .sort select { min-height: 40px; padding: 4px 12px; font-weight: 550; }
   .act { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); font-size: 13px; font-weight: 500; }
   .act:hover { background: var(--hover); }
   .act[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); font-weight: 600; }
@@ -501,8 +556,17 @@
       <button class="btn primary" id="personalize" type="button" data-i18n="radar.banner.action">Personalizar</button>
     </div>
     <p class="count" id="count" aria-live="polite"></p>
-    <div id="list"></div>
-    <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
+    <div class="split" id="split">
+      <div>
+        <div class="table">
+          <div class="thead" aria-hidden="true"><span></span><span data-i18n="radar.col.tender">Licitación</span><span data-i18n="radar.col.closing">Cierre</span><span class="right" data-i18n="radar.col.amount">Monto</span><span></span></div>
+          <div id="list"></div>
+        </div>
+        <p class="keys" id="keyHints"></p>
+        <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
+      </div>
+      <aside class="preview" id="preview" data-i18n-aria="preview.label" aria-label="Vista previa"></aside>
+    </div>
   </section>
 
   <section id="seguimiento" role="tabpanel" aria-labelledby="tab-seguimiento">
@@ -716,6 +780,22 @@ const MESSAGES = {
     "common.undo": "Deshacer",
     "common.remove": "Quitar {label}",
     "common.all_category": "{name} (toda la categoría)",
+    "radar.col.tender": "Licitación",
+    "radar.col.closing": "Cierre",
+    "radar.col.amount": "Monto",
+    "preview.label": "Vista previa",
+    "preview.close": "Cerrar vista previa",
+    "preview.amount": "Monto estimado",
+    "preview.published": "Publicada",
+    "preview.items": "Qué piden",
+    "preview.matches": "Calza con tu búsqueda",
+    "preview.winners": "Quién gana en este organismo",
+    "preview.winners.note": "En {n} adjudicaciones, el proveedor principal se llevó el {pct}% del monto.",
+    "preview.open": "Ver ficha",
+    "keys.move": "moverse",
+    "keys.save": "guardar",
+    "keys.discard": "descartar",
+    "keys.close": "cerrar",
     "radar.title": "Licitaciones abiertas",
     "radar.subtitle": "Lo que se publicó en Mercado Público y calza con tu negocio.",
     "radar.views": "Qué ver",
@@ -823,6 +903,22 @@ const MESSAGES = {
     "common.undo": "Undo",
     "common.remove": "Remove {label}",
     "common.all_category": "{name} (whole category)",
+    "radar.col.tender": "Tender",
+    "radar.col.closing": "Closes",
+    "radar.col.amount": "Amount",
+    "preview.label": "Preview",
+    "preview.close": "Close preview",
+    "preview.amount": "Estimated amount",
+    "preview.published": "Published",
+    "preview.items": "Requested",
+    "preview.matches": "Matches your search",
+    "preview.winners": "Who wins at this agency",
+    "preview.winners.note": "Across {n} awards, the top supplier took {pct}% of the amount.",
+    "preview.open": "Open details",
+    "keys.move": "move",
+    "keys.save": "save",
+    "keys.discard": "discard",
+    "keys.close": "close",
     "radar.title": "Open tenders",
     "radar.subtitle": "What was published on Mercado Público and fits your business.",
     "radar.views": "What to show",
@@ -1191,6 +1287,7 @@ function rowActions(tender, card) {
     if (!(await (action ? action() : setFollow(tender.code, next)))) return;
     paint();
     if (!belongsToView(tender.code)) {
+      if (selected === tender.code) closePreview();
       card.remove();
       view.total = Math.max(0, view.total - 1);
       refreshCount();
@@ -1215,39 +1312,176 @@ function rowActions(tender, card) {
   return [save, discard, out];
 }
 
+const AVATAR_COLORS = ["#3e63dd", "#12a594", "#e5484d", "#8e4ec6", "#30a46c", "#d6409f", "#c2610c", "#0090ff"];
+
+function initials(name) {
+  const words = name.replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter((word) => word && !/^(de|del|la|las|los|el|y|i|e|en)$/i.test(word));
+  return words.slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "?";
+}
+
+function avatar(name) {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const node = el("span", "av", initials(name));
+  node.setAttribute("aria-hidden", "true");
+  node.style.background = AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  return node;
+}
+
+function amountText(tender) {
+  return tender.estimated_amount === null ? t("tender.amount.unknown") : (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount);
+}
+
+function whenNode(tender) {
+  const closing = closingInfo(tender);
+  const node = el("span", `when ${closing.level}`.trim());
+  node.append(el("i"), closing.text);
+  return node;
+}
+
 function renderTender(tender) {
-  const row = el("article", "trow");
-  const main = el("div", "trow-main");
+  const row = el("article", "tr");
+  row.dataset.code = tender.code;
+  row.tabIndex = 0;
+  row.setAttribute("aria-selected", String(selected === tender.code));
+  const [save, discard, out] = rowActions(tender, row);
+  const bookmark = el("span", "c-bm");
+  bookmark.append(save);
+
+  const org = el("div", "org");
+  const name = el("div", "name");
   const title = el("h3");
   const link = el("a", "", sentenceCase(tender.name));
   link.href = "#licitacion/" + encodeURIComponent(tender.code);
   title.append(link);
   const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
-  main.append(title, el("p", "who", `${titleCase(tender.agency)} · ${place}`));
-  const asks = (tender.item_names || []).slice(0, 2).join(" · ");
-  const description = sentenceCase((tender.description || "").trim());
-  const what = asks || (description && fold(description) !== fold(tender.name) ? description : "");
-  if (what) main.append(el("p", "what", what));
-  if (tender.matched_keywords.length || tender.match_scope === "description") {
+  name.append(title, el("p", "who", `${titleCase(tender.agency)} · ${place}`));
+  org.append(avatar(tender.agency), name);
+
+  const closes = el("span", "c-when");
+  closes.append(whenNode(tender));
+  const amount = el("span", "c-amount amount" + (tender.estimated_amount === null ? " unknown" : ""), amountText(tender));
+  const acts = el("span", "c-acts acts");
+  acts.append(discard, out);
+  row.append(bookmark, org, closes, amount, acts);
+  row.addEventListener("click", (event) => {
+    if (event.target.closest("a, button")) return;
+    selectTender(tender);
+  });
+  row.addEventListener("keydown", (event) => {
+    if (event.target === row && event.key === "Enter") selectTender(tender);
+  });
+  row.tender = tender;
+  return row;
+}
+
+/* ---------- preview panel ---------- */
+let selected = null;
+let previewSeq = 0;
+
+function closePreview() {
+  selected = null;
+  $("split").classList.remove("open");
+  document.querySelectorAll("#list .tr[aria-selected=true]").forEach((row) => row.setAttribute("aria-selected", "false"));
+}
+
+function selectTender(tender) {
+  selected = tender.code;
+  document.querySelectorAll("#list .tr").forEach((row) => row.setAttribute("aria-selected", String(row.dataset.code === tender.code)));
+  $("split").classList.add("open");
+  renderPreview(tender);
+}
+
+function propRow(list, label, value) {
+  list.append(el("dt", "", label), el("dd", "", value));
+}
+
+function renderPreview(tender) {
+  const box = $("preview");
+  const head = el("header");
+  const close = el("button", "icon-btn");
+  close.type = "button";
+  close.setAttribute("aria-label", t("preview.close"));
+  close.append(icon("x"));
+  close.addEventListener("click", closePreview);
+  head.append(avatar(tender.agency), el("span", "code", tender.code), close);
+
+  const body = el("div", "pbody");
+  const top = el("div");
+  const closing = closingInfo(tender);
+  const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
+  top.append(el("span", `pill ${closing.level}`.trim(), closing.text), el("h2", "", sentenceCase(tender.name)), el("div", "who", `${titleCase(tender.agency)} · ${place}`));
+  const props = el("dl", "props");
+  propRow(props, t("preview.amount"), amountText(tender));
+  if (tender.published_at) propRow(props, t("preview.published"), new Date(tender.published_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }));
+  if (tender.item_count) propRow(props, t("preview.items"), (tender.item_names || []).slice(0, 3).join(" · ") || tn("unit.item", tender.item_count));
+  body.append(top, props);
+  if (tender.matched_keywords.length) {
+    const sec = el("div", "sec");
     const tags = el("div", "tags");
     tender.matched_keywords.forEach((word) => tags.append(el("span", "pill match", word)));
-    if (tender.match_scope === "description") tags.append(el("span", "pill weak", t("tender.only_description")));
-    main.append(tags);
+    sec.append(el("h3", "", t("preview.matches")), tags);
+    body.append(sec);
   }
+  const winners = el("div", "sec");
+  winners.hidden = true;
+  body.append(winners);
 
-  const closing = closingInfo(tender);
-  const side = el("div", "trow-side");
-  side.append(
-    el("span", `pill ${closing.level}`.trim(), closing.text),
-    tender.estimated_amount === null
-      ? el("span", "amount unknown", t("tender.amount.unknown"))
-      : el("span", "amount", (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount)),
-  );
-  const acts = el("div", "acts");
-  rowActions(tender, row).forEach((control) => acts.append(control));
-  side.append(acts);
-  row.append(main, side);
-  return row;
+  const foot = el("div", "pfoot");
+  const detail = el("a", "btn primary", t("preview.open"));
+  detail.href = "#licitacion/" + encodeURIComponent(tender.code);
+  const out = el("a", "btn", t("tender.external"));
+  out.href = tenderUrl(tender.code);
+  out.target = "_blank";
+  out.rel = "noopener";
+  foot.append(detail, out);
+  box.replaceChildren(head, body, foot);
+
+  const request = ++previewSeq;
+  getJson("/agencies/" + encodeURIComponent(tender.agency_code) + "/profile").then((profile) => {
+    if (request !== previewSeq || !profile.top_suppliers.length) return;
+    const bars = el("div", "bars");
+    profile.top_suppliers.slice(0, 3).forEach((supplier) => {
+      const line = el("div", "bar");
+      const percent = Math.round(supplier.share_of_amount * 100);
+      const track = el("i");
+      const fill = el("u");
+      fill.style.width = Math.max(percent, 2) + "%";
+      track.append(fill);
+      line.append(el("span", "", titleCase(supplier.supplier_name)), el("b", "", percent + "%"), track);
+      bars.append(line);
+    });
+    const share = Math.round(profile.top_supplier_share * 100);
+    winners.replaceChildren(el("h3", "", t("preview.winners")), bars, el("p", "note", t("preview.winners.note", { n: PESOS.format(profile.awards), pct: share })));
+    winners.hidden = false;
+  }).catch(() => {});
+}
+
+function stepSelection(delta) {
+  const rows = [...document.querySelectorAll("#list .tr")];
+  if (!rows.length) return;
+  const current = rows.findIndex((row) => row.dataset.code === selected);
+  const next = rows[Math.max(0, Math.min(rows.length - 1, current + delta))];
+  selectTender(next.tender);
+  next.scrollIntoView({ block: "nearest" });
+}
+
+function setupRadarKeys() {
+  $("keyHints").replaceChildren(...["J", "K"].map((k) => el("kbd", "", k)), document.createTextNode(" " + t("keys.move") + " · "), el("kbd", "", "S"), document.createTextNode(" " + t("keys.save") + " · "), el("kbd", "", "X"), document.createTextNode(" " + t("keys.discard") + " · "), el("kbd", "", "Esc"), document.createTextNode(" " + t("keys.close")));
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest("input, select, textarea, [contenteditable]")) return;
+    if (!$("radar").classList.contains("on") || $("scrim").classList.contains("on")) return;
+    const key = event.key.toLowerCase();
+    if (key === "j") stepSelection(1);
+    else if (key === "k") stepSelection(-1);
+    else if (key === "escape") closePreview();
+    else if ((key === "s" || key === "x") && selected) {
+      const row = document.querySelector(`#list .tr[data-code="${CSS.escape(selected)}"]`);
+      if (!row) return;
+      const buttons = row.querySelectorAll("button.icon-btn");
+      (key === "s" ? buttons[0] : buttons[1]).click();
+    }
+  });
 }
 
 function skeletons() {
@@ -2345,6 +2579,7 @@ function setupPalette() {
   applyI18n();
   setupPreferences();
   setupPalette();
+  setupRadarKeys();
   setupProfileControls();
   setupSettings();
   setupMap();
