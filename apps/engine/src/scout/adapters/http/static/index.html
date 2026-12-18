@@ -175,6 +175,30 @@
   svg.icon.filled { fill: currentColor; }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--space-3); max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 14px; box-shadow: 0 10px 24px -6px rgba(27, 26, 23, .35); }
   .toast button { background: none; border: 0; color: #9fe0cf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  /* tracking board */
+  .board-alert { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 500; }
+  .board { display: grid; grid-template-columns: 1fr; gap: var(--space-5); align-items: start; }
+  .lane { min-width: 0; }
+  .lane.empty { display: none; }
+  .lane h2 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); font-size: 14px; margin-bottom: var(--space-3); padding-bottom: var(--space-2); border-bottom: 2px solid var(--line-strong); }
+  .lane h2 .n { font-variant-numeric: tabular-nums; color: var(--mute); font-weight: 500; }
+  .lane[data-step="pending"] h2 { border-bottom-color: var(--warn); }
+  .lane[data-step="applied"] h2 { border-bottom-color: var(--accent); }
+  .lane[data-step="won"] h2 { border-bottom-color: #2f8f5b; }
+  .lane .tender { padding: var(--space-3); margin-bottom: var(--space-2); }
+  .lane .tender h3 { font-size: 14px; }
+  .lane .tender-foot { margin-top: var(--space-2); gap: var(--space-2); }
+  .lane select { width: 100%; min-height: 36px; margin-top: var(--space-2); padding: 4px 8px; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+  .lane-empty { font-size: 13px; color: var(--mute); padding: var(--space-3) 0; }
+  .tracker { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .tracker label { font-weight: 600; }
+  .tracker select { min-height: 44px; padding: 8px 12px; font: inherit; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  @media (min-width: 900px) {
+    #seguimiento { margin-inline: calc((788px - min(1180px, 100vw - 48px)) / 2); }
+    .board { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); }
+    .lane.empty { display: block; }
+    .lane.empty .lane-empty { border: 1px dashed var(--line-strong); border-radius: var(--radius); text-align: center; }
+  }
   /* explore feed */
   #explorar { margin-inline: calc(var(--space-4) * -1); }
   .feed-wrap { position: relative; max-width: 560px; margin: 0 auto; padding-inline: var(--space-3); }
@@ -246,6 +270,7 @@
     </div>
     <nav role="tablist" aria-label="Secciones">
       <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="true">Radar</button>
+      <button role="tab" id="tab-seguimiento" data-tab="seguimiento" aria-controls="seguimiento" aria-selected="false" tabindex="-1">Mi lista</button>
       <button role="tab" id="tab-explorar" data-tab="explorar" aria-controls="explorar" aria-selected="false" tabindex="-1">Explorar</button>
       <button role="tab" id="tab-perfil" data-tab="perfil" aria-controls="perfil" aria-selected="false" tabindex="-1">Mi perfil</button>
       <button role="tab" id="tab-mapa" data-tab="mapa" aria-controls="mapa" aria-selected="false" tabindex="-1">Mapa</button>
@@ -284,6 +309,12 @@
     </div>
     <div id="list"></div>
     <div class="more"><button class="btn" id="more" type="button" hidden>Ver más</button></div>
+  </section>
+
+  <section id="seguimiento" role="tabpanel" aria-labelledby="tab-seguimiento">
+    <p class="intro">Lo que guardaste, ordenado por cómo va tu postulación. Cambia el estado de cada una para no perder plazos.</p>
+    <p class="board-alert" id="boardAlert" hidden></p>
+    <div class="board" id="board"></div>
   </section>
 
   <section id="explorar" role="tabpanel" aria-labelledby="tab-explorar">
@@ -478,6 +509,22 @@ function loadProfile() {
 let profile = loadProfile();
 const view = { offset: 0, total: 0, mode: "radar", sort: localStorage.getItem("scout.sort") || "relevance" };
 const follows = new Map();
+const STEPS = [
+  { key: "saved", label: "Por revisar" },
+  { key: "pending", label: "Pendiente de postular" },
+  { key: "applied", label: "Postulé" },
+  { key: "won", label: "Adjudicada" },
+  { key: "lost", label: "No ganada" },
+];
+const stepLabel = (key) => (STEPS.find((step) => step.key === key) || {}).label || "";
+const isKept = (code) => { const status = follows.get(code); return Boolean(status) && status !== "discarded"; };
+
+async function toggleSaved(code) {
+  const status = follows.get(code) || null;
+  if (status && status !== "saved" && status !== "discarded"
+      && !confirm(`Esta licitación está en tu lista como «${stepLabel(status)}». ¿Quitarla de la lista?`)) return false;
+  return setFollow(code, isKept(code) ? null : "saved");
+}
 
 function hasFilters(current) {
   return Boolean(current.keywords.trim() || current.minAmount || current.regions.length || current.segments.length
@@ -571,7 +618,7 @@ function toast(message, undo) {
 }
 
 function updateSavedCount() {
-  const saved = [...follows.values()].filter((status) => status === "saved").length;
+  const saved = [...follows.values()].filter((status) => status !== "discarded").length;
   $("savedCount").textContent = saved ? String(saved) : "";
 }
 
@@ -595,7 +642,7 @@ async function setFollow(code, status) {
 
 function belongsToView(code) {
   const status = follows.get(code) || null;
-  if (view.mode === "saved") return status === "saved";
+  if (view.mode === "saved") return Boolean(status) && status !== "discarded";
   if (view.mode === "discarded") return status === "discarded";
   return status !== "discarded";
 }
@@ -606,14 +653,15 @@ function followButtons(tender, card) {
   save.type = discard.type = "button";
   const paint = () => {
     const status = follows.get(tender.code) || null;
-    save.setAttribute("aria-pressed", String(status === "saved"));
-    save.replaceChildren(icon("star", status === "saved"), document.createTextNode(status === "saved" ? "Guardada" : "Guardar"));
+    const kept = isKept(tender.code);
+    save.setAttribute("aria-pressed", String(kept));
+    save.replaceChildren(icon("star", kept), document.createTextNode(kept ? "Guardada" : "Guardar"));
     discard.textContent = status === "discarded" ? "Recuperar" : "No me interesa";
   };
   paint();
-  const apply = async (next, message) => {
+  const apply = async (next, message, action) => {
     const previous = follows.get(tender.code) || null;
-    if (!(await setFollow(tender.code, next))) return;
+    if (!(await (action ? action() : setFollow(tender.code, next)))) return;
     paint();
     if (!belongsToView(tender.code)) {
       card.remove();
@@ -623,8 +671,8 @@ function followButtons(tender, card) {
     if (message) toast(message, () => { setFollow(tender.code, previous).then(() => load(true)); });
   };
   save.addEventListener("click", () => {
-    const saved = follows.get(tender.code) === "saved";
-    apply(saved ? null : "saved", saved ? "Quitada de guardadas." : "Guardada. Está en «Guardadas».");
+    const kept = isKept(tender.code);
+    apply(null, kept ? "Quitada de tu lista." : "Guardada. Está en «Guardadas» y en «Mi lista».", () => toggleSaved(tender.code));
   });
   discard.addEventListener("click", () => {
     const dismissed = follows.get(tender.code) === "discarded";
@@ -970,6 +1018,81 @@ function setupMap() {
   });
 }
 
+/* ---------- tracking board ---------- */
+let boardItems = [];
+
+function renderBoard() {
+  const board = $("board");
+  const kept = boardItems.filter((item) => item.follow && item.follow !== "discarded");
+  if (!kept.length) {
+    board.replaceChildren(stateBox("Aún no tienes nada en tu lista", "Guarda licitaciones desde el radar o desde Explorar y síguelas aquí.", "Explorar licitaciones", () => goTo("explorar")));
+    $("boardAlert").hidden = true;
+    return;
+  }
+  const soon = kept.filter((item) => item.follow === "pending" && item.closes_at
+    && new Date(item.closes_at) > new Date() && new Date(item.closes_at) - new Date() < 7 * 86400000);
+  if (soon.length) {
+    $("boardAlert").textContent = `${plural(soon.length, "licitación pendiente de postular cierra", "licitaciones pendientes de postular cierran")} esta semana. La más próxima: ${closingInfo(soon[0]).text.toLowerCase()}.`;
+    $("boardAlert").hidden = false;
+  } else {
+    $("boardAlert").hidden = true;
+  }
+  board.replaceChildren(...STEPS.map((step) => {
+    const cards = kept.filter((item) => item.follow === step.key);
+    const lane = el("section", cards.length ? "lane" : "lane empty");
+    lane.dataset.step = step.key;
+    const heading = el("h2", "", step.label);
+    heading.append(el("span", "n", String(cards.length)));
+    lane.append(heading);
+    if (!cards.length) lane.append(el("p", "lane-empty", "Vacío"));
+    cards.forEach((item) => lane.append(renderBoardCard(item)));
+    return lane;
+  }));
+}
+
+function renderBoardCard(item) {
+  const card = el("article", "tender");
+  const title = el("h3");
+  const link = el("a", "", sentenceCase(item.name));
+  link.href = "#licitacion/" + encodeURIComponent(item.code);
+  title.append(link);
+  card.append(title, el("p", "tender-meta", titleCase(item.agency)));
+  const foot = el("div", "tender-foot");
+  const closing = closingInfo(item);
+  const urgent = item.follow === "pending" && closing.level ? closing.level : "";
+  foot.append(el("span", `pill ${urgent}`.trim(), closing.text));
+  if (item.estimated_amount !== null) foot.append(el("span", "amount", (item.currency === "CLP" ? "$" : item.currency + " ") + PESOS.format(item.estimated_amount)));
+  card.append(foot);
+  const select = el("select");
+  select.setAttribute("aria-label", "Estado de " + sentenceCase(item.name));
+  STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
+  const drop = el("option", "", "Quitar de mi lista");
+  drop.value = "";
+  select.append(drop);
+  select.value = item.follow;
+  select.addEventListener("change", async () => {
+    const value = select.value;
+    const previous = item.follow;
+    if (!(await setFollow(item.code, value || null))) { select.value = previous; return; }
+    item.follow = value || null;
+    renderBoard();
+  });
+  card.append(select);
+  return card;
+}
+
+async function loadBoard() {
+  $("board").replaceChildren(...skeletons().slice(0, 2));
+  try {
+    const page = await getJson("/tenders?view=saved&sort=closing&limit=200");
+    boardItems = page.items;
+    boardItems.forEach((item) => follows.set(item.code, item.follow));
+    renderBoard();
+  } catch {
+    $("board").replaceChildren(stateBox("No pudimos cargar tu lista", "Inténtalo de nuevo en unos segundos.", "Reintentar", loadBoard));
+  }
+}
+
 /* ---------- explore feed ---------- */
 const feedState = { offset: 0, total: 0, loading: false, dirty: true, slides: 0, active: 0 };
 let feedObserver = null;
@@ -985,14 +1108,15 @@ function slideActions(tender) {
   save.type = discard.type = "button";
   const paint = () => {
     const status = follows.get(tender.code) || null;
-    save.setAttribute("aria-pressed", String(status === "saved"));
-    save.replaceChildren(icon("star", status === "saved"), document.createTextNode(status === "saved" ? "Guardada" : "Guardar"));
+    const kept = isKept(tender.code);
+    save.setAttribute("aria-pressed", String(kept));
+    save.replaceChildren(icon("star", kept), document.createTextNode(kept ? "Guardada" : "Guardar"));
     discard.textContent = status === "discarded" ? "Descartada" : "No me interesa";
     discard.disabled = status === "discarded";
   };
   paint();
   save.addEventListener("click", async () => {
-    if (await setFollow(tender.code, follows.get(tender.code) === "saved" ? null : "saved")) { paint(); if (follows.get(tender.code) === "saved") nextSlide(350); }
+    if (await toggleSaved(tender.code)) { paint(); if (isKept(tender.code)) nextSlide(350); }
   });
   discard.addEventListener("click", async () => {
     if (await setFollow(tender.code, "discarded")) { paint(); nextSlide(150); }
@@ -1243,18 +1367,25 @@ async function showDetail(code) {
     agency.addEventListener("click", () => { goTo("mapa"); showMap("agency", tender.agency_code, tender.agency); });
     const star = el("button", "btn");
     star.type = "button";
+    const tracker = el("div", "tracker");
+    const trackerLabel = el("label", "", "Cómo va tu postulación");
+    trackerLabel.htmlFor = "trackerSelect";
+    const select = el("select");
+    select.id = "trackerSelect";
+    STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
+    tracker.append(trackerLabel, select);
     const paintStar = () => {
-      const saved = follows.get(tender.code) === "saved";
-      star.setAttribute("aria-pressed", String(saved));
-      star.replaceChildren(icon("star", saved), document.createTextNode(saved ? "Guardada" : "Guardar"));
+      const kept = isKept(tender.code);
+      star.setAttribute("aria-pressed", String(kept));
+      star.replaceChildren(icon("star", kept), document.createTextNode(kept ? "Guardada" : "Guardar"));
+      tracker.hidden = !kept;
+      if (kept) select.value = follows.get(tender.code);
     };
     paintStar();
-    star.addEventListener("click", async () => {
-      const saved = follows.get(tender.code) === "saved";
-      if (await setFollow(tender.code, saved ? null : "saved")) paintStar();
-    });
+    star.addEventListener("click", async () => { if (await toggleSaved(tender.code)) paintStar(); });
+    select.addEventListener("change", async () => { if (!(await setFollow(tender.code, select.value))) paintStar(); });
     actions.append(star, out, agency);
-    nodes.push(actions);
+    nodes.push(tracker, actions);
     target.replaceChildren(...nodes);
   } catch {
     target.replaceChildren(stateBox("No pudimos cargar la licitación", "Inténtalo de nuevo en unos segundos.", "Reintentar", () => showDetail(code)));
@@ -1262,7 +1393,7 @@ async function showDetail(code) {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["radar", "explorar", "perfil", "mapa"];
+const TABS = ["radar", "seguimiento", "explorar", "perfil", "mapa"];
 
 function show(tab) {
   TABS.forEach((name) => {
@@ -1274,6 +1405,7 @@ function show(tab) {
   });
   $("licitacion").classList.remove("on");
   if (tab === "explorar") enterFeed();
+  if (tab === "seguimiento") loadBoard();
 }
 
 function route() {
