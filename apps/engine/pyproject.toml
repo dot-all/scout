@@ -7,6 +7,9 @@ dependencies = [
     "httpx>=0.29.0",
 ]
 
+[project.scripts]
+scout = "scout.cli:main"
+
 [dependency-groups]
 dev = ["pytest", "ruff", "mypy", "import-linter"]
 
