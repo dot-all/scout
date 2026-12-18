@@ -1,0 +1,123 @@
+import csv
+from collections.abc import Iterator, Mapping
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
+
+from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
+from scout.domain.text import normalize
+
+ENCODING = "latin-1"
+DELIMITER = ";"
+MAX_FIELD_SIZE = 10_000_000
+
+CURRENCIES = {
+    "peso chileno": "CLP",
+    "dolar": "USD",
+    "unidad de fomento": "CLF",
+    "utm": "UTM",
+    "euro": "EUR",
+}
+
+REQUIRED_COLUMNS = frozenset(
+    {
+        "CodigoExterno", "Nombre", "Descripcion", "Estado", "CodigoOrganismo",
+        "NombreOrganismo", "NombreUnidad", "ComunaUnidad", "RegionUnidad",
+        "Moneda Adquisicion", "MontoEstimado", "FechaPublicacion", "FechaCierre",
+        "Codigoitem", "CodigoProductoONU", "Rubro3", "Nombre linea Adquisicion",
+        "Nombre producto genrico", "Cantidad",
+    }
+)  # fmt: skip
+
+Row = Mapping[str, str]
+
+
+class BulkFileError(Exception):
+    """The file is not a monthly tenders export this reader understands."""
+
+
+def parse_amount(text: str) -> float | None:
+    cleaned = text.strip().replace(",", ".")
+    if not cleaned:
+        return None
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
+def parse_date(text: str) -> datetime | None:
+    cleaned = text.strip()
+    if not cleaned:
+        return None
+    try:
+        return datetime.fromisoformat(cleaned)
+    except ValueError:
+        return None
+
+
+def parse_currency(text: str) -> str:
+    cleaned = text.strip()
+    return CURRENCIES.get(normalize(cleaned), cleaned)
+
+
+def parse_item(row: Row) -> TenderItem | None:
+    try:
+        product_code = int(row["CodigoProductoONU"])
+    except ValueError:
+        return None
+    name = row["Nombre linea Adquisicion"].strip() or row["Nombre producto genrico"].strip()
+    return TenderItem(
+        product_code=product_code,
+        category=row["Rubro3"].strip(),
+        name=name,
+        quantity=parse_amount(row["Cantidad"]) or 0.0,
+    )
+
+
+def parse_tender(row: Row) -> TenderDetail:
+    return TenderDetail(
+        code=row["CodigoExterno"].strip(),
+        name=row["Nombre"].strip(),
+        description=row["Descripcion"].strip(),
+        status=row["Estado"].strip(),
+        buyer=Buyer(
+            agency_code=row["CodigoOrganismo"].strip(),
+            agency_name=" ".join(row["NombreOrganismo"].split()),
+            unit_name=row["NombreUnidad"].strip(),
+            region=row["RegionUnidad"].strip(),
+            commune=row["ComunaUnidad"].strip(),
+        ),
+        currency=parse_currency(row["Moneda Adquisicion"]),
+        estimated_amount=parse_amount(row["MontoEstimado"]),
+        published_at=parse_date(row["FechaPublicacion"]),
+        closes_at=parse_date(row["FechaCierre"]),
+    )
+
+
+def read_tenders(path: Path) -> Iterator[TenderDetail]:
+    """Yield one tender per code from a monthly open-data file.
+
+    The file has one row per offer and line item, so rows are folded by tender
+    code and line items are deduplicated by their item id.
+    """
+    csv.field_size_limit(MAX_FIELD_SIZE)
+    tenders: dict[str, TenderDetail] = {}
+    items: dict[str, dict[str, TenderItem]] = {}
+    with path.open(encoding=ENCODING, newline="") as handle:
+        reader = csv.DictReader(handle, delimiter=DELIMITER)
+        missing = REQUIRED_COLUMNS - set(reader.fieldnames or ())
+        if missing:
+            raise BulkFileError(f"missing columns: {', '.join(sorted(missing))}")
+        for row in reader:
+            code = row["CodigoExterno"].strip()
+            if not code:
+                continue
+            if code not in tenders:
+                tenders[code] = parse_tender(row)
+                items[code] = {}
+            item = parse_item(row)
+            if item is not None:
+                items[code].setdefault(row["Codigoitem"], item)
+    for code, tender in tenders.items():
+        yield replace(tender, items=tuple(items[code].values()))
