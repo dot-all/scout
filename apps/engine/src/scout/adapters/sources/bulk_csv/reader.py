@@ -103,6 +103,15 @@ def parse_tender(row: Row) -> TenderDetail:
     )
 
 
+def clean(raw: Mapping[str | None, str | list[str] | None]) -> dict[str, str]:
+    """Short rows come back with None values and long rows with a None key."""
+    return {
+        key: value
+        for key, value in ((k, v or "") for k, v in raw.items())
+        if key is not None and isinstance(value, str)
+    }
+
+
 def read_tenders(path: Path) -> Iterator[TenderDetail]:
     """Yield one tender per code from a monthly open-data file.
 
@@ -117,7 +126,8 @@ def read_tenders(path: Path) -> Iterator[TenderDetail]:
         missing = REQUIRED_COLUMNS - set(reader.fieldnames or ())
         if missing:
             raise BulkFileError(f"missing columns: {', '.join(sorted(missing))}")
-        for row in reader:
+        for raw in reader:
+            row = clean(raw)
             code = row["CodigoExterno"].strip()
             if not code:
                 continue
@@ -150,7 +160,8 @@ def read_awards(path: Path) -> Iterator[Award]:
         missing = AWARD_COLUMNS - set(reader.fieldnames or ())
         if missing:
             raise BulkFileError(f"missing columns: {', '.join(sorted(missing))}")
-        for row in reader:
+        for raw in reader:
+            row = clean(raw)
             code = row["CodigoExterno"].strip()
             supplier = row["CodigoProveedor"].strip()
             if row["Oferta seleccionada"].strip() != SELECTED or not code or not supplier:
