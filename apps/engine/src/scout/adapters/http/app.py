@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.ordering import Order, sort_matches
@@ -16,9 +16,11 @@ from scout.domain.matching import Match
 from scout.domain.profile import Profile
 from scout.domain.regions import REGIONS
 from scout.domain.rubro_search import search_rubros
+from scout.domain.tracking import ChecklistItem, Tracking
 from scout.ports.award_repository import AwardRepository
 from scout.ports.follow_repository import FollowRepository
 from scout.ports.tender_repository import TenderRepository
+from scout.ports.tracking_repository import TrackingRepository
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
 
@@ -83,6 +85,23 @@ class FollowOut(BaseModel):
     tender_code: str
     status: FollowStatus
     updated_at: datetime
+
+
+class ChecklistItemModel(BaseModel):
+    label: str = Field(min_length=1, max_length=200)
+    done: bool = False
+
+
+class TrackingModel(BaseModel):
+    note: str = Field(default="", max_length=5000)
+    checklist: list[ChecklistItemModel] = Field(default_factory=list, max_length=50)
+
+
+class TrackingSummaryOut(BaseModel):
+    tender_code: str
+    done: int
+    total: int
+    has_note: bool
 
 
 class RegionOut(BaseModel):
@@ -166,6 +185,7 @@ def create_app(
     repository: TenderRepository,
     awards: AwardRepository,
     follows: FollowRepository,
+    tracking: TrackingRepository,
     now: Callable[[], datetime] = datetime.now,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
@@ -298,6 +318,42 @@ def create_app(
                 for item in page
             ],
         )
+
+    def tracking_out(value: Tracking) -> TrackingModel:
+        return TrackingModel(
+            note=value.note,
+            checklist=[ChecklistItemModel(label=i.label, done=i.done) for i in value.checklist],
+        )
+
+    @app.get("/tenders/{code}/tracking")
+    def get_tracking(code: str) -> TrackingModel:
+        if repository.get(code) is None:
+            raise HTTPException(status_code=404, detail="Tender not found")
+        return tracking_out(tracking.get(code))
+
+    @app.put("/tenders/{code}/tracking")
+    def put_tracking(code: str, body: TrackingModel) -> TrackingModel:
+        if repository.get(code) is None:
+            raise HTTPException(status_code=404, detail="Tender not found")
+        value = Tracking(
+            tender_code=code,
+            note=body.note,
+            checklist=tuple(ChecklistItem(i.label.strip(), i.done) for i in body.checklist),
+        )
+        tracking.save(value, now())
+        return tracking_out(value)
+
+    @app.get("/tracking")
+    def tracking_summaries() -> list[TrackingSummaryOut]:
+        return [
+            TrackingSummaryOut(
+                tender_code=t.tender_code,
+                done=t.done_count,
+                total=len(t.checklist),
+                has_note=bool(t.note.strip()),
+            )
+            for t in tracking.all()
+        ]
 
     @app.get("/follows")
     def list_follows() -> list[FollowOut]:

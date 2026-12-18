@@ -5,7 +5,12 @@ from fastapi.testclient import TestClient
 from scout.adapters.http.app import create_app
 from scout.domain.award import Award
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
-from tests.unit.fakes import FakeAwardRepository, FakeFollowRepository, FakeRepository
+from tests.unit.fakes import (
+    FakeAwardRepository,
+    FakeFollowRepository,
+    FakeRepository,
+    FakeTrackingRepository,
+)
 
 NOW = datetime(2026, 12, 17, 12, 0)
 
@@ -63,7 +68,11 @@ def build_client() -> TestClient:
             Award("3", "s2", "Aseo Total", "77", "Municipalidad", 900.0, "CLP"),
         ]
     )
-    return TestClient(create_app(repository, awards, FakeFollowRepository(), now=lambda: NOW))
+    return TestClient(
+        create_app(
+            repository, awards, FakeFollowRepository(), FakeTrackingRepository(), now=lambda: NOW
+        )
+    )
 
 
 def test_health_reports_ok() -> None:
@@ -318,3 +327,38 @@ def test_saved_view_keeps_tenders_as_they_move_through_the_application_steps() -
 
 def test_an_unknown_status_is_rejected() -> None:
     assert build_client().put("/follows/1", json={"status": "dancing"}).status_code == 422
+
+
+def test_notes_and_checklist_are_stored_per_tender_and_summarised() -> None:
+    client = build_client()
+    body = {
+        "note": "Falta el F30",
+        "checklist": [{"label": "F30", "done": True}, {"label": "Oferta", "done": False}],
+    }
+
+    assert client.put("/tenders/1/tracking", json=body).status_code == 200
+
+    assert client.get("/tenders/1/tracking").json() == body
+    assert client.get("/tenders/2/tracking").json() == {"note": "", "checklist": []}
+    assert client.get("/tracking").json() == [
+        {"tender_code": "1", "done": 1, "total": 2, "has_note": True}
+    ]
+
+
+def test_clearing_notes_and_checklist_removes_the_summary() -> None:
+    client = build_client()
+    client.put("/tenders/1/tracking", json={"note": "x", "checklist": []})
+
+    client.put("/tenders/1/tracking", json={"note": "  ", "checklist": []})
+
+    assert client.get("/tracking").json() == []
+
+
+def test_tracking_rejects_unknown_tenders_and_blank_items() -> None:
+    client = build_client()
+
+    assert (
+        client.put("/tenders/nope/tracking", json={"note": "x", "checklist": []}).status_code == 404
+    )
+    blank = {"note": "", "checklist": [{"label": "", "done": False}]}
+    assert client.put("/tenders/1/tracking", json=blank).status_code == 422
