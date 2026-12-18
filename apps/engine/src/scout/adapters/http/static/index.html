@@ -3,521 +3,806 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scout</title>
+<meta name="color-scheme" content="light">
+<title>Scout · Licitaciones públicas para tu negocio</title>
 <style>
-  :root { --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e5e5ea; --acc:#0a64d8; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  header, nav, main { max-width:760px; margin:0 auto; padding-left:20px; padding-right:20px; }
-  header { padding-top:24px; padding-bottom:8px; }
-  h1 { font-size:22px; margin:0; letter-spacing:-.02em; }
-  nav { display:flex; gap:4px; border-bottom:1px solid var(--line); }
-  nav button { background:none; border:0; padding:10px 14px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
-  nav button.on { color:var(--ink); border-color:var(--ink); font-weight:600; }
-  main { padding-top:20px; padding-bottom:40px; }
-  section { display:none; } section.on { display:block; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
-  .row { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
-  .title { font-weight:600; }
-  .meta { color:var(--mute); font-size:13px; }
-  .amount { font-weight:600; white-space:nowrap; }
-  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:#eef4fd; color:var(--acc); margin:8px 6px 0 0; }
-  .tag.warn { background:#fff3e6; color:#b25e00; }
-  .tag.weak { background:#f0f0f2; color:var(--mute); }
-  a.link { display:inline-block; margin-top:10px; font-size:13px; color:var(--acc); text-decoration:none; }
-  label { display:block; font-size:13px; color:var(--mute); margin:14px 0 4px; }
-  input { width:100%; padding:9px 11px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .note { font-size:13px; color:var(--mute); margin:0 0 14px; }
-  .empty { text-align:center; color:var(--mute); padding:32px 0; }
-  button.primary { margin-top:16px; padding:9px 16px; background:var(--ink); color:#fff; border:0; border-radius:8px; font:inherit; cursor:pointer; }
-  button.more { display:block; margin:8px auto 0; padding:8px 16px; background:#fff; border:1px solid var(--line); border-radius:8px; font:inherit; cursor:pointer; }
-  select { width:100%; padding:9px 11px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .chip { display:inline-flex; align-items:center; gap:6px; background:#eef4fd; color:var(--acc); border-radius:99px; padding:3px 6px 3px 10px; font-size:13px; }
-  .chip button { border:0; background:none; color:inherit; cursor:pointer; font-size:15px; line-height:1; padding:0 4px; }
-  button.link-button { margin-left:12px; background:none; border:0; color:var(--mute); font:inherit; cursor:pointer; text-decoration:underline; }
-  .combo { position:relative; }
-  .combo ul { position:absolute; z-index:5; left:0; right:0; top:100%; margin:4px 0 0; padding:4px; list-style:none; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.08); max-height:320px; overflow:auto; }
-  .combo li { padding:7px 10px; border-radius:7px; cursor:pointer; }
-  .combo li.active, .combo li:hover { background:#eef4fd; }
-  .combo li small { display:block; color:var(--mute); font-size:12px; }
-  .combo li.note-row { cursor:default; color:var(--mute); font-size:13px; background:none; }
-  .combo li .kind { float:right; font-size:11px; color:var(--acc); }
-  .bar-row { display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:8px 0; border-top:1px solid var(--line); }
-  .bar-row:first-of-type { border-top:0; }
-  .bar-row button { text-align:left; background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--ink); cursor:pointer; }
-  .bar-row button:hover { color:var(--acc); }
-  .bar-track { grid-column:1 / -1; height:6px; background:#f0f0f2; border-radius:99px; overflow:hidden; }
-  .bar-fill { height:100%; background:var(--acc); border-radius:99px; }
-  .hint { font-size:12px; color:var(--mute); margin:4px 0 0; }
-  @media (max-width:520px) { .grid { grid-template-columns:1fr; } .row { flex-direction:column; } }
+  :root {
+    --bg: #f5f4ef;
+    --surface: #ffffff;
+    --ink: #1b1a17;
+    --mute: #5f5c53;
+    --line: #e2dfd5;
+    --line-strong: #c9c5b6;
+    --accent: #0b6b57;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2f1ec;
+    --accent-text: #0a5646;
+    --danger: #a3261b;
+    --danger-soft: #fbe9e6;
+    --warn: #7a4e00;
+    --warn-soft: #fbf0d9;
+    --radius: 10px;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); caret-color: var(--accent); accent-color: var(--accent); }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 20; }
+  .skip:focus { left: 8px; }
+
+  /* shell */
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(245, 244, 239, .94); border-bottom: 1px solid var(--line); backdrop-filter: saturate(1.2) blur(6px); }
+  .bar-inner { max-width: 820px; margin: 0 auto; padding: 0 var(--space-4); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: var(--space-2); padding: 14px 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--accent); }
+  .brand span { color: var(--ink); }
+  nav[role="tablist"] { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+  nav[role="tablist"]::-webkit-scrollbar { display: none; }
+  [role="tab"] { background: none; border: 0; padding: 14px 14px; color: var(--mute); border-bottom: 2px solid transparent; white-space: nowrap; min-height: 48px; }
+  [role="tab"]:hover { color: var(--ink); }
+  [role="tab"][aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+  main { max-width: 820px; margin: 0 auto; padding: var(--space-5) var(--space-4) 64px; }
+  [role="tabpanel"] { display: none; }
+  [role="tabpanel"].on { display: block; }
+
+  /* shared controls */
+  .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 var(--space-1); }
+  .field-help { font-size: 13px; color: var(--mute); margin: 0 0 var(--space-2); }
+  input[type="text"], input[type="search"], input[type="number"] { width: 100%; min-height: 44px; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  input::placeholder { color: #77746a; }
+  input:hover { border-color: #aaa595; }
+  input:focus-visible { outline-offset: 0; border-color: var(--accent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; transition: background-color .15s ease-out, border-color .15s ease-out; }
+  .btn:hover { background: #f1efe7; }
+  .btn:active { background: #e9e6da; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { background: #095848; }
+  .btn.quiet { border-color: transparent; background: none; color: var(--mute); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .btn.quiet:hover { color: var(--ink); background: none; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips:empty { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 3px 4px 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 500; }
+  .chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 99px; background: none; color: inherit; }
+  .chip button:hover { background: rgba(10, 86, 70, .14); }
+  svg.icon { width: 16px; height: 16px; flex: none; }
+
+  /* radar */
+  .toolbar { display: flex; gap: var(--space-2); }
+  .search { position: relative; flex: 1; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--mute); pointer-events: none; }
+  .search input { padding-left: 40px; }
+  #activeFilters { margin-top: var(--space-3); }
+  .count { margin: var(--space-4) 0 var(--space-3); font-size: 14px; color: var(--mute); }
+  .count strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .banner { margin-top: var(--space-4); padding: var(--space-4); background: var(--accent-soft); border-radius: var(--radius); display: flex; gap: var(--space-4); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .banner p { max-width: 52ch; color: var(--accent-text); }
+  .banner strong { display: block; color: var(--ink); font-size: 16px; }
+
+  .tender { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); margin-bottom: var(--space-3); transition: border-color .15s ease-out; }
+  .tender:hover { border-color: var(--line-strong); }
+  .tender-head { display: flex; justify-content: space-between; gap: var(--space-3); align-items: flex-start; }
+  .tender h3 { font-size: 16px; line-height: 1.35; font-weight: 600; }
+  .tender h3 a { color: inherit; text-decoration: none; }
+  .tender h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tender-meta { margin-top: var(--space-1); font-size: 13px; color: var(--mute); }
+  .tender-desc { margin-top: var(--space-2); font-size: 14px; color: #3d3b35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 75ch; }
+  .tender-foot { margin-top: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .amount.unknown { font-weight: 400; color: var(--mute); font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #eeece4; color: var(--mute); }
+  .pill.soon { background: var(--warn-soft); color: var(--warn); }
+  .pill.urgent { background: var(--danger-soft); color: var(--danger); }
+  .pill.match { background: var(--accent-soft); color: var(--accent-text); font-weight: 500; }
+  .pill.weak { font-weight: 500; }
+  .tender-link { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--accent-text); text-decoration: none; }
+  .tender-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .skeleton { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); margin-bottom: var(--space-3); }
+  .skeleton i { display: block; height: 12px; border-radius: 6px; background: #ebe8de; margin-bottom: 10px; animation: pulse 1.2s ease-in-out infinite; }
+  .skeleton i:nth-child(1) { width: 70%; height: 16px; }
+  .skeleton i:nth-child(2) { width: 45%; }
+  .skeleton i:nth-child(3) { width: 30%; margin-bottom: 0; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .state { text-align: center; padding: var(--space-6) var(--space-4); color: var(--mute); }
+  .state strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: var(--space-1); }
+  .state .btn { margin-top: var(--space-4); }
+  .more { display: flex; justify-content: center; margin-top: var(--space-4); }
+
+  /* profile */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); }
+  .panel + .panel { margin-top: var(--space-4); }
+  .intro { margin-bottom: var(--space-4); max-width: 60ch; color: var(--mute); }
+  .group + .group { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .group h2 { font-size: 17px; line-height: 1.3; margin-bottom: var(--space-1); }
+  .group > p { font-size: 13px; color: var(--mute); margin-bottom: var(--space-3); }
+  .field + .field { margin-top: var(--space-4); }
+  .field .chips { margin-top: var(--space-2); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .actions { margin-top: var(--space-5); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+
+  /* combobox */
+  .combo { position: relative; }
+  .combo ul { position: absolute; z-index: 8; left: 0; right: 0; top: 100%; margin: 6px 0 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 10px 24px -6px rgba(27, 26, 23, .18), 0 2px 6px rgba(27, 26, 23, .06); max-height: 320px; overflow: auto; }
+  .combo-option { padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+  .combo-option.is-active { background: var(--accent-soft); }
+  .combo-line { display: flex; justify-content: space-between; gap: var(--space-3); align-items: baseline; }
+  .combo-title { font-weight: 500; }
+  .combo-tag { flex: none; font-size: 11px; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); padding: 1px 7px; border-radius: 99px; }
+  .combo-option.is-active .combo-tag { background: #fff; }
+  .combo-sub { display: block; font-size: 12px; color: var(--mute); }
+  .combo-note { padding: 8px 10px; font-size: 13px; color: var(--mute); }
+
+  /* map */
+  .examples { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-3); font-size: 13px; color: var(--mute); }
+  .example { min-height: 32px; padding: 3px 12px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; }
+  .example:hover { background: #f1efe7; }
+  #mapView { margin-top: var(--space-4); }
+  .map-head h2 { font-size: 18px; line-height: 1.3; }
+  .map-head p { color: var(--mute); font-size: 14px; margin-top: 2px; }
+  .rank { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+  .rank li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); padding: 10px 0; border-top: 1px solid var(--line); }
+  .rank li:first-child { border-top: 0; }
+  .rank .who { text-align: left; background: none; border: 0; padding: 0; font-weight: 600; min-height: 24px; }
+  .rank .who:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .rank .figure { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; text-align: right; }
+  .rank .track { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: #ece9df; overflow: hidden; }
+  .rank .fill { height: 100%; border-radius: 99px; background: var(--accent); }
+
+  @media (max-width: 640px) {
+    main { padding-top: var(--space-4); }
+    .panel { padding: var(--space-4); }
+    .two { grid-template-columns: 1fr; }
+    .tender-head { flex-direction: column; gap: var(--space-2); }
+    .tender-link { margin-left: 0; }
+    .bar-inner { gap: 0; }
+    .brand { padding: 10px 0 0; }
+    nav[role="tablist"] { width: 100%; }
+    [role="tab"] { flex: 1; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<header><h1>Scout</h1></header>
-<nav>
-  <button class="on" data-tab="radar">Radar</button>
-  <button data-tab="profile">Perfil</button>
-  <button data-tab="map">Mapa</button>
-</nav>
-<main>
-  <section id="radar" class="on">
-    <p class="note" id="count"></p>
-    <div id="list"></div>
-    <button class="more" id="more" hidden>Ver más</button>
-  </section>
-  <section id="map">
-    <p class="note">Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los archivos de datos abiertos que hayas cargado, sumando solo montos en pesos.</p>
-    <div class="card">
-      <label for="mapInput">Organismo o proveedor</label>
-      <div class="combo">
-        <input id="mapInput" role="combobox" aria-expanded="false" aria-controls="mapList" aria-autocomplete="list" autocomplete="off" placeholder="Ej.: Ejército, municipalidad de Talca, Sanofi">
-        <ul id="mapList" role="listbox" hidden></ul>
-      </div>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="bar">
+  <div class="bar-inner">
+    <div class="brand">
+      <svg class="icon" style="width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 12 18.5 5.5"/><path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span>Scout</span>
     </div>
-    <div id="mapView"></div>
+    <nav role="tablist" aria-label="Secciones">
+      <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="true">Radar</button>
+      <button role="tab" id="tab-perfil" data-tab="perfil" aria-controls="perfil" aria-selected="false" tabindex="-1">Mi perfil</button>
+      <button role="tab" id="tab-mapa" data-tab="mapa" aria-controls="mapa" aria-selected="false" tabindex="-1">Mapa</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section id="radar" class="on" role="tabpanel" aria-labelledby="tab-radar">
+    <div class="toolbar">
+      <label class="search">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="quick" type="search" placeholder="Busca por palabra: panadería, aseo, vigas…" autocomplete="off" aria-label="Buscar licitaciones por palabra">
+      </label>
+      <button class="btn" id="openProfile" type="button">Filtros</button>
+    </div>
+    <div class="chips" id="activeFilters" aria-label="Filtros activos"></div>
+    <div id="banner" class="banner" hidden>
+      <p><strong>Estás viendo todo lo que hay abierto.</strong>Dinos qué vendes y dónde, y te mostramos solo lo que te sirve.</p>
+      <button class="btn primary" id="personalize" type="button">Personalizar</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div id="list"></div>
+    <div class="more"><button class="btn" id="more" type="button" hidden>Ver más</button></div>
   </section>
-  <section id="profile">
-    <p class="note">Define qué quieres ver. El radar filtra con esto las licitaciones guardadas.</p>
-    <div class="card">
-      <label for="keywords">Palabras clave (separadas por coma)</label>
-      <input id="keywords" placeholder="panadería, alimentación, colaciones">
-      <div class="grid">
-        <div>
-          <label for="rubroInput">Rubro</label>
+
+  <section id="perfil" role="tabpanel" aria-labelledby="tab-perfil">
+    <p class="intro">Cuéntanos qué vendes y dónde. Los cambios se aplican solos: el radar se actualiza mientras eliges.</p>
+    <div class="panel">
+      <div class="group">
+        <h2>¿Qué vendes?</h2>
+        <p>Escribe palabras o elige el rubro oficial. Puedes combinar varios.</p>
+        <div class="field">
+          <label class="field-label" for="keywords">Palabras clave</label>
+          <input id="keywords" type="text" placeholder="panadería, colaciones, aseo" autocomplete="off">
+          <p class="field-help" style="margin-top:6px">Sepáralas con coma. Basta con que aparezca una.</p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="rubroInput">Rubro</label>
           <div class="combo">
-            <input id="rubroInput" role="combobox" aria-expanded="false" aria-controls="rubroList" aria-autocomplete="list" autocomplete="off" placeholder="Escribe: transporte, aseo, computadores…">
+            <input id="rubroInput" type="text" role="combobox" aria-expanded="false" aria-controls="rubroList" aria-autocomplete="list" autocomplete="off" placeholder="Escribe: transporte, aseo, computadores…">
             <ul id="rubroList" role="listbox" hidden></ul>
           </div>
           <div class="chips" id="rubroChips"></div>
         </div>
-        <div>
-          <label for="regionPick">Región</label>
-          <select id="regionPick"></select>
-          <div class="chips" id="regionChips"></div>
+      </div>
+
+      <div class="group">
+        <h2>¿Dónde?</h2>
+        <p>Es la ubicación del organismo que compra, no necesariamente la del lugar de entrega.</p>
+        <div class="two">
+          <div class="field">
+            <label class="field-label" for="regionInput">Región</label>
+            <div class="combo">
+              <input id="regionInput" type="text" role="combobox" aria-expanded="false" aria-controls="regionList" aria-autocomplete="list" autocomplete="off" placeholder="Elige o escribe">
+              <ul id="regionList" role="listbox" hidden></ul>
+            </div>
+            <div class="chips" id="regionChips"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="communeInput">Comuna</label>
+            <div class="combo">
+              <input id="communeInput" type="text" role="combobox" aria-expanded="false" aria-controls="communeList" aria-autocomplete="list" autocomplete="off" placeholder="Elige o escribe">
+              <ul id="communeList" role="listbox" hidden></ul>
+            </div>
+            <div class="chips" id="communeChips"></div>
+          </div>
         </div>
       </div>
-      <p class="hint">La región y la comuna son las del organismo que compra, no necesariamente las del lugar de entrega.</p>
-      <div class="grid">
-        <div>
-          <label for="communeInput">Comuna</label>
-          <input id="communeInput" list="communeList" placeholder="Escribe para buscar" autocomplete="off">
-          <datalist id="communeList"></datalist>
-          <div class="chips" id="communeChips"></div>
-        </div>
-        <div>
-          <label for="agencyInput">Organismo comprador</label>
-          <input id="agencyInput" list="agencyList" placeholder="Escribe para buscar" autocomplete="off">
-          <datalist id="agencyList"></datalist>
-          <div class="chips" id="agencyChips"></div>
+
+      <div class="group">
+        <h2>¿A quién y cuánto?</h2>
+        <p>Opcional. Útil si ya sabes a qué organismos quieres venderles.</p>
+        <div class="two">
+          <div class="field">
+            <label class="field-label" for="agencyInput">Organismo comprador</label>
+            <div class="combo">
+              <input id="agencyInput" type="text" role="combobox" aria-expanded="false" aria-controls="agencyList" aria-autocomplete="list" autocomplete="off" placeholder="Escribe un nombre">
+              <ul id="agencyList" role="listbox" hidden></ul>
+            </div>
+            <div class="chips" id="agencyChips"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="minAmount">Monto mínimo (CLP)</label>
+            <input id="minAmount" type="number" inputmode="numeric" min="0" placeholder="1000000">
+            <p class="field-help" style="margin-top:6px">Las licitaciones sin monto informado se muestran igual.</p>
+          </div>
         </div>
       </div>
-      <label for="minAmount">Monto mínimo (CLP)</label>
-      <input id="minAmount" type="number" min="0" placeholder="1000000">
-      <button class="primary" id="save">Guardar y ver el radar</button>
-      <button class="link-button" id="clear" type="button">Limpiar filtros</button>
+
+      <div class="actions">
+        <button class="btn primary" id="showResults" type="button">Ver licitaciones</button>
+        <button class="btn quiet" id="clear" type="button">Limpiar filtros</button>
+      </div>
     </div>
-    <p class="note">Las licitaciones sin monto informado se muestran igual.</p>
+  </section>
+
+  <section id="mapa" role="tabpanel" aria-labelledby="tab-mapa">
+    <p class="intro">Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.</p>
+    <div class="panel">
+      <label class="field-label" for="mapInput">Organismo o proveedor</label>
+      <div class="combo">
+        <input id="mapInput" type="text" role="combobox" aria-expanded="false" aria-controls="mapList" aria-autocomplete="list" autocomplete="off" placeholder="Ej.: Ejército, Municipalidad de Talca, Sanofi">
+        <ul id="mapList" role="listbox" hidden></ul>
+      </div>
+      <div class="examples" id="examples">Prueba con:</div>
+    </div>
+    <div id="mapView"></div>
   </section>
 </main>
+
 <script>
 const PAGE = 20;
 const STORAGE_KEY = "scout.profile";
-const DEFAULT_PROFILE = { keywords: "", minAmount: "", regions: [], segments: [], rubros: [], communes: [], agencies: [] };
-const state = { offset: 0, total: 0 };
+const PESOS = new Intl.NumberFormat("es-CL");
+const SMALL_WORDS = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "en", "a", "para", "por", "con", "al"]);
 
 const $ = (id) => document.getElementById(id);
 
-function loadProfile() {
-  try { return { ...DEFAULT_PROFILE, ...JSON.parse(localStorage.getItem(STORAGE_KEY)) }; }
-  catch { return { ...DEFAULT_PROFILE }; }
-}
-
-let draft = loadProfile();
-
-function buildQuery(profile, offset) {
-  const params = new URLSearchParams({ limit: PAGE, offset });
-  profile.keywords.split(",").map((word) => word.trim()).filter(Boolean)
-    .forEach((word) => params.append("keyword", word));
-  profile.regions.forEach((region) => params.append("region_code", region.code));
-  profile.segments.forEach((segment) => params.append("segment", segment.code));
-  profile.rubros.forEach((rubro) => params.append("rubro", rubro.code));
-  profile.communes.forEach((commune) => params.append("commune", commune));
-  profile.agencies.forEach((agency) => params.append("agency_code", agency.code));
-  if (profile.minAmount) params.append("min_amount", profile.minAmount);
-  return params.toString();
-}
-
-function element(tag, className, text) {
+/* ---------- small helpers ---------- */
+function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-function formatAmount(tender) {
-  if (tender.estimated_amount === null) return "Monto no informado";
-  const prefix = tender.currency === "CLP" ? "$" : tender.currency + " ";
-  return prefix + tender.estimated_amount.toLocaleString("es-CL");
+const ICONS = {
+  x: "M6 6l12 12M18 6 6 18",
+  external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+};
+
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICONS[name]);
+  svg.append(path);
+  return svg;
 }
 
-function formatClosing(tender) {
-  if (!tender.closes_at) return "Sin fecha de cierre";
-  const days = Math.ceil((new Date(tender.closes_at) - new Date()) / 86400000);
-  if (days <= 0) return "Cierra hoy";
-  return days === 1 ? "Cierra mañana" : `Cierra en ${days} días`;
+function fold(text) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function isShouting(text) {
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  if (letters.length < 6) return false;
+  const upper = letters.replace(/[^\p{Lu}]/gu, "").length;
+  return upper / letters.length > 0.7;
+}
+
+function sentenceCase(text) {
+  if (!isShouting(text)) return text;
+  const lower = text.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1).replace(/([.!?]\s+)(\p{L})/gu, (_, stop, letter) => stop + letter.toUpperCase());
+}
+
+function titleCase(text) {
+  if (!isShouting(text)) return text;
+  return text.toLowerCase().split(/(\s+)/).map((word, index) =>
+    index > 0 && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)).join("");
+}
+
+function plural(count, one, many) {
+  return `${PESOS.format(count)} ${count === 1 ? one : many}`;
+}
+
+function formatPesos(amount) {
+  if (amount >= 1e6) return `$${PESOS.format(Math.round(amount / 1e6))} millones`;
+  return "$" + PESOS.format(Math.round(amount));
+}
+
+function chip(label, onRemove) {
+  const node = el("span", "chip");
+  node.append(el("span", "", label));
+  const remove = el("button");
+  remove.type = "button";
+  remove.setAttribute("aria-label", "Quitar " + label);
+  remove.append(icon("x"));
+  remove.addEventListener("click", onRemove);
+  node.append(remove);
+  return node;
+}
+
+/* ---------- profile state ---------- */
+const emptyProfile = () => ({ keywords: "", minAmount: "", regions: [], segments: [], rubros: [], communes: [], agencies: [] });
+
+function loadProfile() {
+  try { return { ...emptyProfile(), ...JSON.parse(localStorage.getItem(STORAGE_KEY)) }; }
+  catch { return emptyProfile(); }
+}
+
+let profile = loadProfile();
+const view = { offset: 0, total: 0 };
+
+function hasFilters(current) {
+  return Boolean(current.keywords.trim() || current.minAmount || current.regions.length || current.segments.length
+    || current.rubros.length || current.communes.length || current.agencies.length);
+}
+
+function change(mutator) {
+  mutator(profile);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  renderFilters();
+  queueLoad();
+}
+
+function activeFilterChips() {
+  const drop = (key, item) => () => change((p) => { p[key] = p[key].filter((other) => other !== item); });
+  return [
+    ...profile.segments.map((item) => ({ label: `${item.name} (toda la categoría)`, remove: drop("segments", item) })),
+    ...profile.rubros.map((item) => ({ label: item.name, remove: drop("rubros", item) })),
+    ...profile.regions.map((item) => ({ label: item.name, remove: drop("regions", item) })),
+    ...profile.communes.map((item) => ({ label: item, remove: drop("communes", item) })),
+    ...profile.agencies.map((item) => ({ label: titleCase(item.name), remove: drop("agencies", item) })),
+    ...(profile.minAmount ? [{ label: `Desde ${formatPesos(Number(profile.minAmount))}`, remove: () => change((p) => { p.minAmount = ""; }) }] : []),
+  ];
+}
+
+function renderFilters() {
+  const chips = activeFilterChips();
+  $("activeFilters").replaceChildren(...chips.map((item) => chip(item.label, item.remove)));
+  const groups = {
+    rubroChips: [...profile.segments.map((i) => ["segments", i, `${i.name} (toda la categoría)`]), ...profile.rubros.map((i) => ["rubros", i, i.name])],
+    regionChips: profile.regions.map((i) => ["regions", i, i.name]),
+    communeChips: profile.communes.map((i) => ["communes", i, i]),
+    agencyChips: profile.agencies.map((i) => ["agencies", i, titleCase(i.name)]),
+  };
+  for (const [id, entries] of Object.entries(groups)) {
+    $(id).replaceChildren(...entries.map(([key, item, label]) =>
+      chip(label, () => change((p) => { p[key] = p[key].filter((other) => other !== item); }))));
+  }
+  if (document.activeElement !== $("quick")) $("quick").value = profile.keywords;
+  if (document.activeElement !== $("keywords")) $("keywords").value = profile.keywords;
+  if (document.activeElement !== $("minAmount")) $("minAmount").value = profile.minAmount;
+  $("banner").hidden = hasFilters(profile);
+}
+
+function buildQuery(current, offset) {
+  const params = new URLSearchParams({ limit: PAGE, offset });
+  current.keywords.split(",").map((word) => word.trim()).filter(Boolean).forEach((word) => params.append("keyword", word));
+  current.regions.forEach((region) => params.append("region_code", region.code));
+  current.segments.forEach((segment) => params.append("segment", segment.code));
+  current.rubros.forEach((rubro) => params.append("rubro", rubro.code));
+  current.communes.forEach((commune) => params.append("commune", commune));
+  current.agencies.forEach((agency) => params.append("agency_code", agency.code));
+  if (current.minAmount) params.append("min_amount", current.minAmount);
+  return params.toString();
+}
+
+/* ---------- tender cards ---------- */
+function closingInfo(tender) {
+  if (!tender.closes_at) return { text: "Sin fecha de cierre", level: "" };
+  const closes = new Date(tender.closes_at);
+  const startOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const days = Math.round((startOf(closes) - startOf(new Date())) / 86400000);
+  const clock = closes.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+  if (days <= 0) return { text: `Cierra hoy ${clock}`, level: "urgent" };
+  if (days === 1) return { text: `Cierra mañana ${clock}`, level: "urgent" };
+  if (days <= 5) return { text: `Cierra en ${days} días`, level: "soon" };
+  return { text: "Cierra el " + closes.toLocaleDateString("es-CL", { day: "numeric", month: "short" }), level: "" };
+}
+
+function tenderUrl(code) {
+  return "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=" + encodeURIComponent(code);
 }
 
 function renderTender(tender) {
-  const card = element("div", "card");
-  const row = element("div", "row");
-  const left = element("div");
-  left.append(element("div", "title", tender.name));
-  const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
-  left.append(element("div", "meta", `${tender.agency} - ${place} - ${tender.code}`));
-  row.append(left, element("div", "amount", formatAmount(tender)));
-  card.append(row);
-  tender.matched_keywords.forEach((word) => card.append(element("span", "tag", word)));
-  if (tender.match_scope === "description") {
-    card.append(element("span", "tag weak", "solo en la descripción"));
-  }
-  card.append(element("span", "tag warn", formatClosing(tender)));
-  const link = element("a", "link", "Ver en Mercado Público");
-  link.href = "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=" + encodeURIComponent(tender.code);
+  const card = el("article", "tender");
+  const head = el("div", "tender-head");
+  const title = el("h3");
+  const link = el("a", "", sentenceCase(tender.name));
+  link.href = tenderUrl(tender.code);
   link.target = "_blank";
   link.rel = "noopener";
-  card.append(link);
+  title.append(link);
+  const closing = closingInfo(tender);
+  head.append(title, el("span", `pill ${closing.level}`.trim(), closing.text));
+  card.append(head);
+
+  const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
+  card.append(el("p", "tender-meta", `${titleCase(tender.agency)} · ${place}`));
+  const description = sentenceCase((tender.description || "").trim());
+  if (description && fold(description) !== fold(tender.name)) card.append(el("p", "tender-desc", description));
+
+  const foot = el("div", "tender-foot");
+  foot.append(tender.estimated_amount === null
+    ? el("span", "amount unknown", "Monto no informado")
+    : el("span", "amount", (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount)));
+  tender.matched_keywords.forEach((word) => foot.append(el("span", "pill match", word)));
+  if (tender.match_scope === "description") foot.append(el("span", "pill weak", "solo en la descripción"));
+  const out = el("a", "tender-link", "Ver en Mercado Público");
+  out.href = tenderUrl(tender.code);
+  out.target = "_blank";
+  out.rel = "noopener";
+  out.append(icon("external"));
+  foot.append(out);
+  card.append(foot);
   return card;
 }
 
+function skeletons() {
+  return Array.from({ length: 4 }, () => {
+    const box = el("div", "skeleton");
+    box.append(el("i"), el("i"), el("i"));
+    return box;
+  });
+}
+
+function stateBox(title, text, actionLabel, action) {
+  const box = el("div", "state");
+  box.append(el("strong", "", title), el("p", "", text));
+  if (actionLabel) {
+    const button = el("button", "btn", actionLabel);
+    button.type = "button";
+    button.addEventListener("click", action);
+    box.append(button);
+  }
+  return box;
+}
+
+function clearFilters() {
+  change((p) => Object.assign(p, emptyProfile()));
+}
+
 let latestRequest = 0;
+let loadTimer = 0;
+function queueLoad() {
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(() => load(true), 250);
+}
 
 async function load(reset) {
   const request = ++latestRequest;
-  if (reset) { state.offset = 0; $("list").replaceChildren(); }
+  if (reset) {
+    view.offset = 0;
+    $("list").replaceChildren(...skeletons());
+    $("more").hidden = true;
+  }
   try {
-    const response = await fetch("/tenders?" + buildQuery(loadProfile(), state.offset));
+    const response = await fetch("/tenders?" + buildQuery(profile, view.offset));
     if (!response.ok) throw new Error(response.status);
     const page = await response.json();
     if (request !== latestRequest) return;
-    state.total = page.total;
+    if (reset) $("list").replaceChildren();
+    view.total = page.total;
     page.items.forEach((tender) => $("list").append(renderTender(tender)));
-    state.offset += page.items.length;
-    $("count").textContent = `${page.total} licitaciones abiertas calzan con tu perfil`;
-    if (page.total === 0) $("list").replaceChildren(element("div", "empty", "Nada por ahora. Prueba ampliando el perfil."));
-    $("more").hidden = state.offset >= state.total;
+    view.offset += page.items.length;
+    const scope = hasFilters(profile) ? " para tu perfil" : "";
+    const count = el("span");
+    count.append(el("strong", "", PESOS.format(page.total)), ` ${page.total === 1 ? "licitación abierta" : "licitaciones abiertas"}${scope}`);
+    $("count").replaceChildren(count);
+    $("showResults").textContent = page.total ? `Ver ${plural(page.total, "licitación", "licitaciones")}` : "Ver licitaciones";
+    if (page.total === 0) {
+      $("list").replaceChildren(stateBox("Ninguna licitación abierta calza con estos filtros", "Prueba con menos filtros o con palabras más generales.", "Quitar todos los filtros", clearFilters));
+    }
+    const left = view.total - view.offset;
+    $("more").hidden = left <= 0;
+    $("more").textContent = `Ver ${Math.min(PAGE, Math.max(left, 0))} más`;
   } catch {
-    $("count").textContent = "";
-    $("list").replaceChildren(element("div", "empty", "No se pudo conectar con Scout."));
+    if (request !== latestRequest) return;
+    $("count").replaceChildren();
+    $("list").replaceChildren(stateBox("No pudimos conectar con Scout", "Revisa que el servidor siga en marcha e inténtalo de nuevo.", "Reintentar", () => load(true)));
     $("more").hidden = true;
   }
 }
 
-function show(tab) {
-  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === tab));
-}
-
-document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
-
-
-function formatPesos(amount) {
-  if (amount >= 1e6) return `$${Math.round(amount / 1e6).toLocaleString("es-CL")} millones`;
-  return "$" + Math.round(amount).toLocaleString("es-CL");
-}
-
-async function showMap(kind, code, name) {
-  const isAgency = kind === "agency";
-  const path = isAgency ? `/agencies/${encodeURIComponent(code)}/suppliers` : `/suppliers/${encodeURIComponent(code)}/agencies`;
-  const view = $("mapView");
-  view.replaceChildren(element("div", "empty", "Cargando…"));
-  try {
-    const response = await fetch(path + "?limit=10");
-    if (!response.ok) throw new Error(response.status);
-    const rows = await response.json();
-    const card = element("div", "card");
-    card.append(element("div", "title", name));
-    card.append(element("div", "meta", isAgency ? "Proveedores que más le venden" : "Organismos que más le compran"));
-    if (!rows.length) {
-      card.append(element("div", "empty", "Sin adjudicaciones registradas en los datos cargados."));
-    }
-    const biggest = Math.max(...rows.map((row) => row.amount), 1);
-    rows.forEach((row) => {
-      const line = element("div", "bar-row");
-      const open = element("button", "", row.name);
-      open.type = "button";
-      open.addEventListener("click", () => showMap(isAgency ? "supplier" : "agency", row.code, row.name));
-      const detail = row.amount > 0 ? formatPesos(row.amount) : "monto no informado";
-      line.append(open, element("span", "meta", `${detail} - ${row.tenders} ${row.tenders === 1 ? "licitación" : "licitaciones"}`));
-      const track = element("div", "bar-track");
-      const fill = element("div", "bar-fill");
-      fill.style.width = Math.max(2, (row.amount / biggest) * 100) + "%";
-      track.append(fill);
-      line.append(track);
-      card.append(line);
-    });
-    view.replaceChildren(card);
-  } catch {
-    view.replaceChildren(element("div", "empty", "No se pudo cargar el mapa."));
-  }
-}
-
-function setupMapSearch() {
-  const input = $("mapInput");
-  const list = $("mapList");
-  let choices = [];
-  let active = -1;
-  let timer = 0;
-  let latest = 0;
-  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
-  const highlight = () => list.querySelectorAll("li[role=option]").forEach((row, index) => row.classList.toggle("active", index === active));
-
-  function pick(choice) {
-    input.value = "";
-    close();
-    showMap(choice.kind, choice.code, choice.name);
-  }
-
-  function render(agencies, suppliers, typed) {
-    choices = [
-      ...agencies.map((item) => ({ kind: "agency", code: item.code, name: item.name, note: `${item.tenders} licitaciones` })),
-      ...suppliers.map((item) => ({ kind: "supplier", code: item.code, name: item.name, note: `${item.tenders} adjudicaciones` })),
-    ];
-    list.replaceChildren();
-    if (!choices.length) list.append(element("li", "note-row", `Sin resultados para «${typed}».`));
-    choices.forEach((choice, index) => {
-      const row = element("li", "", choice.name);
-      row.setAttribute("role", "option");
-      row.append(element("span", "kind", choice.kind === "agency" ? "organismo" : "proveedor"));
-      row.append(element("small", "", choice.note));
-      row.addEventListener("mousedown", (event) => { event.preventDefault(); pick(choice); });
-      row.addEventListener("mousemove", () => { active = index; highlight(); });
-      list.append(row);
-    });
-    active = choices.length ? 0 : -1;
-    highlight();
-    list.hidden = false;
-    input.setAttribute("aria-expanded", "true");
-  }
-
-  input.addEventListener("input", () => {
-    clearTimeout(timer);
-    const typed = input.value.trim();
-    if (!typed) { close(); return; }
-    timer = setTimeout(async () => {
-      const request = ++latest;
-      const query = new URLSearchParams({ query: typed, limit: 6 });
-      try {
-        const [agencies, suppliers] = await Promise.all([
-          fetch(`/agencies?${query}`).then((r) => (r.ok ? r.json() : [])),
-          fetch(`/suppliers?${query}`).then((r) => (r.ok ? r.json() : [])),
-        ]);
-        if (request === latest) render(agencies, suppliers, typed);
-      } catch { /* the page keeps working without suggestions */ }
-    }, 150);
-  });
-  input.addEventListener("keydown", (event) => {
-    if (list.hidden || !choices.length) return;
-    if (event.key === "ArrowDown") { active = (active + 1) % choices.length; highlight(); event.preventDefault(); }
-    else if (event.key === "ArrowUp") { active = (active - 1 + choices.length) % choices.length; highlight(); event.preventDefault(); }
-    else if (event.key === "Enter" && active >= 0) { pick(choices[active]); event.preventDefault(); }
-    else if (event.key === "Escape") close();
-  });
-  input.addEventListener("blur", close);
-}
-
-function renderChips(containerId, items, label, key, append = false) {
-  const box = $(containerId);
-  if (!append) box.replaceChildren();
-  items.forEach((item) => {
-    const chip = element("span", "chip", label(item));
-    const remove = element("button", "", "×");
-    remove.type = "button";
-    remove.setAttribute("aria-label", "Quitar " + label(item));
-    remove.addEventListener("click", () => {
-      draft[key] = draft[key].filter((other) => other !== item);
-      renderAllChips();
-    });
-    chip.append(remove);
-    box.append(chip);
-  });
-}
-
-function renderAllChips() {
-  $("rubroChips").replaceChildren();
-  renderChips("rubroChips", draft.segments, (item) => item.name + " (toda la categoría)", "segments", true);
-  renderChips("rubroChips", draft.rubros, (item) => item.name, "rubros");
-  renderChips("regionChips", draft.regions, (item) => item.name, "regions");
-  renderChips("communeChips", draft.communes, (item) => item, "communes");
-  renderChips("agencyChips", draft.agencies, (item) => item.name, "agencies");
-}
-
-function fillSelect(id, placeholder, options) {
-  const select = $(id);
-  select.replaceChildren(new Option(placeholder, ""));
-  options.forEach((option) => select.append(new Option(option.name, option.code)));
-}
-
-function pickFromSelect(id, key, options) {
-  $(id).addEventListener("change", (event) => {
-    const chosen = options.find((option) => String(option.code) === event.target.value);
-    if (chosen && !draft[key].some((item) => item.code === chosen.code)) draft[key].push(chosen);
-    event.target.value = "";
-    renderAllChips();
-  });
-}
-
-function autocomplete({ input, list, endpoint, extra, labelOf, onPick, detail }) {
-  let timer = 0;
-  let options = new Map();
-  input.addEventListener("input", () => {
-    const typed = input.value.trim();
-    if (options.has(typed)) {
-      onPick(options.get(typed));
-      input.value = "";
-      return;
-    }
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      const params = new URLSearchParams({ query: typed, limit: 15 });
-      (extra ? extra() : []).forEach(([name, value]) => params.append(name, value));
-      try {
-        const response = await fetch(`${endpoint}?${params}`);
-        if (!response.ok) return;
-        const found = await response.json();
-        options = new Map(found.map((item) => [labelOf(item), item]));
-        list.replaceChildren(...found.map((item) => {
-          const option = new Option(labelOf(item));
-          option.label = detail(item);
-          return option;
-        }));
-      } catch { /* the page keeps working without suggestions */ }
-    }, 200);
-  });
-}
-
-async function loadCatalogs() {
-  const regions = await fetch("/regions").then((r) => r.json());
-  fillSelect("regionPick", "Agregar región…", regions);
-  pickFromSelect("regionPick", "regions", regions);
-}
-
-function setupRubroSearch() {
-  const input = $("rubroInput");
-  const list = $("rubroList");
+/* ---------- combobox (one component for every searchable field) ---------- */
+function combobox({ input, list, search, describe, pick, openOnFocus = false }) {
   let items = [];
   let active = -1;
   let timer = 0;
   let latest = 0;
 
-  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
-  const highlight = () => list.querySelectorAll("li[role=option]").forEach((row, index) => row.classList.toggle("active", index === active));
-
-  function pick(item) {
-    const target = item.kind === "segment" ? "segments" : "rubros";
-    if (!draft[target].some((chosen) => chosen.code === item.code)) {
-      draft[target].push({ code: item.kind === "segment" ? Number(item.code) : item.code, name: item.name });
-    }
-    input.value = "";
-    close();
-    renderAllChips();
-  }
-
-  function noteRow(text) {
-    const row = element("li", "note-row", text);
-    row.setAttribute("role", "presentation");
-    return row;
-  }
+  const close = () => {
+    list.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    active = -1;
+  };
+  const mark = () => {
+    list.querySelectorAll('[role="option"]').forEach((row, index) => {
+      row.classList.toggle("is-active", index === active);
+      row.setAttribute("aria-selected", String(index === active));
+      if (index === active) {
+        input.setAttribute("aria-activedescendant", row.id);
+        row.scrollIntoView({ block: "nearest" });
+      }
+    });
+  };
+  const choose = (item) => { input.value = ""; close(); pick(item); };
+  const note = (text) => { const row = el("li", "combo-note", text); row.setAttribute("role", "presentation"); return row; };
 
   function render(result, typed) {
     items = result.items;
     list.replaceChildren();
-    if (result.did_you_mean) {
-      list.append(noteRow(`No hay «${typed}». Mostrando «${result.did_you_mean}».`));
-    } else if (items.length && items.every((item) => item.reason === "synonym")) {
-      list.append(noteRow(`Rubros relacionados con «${typed}»:`));
-    }
-    if (!items.length) list.append(noteRow(`Sin resultados para «${typed}». Prueba con otra palabra.`));
+    if (result.note) list.append(note(result.note));
+    if (!items.length) list.append(note(typed ? `Sin resultados para «${typed}».` : "No hay opciones todavía."));
     items.forEach((item, index) => {
-      const row = element("li", "", item.name);
+      const info = describe(item);
+      const row = el("li", "combo-option");
+      row.id = `${list.id}-${index}`;
       row.setAttribute("role", "option");
-      if (item.kind === "segment") row.append(element("span", "kind", "categoría completa"));
-      row.append(element("small", "", item.path));
-      row.addEventListener("mousedown", (event) => { event.preventDefault(); pick(item); });
-      row.addEventListener("mousemove", () => { active = index; highlight(); });
+      const line = el("span", "combo-line");
+      line.append(el("span", "combo-title", info.title));
+      if (info.tag) line.append(el("span", "combo-tag", info.tag));
+      row.append(line);
+      if (info.sub) row.append(el("span", "combo-sub", info.sub));
+      row.addEventListener("mousedown", (event) => { event.preventDefault(); choose(item); });
+      row.addEventListener("mousemove", () => { active = index; mark(); });
       list.append(row);
     });
     active = items.length ? 0 : -1;
-    highlight();
     list.hidden = false;
     input.setAttribute("aria-expanded", "true");
+    mark();
   }
 
-  input.addEventListener("input", () => {
+  function schedule(delay) {
     clearTimeout(timer);
     const typed = input.value.trim();
-    if (!typed) { close(); return; }
+    if (!typed && !openOnFocus) { close(); return; }
     timer = setTimeout(async () => {
       const request = ++latest;
       try {
-        const response = await fetch(`/rubros?${new URLSearchParams({ query: typed })}`);
-        if (!response.ok || request !== latest) return;
-        render(await response.json(), typed);
-      } catch { /* the page keeps working without suggestions */ }
-    }, 150);
-  });
-  input.addEventListener("keydown", (event) => {
-    if (list.hidden || !items.length) return;
-    if (event.key === "ArrowDown") { active = (active + 1) % items.length; highlight(); event.preventDefault(); }
-    else if (event.key === "ArrowUp") { active = (active - 1 + items.length) % items.length; highlight(); event.preventDefault(); }
-    else if (event.key === "Enter" && active >= 0) { pick(items[active]); event.preventDefault(); }
-    else if (event.key === "Escape") close();
-  });
+        const result = await search(typed);
+        if (request === latest) render(result, typed);
+      } catch { close(); }
+    }, delay);
+  }
+
+  input.addEventListener("input", () => schedule(150));
+  input.addEventListener("focus", () => { if (openOnFocus) schedule(0); });
+  input.addEventListener("click", () => { if (openOnFocus && list.hidden) schedule(0); });
   input.addEventListener("blur", close);
-}
-
-function setupAutocomplete() {
-  setupRubroSearch();
-  const regionCodes = () => draft.regions.map((region) => ["region_code", region.code]);
-  autocomplete({
-    input: $("communeInput"), list: $("communeList"), endpoint: "/communes", extra: regionCodes,
-    labelOf: (item) => item.name, detail: (item) => `${item.tenders} licitaciones`,
-    onPick: (item) => { if (!draft.communes.includes(item.name)) draft.communes.push(item.name); renderAllChips(); },
-  });
-  autocomplete({
-    input: $("agencyInput"), list: $("agencyList"), endpoint: "/agencies",
-    labelOf: (item) => item.name, detail: (item) => `${item.tenders} licitaciones`,
-    onPick: (item) => { if (!draft.agencies.some((a) => a.code === item.code)) draft.agencies.push({ code: item.code, name: item.name }); renderAllChips(); },
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { close(); return; }
+    if (list.hidden || !items.length) return;
+    if (event.key === "ArrowDown") { active = (active + 1) % items.length; mark(); event.preventDefault(); }
+    else if (event.key === "ArrowUp") { active = (active - 1 + items.length) % items.length; mark(); event.preventDefault(); }
+    else if (event.key === "Enter" && active >= 0) { choose(items[active]); event.preventDefault(); }
   });
 }
 
-function fillForm() {
-  $("keywords").value = draft.keywords;
-  $("minAmount").value = draft.minAmount;
-  renderAllChips();
+async function getJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
 }
 
-$("save").addEventListener("click", () => {
-  draft.keywords = $("keywords").value;
-  draft.minAmount = $("minAmount").value;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
-  show("radar");
+let regions = [];
+
+function setupProfileControls() {
+  $("keywords").addEventListener("input", (event) => change((p) => { p.keywords = event.target.value; }));
+  $("quick").addEventListener("input", (event) => change((p) => { p.keywords = event.target.value; }));
+  $("minAmount").addEventListener("input", (event) => change((p) => { p.minAmount = event.target.value; }));
+
+  combobox({
+    input: $("rubroInput"), list: $("rubroList"),
+    search: async (typed) => {
+      const result = await getJson(`/rubros?${new URLSearchParams({ query: typed })}`);
+      let note = null;
+      if (result.did_you_mean) note = `No hay «${typed}». Mostrando «${result.did_you_mean}».`;
+      else if (result.items.length && result.items.every((item) => item.reason === "synonym")) note = `Rubros relacionados con «${typed}»:`;
+      return { items: result.items, note };
+    },
+    describe: (item) => ({ title: item.name, sub: item.path, tag: item.kind === "segment" ? "Toda la categoría" : "" }),
+    pick: (item) => change((p) => {
+      const key = item.kind === "segment" ? "segments" : "rubros";
+      const code = item.kind === "segment" ? Number(item.code) : item.code;
+      if (!p[key].some((chosen) => chosen.code === code)) p[key].push({ code, name: item.name });
+    }),
+  });
+
+  combobox({
+    input: $("regionInput"), list: $("regionList"), openOnFocus: true,
+    search: async (typed) => ({ items: regions.filter((region) => fold(region.name).includes(fold(typed))) }),
+    describe: (item) => ({ title: item.name }),
+    pick: (item) => change((p) => { if (!p.regions.some((chosen) => chosen.code === item.code)) p.regions.push(item); }),
+  });
+
+  combobox({
+    input: $("communeInput"), list: $("communeList"), openOnFocus: true,
+    search: async (typed) => {
+      const params = new URLSearchParams({ query: typed, limit: 15 });
+      profile.regions.forEach((region) => params.append("region_code", region.code));
+      return { items: await getJson(`/communes?${params}`) };
+    },
+    describe: (item) => ({ title: item.name, sub: plural(item.tenders, "licitación", "licitaciones") }),
+    pick: (item) => change((p) => { if (!p.communes.includes(item.name)) p.communes.push(item.name); }),
+  });
+
+  combobox({
+    input: $("agencyInput"), list: $("agencyList"), openOnFocus: true,
+    search: async (typed) => ({ items: await getJson(`/agencies?${new URLSearchParams({ query: typed, limit: 15 })}`) }),
+    describe: (item) => ({ title: titleCase(item.name), sub: plural(item.tenders, "licitación", "licitaciones") }),
+    pick: (item) => change((p) => { if (!p.agencies.some((chosen) => chosen.code === item.code)) p.agencies.push({ code: item.code, name: item.name }); }),
+  });
+
+  $("clear").addEventListener("click", clearFilters);
+  $("showResults").addEventListener("click", () => goTo("radar"));
+  $("personalize").addEventListener("click", () => goTo("perfil"));
+  $("openProfile").addEventListener("click", () => goTo("perfil"));
+  $("more").addEventListener("click", () => load(false));
+}
+
+/* ---------- map ---------- */
+async function showMap(kind, code, name) {
+  const isAgency = kind === "agency";
+  const path = isAgency ? `/agencies/${encodeURIComponent(code)}/suppliers` : `/suppliers/${encodeURIComponent(code)}/agencies`;
+  const target = $("mapView");
+  target.replaceChildren(...skeletons().slice(0, 2));
+  try {
+    const rows = await getJson(path + "?limit=10");
+    const panel = el("div", "panel");
+    const head = el("div", "map-head");
+    head.append(el("h2", "", titleCase(name)), el("p", "", isAgency ? "Proveedores que más le venden" : "Organismos que más le compran"));
+    panel.append(head);
+    if (!rows.length) panel.append(el("p", "tender-meta", "Sin adjudicaciones registradas en los datos cargados."));
+    const biggest = Math.max(...rows.map((row) => row.amount), 1);
+    const ranking = el("ol", "rank");
+    rows.forEach((row) => {
+      const item = el("li");
+      const who = el("button", "who", titleCase(row.name));
+      who.type = "button";
+      who.addEventListener("click", () => { showMap(isAgency ? "supplier" : "agency", row.code, row.name); window.scrollTo({ top: 0 }); });
+      const money = row.amount > 0 ? formatPesos(row.amount) : "monto no informado";
+      item.append(who, el("span", "figure", `${money} · ${plural(row.tenders, "licitación", "licitaciones")}`));
+      const track = el("div", "track");
+      const fill = el("div", "fill");
+      fill.style.width = Math.max(2, (row.amount / biggest) * 100) + "%";
+      track.append(fill);
+      item.append(track);
+      ranking.append(item);
+    });
+    panel.append(ranking);
+    target.replaceChildren(panel);
+  } catch {
+    target.replaceChildren(stateBox("No pudimos cargar el mapa", "Inténtalo de nuevo en unos segundos.", "Reintentar", () => showMap(kind, code, name)));
+  }
+}
+
+function setupMap() {
+  combobox({
+    input: $("mapInput"), list: $("mapList"),
+    search: async (typed) => {
+      const query = new URLSearchParams({ query: typed, limit: 6 });
+      const [agencies, suppliers] = await Promise.all([
+        getJson(`/agencies?${query}`).catch(() => []), getJson(`/suppliers?${query}`).catch(() => []),
+      ]);
+      return {
+        items: [
+          ...agencies.map((item) => ({ kind: "agency", code: item.code, name: item.name, count: plural(item.tenders, "licitación", "licitaciones") })),
+          ...suppliers.map((item) => ({ kind: "supplier", code: item.code, name: item.name, count: plural(item.tenders, "adjudicación", "adjudicaciones") })),
+        ],
+      };
+    },
+    describe: (item) => ({ title: titleCase(item.name), sub: item.count, tag: item.kind === "agency" ? "Organismo" : "Proveedor" }),
+    pick: (item) => showMap(item.kind, item.code, item.name),
+  });
+  const holder = $("examples");
+  ["Ejército", "Servicio de Salud", "Sanofi"].forEach((label) => {
+    const button = el("button", "example", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      const input = $("mapInput");
+      input.value = label;
+      input.focus();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    holder.append(button);
+  });
+}
+
+/* ---------- tabs ---------- */
+const TABS = ["radar", "perfil", "mapa"];
+
+function show(tab) {
+  TABS.forEach((name) => {
+    const selected = name === tab;
+    const button = $("tab-" + name);
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    $(name).classList.toggle("on", selected);
+  });
+}
+
+function goTo(tab) {
+  history.replaceState(null, "", "#" + tab);
+  show(tab);
+  window.scrollTo({ top: 0 });
+}
+
+document.querySelectorAll('[role="tab"]').forEach((button) => {
+  button.addEventListener("click", () => goTo(button.dataset.tab));
+  button.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    const next = TABS[(TABS.indexOf(button.dataset.tab) + step + TABS.length) % TABS.length];
+    goTo(next);
+    $("tab-" + next).focus();
+  });
+});
+window.addEventListener("hashchange", () => { const tab = location.hash.slice(1); if (TABS.includes(tab)) show(tab); });
+
+/* ---------- start ---------- */
+(async function start() {
+  const tab = location.hash.slice(1);
+  show(TABS.includes(tab) ? tab : "radar");
+  setupProfileControls();
+  setupMap();
+  renderFilters();
   load(true);
-});
-$("clear").addEventListener("click", () => {
-  draft = { ...DEFAULT_PROFILE, regions: [], segments: [], communes: [], agencies: [] };
-  fillForm();
-});
-$("more").addEventListener("click", () => load(false));
-
-if (location.hash === "#perfil") show("profile");
-if (location.hash === "#mapa") show("map");
-setupMapSearch();
-fillForm();
-loadCatalogs();
-setupAutocomplete();
-load(true);
+  try { regions = await getJson("/regions"); } catch { regions = []; }
+})();
 </script>
 </body>
 </html>
