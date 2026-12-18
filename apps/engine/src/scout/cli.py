@@ -45,7 +45,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         database_path = args.db or settings.database_path
         database_path.parent.mkdir(parents=True, exist_ok=True)
         run_ingest(
-            MercadoPublicoSource(settings.ticket),
+            MercadoPublicoSource(settings.require_ticket()),
             SqliteTenderRepository(database_path),
             args.limit,
             sys.stdout,

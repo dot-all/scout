@@ -14,8 +14,13 @@ class MissingSettingError(Exception):
 
 @dataclass(frozen=True)
 class Settings:
-    ticket: str
+    ticket: str | None
     database_path: Path
+
+    def require_ticket(self) -> str:
+        if not self.ticket:
+            raise MissingSettingError(f"{TICKET_VARIABLE} is not set (use the environment or .env)")
+        return self.ticket
 
 
 def find_env_file(start: Path) -> Path | None:
@@ -41,10 +46,7 @@ def load_settings(env: Mapping[str, str] | None = None, start: Path | None = Non
     env_file = find_env_file(start or Path.cwd())
     if env_file:
         values = {**read_env_file(env_file), **values}
-    ticket = values.get(TICKET_VARIABLE, "")
-    if not ticket:
-        raise MissingSettingError(f"{TICKET_VARIABLE} is not set (use the environment or .env)")
     return Settings(
-        ticket=ticket,
+        ticket=values.get(TICKET_VARIABLE) or None,
         database_path=Path(values.get(DATABASE_VARIABLE) or DEFAULT_DATABASE_PATH),
     )
