@@ -1,0 +1,73 @@
+from datetime import datetime
+from pathlib import Path
+
+from scout.adapters.persistence.sqlite import SqliteTenderRepository
+from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
+
+BUYER = Buyer(agency_code="7383", agency_name="Hospital", unit_name="Insumos", region="RM")
+
+
+def make_detail(code: str = "1-1-LE26", items: tuple[TenderItem, ...] = ()) -> TenderDetail:
+    return TenderDetail(
+        code=code,
+        name="Insumos clinicos",
+        description="Compra anual",
+        status="Publicada",
+        buyer=BUYER,
+        currency="CLP",
+        estimated_amount=1500000.0,
+        published_at=datetime(2026, 12, 1, 16, 18),
+        closes_at=datetime(2026, 12, 21, 16, 0),
+        items=items,
+    )
+
+
+def test_saved_tender_is_read_back_unchanged() -> None:
+    item = TenderItem(
+        product_code=42271802, category="Equipamiento", name="Nebulizador", quantity=3
+    )
+    detail = make_detail(items=(item,))
+    repository = SqliteTenderRepository()
+
+    repository.save(detail)
+
+    assert repository.list_all() == [detail]
+
+
+def test_known_codes_lists_the_saved_tenders() -> None:
+    repository = SqliteTenderRepository()
+    repository.save(make_detail("1-1-LE26"))
+    repository.save(make_detail("2-2-LE26"))
+
+    assert repository.known_codes() == {"1-1-LE26", "2-2-LE26"}
+
+
+def test_saving_again_replaces_the_tender_and_its_items() -> None:
+    old_item = TenderItem(product_code=1, category="A", name="Viejo", quantity=1)
+    new_item = TenderItem(product_code=2, category="B", name="Nuevo", quantity=2)
+    repository = SqliteTenderRepository()
+    repository.save(make_detail(items=(old_item,)))
+
+    repository.save(make_detail(items=(new_item,)))
+
+    stored = repository.list_all()
+    assert len(stored) == 1
+    assert stored[0].items == (new_item,)
+
+
+def test_optional_fields_survive_as_none() -> None:
+    bare = TenderDetail(
+        code="3-3-LE26", name="x", description="", status="Publicada", buyer=BUYER, currency="CLP"
+    )
+    repository = SqliteTenderRepository()
+
+    repository.save(bare)
+
+    assert repository.list_all() == [bare]
+
+
+def test_data_persists_in_a_file(tmp_path: Path) -> None:
+    path = tmp_path / "scout.db"
+    SqliteTenderRepository(path).save(make_detail())
+
+    assert SqliteTenderRepository(path).known_codes() == {"1-1-LE26"}
