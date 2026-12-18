@@ -98,9 +98,20 @@ The probe prints the shape of the responses and how the API behaves under sequen
 ```sh
 cd apps/engine
 uv run scout ingest --limit 100     # store the details of new active tenders
+uv run scout import-bulk lic_2025-10.csv   # load a monthly open-data file, no ticket needed
 uv run scout serve                  # API and radar page at http://127.0.0.1:8000
 uv run scout alert --to you@example.com --keyword colaciones --dry-run
 ```
+
+Monthly tender files come from the open-data portal (no ticket, about 16 MB zipped):
+
+```sh
+curl -fLO https://transparenciachc.blob.core.windows.net/lic-da/2025-10.zip
+unzip 2025-10.zip        # produces lic_2025-10.csv
+uv run scout import-bulk lic_2025-10.csv
+```
+
+A month loads in a couple of seconds. Tenders already stored are skipped, so it is safe to rerun. Very recent months can be missing or empty while the portal regenerates them.
 
 `alert` prints the email without sending it when `--dry-run` is set. To send for real, set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (and optionally `SMTP_PORT` and `SMTP_FROM`) in `.env`. Each tender is emailed to a recipient only once, so the command is safe to schedule daily.
 
