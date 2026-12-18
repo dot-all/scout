@@ -159,3 +159,18 @@ def test_implausible_amounts_are_zeroed_but_the_award_is_kept(tmp_path: Path) ->
 
     assert award.supplier_code == "55"
     assert award.amount == 0.0
+
+
+def test_rows_with_missing_or_extra_fields_do_not_break_the_import(tmp_path: Path) -> None:
+    path = write_csv(tmp_path / "lic.csv", [make_row(), make_row(CodigoExterno="9-9-LE25")])
+    lines = path.read_text(encoding="latin-1").splitlines()
+    lines[1] = ";".join(lines[1].split(";")[:10])
+    lines[2] = lines[2] + ";extra;fields"
+    path.write_text("\n".join(lines) + "\n", encoding="latin-1")
+
+    tenders = list(read_tenders(path))
+    awards = list(read_awards(path))
+
+    assert [tender.code for tender in tenders] == ["2827-140-LR24", "9-9-LE25"]
+    assert tenders[0].buyer.region == ""
+    assert [award.tender_code for award in awards] == ["9-9-LE25"]
