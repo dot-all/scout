@@ -91,6 +91,8 @@ cp .env.example .env
 python3 scripts/probe_api.py --burst 20
 ```
 
+You can also skip `.env`: open the **Ajustes** tab of the web page (`scout serve`) and paste the ticket there. Scout checks it against Mercado Público and stores it encrypted, in the system keychain when there is one (macOS Keychain, Windows Credential Manager, Secret Service on Linux) and otherwise in an encrypted file next to the database (`secrets.enc`, key in `secrets.key`, both readable only by you). The page never shows the stored value again, only its last four characters, and the settings endpoints answer only to requests from the same computer. A ticket in `.env` or the environment takes precedence over a stored one.
+
 The probe prints the shape of the responses and how the API behaves under sequential requests. `.env` is git-ignored; never commit your ticket.
 
 ### Run it

@@ -13,11 +13,14 @@ from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
 from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
+from scout.adapters.secrets import open_secret_store
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
+from scout.adapters.sources.mercado_publico.ticket_check import MercadoPublicoTicketVerifier
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
+from scout.application.manage_ticket import TICKET_SECRET, ManageTicket
 from scout.application.send_alerts import DEFAULT_MAX_ITEMS, AlertResult, SendAlerts
 from scout.config import MissingSettingError, load_settings
 from scout.domain.matching import Match
@@ -25,8 +28,19 @@ from scout.domain.profile import Profile
 from scout.ports.alert_log import AlertLog
 from scout.ports.award_repository import AwardRepository
 from scout.ports.notifier import NotificationError, Notifier
+from scout.ports.secret_store import SecretStore, SecretStoreError
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import TenderSource, TenderSourceError
+
+
+def resolve_ticket(configured: str | None, store: SecretStore) -> str:
+    ticket = configured or store.get(TICKET_SECRET)
+    if not ticket:
+        raise MissingSettingError(
+            "no Mercado Público ticket found; add it in the Ajustes tab of the web page"
+            " (scout serve) or set MERCADO_PUBLICO_TICKET"
+        )
+    return ticket
 
 
 class NoopNotifier:
@@ -151,6 +165,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 SqliteAwardRepository(database_path),
                 SqliteFollowRepository(database_path),
                 SqliteTrackingRepository(database_path),
+                ticket=ManageTicket(
+                    open_secret_store(database_path.parent),
+                    MercadoPublicoTicketVerifier(),
+                    settings.ticket,
+                ),
             )
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":
@@ -172,7 +191,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         else:
             run_ingest(
-                MercadoPublicoSource(settings.require_ticket()),
+                MercadoPublicoSource(
+                    resolve_ticket(settings.ticket, open_secret_store(database_path.parent))
+                ),
                 repository,
                 args.limit,
                 sys.stdout,
@@ -181,6 +202,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except MissingSettingError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    except SecretStoreError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
     except NotificationError as error:
         print(
             f"error: {error}. Nothing was marked as sent; run the command again.", file=sys.stderr

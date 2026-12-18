@@ -10,6 +10,7 @@ from scout.domain.tender_detail import Buyer, TenderDetail
 from scout.domain.tracking import Tracking
 from scout.ports.notifier import NotificationError
 from scout.ports.tender_source import TenderNotFoundError, TenderRecordError, TenderSourceError
+from scout.ports.ticket_verifier import TicketCheck
 
 
 def make_tender(code: str) -> Tender:
@@ -189,3 +190,29 @@ class FakeAwardRepository:
         names = {(a.supplier_code, a.supplier_name) for a in self.awards}
         found = [(c, n) for c, n in names if words and all(w in n.lower() for w in words)]
         return [SupplierTotal(c, n, 0.0, 0) for c, n in found][:limit]
+
+
+class FakeSecretStore:
+    kind = "fake"
+
+    def __init__(self) -> None:
+        self.values: dict[str, str] = {}
+
+    def get(self, name: str) -> str | None:
+        return self.values.get(name)
+
+    def set(self, name: str, value: str) -> None:
+        self.values[name] = value
+
+    def delete(self, name: str) -> None:
+        self.values.pop(name, None)
+
+
+class FakeTicketVerifier:
+    def __init__(self, result: TicketCheck = TicketCheck.VALID) -> None:
+        self.result = result
+        self.checked: list[str] = []
+
+    def verify(self, ticket: str) -> TicketCheck:
+        self.checked.append(ticket)
+        return self.result
