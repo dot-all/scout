@@ -10,8 +10,10 @@ from scout.adapters.http.app import create_app
 from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_for
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
+from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_tenders
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.application.find_matching_tenders import FindMatchingTenders
+from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
 from scout.application.send_alerts import DEFAULT_MAX_ITEMS, AlertResult, SendAlerts
 from scout.config import MissingSettingError, load_settings
@@ -40,6 +42,15 @@ def run_ingest(
     print(
         f"active: {result.active} | already stored: {result.already_known} | "
         f"saved now: {result.saved} | vanished: {result.vanished} | failed: {result.failed}",
+        file=out,
+    )
+    return result
+
+
+def run_import(repository: TenderRepository, path: Path, out: TextIO) -> ImportResult:
+    result = ImportTenders(repository).run(read_tenders(path))
+    print(
+        f"read: {result.read} | already stored: {result.already_known} | saved now: {result.saved}",
         file=out,
     )
     return result
@@ -75,6 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
     ingest = commands.add_parser("ingest", help="store the details of new active tenders")
     ingest.add_argument("--limit", type=int, help="fetch at most this many new tenders")
     ingest.add_argument("--db", type=Path, help="path of the SQLite database")
+    bulk = commands.add_parser("import-bulk", help="load a monthly open-data tenders file")
+    bulk.add_argument("file", type=Path, help="CSV extracted from a lic-da monthly zip")
+    bulk.add_argument("--db", type=Path, help="path of the SQLite database")
     serve = commands.add_parser("serve", help="run the HTTP API")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -100,6 +114,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":
             uvicorn.run(create_app(repository), host=args.host, port=args.port)
+        elif args.command == "import-bulk":
+            run_import(repository, args.file, sys.stdout)
         elif args.command == "alert":
             profile = Profile(
                 keywords=tuple(args.keyword),
@@ -140,6 +156,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"\nerror: {error}. Progress is saved; run the command again to resume.",
             file=sys.stderr,
         )
+        return 1
+    except (BulkFileError, OSError) as error:
+        print(f"error: cannot read the bulk file: {error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print("\ninterrupted. Progress is saved; run the command again to resume.", file=sys.stderr)
