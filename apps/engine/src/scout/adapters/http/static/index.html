@@ -287,7 +287,14 @@
   .more { display: flex; justify-content: center; margin-top: var(--space-4); }
 
   /* profile */
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: var(--space-5); }
+  #perfil, #ajustes, #mapa { max-width: 760px; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--side); }
+  .seg button { min-height: 30px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: var(--mute); font-weight: 550; }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px var(--shadow); }
+  :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: #1b1c22; box-shadow: 0 0 0 1px var(--line-strong); }
+  .lang-select { min-height: 36px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
   .panel + .panel { margin-top: var(--space-4); }
   .intro { margin-bottom: var(--space-4); max-width: 60ch; color: var(--mute); }
   .group + .group { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--line); }
@@ -615,20 +622,23 @@
   </section>
 
   <section id="perfil" role="tabpanel" aria-labelledby="tab-perfil">
-    <p class="intro">Cuéntanos qué vendes y dónde. Los cambios se aplican solos: el radar se actualiza mientras eliges.</p>
+    <header class="page-head">
+      <h1 data-i18n="prof.title">Mi perfil</h1>
+      <p class="page-sub" data-i18n="prof.subtitle">Cuéntanos qué vendes y dónde. Los cambios se aplican solos: el radar se actualiza mientras eliges.</p>
+    </header>
     <div class="panel">
       <div class="group">
-        <h2>¿Qué vendes?</h2>
-        <p>Escribe palabras o elige el rubro oficial. Puedes combinar varios.</p>
+        <h2 data-i18n="prof.what.title">¿Qué vendes?</h2>
+        <p data-i18n="prof.what.help">Escribe palabras o elige el rubro oficial. Puedes combinar varios.</p>
         <div class="field">
-          <label class="field-label" for="keywords">Palabras clave</label>
-          <input id="keywords" type="text" placeholder="panadería, colaciones, aseo" autocomplete="off">
-          <p class="field-help" style="margin-top:6px">Sepáralas con coma. Basta con que aparezca una.</p>
+          <label class="field-label" for="keywords" data-i18n="prof.keywords">Palabras clave</label>
+          <input id="keywords" type="text" data-i18n-placeholder="prof.keywords.placeholder" placeholder="panadería, colaciones, aseo" autocomplete="off">
+          <p class="field-help" style="margin-top:6px" data-i18n="prof.keywords.help">Sepáralas con coma. Basta con que aparezca una.</p>
         </div>
         <div class="field">
-          <label class="field-label" for="rubroInput">Rubro</label>
+          <label class="field-label" for="rubroInput" data-i18n="prof.rubro">Rubro</label>
           <div class="combo">
-            <input id="rubroInput" type="text" role="combobox" aria-expanded="false" aria-controls="rubroList" aria-autocomplete="list" autocomplete="off" placeholder="Escribe: transporte, aseo, computadores…">
+            <input id="rubroInput" type="text" role="combobox" aria-expanded="false" aria-controls="rubroList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.rubro.placeholder" placeholder="Escribe: transporte, aseo, computadores…">
             <ul id="rubroList" role="listbox" hidden></ul>
           </div>
           <div class="chips" id="rubroChips"></div>
@@ -636,21 +646,21 @@
       </div>
 
       <div class="group">
-        <h2>¿Dónde?</h2>
-        <p>Es la ubicación del organismo que compra, no necesariamente la del lugar de entrega.</p>
+        <h2 data-i18n="prof.where.title">¿Dónde?</h2>
+        <p data-i18n="prof.where.help">Es la ubicación del organismo que compra, no necesariamente la del lugar de entrega.</p>
         <div class="two">
           <div class="field">
-            <label class="field-label" for="regionInput">Región</label>
+            <label class="field-label" for="regionInput" data-i18n="prof.region">Región</label>
             <div class="combo">
-              <input id="regionInput" type="text" role="combobox" aria-expanded="false" aria-controls="regionList" aria-autocomplete="list" autocomplete="off" placeholder="Elige o escribe">
+              <input id="regionInput" type="text" role="combobox" aria-expanded="false" aria-controls="regionList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.pick" placeholder="Elige o escribe">
               <ul id="regionList" role="listbox" hidden></ul>
             </div>
             <div class="chips" id="regionChips"></div>
           </div>
           <div class="field">
-            <label class="field-label" for="communeInput">Comuna</label>
+            <label class="field-label" for="communeInput" data-i18n="prof.commune">Comuna</label>
             <div class="combo">
-              <input id="communeInput" type="text" role="combobox" aria-expanded="false" aria-controls="communeList" aria-autocomplete="list" autocomplete="off" placeholder="Elige o escribe">
+              <input id="communeInput" type="text" role="combobox" aria-expanded="false" aria-controls="communeList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.pick" placeholder="Elige o escribe">
               <ul id="communeList" role="listbox" hidden></ul>
             </div>
             <div class="chips" id="communeChips"></div>
@@ -659,28 +669,28 @@
       </div>
 
       <div class="group">
-        <h2>¿A quién y cuánto?</h2>
-        <p>Opcional. Útil si ya sabes a qué organismos quieres venderles.</p>
+        <h2 data-i18n="prof.who.title">¿A quién y cuánto?</h2>
+        <p data-i18n="prof.who.help">Opcional. Útil si ya sabes a qué organismos quieres venderles.</p>
         <div class="two">
           <div class="field">
-            <label class="field-label" for="agencyInput">Organismo comprador</label>
+            <label class="field-label" for="agencyInput" data-i18n="prof.agency">Organismo comprador</label>
             <div class="combo">
-              <input id="agencyInput" type="text" role="combobox" aria-expanded="false" aria-controls="agencyList" aria-autocomplete="list" autocomplete="off" placeholder="Escribe un nombre">
+              <input id="agencyInput" type="text" role="combobox" aria-expanded="false" aria-controls="agencyList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.agency.placeholder" placeholder="Escribe un nombre">
               <ul id="agencyList" role="listbox" hidden></ul>
             </div>
             <div class="chips" id="agencyChips"></div>
           </div>
           <div class="field">
-            <label class="field-label" for="minAmount">Monto mínimo (CLP)</label>
+            <label class="field-label" for="minAmount" data-i18n="prof.min">Monto mínimo (CLP)</label>
             <input id="minAmount" type="number" inputmode="numeric" min="0" placeholder="1000000">
-            <p class="field-help" style="margin-top:6px">Las licitaciones sin monto informado se muestran igual.</p>
+            <p class="field-help" style="margin-top:6px" data-i18n="prof.min.help">Las licitaciones sin monto informado se muestran igual.</p>
           </div>
         </div>
       </div>
 
       <div class="actions">
-        <button class="btn primary" id="showResults" type="button">Ver licitaciones</button>
-        <button class="btn quiet" id="clear" type="button">Limpiar filtros</button>
+        <button class="btn primary" id="showResults" type="button" data-i18n="prof.show">Ver licitaciones</button>
+        <button class="btn quiet" id="clear" type="button" data-i18n="prof.clear">Limpiar filtros</button>
       </div>
     </div>
   </section>
@@ -691,46 +701,53 @@
   </section>
 
   <section id="ajustes" role="tabpanel" aria-labelledby="tab-ajustes">
-    <p class="intro">Aquí guardas las claves que Scout necesita. Se cifran en este computador y nunca vuelven a mostrarse completas.</p>
+    <header class="page-head">
+      <h1 data-i18n="set.title">Ajustes</h1>
+      <p class="page-sub" data-i18n="set.subtitle">Aquí guardas las claves que Scout necesita. Se cifran en este computador y nunca vuelven a mostrarse completas.</p>
+    </header>
     <div class="panel">
       <div class="group">
         <h2 data-i18n="prefs.title">Apariencia e idioma</h2>
         <p data-i18n="prefs.help">Elige el tema y el idioma de la aplicación.</p>
         <div class="seg theme-seg" role="group" data-i18n-aria="prefs.theme" aria-label="Tema">
-        <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="prefs.light">Claro</button>
-        <button type="button" data-theme-set="system" aria-pressed="true" data-i18n="prefs.auto">Auto</button>
-        <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="prefs.dark">Oscuro</button>
+          <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="prefs.light">Claro</button>
+          <button type="button" data-theme-set="system" aria-pressed="true" data-i18n="prefs.auto">Auto</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="prefs.dark">Oscuro</button>
         </div>
         <label class="field" style="display:block;margin-top:12px"><span class="field-label" data-i18n="prefs.language">Idioma</span><select class="lang-select" data-i18n-aria="prefs.language" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option></select></label>
       </div>
       <div class="group">
-        <h2>Ticket de Mercado Público</h2>
-        <p>Scout lo usa para pedir las licitaciones abiertas. Es gratis: lo solicitas con tu Clave Única en <a href="https://www.chilecompra.cl/api/" target="_blank" rel="noopener noreferrer">chilecompra.cl/api</a>.</p>
+        <h2 data-i18n="set.ticket.title">Ticket de Mercado Público</h2>
+        <p><span data-i18n="set.ticket.help">Scout lo usa para pedir las licitaciones abiertas. Es gratis: lo solicitas con tu Clave Única en</span> <a href="https://www.chilecompra.cl/api/" target="_blank" rel="noopener noreferrer">chilecompra.cl/api</a>.</p>
         <div id="ticketState" class="ticket-state" role="status"></div>
         <form id="ticketForm" class="ticket-form" autocomplete="off">
-          <label class="field-label" for="ticketInput" id="ticketLabel">Pega tu ticket</label>
+          <label class="field-label" for="ticketInput" id="ticketLabel" data-i18n="set.ticket.label">Pega tu ticket</label>
           <div class="ticket-row">
             <input id="ticketInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
-            <button type="button" class="btn" id="ticketShow" aria-pressed="false">Mostrar</button>
+            <button type="button" class="btn" id="ticketShow" aria-pressed="false" data-i18n="set.ticket.show">Mostrar</button>
           </div>
           <div class="ticket-actions">
-            <button type="submit" class="btn primary" id="ticketSave">Guardar ticket</button>
-            <button type="button" class="btn" id="ticketRemove" hidden>Eliminar el guardado</button>
+            <button type="submit" class="btn primary" id="ticketSave" data-i18n="set.ticket.save">Guardar ticket</button>
+            <button type="button" class="btn" id="ticketRemove" hidden data-i18n="set.ticket.remove">Eliminar el guardado</button>
           </div>
           <p class="ticket-msg" id="ticketMsg" role="status"></p>
         </form>
       </div>
     </div>
   </section>
+
   <section id="mapa" role="tabpanel" aria-labelledby="tab-mapa">
-    <p class="intro">Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.</p>
+    <header class="page-head">
+      <h1 data-i18n="map.title">Mapa de compradores</h1>
+      <p class="page-sub" data-i18n="map.subtitle">Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.</p>
+    </header>
     <div class="panel">
-      <label class="field-label" for="mapInput">Organismo o proveedor</label>
+      <label class="field-label" for="mapInput" data-i18n="map.label">Organismo o proveedor</label>
       <div class="combo">
-        <input id="mapInput" type="text" role="combobox" aria-expanded="false" aria-controls="mapList" aria-autocomplete="list" autocomplete="off" placeholder="Ej.: Ejército, Municipalidad de Talca, Sanofi">
+        <input id="mapInput" type="text" role="combobox" aria-expanded="false" aria-controls="mapList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="map.placeholder" placeholder="Ej.: Ejército, Municipalidad de Talca, Sanofi">
         <ul id="mapList" role="listbox" hidden></ul>
       </div>
-      <div class="examples" id="examples">Prueba con:</div>
+      <div class="examples" id="examples"><span data-i18n="map.try">Prueba con:</span></div>
     </div>
     <div id="mapView"></div>
   </section>
@@ -869,6 +886,76 @@ const MESSAGES = {
     "prep.doc.guarantee": "Garantía de seriedad de la oferta",
     "prep.doc.technical": "Oferta técnica",
     "prep.doc.economic": "Oferta económica",
+    "prof.title": "Mi perfil",
+    "prof.subtitle": "Cuéntanos qué vendes y dónde. Los cambios se aplican solos: el radar se actualiza mientras eliges.",
+    "prof.what.title": "¿Qué vendes?",
+    "prof.what.help": "Escribe palabras o elige el rubro oficial. Puedes combinar varios.",
+    "prof.keywords": "Palabras clave",
+    "prof.keywords.placeholder": "panadería, colaciones, aseo",
+    "prof.keywords.help": "Sepáralas con coma. Basta con que aparezca una.",
+    "prof.rubro": "Rubro",
+    "prof.rubro.placeholder": "Escribe: transporte, aseo, computadores…",
+    "prof.where.title": "¿Dónde?",
+    "prof.where.help": "Es la ubicación del organismo que compra, no necesariamente la del lugar de entrega.",
+    "prof.region": "Región",
+    "prof.commune": "Comuna",
+    "prof.pick": "Elige o escribe",
+    "prof.who.title": "¿A quién y cuánto?",
+    "prof.who.help": "Opcional. Útil si ya sabes a qué organismos quieres venderles.",
+    "prof.agency": "Organismo comprador",
+    "prof.agency.placeholder": "Escribe un nombre",
+    "prof.min": "Monto mínimo (CLP)",
+    "prof.min.help": "Las licitaciones sin monto informado se muestran igual.",
+    "prof.show": "Ver licitaciones",
+    "prof.clear": "Limpiar filtros",
+    "prof.none_for": "Sin resultados para «{typed}».",
+    "prof.no_options": "No hay opciones todavía.",
+    "prof.rubro.didyoumean": "No hay «{typed}». Mostrando «{alt}».",
+    "prof.rubro.related": "Rubros relacionados con «{typed}»:",
+    "prof.rubro.segment": "Toda la categoría",
+    "prof.commune.empty": "No hay comunas con licitaciones que calcen con «{typed}»{where}.",
+    "prof.commune.empty_any": "Aún no hay comunas con licitaciones{where}.",
+    "prof.commune.in_regions": " en las regiones elegidas",
+    "set.title": "Ajustes",
+    "set.subtitle": "Aquí guardas las claves que Scout necesita. Se cifran en este computador y nunca vuelven a mostrarse completas.",
+    "set.ticket.title": "Ticket de Mercado Público",
+    "set.ticket.help": "Scout lo usa para pedir las licitaciones abiertas. Es gratis: lo solicitas con tu Clave Única en",
+    "set.ticket.label": "Pega tu ticket",
+    "set.ticket.show": "Mostrar",
+    "set.ticket.hide": "Ocultar",
+    "set.ticket.save": "Guardar ticket",
+    "set.ticket.replace": "Reemplazar ticket",
+    "set.ticket.remove": "Eliminar el guardado",
+    "set.state.none": "Aún no hay ticket",
+    "set.state.none.text": "Sin él Scout no puede traer licitaciones nuevas.",
+    "set.state.env": "Ticket en uso (termina en {hint})",
+    "set.state.env.text": "Viene de la configuración del servidor (.env) y tiene prioridad sobre uno guardado aquí.",
+    "set.state.stored": "Ticket guardado (termina en {hint})",
+    "set.state.stored.text": "Está cifrado y guardado {where}.",
+    "set.storage.keychain": "en el llavero de tu sistema",
+    "set.storage.file": "en un archivo dentro de la carpeta de datos de Scout",
+    "set.storage.default": "en este computador",
+    "set.state.error": "No pudimos leer la configuración",
+    "set.state.error.text": "Ajustes solo funciona abriendo Scout desde este mismo computador.",
+    "set.msg.checking": "Comprobando con Mercado Público…",
+    "set.msg.invalid": "Mercado Público no reconoce ese ticket. Revisa que lo copiaste completo.",
+    "set.msg.ok": "Listo: el ticket funciona y quedó guardado.",
+    "set.msg.unverified": "Quedó guardado, pero no pudimos comprobarlo ahora. Revisa tu conexión.",
+    "set.msg.save_error": "No pudimos guardarlo. Inténtalo de nuevo.",
+    "set.msg.confirm_remove": "¿Eliminar el ticket guardado? Scout dejará de traer licitaciones nuevas hasta que pegues otro.",
+    "set.msg.remove_error": "No pudimos eliminarlo. Inténtalo de nuevo.",
+    "map.title": "Mapa de compradores",
+    "map.subtitle": "Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.",
+    "map.label": "Organismo o proveedor",
+    "map.placeholder": "Ej.: Ejército, Municipalidad de Talca, Sanofi",
+    "map.try": "Prueba con:",
+    "map.agency": "Organismo",
+    "map.supplier": "Proveedor",
+    "map.head.agency": "Proveedores que más le venden",
+    "map.head.supplier": "Organismos que más le compran",
+    "map.none": "Sin adjudicaciones registradas en los datos cargados.",
+    "map.error.title": "No pudimos cargar el mapa",
+    "map.unknown_amount": "monto no informado",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1065,6 +1152,76 @@ const MESSAGES = {
     "prep.doc.guarantee": "Bid bond",
     "prep.doc.technical": "Technical offer",
     "prep.doc.economic": "Economic offer",
+    "prof.title": "My profile",
+    "prof.subtitle": "Tell us what you sell and where. Changes apply on their own: the radar updates as you choose.",
+    "prof.what.title": "What do you sell?",
+    "prof.what.help": "Type words or pick the official category. You can combine several.",
+    "prof.keywords": "Keywords",
+    "prof.keywords.placeholder": "bakery, catering, cleaning",
+    "prof.keywords.help": "Separate them with commas. One match is enough.",
+    "prof.rubro": "Category",
+    "prof.rubro.placeholder": "Type: transport, cleaning, computers…",
+    "prof.where.title": "Where?",
+    "prof.where.help": "This is the buying agency's location, not necessarily the delivery place.",
+    "prof.region": "Region",
+    "prof.commune": "Commune",
+    "prof.pick": "Pick or type",
+    "prof.who.title": "To whom and how much?",
+    "prof.who.help": "Optional. Useful if you already know which agencies you want to sell to.",
+    "prof.agency": "Buying agency",
+    "prof.agency.placeholder": "Type a name",
+    "prof.min": "Minimum amount (CLP)",
+    "prof.min.help": "Tenders with no reported amount are still shown.",
+    "prof.show": "Show tenders",
+    "prof.clear": "Clear filters",
+    "prof.none_for": "No results for «{typed}».",
+    "prof.no_options": "No options yet.",
+    "prof.rubro.didyoumean": "Nothing for «{typed}». Showing «{alt}».",
+    "prof.rubro.related": "Categories related to «{typed}»:",
+    "prof.rubro.segment": "Whole category",
+    "prof.commune.empty": "No communes with matching tenders for «{typed}»{where}.",
+    "prof.commune.empty_any": "No communes with tenders yet{where}.",
+    "prof.commune.in_regions": " in the chosen regions",
+    "set.title": "Settings",
+    "set.subtitle": "Here you keep the keys Scout needs. They are encrypted on this computer and are never shown in full again.",
+    "set.ticket.title": "Mercado Público ticket",
+    "set.ticket.help": "Scout uses it to fetch open tenders. It's free: request it with your Clave Única at",
+    "set.ticket.label": "Paste your ticket",
+    "set.ticket.show": "Show",
+    "set.ticket.hide": "Hide",
+    "set.ticket.save": "Save ticket",
+    "set.ticket.replace": "Replace ticket",
+    "set.ticket.remove": "Delete the saved one",
+    "set.state.none": "No ticket yet",
+    "set.state.none.text": "Without it Scout can't fetch new tenders.",
+    "set.state.env": "Ticket in use (ends in {hint})",
+    "set.state.env.text": "It comes from the server configuration (.env) and takes priority over one saved here.",
+    "set.state.stored": "Saved ticket (ends in {hint})",
+    "set.state.stored.text": "It is encrypted and stored {where}.",
+    "set.storage.keychain": "in your system keychain",
+    "set.storage.file": "in a file inside Scout's data folder",
+    "set.storage.default": "on this computer",
+    "set.state.error": "We couldn't read the settings",
+    "set.state.error.text": "Settings only works when Scout is opened from this same computer.",
+    "set.msg.checking": "Checking with Mercado Público…",
+    "set.msg.invalid": "Mercado Público doesn't recognise that ticket. Check that you copied all of it.",
+    "set.msg.ok": "Done: the ticket works and was saved.",
+    "set.msg.unverified": "Saved, but we couldn't verify it right now. Check your connection.",
+    "set.msg.save_error": "We couldn't save it. Try again.",
+    "set.msg.confirm_remove": "Delete the saved ticket? Scout will stop fetching new tenders until you paste another.",
+    "set.msg.remove_error": "We couldn't delete it. Try again.",
+    "map.title": "Buyer map",
+    "map.subtitle": "See who an agency buys from and who a supplier sells to. It is based on the awards in the open data you loaded and only adds amounts in pesos.",
+    "map.label": "Agency or supplier",
+    "map.placeholder": "E.g.: Army, Municipality of Talca, Sanofi",
+    "map.try": "Try:",
+    "map.agency": "Agency",
+    "map.supplier": "Supplier",
+    "map.head.agency": "Suppliers that sell the most to it",
+    "map.head.supplier": "Agencies that buy the most from it",
+    "map.none": "No awards recorded in the loaded data.",
+    "map.error.title": "We couldn't load the map",
+    "map.unknown_amount": "amount not reported",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -1805,7 +1962,7 @@ function combobox({ input, list, search, describe, pick, openOnFocus = false }) 
     items = result.items;
     list.replaceChildren();
     if (result.note) list.append(note(result.note));
-    if (!items.length) list.append(note(result.empty || (typed ? `Sin resultados para «${typed}».` : "No hay opciones todavía.")));
+    if (!items.length) list.append(note(result.empty || (typed ? t("prof.none_for", { typed }) : t("prof.no_options"))));
     items.forEach((item, index) => {
       const info = describe(item);
       const row = el("li", "combo-option");
@@ -1870,11 +2027,11 @@ function setupProfileControls() {
     search: async (typed) => {
       const result = await getJson(`/rubros?${new URLSearchParams({ query: typed })}`);
       let note = null;
-      if (result.did_you_mean) note = `No hay «${typed}». Mostrando «${result.did_you_mean}».`;
-      else if (result.items.length && result.items.every((item) => item.reason === "synonym")) note = `Rubros relacionados con «${typed}»:`;
+      if (result.did_you_mean) note = t("prof.rubro.didyoumean", { typed, alt: result.did_you_mean });
+      else if (result.items.length && result.items.every((item) => item.reason === "synonym")) note = t("prof.rubro.related", { typed });
       return { items: result.items, note };
     },
-    describe: (item) => ({ title: item.name, sub: item.path, tag: item.kind === "segment" ? "Toda la categoría" : "" }),
+    describe: (item) => ({ title: item.name, sub: item.path, tag: item.kind === "segment" ? t("prof.rubro.segment") : "" }),
     pick: (item) => change((p) => {
       const key = item.kind === "segment" ? "segments" : "rubros";
       const code = item.kind === "segment" ? Number(item.code) : item.code;
@@ -1895,8 +2052,8 @@ function setupProfileControls() {
       const params = new URLSearchParams({ query: typed, limit: 15 });
       profile.regions.forEach((region) => params.append("region_code", region.code));
       const found = await getJson(`/communes?${params}`);
-      const inRegions = profile.regions.length ? " en las regiones elegidas" : "";
-      return { items: found, empty: typed ? `No hay comunas con licitaciones que calcen con «${typed}»${inRegions}.` : `Aún no hay comunas con licitaciones${inRegions}.` };
+      const inRegions = profile.regions.length ? t("prof.commune.in_regions") : "";
+      return { items: found, empty: typed ? t("prof.commune.empty", { typed, where: inRegions }) : t("prof.commune.empty_any", { where: inRegions }) };
     },
     describe: (item) => ({ title: item.name, sub: tn("unit.tender", item.tenders) }),
     pick: (item) => change((p) => { if (!p.communes.includes(item.name)) p.communes.push(item.name); }),
@@ -1926,10 +2083,7 @@ function setupProfileControls() {
 }
 
 /* ---------- settings ---------- */
-const STORAGE_TEXT = {
-  keychain: "en el llavero de tu sistema",
-  file: "en un archivo dentro de la carpeta de datos de Scout",
-};
+const STORAGE_KEYS = { keychain: "set.storage.keychain", file: "set.storage.file" };
 
 function ticketMessage(text, tone) {
   const box = $("ticketMsg");
@@ -1943,23 +2097,23 @@ function renderTicketState(settings) {
   box.replaceChildren();
   box.dataset.on = String(ticket.configured);
   if (!ticket.configured) {
-    box.append(el("strong", "", "Aún no hay ticket"), el("span", "", "Sin él Scout no puede traer licitaciones nuevas."));
+    box.append(el("strong", "", t("set.state.none")), el("span", "", t("set.state.none.text")));
   } else if (ticket.source === "environment") {
-    box.append(el("strong", "", `Ticket en uso (termina en ${ticket.hint})`), el("span", "", "Viene de la configuración del servidor (.env) y tiene prioridad sobre uno guardado aquí."));
+    box.append(el("strong", "", t("set.state.env", { hint: ticket.hint })), el("span", "", t("set.state.env.text")));
   } else {
-    box.append(el("strong", "", `Ticket guardado (termina en ${ticket.hint})`), el("span", "", `Está cifrado y guardado ${STORAGE_TEXT[settings.storage] || "en este computador"}.`));
+    box.append(el("strong", "", t("set.state.stored", { hint: ticket.hint })), el("span", "", t("set.state.stored.text", { where: t(STORAGE_KEYS[settings.storage] || "set.storage.default") })));
   }
   const stored = ticket.configured && ticket.source === "stored";
   $("ticketRemove").hidden = !stored;
   $("ticketLabel").textContent = stored ? "Reemplazar por otro ticket" : "Pega tu ticket";
-  $("ticketSave").textContent = stored ? "Reemplazar ticket" : "Guardar ticket";
+  $("ticketSave").textContent = t(stored ? "set.ticket.replace" : "set.ticket.save");
 }
 
 async function loadSettings() {
   try {
     renderTicketState(await getJson("/settings"));
   } catch {
-    $("ticketState").replaceChildren(el("strong", "", "No pudimos leer la configuración"), el("span", "", "Ajustes solo funciona abriendo Scout desde este mismo computador."));
+    $("ticketState").replaceChildren(el("strong", "", t("set.state.error")), el("span", "", t("set.state.error.text")));
   }
 }
 
@@ -1970,34 +2124,34 @@ async function saveTicket(event) {
   if (!value) { ticketMessage("Pega primero tu ticket.", "error"); input.focus(); return; }
   const button = $("ticketSave");
   button.disabled = true;
-  ticketMessage("Comprobando con Mercado Público…");
+  ticketMessage(t("set.msg.checking"));
   try {
     const response = await fetch("/settings/ticket", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: value }) });
     if (response.status === 422) {
-      ticketMessage("Mercado Público no reconoce ese ticket. Revisa que lo copiaste completo.", "error");
+      ticketMessage(t("set.msg.invalid"), "error");
       return;
     }
     if (!response.ok) throw new Error(response.status);
     const result = await response.json();
     input.value = "";
-    ticketMessage(result.verified ? "Listo: el ticket funciona y quedó guardado." : "Quedó guardado, pero no pudimos comprobarlo ahora. Revisa tu conexión.", result.verified ? "ok" : "warn");
+    ticketMessage(t(result.verified ? "set.msg.ok" : "set.msg.unverified"), result.verified ? "ok" : "warn");
     await loadSettings();
   } catch {
-    ticketMessage("No pudimos guardarlo. Inténtalo de nuevo.", "error");
+    ticketMessage(t("set.msg.save_error"), "error");
   } finally {
     button.disabled = false;
   }
 }
 
 async function removeTicket() {
-  if (!confirm("¿Eliminar el ticket guardado? Scout dejará de traer licitaciones nuevas hasta que pegues otro.")) return;
+  if (!confirm(t("set.msg.confirm_remove"))) return;
   try {
     const response = await fetch("/settings/ticket", { method: "DELETE" });
     if (!response.ok) throw new Error(response.status);
     ticketMessage("Ticket eliminado.", "ok");
     await loadSettings();
   } catch {
-    ticketMessage("No pudimos eliminarlo. Inténtalo de nuevo.", "error");
+    ticketMessage(t("set.msg.remove_error"), "error");
   }
 }
 
@@ -2008,7 +2162,7 @@ function setupSettings() {
     const shown = $("ticketInput").type === "text";
     $("ticketInput").type = shown ? "password" : "text";
     $("ticketShow").setAttribute("aria-pressed", String(!shown));
-    $("ticketShow").textContent = shown ? "Mostrar" : "Ocultar";
+    $("ticketShow").textContent = t(shown ? "set.ticket.show" : "set.ticket.hide");
   });
 }
 
@@ -2022,9 +2176,9 @@ async function showMap(kind, code, name) {
     const rows = await getJson(path + "?limit=10");
     const panel = el("div", "panel");
     const head = el("div", "map-head");
-    head.append(el("h2", "", titleCase(name)), el("p", "", isAgency ? "Proveedores que más le venden" : "Organismos que más le compran"));
+    head.append(el("h2", "", titleCase(name)), el("p", "", t(isAgency ? "map.head.agency" : "map.head.supplier")));
     panel.append(head);
-    if (!rows.length) panel.append(el("p", "tender-meta", "Sin adjudicaciones registradas en los datos cargados."));
+    if (!rows.length) panel.append(el("p", "tender-meta", t("map.none")));
     const biggest = Math.max(...rows.map((row) => row.amount), 1);
     const ranking = el("ol", "rank");
     rows.forEach((row) => {
@@ -2032,7 +2186,7 @@ async function showMap(kind, code, name) {
       const who = el("button", "who", titleCase(row.name));
       who.type = "button";
       who.addEventListener("click", () => { showMap(isAgency ? "supplier" : "agency", row.code, row.name); window.scrollTo({ top: 0 }); });
-      const money = row.amount > 0 ? formatPesos(row.amount) : "monto no informado";
+      const money = row.amount > 0 ? formatPesos(row.amount) : t("map.unknown_amount");
       item.append(who, el("span", "figure", `${money} · ${tn("unit.tender", row.tenders)}`));
       const track = el("div", "track");
       const fill = el("div", "fill");
@@ -2044,7 +2198,7 @@ async function showMap(kind, code, name) {
     panel.append(ranking);
     target.replaceChildren(panel);
   } catch {
-    target.replaceChildren(stateBox("No pudimos cargar el mapa", "Inténtalo de nuevo en unos segundos.", "Reintentar", () => showMap(kind, code, name)));
+    target.replaceChildren(stateBox(t("map.error.title"), t("board.error.text"), t("board.error.action"), () => showMap(kind, code, name)));
   }
 }
 
@@ -2063,7 +2217,7 @@ function setupMap() {
         ],
       };
     },
-    describe: (item) => ({ title: titleCase(item.name), sub: item.count, tag: item.kind === "agency" ? "Organismo" : "Proveedor" }),
+    describe: (item) => ({ title: titleCase(item.name), sub: item.count, tag: item.kind === "agency" ? t("map.agency") : t("map.supplier") }),
     pick: (item) => showMap(item.kind, item.code, item.name),
   });
   const holder = $("examples");
