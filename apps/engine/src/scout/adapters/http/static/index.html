@@ -44,6 +44,12 @@
   .combo li small { display:block; color:var(--mute); font-size:12px; }
   .combo li.note-row { cursor:default; color:var(--mute); font-size:13px; background:none; }
   .combo li .kind { float:right; font-size:11px; color:var(--acc); }
+  .bar-row { display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:8px 0; border-top:1px solid var(--line); }
+  .bar-row:first-of-type { border-top:0; }
+  .bar-row button { text-align:left; background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--ink); cursor:pointer; }
+  .bar-row button:hover { color:var(--acc); }
+  .bar-track { grid-column:1 / -1; height:6px; background:#f0f0f2; border-radius:99px; overflow:hidden; }
+  .bar-fill { height:100%; background:var(--acc); border-radius:99px; }
   .hint { font-size:12px; color:var(--mute); margin:4px 0 0; }
   @media (max-width:520px) { .grid { grid-template-columns:1fr; } .row { flex-direction:column; } }
 </style>
@@ -53,12 +59,24 @@
 <nav>
   <button class="on" data-tab="radar">Radar</button>
   <button data-tab="profile">Perfil</button>
+  <button data-tab="map">Mapa</button>
 </nav>
 <main>
   <section id="radar" class="on">
     <p class="note" id="count"></p>
     <div id="list"></div>
     <button class="more" id="more" hidden>Ver más</button>
+  </section>
+  <section id="map">
+    <p class="note">Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los archivos de datos abiertos que hayas cargado, sumando solo montos en pesos.</p>
+    <div class="card">
+      <label for="mapInput">Organismo o proveedor</label>
+      <div class="combo">
+        <input id="mapInput" role="combobox" aria-expanded="false" aria-controls="mapList" aria-autocomplete="list" autocomplete="off" placeholder="Ej.: Ejército, municipalidad de Talca, Sanofi">
+        <ul id="mapList" role="listbox" hidden></ul>
+      </div>
+    </div>
+    <div id="mapView"></div>
   </section>
   <section id="profile">
     <p class="note">Define qué quieres ver. El radar filtra con esto las licitaciones guardadas.</p>
@@ -202,6 +220,112 @@ function show(tab) {
 }
 
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+
+
+function formatPesos(amount) {
+  if (amount >= 1e6) return `$${Math.round(amount / 1e6).toLocaleString("es-CL")} millones`;
+  return "$" + Math.round(amount).toLocaleString("es-CL");
+}
+
+async function showMap(kind, code, name) {
+  const isAgency = kind === "agency";
+  const path = isAgency ? `/agencies/${encodeURIComponent(code)}/suppliers` : `/suppliers/${encodeURIComponent(code)}/agencies`;
+  const view = $("mapView");
+  view.replaceChildren(element("div", "empty", "Cargando…"));
+  try {
+    const response = await fetch(path + "?limit=10");
+    if (!response.ok) throw new Error(response.status);
+    const rows = await response.json();
+    const card = element("div", "card");
+    card.append(element("div", "title", name));
+    card.append(element("div", "meta", isAgency ? "Proveedores que más le venden" : "Organismos que más le compran"));
+    if (!rows.length) {
+      card.append(element("div", "empty", "Sin adjudicaciones registradas en los datos cargados."));
+    }
+    const biggest = Math.max(...rows.map((row) => row.amount), 1);
+    rows.forEach((row) => {
+      const line = element("div", "bar-row");
+      const open = element("button", "", row.name);
+      open.type = "button";
+      open.addEventListener("click", () => showMap(isAgency ? "supplier" : "agency", row.code, row.name));
+      const detail = row.amount > 0 ? formatPesos(row.amount) : "monto no informado";
+      line.append(open, element("span", "meta", `${detail} - ${row.tenders} ${row.tenders === 1 ? "licitación" : "licitaciones"}`));
+      const track = element("div", "bar-track");
+      const fill = element("div", "bar-fill");
+      fill.style.width = Math.max(2, (row.amount / biggest) * 100) + "%";
+      track.append(fill);
+      line.append(track);
+      card.append(line);
+    });
+    view.replaceChildren(card);
+  } catch {
+    view.replaceChildren(element("div", "empty", "No se pudo cargar el mapa."));
+  }
+}
+
+function setupMapSearch() {
+  const input = $("mapInput");
+  const list = $("mapList");
+  let choices = [];
+  let active = -1;
+  let timer = 0;
+  let latest = 0;
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
+  const highlight = () => list.querySelectorAll("li[role=option]").forEach((row, index) => row.classList.toggle("active", index === active));
+
+  function pick(choice) {
+    input.value = "";
+    close();
+    showMap(choice.kind, choice.code, choice.name);
+  }
+
+  function render(agencies, suppliers, typed) {
+    choices = [
+      ...agencies.map((item) => ({ kind: "agency", code: item.code, name: item.name, note: `${item.tenders} licitaciones` })),
+      ...suppliers.map((item) => ({ kind: "supplier", code: item.code, name: item.name, note: `${item.tenders} adjudicaciones` })),
+    ];
+    list.replaceChildren();
+    if (!choices.length) list.append(element("li", "note-row", `Sin resultados para «${typed}».`));
+    choices.forEach((choice, index) => {
+      const row = element("li", "", choice.name);
+      row.setAttribute("role", "option");
+      row.append(element("span", "kind", choice.kind === "agency" ? "organismo" : "proveedor"));
+      row.append(element("small", "", choice.note));
+      row.addEventListener("mousedown", (event) => { event.preventDefault(); pick(choice); });
+      row.addEventListener("mousemove", () => { active = index; highlight(); });
+      list.append(row);
+    });
+    active = choices.length ? 0 : -1;
+    highlight();
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const typed = input.value.trim();
+    if (!typed) { close(); return; }
+    timer = setTimeout(async () => {
+      const request = ++latest;
+      const query = new URLSearchParams({ query: typed, limit: 6 });
+      try {
+        const [agencies, suppliers] = await Promise.all([
+          fetch(`/agencies?${query}`).then((r) => (r.ok ? r.json() : [])),
+          fetch(`/suppliers?${query}`).then((r) => (r.ok ? r.json() : [])),
+        ]);
+        if (request === latest) render(agencies, suppliers, typed);
+      } catch { /* the page keeps working without suggestions */ }
+    }, 150);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (list.hidden || !choices.length) return;
+    if (event.key === "ArrowDown") { active = (active + 1) % choices.length; highlight(); event.preventDefault(); }
+    else if (event.key === "ArrowUp") { active = (active - 1 + choices.length) % choices.length; highlight(); event.preventDefault(); }
+    else if (event.key === "Enter" && active >= 0) { pick(choices[active]); event.preventDefault(); }
+    else if (event.key === "Escape") close();
+  });
+  input.addEventListener("blur", close);
+}
 
 function renderChips(containerId, items, label, key, append = false) {
   const box = $(containerId);
@@ -388,6 +512,8 @@ $("clear").addEventListener("click", () => {
 $("more").addEventListener("click", () => load(false));
 
 if (location.hash === "#perfil") show("profile");
+if (location.hash === "#mapa") show("map");
+setupMapSearch();
 fillForm();
 loadCatalogs();
 setupAutocomplete();
