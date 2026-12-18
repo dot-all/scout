@@ -1,3 +1,4 @@
+import sqlite3
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -5,7 +6,9 @@ from pathlib import Path
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 
-BUYER = Buyer(agency_code="7383", agency_name="Hospital", unit_name="Insumos", region="RM")
+BUYER = Buyer(
+    agency_code="7383", agency_name="Hospital", unit_name="Insumos", region="RM", commune="Santiago"
+)
 
 
 def make_detail(code: str = "1-1-LE26", items: tuple[TenderItem, ...] = ()) -> TenderDetail:
@@ -84,3 +87,35 @@ def test_repository_can_be_read_from_another_thread() -> None:
     worker.join()
 
     assert codes == [frozenset({"1-1-LE26"})]
+
+
+def test_commune_is_persisted() -> None:
+    repository = SqliteTenderRepository()
+    repository.save(make_detail())
+
+    assert repository.list_all()[0].buyer.commune == "Santiago"
+
+
+def test_database_created_before_communes_is_migrated(tmp_path: Path) -> None:
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    old.executescript(
+        """
+        CREATE TABLE tenders (
+            code TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL,
+            status TEXT NOT NULL, currency TEXT NOT NULL, estimated_amount REAL,
+            published_at TEXT, closes_at TEXT, agency_code TEXT NOT NULL,
+            agency_name TEXT NOT NULL, unit_name TEXT NOT NULL, region TEXT NOT NULL
+        );
+        INSERT INTO tenders VALUES
+            ('1-1-LE26', 'n', 'd', 'Publicada', 'CLP', NULL, NULL, NULL, '1', 'A', 'U', 'RM');
+        """
+    )
+    old.commit()
+    old.close()
+
+    repository = SqliteTenderRepository(path)
+
+    assert repository.list_all()[0].buyer.commune == ""
+    repository.save(make_detail("2-2-LE26"))
+    assert {tender.buyer.commune for tender in repository.list_all()} == {"", "Santiago"}

@@ -32,3 +32,11 @@ def test_tender_detail_keeps_its_items() -> None:
     )
 
     assert detail.items[0].product_code == 42271802
+
+
+def test_buyer_exposes_the_official_region_code() -> None:
+    known = Buyer(agency_code="1", agency_name="A", unit_name="U", region="Región del Biobío ")
+    unknown = Buyer(agency_code="1", agency_name="A", unit_name="U", region="NA")
+
+    assert known.region_code == "08"
+    assert unknown.region_code is None
