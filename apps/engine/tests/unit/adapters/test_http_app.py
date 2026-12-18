@@ -294,3 +294,9 @@ def test_tenders_can_be_sorted_by_closing_date_and_amount() -> None:
         i["code"] for i in client.get("/tenders", params={"sort": "closing"}).json()["items"]
     ]
     assert by_closing[-1] == "5"
+
+
+def test_tender_list_previews_the_requested_items() -> None:
+    body = build_client().get("/tenders", params={"keyword": "colaciones"}).json()
+
+    assert body["items"][0]["item_names"] == ["Pan"]

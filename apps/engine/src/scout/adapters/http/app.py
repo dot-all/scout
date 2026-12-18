@@ -38,6 +38,7 @@ class TenderOut(BaseModel):
     published_at: datetime | None
     closes_at: datetime | None
     item_count: int
+    item_names: list[str]
     matched_keywords: list[str]
     match_scope: str
 
@@ -155,6 +156,7 @@ def to_output(found: Match, follow: str | None) -> TenderOut:
         published_at=tender.published_at,
         closes_at=tender.closes_at,
         item_count=len(tender.items),
+        item_names=list(dict.fromkeys(i.name for i in tender.items))[:3],
         matched_keywords=list(found.keywords),
         match_scope=found.scope,
     )
