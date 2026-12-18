@@ -324,6 +324,13 @@
   #mapView { margin-top: var(--space-4); }
   .map-head h2 { font-size: 18px; line-height: 1.3; }
   .map-head p { color: var(--mute); font-size: 14px; margin-top: 2px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; margin: var(--space-4) 0; border: 1px solid var(--line); border-radius: 10px; background: var(--line); overflow: hidden; }
+  .stats > div { padding: 12px 14px; background: var(--surface); }
+  .stats dt { font-size: 12px; color: var(--faint); }
+  .stats dd { margin: 2px 0 0; font-size: 18px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .agency .note { margin: 0 0 var(--space-3); padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--mute); cursor: pointer; }
+  .toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
   .rank { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
   .rank li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); padding: 10px 0; border-top: 1px solid var(--line); }
   .rank li:first-child { border-top: 0; }
@@ -498,6 +505,8 @@
     .toast { bottom: 84px; }
   }
   @media (max-width: 640px) {
+    .rank li { grid-template-columns: 1fr; }
+    .rank .figure { text-align: left; }
     .trow { grid-template-columns: 1fr; padding: var(--space-4); }
     .trow-side { grid-template-columns: auto 1fr; justify-items: start; align-items: center; text-align: left; gap: var(--space-2) var(--space-3); }
     .trow-side .amount { justify-self: end; }
@@ -944,6 +953,13 @@ const MESSAGES = {
     "set.msg.save_error": "No pudimos guardarlo. Inténtalo de nuevo.",
     "set.msg.confirm_remove": "¿Eliminar el ticket guardado? Scout dejará de traer licitaciones nuevas hasta que pegues otro.",
     "set.msg.remove_error": "No pudimos eliminarlo. Inténtalo de nuevo.",
+    "agency.awards": "Adjudicaciones",
+    "agency.total": "Monto total",
+    "agency.suppliers": "Proveedores distintos",
+    "agency.top_share": "Del monto, el principal",
+    "agency.insight": "{name} ganó {won} de {total} adjudicaciones ({pct}%).",
+    "agency.only_mine": "Solo mi rubro",
+    "agency.none_rubro": "Este organismo no tiene adjudicaciones en tu rubro en los datos cargados.",
     "map.title": "Mapa de compradores",
     "map.subtitle": "Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.",
     "map.label": "Organismo o proveedor",
@@ -1210,6 +1226,13 @@ const MESSAGES = {
     "set.msg.save_error": "We couldn't save it. Try again.",
     "set.msg.confirm_remove": "Delete the saved ticket? Scout will stop fetching new tenders until you paste another.",
     "set.msg.remove_error": "We couldn't delete it. Try again.",
+    "agency.awards": "Awards",
+    "agency.total": "Total amount",
+    "agency.suppliers": "Distinct suppliers",
+    "agency.top_share": "Of the amount, the top one",
+    "agency.insight": "{name} won {won} of {total} awards ({pct}%).",
+    "agency.only_mine": "Only my category",
+    "agency.none_rubro": "This agency has no awards in your category in the loaded data.",
     "map.title": "Buyer map",
     "map.subtitle": "See who an agency buys from and who a supplier sells to. It is based on the awards in the open data you loaded and only adds amounts in pesos.",
     "map.label": "Agency or supplier",
@@ -2167,8 +2190,87 @@ function setupSettings() {
 }
 
 /* ---------- map ---------- */
+function percentText(share) {
+  return share > 0 && share < 0.01 ? "<1" : String(Math.round(share * 100));
+}
+
+function rubroFilter() {
+  return [...profile.segments.map((item) => String(item.code).padStart(2, "0")), ...profile.rubros.map((item) => String(item.code))];
+}
+
+async function showAgencyProfile(code, name, onlyMine) {
+  const target = $("mapView");
+  target.replaceChildren(...skeletons().slice(0, 2));
+  const mine = rubroFilter();
+  const params = new URLSearchParams();
+  if (onlyMine) mine.forEach((rubro) => params.append("rubro", rubro));
+  try {
+    const response = await fetch(`/agencies/${encodeURIComponent(code)}/profile?${params}`);
+    if (response.status === 404) {
+      const box = el("div", "panel");
+      box.append(el("div", "map-head"), el("p", "tender-meta", t(onlyMine ? "agency.none_rubro" : "map.none")));
+      box.firstChild.append(el("h2", "", titleCase(name)));
+      if (onlyMine) box.append(rubroToggle(code, name, true));
+      target.replaceChildren(box);
+      return;
+    }
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    const panel = el("div", "panel agency");
+    const head = el("div", "map-head");
+    head.append(el("h2", "", titleCase(data.agency_name || name)), el("p", "", t("map.head.agency")));
+    panel.append(head);
+
+    const stats = el("dl", "stats");
+    const stat = (label, value) => { const box = el("div"); box.append(el("dt", "", label), el("dd", "", value)); stats.append(box); };
+    stat(t("agency.awards"), PESOS.format(data.awards));
+    stat(t("agency.total"), formatPesos(data.total_amount));
+    stat(t("agency.suppliers"), PESOS.format(data.suppliers));
+    stat(t("agency.top_share"), percentText(data.top_supplier_share) + "%");
+    panel.append(stats);
+
+    const lead = data.top_suppliers[0];
+    if (lead) {
+      panel.append(el("p", "note", t("agency.insight", { name: titleCase(lead.supplier_name), won: PESOS.format(lead.tenders), total: PESOS.format(data.awards), pct: percentText(lead.share_of_tenders) })));
+    }
+    if (mine.length) panel.append(rubroToggle(code, name, onlyMine));
+
+    const biggest = Math.max(...data.top_suppliers.map((row) => row.tenders), 1);
+    const ranking = el("ol", "rank");
+    data.top_suppliers.forEach((row) => {
+      const item = el("li");
+      const who = el("button", "who", titleCase(row.supplier_name));
+      who.type = "button";
+      who.addEventListener("click", () => { showMap("supplier", row.supplier_code, row.supplier_name); window.scrollTo({ top: 0 }); });
+      const money = row.amount > 0 ? formatPesos(row.amount) : t("map.unknown_amount");
+      item.append(who, el("span", "figure", `${tn("unit.tender", row.tenders)} (${percentText(row.share_of_tenders)}%) · ${money}`));
+      const track = el("div", "track");
+      const fill = el("div", "fill");
+      fill.style.width = Math.max(2, (row.tenders / biggest) * 100) + "%";
+      track.append(fill);
+      item.append(track);
+      ranking.append(item);
+    });
+    panel.append(ranking);
+    target.replaceChildren(panel);
+  } catch {
+    target.replaceChildren(stateBox(t("map.error.title"), t("board.error.text"), t("board.error.action"), () => showAgencyProfile(code, name, onlyMine)));
+  }
+}
+
+function rubroToggle(code, name, checked) {
+  const label = el("label", "toggle");
+  const box = el("input");
+  box.type = "checkbox";
+  box.checked = checked;
+  box.addEventListener("change", () => showAgencyProfile(code, name, box.checked));
+  label.append(box, el("span", "", t("agency.only_mine")));
+  return label;
+}
+
 async function showMap(kind, code, name) {
   const isAgency = kind === "agency";
+  if (isAgency) { showAgencyProfile(code, name, false); return; }
   const path = isAgency ? `/agencies/${encodeURIComponent(code)}/suppliers` : `/suppliers/${encodeURIComponent(code)}/agencies`;
   const target = $("mapView");
   target.replaceChildren(...skeletons().slice(0, 2));
