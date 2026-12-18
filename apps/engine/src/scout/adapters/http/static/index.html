@@ -23,6 +23,7 @@
   .amount { font-weight:600; white-space:nowrap; }
   .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:#eef4fd; color:var(--acc); margin:8px 6px 0 0; }
   .tag.warn { background:#fff3e6; color:#b25e00; }
+  .tag.weak { background:#f0f0f2; color:var(--mute); }
   a.link { display:inline-block; margin-top:10px; font-size:13px; color:var(--acc); text-decoration:none; }
   label { display:block; font-size:13px; color:var(--mute); margin:14px 0 4px; }
   input { width:100%; padding:9px 11px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; }
@@ -121,6 +122,9 @@ function renderTender(tender) {
   row.append(left, element("div", "amount", formatAmount(tender)));
   card.append(row);
   tender.matched_keywords.forEach((word) => card.append(element("span", "tag", word)));
+  if (tender.match_scope === "description") {
+    card.append(element("span", "tag weak", "solo en la descripción"));
+  }
   card.append(element("span", "tag warn", formatClosing(tender)));
   const link = element("a", "link", "Ver en Mercado Público");
   link.href = "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=" + encodeURIComponent(tender.code);
@@ -130,12 +134,16 @@ function renderTender(tender) {
   return card;
 }
 
+let latestRequest = 0;
+
 async function load(reset) {
+  const request = ++latestRequest;
   if (reset) { state.offset = 0; $("list").replaceChildren(); }
   try {
     const response = await fetch("/tenders?" + buildQuery(loadProfile(), state.offset));
     if (!response.ok) throw new Error(response.status);
     const page = await response.json();
+    if (request !== latestRequest) return;
     state.total = page.total;
     page.items.forEach((tender) => $("list").append(renderTender(tender)));
     state.offset += page.items.length;

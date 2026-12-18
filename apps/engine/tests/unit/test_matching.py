@@ -100,3 +100,37 @@ def test_find_matches_keeps_only_the_matching_tenders() -> None:
     found = find_matches(Profile(keywords=("vigas",)), tenders)
 
     assert [m.tender.name for m in found] == ["Vigas metalicas para puentes"]
+
+
+def test_a_hit_in_the_name_outranks_one_in_the_items_and_the_description() -> None:
+    item = TenderItem(product_code=1, category="Transporte", name="Camion", quantity=1)
+    in_name = make_tender(name="Servicio de transporte escolar")
+    in_items = make_tender(name="Compra de camiones", items=(item,))
+    in_description = make_tender(
+        name="Equipamiento", description="incluye transporte e instalacion"
+    )
+    profile = Profile(keywords=("transporte",))
+
+    found = [match(profile, tender) for tender in (in_name, in_items, in_description)]
+
+    assert [m.scope for m in found if m] == ["name", "items", "description"]
+    scores = [m.score for m in found if m]
+    assert scores == sorted(scores, reverse=True)
+    assert len(set(scores)) == 3
+
+
+def test_more_keyword_hits_raise_the_score() -> None:
+    tender = make_tender(name="Servicio de colaciones para jardin infantil")
+
+    one = match(Profile(keywords=("colaciones",)), tender)
+    two = match(Profile(keywords=("colaciones", "jardin")), tender)
+
+    assert one is not None and two is not None
+    assert two.score > one.score
+
+
+def test_without_keywords_the_score_is_zero() -> None:
+    found = match(Profile(), make_tender())
+
+    assert found is not None
+    assert (found.score, found.scope) == (0, "")

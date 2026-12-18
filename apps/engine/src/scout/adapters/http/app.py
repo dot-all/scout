@@ -28,6 +28,7 @@ class TenderOut(BaseModel):
     closes_at: datetime | None
     item_count: int
     matched_keywords: list[str]
+    match_scope: str
 
 
 class TenderPage(BaseModel):
@@ -50,6 +51,7 @@ def to_output(found: Match) -> TenderOut:
         closes_at=tender.closes_at,
         item_count=len(tender.items),
         matched_keywords=list(found.keywords),
+        match_scope=found.scope,
     )
 
 

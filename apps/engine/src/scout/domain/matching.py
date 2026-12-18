@@ -9,26 +9,37 @@ from scout.domain.text import normalize
 UNSPSC_SEGMENT_DIVISOR = 1_000_000
 
 
+NAME_WEIGHT = 3
+ITEMS_WEIGHT = 2
+DESCRIPTION_WEIGHT = 1
+SCOPE_BY_WEIGHT = {NAME_WEIGHT: "name", ITEMS_WEIGHT: "items", DESCRIPTION_WEIGHT: "description"}
+
+
 @dataclass(frozen=True)
 class Match:
     tender: TenderDetail
     keywords: tuple[str, ...]
+    score: int = 0
+    scope: str = ""
 
 
-def searchable_text(tender: TenderDetail) -> str:
-    parts = [tender.name, tender.description]
-    for item in tender.items:
-        parts.extend((item.name, item.category))
-    return normalize(" ".join(parts))
+def keyword_weight(keyword: str, tender: TenderDetail) -> int:
+    pattern = re.compile(rf"\b{re.escape(normalize(keyword))}")
+    items_text = normalize(" ".join(f"{item.name} {item.category}" for item in tender.items))
+    if pattern.search(normalize(tender.name)):
+        return NAME_WEIGHT
+    if pattern.search(items_text):
+        return ITEMS_WEIGHT
+    if pattern.search(normalize(tender.description)):
+        return DESCRIPTION_WEIGHT
+    return 0
 
 
-def matched_keywords(profile: Profile, tender: TenderDetail) -> tuple[str, ...]:
-    text = searchable_text(tender)
-    return tuple(
-        keyword
-        for keyword in profile.keywords
-        if re.search(rf"\b{re.escape(normalize(keyword))}", text)
-    )
+def score_keywords(profile: Profile, tender: TenderDetail) -> tuple[tuple[str, ...], int, str]:
+    weights = {keyword: keyword_weight(keyword, tender) for keyword in profile.keywords}
+    hits = {keyword: weight for keyword, weight in weights.items() if weight}
+    best = max(hits.values(), default=0)
+    return tuple(hits), sum(hits.values()), SCOPE_BY_WEIGHT.get(best, "")
 
 
 def region_matches(profile: Profile, tender: TenderDetail) -> bool:
@@ -53,7 +64,7 @@ def amount_matches(profile: Profile, tender: TenderDetail) -> bool:
 
 
 def match(profile: Profile, tender: TenderDetail) -> Match | None:
-    keywords = matched_keywords(profile, tender)
+    keywords, score, scope = score_keywords(profile, tender)
     if profile.keywords and not keywords:
         return None
     if not (
@@ -62,7 +73,7 @@ def match(profile: Profile, tender: TenderDetail) -> Match | None:
         and amount_matches(profile, tender)
     ):
         return None
-    return Match(tender=tender, keywords=keywords)
+    return Match(tender=tender, keywords=keywords, score=score, scope=scope)
 
 
 def find_matches(profile: Profile, tenders: Iterable[TenderDetail]) -> list[Match]:
