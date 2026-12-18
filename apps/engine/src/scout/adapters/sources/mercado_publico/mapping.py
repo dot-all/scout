@@ -27,6 +27,7 @@ def parse_buyer(raw: RawRecord) -> Buyer:
         agency_name=raw["NombreOrganismo"].strip(),
         unit_name=raw["NombreUnidad"].strip(),
         region=raw["RegionUnidad"].strip(),
+        commune=(raw.get("ComunaUnidad") or "").strip(),
     )
 
 

@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from scout.domain.regions import find_region
+
 
 @dataclass(frozen=True)
 class Buyer:
@@ -8,6 +10,12 @@ class Buyer:
     agency_name: str
     unit_name: str
     region: str
+    commune: str = ""
+
+    @property
+    def region_code(self) -> str | None:
+        found = find_region(self.region)
+        return found.code if found else None
 
 
 @dataclass(frozen=True)

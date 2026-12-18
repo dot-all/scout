@@ -15,6 +15,7 @@ RAW_DETAIL = {
         "NombreOrganismo": "HOSPITAL EJEMPLO ",
         "NombreUnidad": "INSUMOS CLINICOS",
         "RegionUnidad": "Region Metropolitana",
+        "ComunaUnidad": " Santiago ",
         "NombreUsuario": "PERSONA EJEMPLO",
         "CargoUsuario": "EJECUTIVA",
     },
@@ -58,6 +59,7 @@ def test_parse_detail_maps_buyer_items_and_dates() -> None:
     detail = parse_detail(RAW_DETAIL)
 
     assert detail.buyer.agency_name == "HOSPITAL EJEMPLO"
+    assert detail.buyer.commune == "Santiago"
     assert detail.items[0].product_code == 42271802
     assert detail.published_at == datetime(2026, 12, 1, 16, 18, 39, 597000)
     assert detail.estimated_amount is None
@@ -67,3 +69,9 @@ def test_parse_detail_drops_personal_contact_fields() -> None:
     detail = parse_detail(RAW_DETAIL)
 
     assert "persona" not in repr(detail).lower()
+
+
+def test_parse_detail_tolerates_a_missing_commune() -> None:
+    raw = {**RAW_DETAIL, "Comprador": {**RAW_DETAIL["Comprador"], "ComunaUnidad": None}}
+
+    assert parse_detail(raw).buyer.commune == ""
