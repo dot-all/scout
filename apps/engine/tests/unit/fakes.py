@@ -117,10 +117,27 @@ class FakeAwardRepository:
         self.awards = [a for a in self.awards if a.tender_code not in codes] + list(awards)
 
     def top_suppliers(self, agency_code: str, limit: int) -> Sequence[SupplierTotal]:
-        raise NotImplementedError
+        sums: dict[tuple[str, str], list[float]] = {}
+        for a in self.awards:
+            if a.agency_code == agency_code and a.currency == "CLP":
+                entry = sums.setdefault((a.supplier_code, a.supplier_name), [0.0, 0])
+                entry[0] += a.amount
+                entry[1] += 1
+        ranked = sorted(sums.items(), key=lambda item: -item[1][0])[:limit]
+        return [SupplierTotal(code, name, amt, int(n)) for (code, name), (amt, n) in ranked]
 
     def top_agencies(self, supplier_code: str, limit: int) -> Sequence[AgencyTotal]:
-        raise NotImplementedError
+        sums: dict[tuple[str, str], list[float]] = {}
+        for a in self.awards:
+            if a.supplier_code == supplier_code and a.currency == "CLP":
+                entry = sums.setdefault((a.agency_code, a.agency_name), [0.0, 0])
+                entry[0] += a.amount
+                entry[1] += 1
+        ranked = sorted(sums.items(), key=lambda item: -item[1][0])[:limit]
+        return [AgencyTotal(code, name, amt, int(n)) for (code, name), (amt, n) in ranked]
 
     def find_suppliers(self, query: str, limit: int) -> Sequence[SupplierTotal]:
-        raise NotImplementedError
+        words = query.lower().split()
+        names = {(a.supplier_code, a.supplier_name) for a in self.awards}
+        found = [(c, n) for c, n in names if words and all(w in n.lower() for w in words)]
+        return [SupplierTotal(c, n, 0.0, 0) for c, n in found][:limit]

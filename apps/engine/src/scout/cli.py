@@ -127,7 +127,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         database_path.parent.mkdir(parents=True, exist_ok=True)
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":
-            uvicorn.run(create_app(repository), host=args.host, port=args.port)
+            app = create_app(repository, SqliteAwardRepository(database_path))
+            uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":
             run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)
         elif args.command == "alert":
