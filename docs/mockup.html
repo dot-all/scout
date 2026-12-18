@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout - mockup</title>
+<style>
+  :root { --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e5e5ea; --acc:#0a64d8; --ok:#1a7f4b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  .banner { background:#1d1d1f; color:#f5f5f7; font-size:12px; text-align:center; padding:6px; }
+  header { max-width:760px; margin:0 auto; padding:24px 20px 8px; display:flex; align-items:baseline; justify-content:space-between; }
+  h1 { font-size:22px; margin:0; letter-spacing:-.02em; }
+  header span { color:var(--mute); font-size:13px; }
+  nav { max-width:760px; margin:0 auto; padding:0 20px; display:flex; gap:4px; border-bottom:1px solid var(--line); }
+  nav button { background:none; border:0; padding:10px 14px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav button.on { color:var(--ink); border-color:var(--ink); font-weight:600; }
+  main { max-width:760px; margin:0 auto; padding:20px; }
+  section { display:none; } section.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+  .row { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .title { font-weight:600; }
+  .meta { color:var(--mute); font-size:13px; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:#eef4fd; color:var(--acc); margin:6px 6px 0 0; }
+  .tag.warn { background:#fff3e6; color:#b25e00; }
+  .amount { font-weight:600; white-space:nowrap; }
+  details { margin-top:10px; font-size:14px; }
+  summary { color:var(--acc); cursor:pointer; }
+  details p { margin:8px 0 0; color:#3a3a3c; }
+  label { display:block; font-size:13px; color:var(--mute); margin:14px 0 4px; }
+  input, select { width:100%; padding:9px 11px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .empty { text-align:center; color:var(--mute); padding:32px 0; }
+  .mail { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .mail .head { padding:12px 18px; border-bottom:1px solid var(--line); font-size:13px; color:var(--mute); }
+  .mail .body { padding:18px; }
+  .mail .item { padding:12px 0; border-top:1px solid var(--line); }
+  .mail .item:first-of-type { border-top:0; }
+  .btn { display:inline-block; margin-top:8px; padding:7px 14px; background:var(--ink); color:#fff; border-radius:8px; font-size:13px; text-decoration:none; }
+  .note { font-size:13px; color:var(--mute); margin:0 0 14px; }
+  .map-wrap { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .map-cols { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); padding:0 6px 4px; }
+  svg { width:100%; height:auto; display:block; }
+  .node { cursor:pointer; }
+  .node rect { fill:#fff; stroke:var(--line); stroke-width:1.2; rx:8; }
+  .node.buyer rect { fill:#eef4fd; stroke:#b9d3f7; }
+  .node.sel rect { stroke:var(--acc); stroke-width:2; }
+  .node text { font-size:12px; fill:var(--ink); }
+  .node.dim { opacity:.35; }
+  .edge { stroke:#9aa0a6; fill:none; opacity:.55; }
+  .edge.hl { stroke:var(--acc); opacity:1; }
+  .edge.dim { opacity:.12; }
+  .bar { height:8px; background:#e9ecf0; border-radius:99px; overflow:hidden; margin:4px 0 12px; }
+  .bar i { display:block; height:100%; background:var(--acc); }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .kpis div { flex:1; min-width:120px; background:var(--bg); border-radius:10px; padding:10px 12px; }
+  .kpis b { display:block; font-size:18px; }
+  @media (max-width:520px){ .grid{grid-template-columns:1fr;} .row{flex-direction:column;} }
+</style>
+</head>
+<body>
+<div class="banner">Mockup de ejemplo: todos los datos son ficticios</div>
+<header><h1>Scout</h1><span>Panaderia Los Andes SpA</span></header>
+<nav>
+  <button class="on" data-t="feed">Radar</button>
+  <button data-t="mapa">Mapa</button>
+  <button data-t="perfil">Perfil</button>
+  <button data-t="correo">Correo diario</button>
+</nav>
+<main>
+  <section id="feed" class="on">
+    <p class="note" id="count"></p>
+    <div id="list"></div>
+  </section>
+
+  <section id="mapa">
+    <p class="note">Quien compra y a quien le compra. Toca un organismo para ver sus proveedores, cuanto compra y que documentos suele pedir.</p>
+    <div class="map-wrap">
+      <div class="map-cols"><span>Compradores (organismos)</span><span>Proveedores que ganan</span></div>
+      <svg id="graph" viewBox="0 0 700 300"></svg>
+    </div>
+    <div class="card" id="detail" style="margin-top:12px"></div>
+  </section>
+
+  <section id="perfil">
+    <p class="note">Define que quieres ver. El radar filtra con esto cada vez que llegan licitaciones nuevas.</p>
+    <div class="card">
+      <label>Palabras clave (separadas por coma)</label>
+      <input id="kw" value="panaderia, alimentacion, colaciones">
+      <div class="grid">
+        <div><label>Region</label>
+          <select id="reg"><option value="">Todas</option><option>Metropolitana</option><option>Valparaiso</option><option>Biobio</option></select></div>
+        <div><label>Monto minimo (CLP)</label><input id="min" type="number" value="1000000"></div>
+      </div>
+      <label>Rubro (codigo UNSPSC)</label>
+      <input value="50 - Alimentos, bebidas y tabaco" disabled>
+    </div>
+    <p class="note">Al cambiar estos campos, la pestana Radar se actualiza.</p>
+  </section>
+
+  <section id="correo">
+    <p class="note">Asi se veria el aviso que llega cada manana. Es el canal principal; la web es para ajustar el perfil y revisar el historial.</p>
+    <div class="mail">
+      <div class="head">De: Scout &nbsp;|&nbsp; Asunto: 3 licitaciones nuevas para tu perfil</div>
+      <div class="body" id="mailbody"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const T = [
+  {id:"0000-11-LE26", t:"Servicio de colaciones para jardin infantil", o:"Municipalidad de Ejemplo", r:"Metropolitana", m:4800000, d:6, k:["alimentacion","colaciones"], s:"Piden 120 colaciones diarias por 9 meses. Exigen resolucion sanitaria vigente y entrega antes de las 12:00. Se evalua 60% precio, 40% experiencia."},
+  {id:"0000-22-LP26", t:"Suministro de pan para hospital regional", o:"Hospital Ejemplo", r:"Valparaiso", m:12500000, d:11, k:["panaderia","alimentacion"], s:"Contrato por 12 meses, entregas diarias de pan fresco. Garantia de seriedad del 3%. Visita a terreno obligatoria el dia 4."},
+  {id:"0000-33-LE26", t:"Compra de insumos de oficina", o:"Servicio de Ejemplo", r:"Metropolitana", m:900000, d:3, k:["oficina"], s:"Compra unica de insumos. No calza con tu rubro."},
+  {id:"0000-44-L126", t:"Coffee break para jornadas de capacitacion", o:"Universidad de Ejemplo", r:"Biobio", m:2300000, d:2, k:["alimentacion","colaciones"], s:"Seis jornadas entre marzo y agosto, 40 personas por jornada. Se pide propuesta de menu y precio por persona."}
+];
+const $ = s => document.querySelector(s);
+const clp = n => "$" + n.toLocaleString("es-CL");
+function match(){
+  const kws = $("#kw").value.toLowerCase().split(",").map(s=>s.trim()).filter(Boolean);
+  const reg = $("#reg").value, min = +$("#min").value || 0;
+  return T.filter(x => (!reg || x.r===reg) && x.m>=min && (!kws.length || x.k.some(k=>kws.includes(k))));
+}
+function render(){
+  const r = match();
+  $("#count").textContent = r.length + " licitaciones activas calzan con tu perfil";
+  $("#list").innerHTML = r.length ? r.map(x=>`
+    <div class="card">
+      <div class="row"><div><div class="title">${x.t}</div><div class="meta">${x.o} - ${x.r} - ${x.id}</div></div><div class="amount">${clp(x.m)}</div></div>
+      ${x.k.map(k=>`<span class="tag">${k}</span>`).join("")}<span class="tag warn">cierra en ${x.d} dias</span>
+      <details><summary>Resumen con IA</summary><p>${x.s}</p></details>
+    </div>`).join("") : '<div class="empty">Nada por ahora. Prueba ampliando el perfil.</div>';
+  $("#mailbody").innerHTML = r.slice(0,3).map(x=>`
+    <div class="item"><div class="title">${x.t}</div><div class="meta">${x.o} - ${clp(x.m)} - cierra en ${x.d} dias</div><a class="btn" href="#">Ver licitacion</a></div>`).join("") || '<div class="empty">Sin novedades hoy.</div>';
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button,section").forEach(e=>e.classList.remove("on"));
+  b.classList.add("on"); $("#"+b.dataset.t).classList.add("on");
+});
+["kw","reg","min"].forEach(i=>$("#"+i).addEventListener("input",render));
+render();
+
+const B = [
+  {id:"b1", n:"Municipalidad de Ejemplo", total:31200000, n_lic:14, docs:[["Resolucion sanitaria",85],["Garantia de seriedad",60],["Certificado de antecedentes",45],["Declaracion jurada simple",40]]},
+  {id:"b2", n:"Hospital Ejemplo", total:58900000, n_lic:9, docs:[["Garantia de seriedad",90],["Resolucion sanitaria",75],["Visita a terreno",55],["Certificado de deudas laborales",50]]},
+  {id:"b3", n:"Universidad de Ejemplo", total:12400000, n_lic:6, docs:[["Propuesta de menu",70],["Declaracion jurada simple",65],["Certificado de antecedentes",30]]}
+];
+const P = [
+  {id:"p1", n:"Alimentos Sur Ltda."}, {id:"p2", n:"Catering Central SpA"}, {id:"p3", n:"Panaderia Don Pedro"},
+  {id:"p4", n:"Servicios Gourmet SA"}, {id:"p5", n:"Distribuidora Norte"}
+];
+const E = [["b1","p1",14200000],["b1","p2",9800000],["b1","p3",7200000],["b2","p3",31000000],["b2","p4",27900000],["b3","p2",8100000],["b3","p5",4300000]];
+function drawGraph(sel){
+  const ys = (arr,i)=>30+i*(240/(arr.length-1||1));
+  const bp = {}, pp = {};
+  B.forEach((b,i)=>bp[b.id]=ys(B,i)); P.forEach((p,i)=>pp[p.id]=ys(P,i));
+  const linked = sel ? new Set(E.filter(e=>e[0]===sel).map(e=>e[1])) : null;
+  let h = "";
+  E.forEach(e=>{
+    const on = sel && e[0]===sel, dim = sel && !on, w = 1+e[2]/6000000;
+    h += `<path class="edge ${on?"hl":""} ${dim?"dim":""}" stroke-width="${w}" d="M190 ${bp[e[0]]} C 320 ${bp[e[0]]}, 380 ${pp[e[1]]}, 510 ${pp[e[1]]}"/>`;
+  });
+  B.forEach(b=>{ h += `<g class="node buyer ${sel===b.id?"sel":""} ${sel&&sel!==b.id?"dim":""}" data-id="${b.id}"><rect x="10" y="${bp[b.id]-18}" width="180" height="36"/><text x="22" y="${bp[b.id]+4}">${b.n}</text></g>`; });
+  P.forEach(p=>{ h += `<g class="node ${linked&&!linked.has(p.id)?"dim":""}"><rect x="510" y="${pp[p.id]-18}" width="180" height="36"/><text x="522" y="${pp[p.id]+4}">${p.n}</text></g>`; });
+  $("#graph").innerHTML = h;
+  $("#graph").querySelectorAll(".buyer").forEach(g=>g.onclick=()=>{ drawGraph(g.dataset.id); detail(g.dataset.id); });
+}
+function detail(id){
+  const b = B.find(x=>x.id===id);
+  if(!b){ $("#detail").innerHTML = '<div class="empty">Toca un organismo del lado izquierdo.</div>'; return; }
+  const sup = E.filter(e=>e[0]===id).sort((a,c)=>c[2]-a[2]).map(e=>[P.find(p=>p.id===e[1]).n,e[2]]);
+  $("#detail").innerHTML = `<div class="title">${b.n}</div>
+    <div class="kpis" style="margin-top:10px"><div><b>${clp(b.total)}</b><span class="meta">comprado en 12 meses</span></div><div><b>${b.n_lic}</b><span class="meta">licitaciones</span></div></div>
+    <label>A quien le compra</label>
+    ${sup.map(x=>`<div class="row"><span>${x[0]}</span><span class="amount">${clp(x[1])}</span></div>`).join("")}
+    <label style="margin-top:18px">Documentos que mas pide (% de sus licitaciones)</label>
+    ${b.docs.map(d=>`<div class="row"><span>${d[0]}</span><span class="meta">${d[1]}%</span></div><div class="bar"><i style="width:${d[1]}%"></i></div>`).join("")}`;
+}
+drawGraph(null); detail(null);
+</script>
+</body>
+</html>
