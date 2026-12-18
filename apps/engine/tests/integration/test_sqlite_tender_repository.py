@@ -119,3 +119,12 @@ def test_database_created_before_communes_is_migrated(tmp_path: Path) -> None:
     assert repository.list_all()[0].buyer.commune == ""
     repository.save(make_detail("2-2-LE26"))
     assert {tender.buyer.commune for tender in repository.list_all()} == {"", "Santiago"}
+
+
+def test_commune_and_agency_counts_group_the_stored_tenders() -> None:
+    repository = SqliteTenderRepository()
+    repository.save(make_detail("1-1-LE26"))
+    repository.save(make_detail("2-2-LE26"))
+
+    assert repository.commune_counts() == [("Santiago", "RM", 2)]
+    assert repository.agency_counts() == [("7383", "Hospital", 2)]

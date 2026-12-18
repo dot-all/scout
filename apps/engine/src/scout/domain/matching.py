@@ -49,6 +49,25 @@ def region_matches(profile: Profile, tender: TenderDetail) -> bool:
     return any(normalize(wanted) in region for wanted in profile.regions)
 
 
+def region_code_matches(profile: Profile, tender: TenderDetail) -> bool:
+    if not profile.region_codes:
+        return True
+    return tender.buyer.region_code in profile.region_codes
+
+
+def commune_matches(profile: Profile, tender: TenderDetail) -> bool:
+    if not profile.communes:
+        return True
+    wanted = {normalize(commune) for commune in profile.communes}
+    return normalize(tender.buyer.commune) in wanted
+
+
+def agency_matches(profile: Profile, tender: TenderDetail) -> bool:
+    if not profile.agency_codes:
+        return True
+    return tender.buyer.agency_code in profile.agency_codes
+
+
 def segment_matches(profile: Profile, tender: TenderDetail) -> bool:
     if not profile.segments:
         return True
@@ -69,6 +88,9 @@ def match(profile: Profile, tender: TenderDetail) -> Match | None:
         return None
     if not (
         region_matches(profile, tender)
+        and region_code_matches(profile, tender)
+        and commune_matches(profile, tender)
+        and agency_matches(profile, tender)
         and segment_matches(profile, tender)
         and amount_matches(profile, tender)
     ):

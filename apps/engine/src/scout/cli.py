@@ -31,12 +31,16 @@ class NoopNotifier:
 
 
 def run_ingest(
-    source: TenderSource, repository: TenderRepository, limit: int | None, out: TextIO
+    source: TenderSource,
+    repository: TenderRepository,
+    limit: int | None,
+    out: TextIO,
+    fill_communes: bool = False,
 ) -> IngestResult:
     def show_progress(done: int, total: int) -> None:
         print(f"\r  fetching details {done}/{total}", end="", file=out, flush=True)
 
-    result = IngestActiveTenders(source, repository).run(limit, show_progress)
+    result = IngestActiveTenders(source, repository).run(limit, show_progress, fill_communes)
     if result.saved or result.vanished or result.failed:
         print(file=out)
     print(
@@ -85,6 +89,11 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     ingest = commands.add_parser("ingest", help="store the details of new active tenders")
     ingest.add_argument("--limit", type=int, help="fetch at most this many new tenders")
+    ingest.add_argument(
+        "--fill-communes",
+        action="store_true",
+        help="also refetch stored tenders that have no commune yet",
+    )
     ingest.add_argument("--db", type=Path, help="path of the SQLite database")
     bulk = commands.add_parser("import-bulk", help="load a monthly open-data tenders file")
     bulk.add_argument("file", type=Path, help="CSV extracted from a lic-da monthly zip")
@@ -142,6 +151,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 repository,
                 args.limit,
                 sys.stdout,
+                args.fill_communes,
             )
     except MissingSettingError as error:
         print(f"error: {error}", file=sys.stderr)
