@@ -176,6 +176,8 @@
   .chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 99px; background: none; color: inherit; }
   .chip button:hover { background: var(--chip-hover); }
+  .chip button.chip-text { display: inline; width: auto; height: auto; padding: 0 4px 0 0; border-radius: 4px; font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip button.chip-text:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
   svg.icon { width: 16px; height: 16px; flex: none; }
 
   /* radar */
@@ -331,6 +333,13 @@
   .agency .note { margin: 0 0 var(--space-3); padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; }
   .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--mute); cursor: pointer; }
   .toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .watch { margin-bottom: var(--space-4); }
+  .map-head { display: grid; gap: 2px; }
+  .map-head .btn { justify-self: start; margin-top: var(--space-3); }
+  .watch .chips { margin-top: var(--space-3); }
+  .watch h3 { margin: var(--space-4) 0 var(--space-2); font-size: 14px; font-weight: 600; color: var(--mute); }
+  .who-link { color: var(--ink); font-weight: 580; text-decoration: none; }
+  .who-link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .rank { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
   .rank li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); padding: 10px 0; border-top: 1px solid var(--line); }
   .rank li:first-child { border-top: 0; }
@@ -758,6 +767,14 @@
       </div>
       <div class="examples" id="examples"><span data-i18n="map.try">Prueba con:</span></div>
     </div>
+    <div class="panel watch" id="watchBox" hidden>
+      <div class="map-head">
+        <h2 data-i18n="watch.title">Competidores que sigues</h2>
+        <p data-i18n="watch.help">Sigue a un proveedor para ver sus adjudicaciones recientes. Ábrelo desde el buscador y pulsa Seguir.</p>
+      </div>
+      <div class="chips" id="watchList"></div>
+      <div id="watchAwards"></div>
+    </div>
     <div id="mapView"></div>
   </section>
 </main>
@@ -960,6 +977,14 @@ const MESSAGES = {
     "agency.insight": "{name} ganó {won} de {total} adjudicaciones ({pct}%).",
     "agency.only_mine": "Solo mi rubro",
     "agency.none_rubro": "Este organismo no tiene adjudicaciones en tu rubro en los datos cargados.",
+    "watch.title": "Competidores que sigues",
+    "watch.help": "Sigue a un proveedor para ver sus adjudicaciones recientes. Ábrelo desde el buscador y pulsa Seguir.",
+    "watch.recent": "Adjudicaciones recientes",
+    "watch.no_awards": "Aún no hay adjudicaciones de los proveedores que sigues en los datos cargados.",
+    "watch.follow": "Seguir proveedor",
+    "watch.following": "Siguiendo",
+    "watch.full": "Ya sigues el máximo de 20 proveedores. Quita alguno para agregar otro.",
+    "watch.error": "No pudimos actualizar tu lista de competidores.",
     "map.title": "Mapa de compradores",
     "map.subtitle": "Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.",
     "map.label": "Organismo o proveedor",
@@ -1233,6 +1258,14 @@ const MESSAGES = {
     "agency.insight": "{name} won {won} of {total} awards ({pct}%).",
     "agency.only_mine": "Only my category",
     "agency.none_rubro": "This agency has no awards in your category in the loaded data.",
+    "watch.title": "Competitors you follow",
+    "watch.help": "Follow a supplier to see its recent awards. Open it from the search box and press Follow.",
+    "watch.recent": "Recent awards",
+    "watch.no_awards": "No awards yet for the suppliers you follow in the loaded data.",
+    "watch.follow": "Follow supplier",
+    "watch.following": "Following",
+    "watch.full": "You already follow the maximum of 20 suppliers. Remove one to add another.",
+    "watch.error": "We couldn't update your competitors list.",
     "map.title": "Buyer map",
     "map.subtitle": "See who an agency buys from and who a supplier sells to. It is based on the awards in the open data you loaded and only adds amounts in pesos.",
     "map.label": "Agency or supplier",
@@ -2189,6 +2222,82 @@ function setupSettings() {
   });
 }
 
+/* ---------- competitors ---------- */
+let watched = new Map();
+
+async function loadWatchlist() {
+  try {
+    const [suppliers, awards] = await Promise.all([getJson("/watchlist"), getJson("/watchlist/awards?limit=8")]);
+    watched = new Map(suppliers.map((entry) => [entry.supplier_code, entry.supplier_name]));
+    renderWatchlist(suppliers, awards);
+  } catch {
+    $("watchBox").hidden = true;
+  }
+}
+
+function renderWatchlist(suppliers, awards) {
+  $("watchBox").hidden = false;
+  $("watchList").replaceChildren(...suppliers.map((entry) => {
+    const chipNode = el("span", "chip");
+    const open = el("button", "chip-text", titleCase(entry.supplier_name));
+    open.type = "button";
+    open.addEventListener("click", () => { showMap("supplier", entry.supplier_code, entry.supplier_name); $("mapView").scrollIntoView({ behavior: "smooth" }); });
+    const drop = el("button", "chip-x");
+    drop.type = "button";
+    drop.setAttribute("aria-label", t("common.remove", { label: titleCase(entry.supplier_name) }));
+    drop.append(icon("x"));
+    drop.addEventListener("click", async () => { await unwatch(entry.supplier_code); loadWatchlist(); });
+    chipNode.append(open, drop);
+    return chipNode;
+  }));
+  const holder = $("watchAwards");
+  if (!suppliers.length) { holder.replaceChildren(); return; }
+  if (!awards.length) { holder.replaceChildren(el("p", "tender-meta", t("watch.no_awards"))); return; }
+  const list = el("ul", "lines");
+  awards.forEach((award) => {
+    const row = el("li");
+    const text = el("span");
+    const link = el("a", "", sentenceCase(award.tender_name));
+    link.href = "#licitacion/" + encodeURIComponent(award.tender_code);
+    link.className = "who-link";
+    const when = award.date ? new Date(award.date).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "";
+    text.append(link, el("small", "", [titleCase(award.supplier_name), titleCase(award.agency_name), when].filter(Boolean).join(" · ")));
+    row.append(text, el("span", "qty", award.amount > 0 ? money(award.amount, award.currency) : t("map.unknown_amount")));
+    list.append(row);
+  });
+  holder.replaceChildren(el("h3", "", t("watch.recent")), list);
+}
+
+async function unwatch(code) {
+  const response = await fetch("/watchlist/" + encodeURIComponent(code), { method: "DELETE" });
+  return response.ok;
+}
+
+function watchButton(code, name, refresh) {
+  const button = el("button", "btn");
+  button.type = "button";
+  const paint = () => {
+    const on = watched.has(String(code));
+    button.setAttribute("aria-pressed", String(on));
+    button.classList.toggle("primary", !on);
+    button.textContent = t(on ? "watch.following" : "watch.follow");
+  };
+  paint();
+  button.addEventListener("click", async () => {
+    const on = watched.has(String(code));
+    const response = on
+      ? { ok: await unwatch(code) }
+      : await fetch("/watchlist/" + encodeURIComponent(code), { method: "PUT" });
+    if (!response.ok) {
+      toast(t(response.status === 422 ? "watch.full" : "watch.error"));
+      return;
+    }
+    await loadWatchlist();
+    paint();
+  });
+  return button;
+}
+
 /* ---------- map ---------- */
 function percentText(share) {
   return share > 0 && share < 0.01 ? "<1" : String(Math.round(share * 100));
@@ -2279,6 +2388,7 @@ async function showMap(kind, code, name) {
     const panel = el("div", "panel");
     const head = el("div", "map-head");
     head.append(el("h2", "", titleCase(name)), el("p", "", t(isAgency ? "map.head.agency" : "map.head.supplier")));
+    if (!isAgency) head.append(watchButton(code, name, () => showMap(kind, code, name)));
     panel.append(head);
     if (!rows.length) panel.append(el("p", "tender-meta", t("map.none")));
     const biggest = Math.max(...rows.map((row) => row.amount), 1);
@@ -2873,6 +2983,7 @@ function show(tab) {
   if (tab === "explorar") enterFeed();
   if (tab === "seguimiento") loadBoard();
   if (tab === "ajustes") loadSettings();
+  if (tab === "mapa") loadWatchlist();
 }
 
 function route() {
