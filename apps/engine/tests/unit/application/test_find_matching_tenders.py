@@ -46,3 +46,29 @@ def test_better_matches_come_first_and_ties_keep_the_repository_order() -> None:
     found = FindMatchingTenders(repository).run(Profile(keywords=("vigas",)))
 
     assert [m.tender.code for m in found] == ["first", "second", "weak"]
+
+
+def test_tenders_without_a_closing_date_come_after_dated_ones() -> None:
+    repository = FakeRepository()
+    for code, closes_at in (
+        ("undated", None),
+        ("later", datetime(2026, 12, 30)),
+        ("sooner", datetime(2026, 12, 20)),
+    ):
+        repository.save(replace(make_detail(code), closes_at=closes_at))
+
+    found = FindMatchingTenders(repository).run(Profile())
+
+    assert [m.tender.code for m in found] == ["sooner", "later", "undated"]
+
+
+def test_relevance_still_beats_the_closing_date() -> None:
+    repository = FakeRepository()
+    repository.save(
+        replace(make_detail("weak"), description="incluye vigas", closes_at=datetime(2026, 12, 20))
+    )
+    repository.save(replace(make_detail("strong"), name="Compra de vigas", closes_at=None))
+
+    found = FindMatchingTenders(repository).run(Profile(keywords=("vigas",)))
+
+    assert [m.tender.code for m in found] == ["strong", "weak"]
