@@ -175,6 +175,24 @@
   svg.icon.filled { fill: currentColor; }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--space-3); max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 14px; box-shadow: 0 10px 24px -6px rgba(27, 26, 23, .35); }
   .toast button { background: none; border: 0; color: #9fe0cf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  /* notes and checklist */
+  .prep { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .prep h3 { margin: 0 0 var(--space-1); }
+  .prep .field-help { margin-bottom: var(--space-2); }
+  .prep textarea { width: 100%; min-height: 88px; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); resize: vertical; }
+  .prep textarea:focus-visible { outline-offset: 0; border-color: var(--accent); }
+  .save-state { min-height: 20px; margin: var(--space-1) 0 0; font-size: 12px; color: var(--mute); }
+  .checks { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+  .checks li { display: flex; align-items: center; gap: var(--space-2); padding: 4px 0; border-top: 1px solid var(--line); }
+  .checks li:first-child { border-top: 0; }
+  .checks label { flex: 1; display: flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; }
+  .checks input[type="checkbox"] { width: 20px; height: 20px; flex: none; }
+  .checks .done span { color: var(--mute); text-decoration: line-through; }
+  .checks .drop { width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--mute); display: grid; place-items: center; }
+  .checks .drop:hover { background: #f1efe7; color: var(--danger); }
+  .add-row { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+  .add-row input { flex: 1; }
+  .progress-line { font-size: 13px; color: var(--mute); margin-top: var(--space-1); }
   /* tracking board */
   .board-alert { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 500; }
   .board { display: grid; grid-template-columns: 1fr; gap: var(--space-5); align-items: start; }
@@ -1020,6 +1038,7 @@ function setupMap() {
 
 /* ---------- tracking board ---------- */
 let boardItems = [];
+let boardTracking = new Map();
 
 function renderBoard() {
   const board = $("board");
@@ -1062,6 +1081,9 @@ function renderBoardCard(item) {
   const urgent = item.follow === "pending" && closing.level ? closing.level : "";
   foot.append(el("span", `pill ${urgent}`.trim(), closing.text));
   if (item.estimated_amount !== null) foot.append(el("span", "amount", (item.currency === "CLP" ? "$" : item.currency + " ") + PESOS.format(item.estimated_amount)));
+  const prep = boardTracking.get(item.code);
+  if (prep && prep.total) foot.append(el("span", "pill " + (prep.done === prep.total ? "match" : ""), `Documentos ${prep.done}/${prep.total}`));
+  if (prep && prep.has_note) foot.append(el("span", "pill", "Con notas"));
   card.append(foot);
   const select = el("select");
   select.setAttribute("aria-label", "Estado de " + sentenceCase(item.name));
@@ -1084,7 +1106,11 @@ function renderBoardCard(item) {
 async function loadBoard() {
   $("board").replaceChildren(...skeletons().slice(0, 2));
   try {
-    const page = await getJson("/tenders?view=saved&sort=closing&limit=200");
+    const [page, summaries] = await Promise.all([
+      getJson("/tenders?view=saved&sort=closing&limit=200"),
+      getJson("/tracking").catch(() => []),
+    ]);
+    boardTracking = new Map(summaries.map((entry) => [entry.tender_code, entry]));
     boardItems = page.items;
     boardItems.forEach((item) => follows.set(item.code, item.follow));
     renderBoard();
@@ -1272,6 +1298,94 @@ function setupFeed() {
   });
 }
 
+/* ---------- notes and document checklist ---------- */
+const TYPICAL_DOCS = [
+  "Leer las bases administrativas y técnicas",
+  "Inscripción vigente en ChileProveedores",
+  "Declaración jurada simple de inhabilidades",
+  "Certificado de antecedentes laborales y previsionales (F30)",
+  "Garantía de seriedad de la oferta",
+  "Oferta técnica",
+  "Oferta económica",
+];
+
+function trackingPanel(code) {
+  const state = { note: "", checklist: [] };
+  let timer = 0;
+  const root = el("section", "prep");
+  root.append(el("h3", "", "Mis notas y documentos"));
+  root.append(el("p", "field-help", "Anota lo que piden las bases y marca lo que ya tienes listo. Revisa siempre las bases: cada licitación pide lo suyo."));
+  const note = el("textarea");
+  note.setAttribute("aria-label", "Notas");
+  note.placeholder = "Ej.: pedir certificado a la mutual, consultar plazo de preguntas…";
+  const status = el("p", "save-state");
+  status.setAttribute("aria-live", "polite");
+  const progress = el("p", "progress-line");
+  const list = el("ul", "checks");
+  const input = el("input");
+  input.type = "text"; input.maxLength = 200; input.placeholder = "Agregar un documento o tarea";
+  input.setAttribute("aria-label", "Nuevo documento o tarea");
+  const add = el("button", "btn", "Agregar");
+  add.type = "button";
+  const typical = el("button", "act plain", "Agregar los documentos típicos");
+  typical.type = "button";
+
+  async function persist() {
+    status.textContent = "Guardando…";
+    try {
+      const response = await fetch(`/tenders/${encodeURIComponent(code)}/tracking`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note: state.note, checklist: state.checklist }),
+      });
+      if (!response.ok) throw new Error(response.status);
+      status.textContent = "Guardado";
+    } catch { status.textContent = "No se pudo guardar. Inténtalo de nuevo."; }
+  }
+  const queueSave = () => { status.textContent = "Guardando…"; clearTimeout(timer); timer = setTimeout(persist, 600); };
+
+  function paint() {
+    const done = state.checklist.filter((item) => item.done).length;
+    progress.textContent = state.checklist.length ? `${done} de ${state.checklist.length} listos` : "";
+    list.replaceChildren(...state.checklist.map((item, index) => {
+      const row = el("li", item.done ? "done" : "");
+      const label = el("label");
+      const box = el("input");
+      box.type = "checkbox"; box.checked = item.done;
+      box.addEventListener("change", () => { item.done = box.checked; paint(); queueSave(); });
+      label.append(box, el("span", "", item.label));
+      const drop = el("button", "drop");
+      drop.type = "button";
+      drop.setAttribute("aria-label", "Quitar " + item.label);
+      drop.append(icon("x"));
+      drop.addEventListener("click", () => { state.checklist.splice(index, 1); paint(); queueSave(); });
+      row.append(label, drop);
+      return row;
+    }));
+    typical.hidden = TYPICAL_DOCS.every((doc) => state.checklist.some((item) => fold(item.label) === fold(doc)));
+  }
+  const addItem = (label) => {
+    const text = label.trim();
+    if (!text || state.checklist.length >= 50) return;
+    if (state.checklist.some((item) => fold(item.label) === fold(text))) return;
+    state.checklist.push({ label: text, done: false });
+  };
+  const submit = () => { addItem(input.value); input.value = ""; paint(); queueSave(); input.focus(); };
+  add.addEventListener("click", submit);
+  input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } });
+  typical.addEventListener("click", () => { TYPICAL_DOCS.forEach(addItem); paint(); queueSave(); });
+  note.addEventListener("input", () => { state.note = note.value; queueSave(); });
+
+  const addRow = el("div", "add-row");
+  addRow.append(input, add);
+  root.append(note, status, progress, list, addRow, typical);
+
+  getJson(`/tenders/${encodeURIComponent(code)}/tracking`).then((stored) => {
+    state.note = stored.note; state.checklist = stored.checklist;
+    note.value = stored.note; status.textContent = ""; paint();
+  }).catch(() => { status.textContent = "No pudimos cargar tus notas."; });
+  return root;
+}
+
 /* ---------- tender detail ---------- */
 let cameFrom = "radar";
 
@@ -1374,18 +1488,20 @@ async function showDetail(code) {
     select.id = "trackerSelect";
     STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
     tracker.append(trackerLabel, select);
+    const prep = trackingPanel(tender.code);
     const paintStar = () => {
       const kept = isKept(tender.code);
       star.setAttribute("aria-pressed", String(kept));
       star.replaceChildren(icon("star", kept), document.createTextNode(kept ? "Guardada" : "Guardar"));
       tracker.hidden = !kept;
+      prep.hidden = !kept;
       if (kept) select.value = follows.get(tender.code);
     };
     paintStar();
     star.addEventListener("click", async () => { if (await toggleSaved(tender.code)) paintStar(); });
     select.addEventListener("change", async () => { if (!(await setFollow(tender.code, select.value))) paintStar(); });
     actions.append(star, out, agency);
-    nodes.push(tracker, actions);
+    nodes.push(tracker, prep, actions);
     target.replaceChildren(...nodes);
   } catch {
     target.replaceChildren(stateBox("No pudimos cargar la licitación", "Inténtalo de nuevo en unos segundos.", "Reintentar", () => showDetail(code)));

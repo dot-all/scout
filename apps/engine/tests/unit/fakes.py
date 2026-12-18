@@ -7,6 +7,7 @@ from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
+from scout.domain.tracking import Tracking
 from scout.ports.notifier import NotificationError
 from scout.ports.tender_source import TenderNotFoundError, TenderRecordError, TenderSourceError
 
@@ -131,6 +132,23 @@ class FakeFollowRepository:
 
     def all(self) -> Sequence[Follow]:
         return sorted(self.follows.values(), key=lambda f: f.updated_at, reverse=True)
+
+
+class FakeTrackingRepository:
+    def __init__(self) -> None:
+        self.stored: dict[str, Tracking] = {}
+
+    def get(self, tender_code: str) -> Tracking:
+        return self.stored.get(tender_code, Tracking(tender_code))
+
+    def save(self, tracking: Tracking, at: datetime) -> None:
+        if tracking.is_empty:
+            self.stored.pop(tracking.tender_code, None)
+        else:
+            self.stored[tracking.tender_code] = tracking
+
+    def all(self) -> Sequence[Tracking]:
+        return list(self.stored.values())
 
 
 class FakeAwardRepository:
