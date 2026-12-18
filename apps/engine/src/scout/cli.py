@@ -35,11 +35,11 @@ def run_ingest(
         print(f"\r  fetching details {done}/{total}", end="", file=out, flush=True)
 
     result = IngestActiveTenders(source, repository).run(limit, show_progress)
-    if result.saved or result.vanished:
+    if result.saved or result.vanished or result.failed:
         print(file=out)
     print(
         f"active: {result.active} | already stored: {result.already_known} | "
-        f"saved now: {result.saved} | vanished: {result.vanished}",
+        f"saved now: {result.saved} | vanished: {result.vanished} | failed: {result.failed}",
         file=out,
     )
     return result

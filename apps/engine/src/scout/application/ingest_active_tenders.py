@@ -2,9 +2,15 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from scout.ports.tender_repository import TenderRepository
-from scout.ports.tender_source import TenderNotFoundError, TenderSource
+from scout.ports.tender_source import (
+    TenderNotFoundError,
+    TenderRecordError,
+    TenderSource,
+    TenderSourceError,
+)
 
 ProgressCallback = Callable[[int, int], None]
+MAX_CONSECUTIVE_FAILURES = 5
 
 
 @dataclass(frozen=True)
@@ -13,6 +19,7 @@ class IngestResult:
     already_known: int
     saved: int
     vanished: int
+    failed: int
 
 
 class IngestActiveTenders:
@@ -27,13 +34,21 @@ class IngestActiveTenders:
         known = self._repository.known_codes()
         pending = [tender.code for tender in active if tender.code not in known]
         batch = pending if limit is None else pending[:limit]
-        saved = vanished = 0
+        saved = vanished = failed = consecutive_failures = 0
         for index, code in enumerate(batch, start=1):
             try:
                 self._repository.save(self._source.get_detail(code))
                 saved += 1
+                consecutive_failures = 0
             except TenderNotFoundError:
                 vanished += 1
+            except TenderRecordError:
+                failed += 1
+                consecutive_failures += 1
+                if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                    raise TenderSourceError(
+                        f"{consecutive_failures} consecutive records were rejected"
+                    ) from None
             if on_progress:
                 on_progress(index, len(batch))
         return IngestResult(
@@ -41,4 +56,5 @@ class IngestActiveTenders:
             already_known=len(active) - len(pending),
             saved=saved,
             vanished=vanished,
+            failed=failed,
         )

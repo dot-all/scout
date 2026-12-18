@@ -3,7 +3,7 @@ import pytest
 
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.adapters.sources.mercado_publico.throttle import Throttle
-from scout.ports.tender_source import TenderNotFoundError, TenderSourceError
+from scout.ports.tender_source import TenderNotFoundError, TenderRecordError, TenderSourceError
 
 TICKET = "secret-ticket"
 RATE_LIMITED = {"Codigo": 10500, "Mensaje": "peticiones simultaneas"}
@@ -102,3 +102,25 @@ def test_get_detail_of_an_unknown_code_raises_not_found() -> None:
 
     with pytest.raises(TenderNotFoundError):
         build_source(transport, []).get_detail("missing")
+
+
+def test_a_server_error_on_a_single_record_is_reported_without_retrying() -> None:
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(500, json={"Codigo": 10000, "Mensaje": "truncated"})
+
+    with pytest.raises(TenderRecordError):
+        build_source(httpx.MockTransport(handler), []).get_detail("1004-78-LE26")
+
+    assert len(calls) == 1
+
+
+def test_a_server_error_on_the_listing_is_still_retried() -> None:
+    transport = httpx.MockTransport(lambda request: httpx.Response(500))
+
+    with pytest.raises(TenderSourceError) as raised:
+        build_source(transport, []).list_active()
+
+    assert not isinstance(raised.value, TenderRecordError)
