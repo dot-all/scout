@@ -1,0 +1,56 @@
+from collections.abc import Sequence
+
+from scout.domain.tender import Tender
+from scout.domain.tender_detail import Buyer, TenderDetail
+from scout.ports.tender_source import TenderNotFoundError, TenderSourceError
+
+
+def make_tender(code: str) -> Tender:
+    return Tender(code=code, name=f"Tender {code}", status_code=5)
+
+
+def make_detail(code: str) -> TenderDetail:
+    buyer = Buyer(agency_code="1", agency_name="Agency", unit_name="Unit", region="RM")
+    return TenderDetail(
+        code=code,
+        name=f"Tender {code}",
+        description="",
+        status="Publicada",
+        buyer=buyer,
+        currency="CLP",
+    )
+
+
+class FakeSource:
+    def __init__(
+        self, codes: Sequence[str], missing: Sequence[str] = (), fail_on: str = ""
+    ) -> None:
+        self._codes = codes
+        self._missing = set(missing)
+        self._fail_on = fail_on
+        self.detail_calls: list[str] = []
+
+    def list_active(self) -> Sequence[Tender]:
+        return [make_tender(code) for code in self._codes]
+
+    def get_detail(self, code: str) -> TenderDetail:
+        self.detail_calls.append(code)
+        if code == self._fail_on:
+            raise TenderSourceError("source unavailable")
+        if code in self._missing:
+            raise TenderNotFoundError(code)
+        return make_detail(code)
+
+
+class FakeRepository:
+    def __init__(self, known: Sequence[str] = ()) -> None:
+        self.saved: dict[str, TenderDetail] = {code: make_detail(code) for code in known}
+
+    def known_codes(self) -> frozenset[str]:
+        return frozenset(self.saved)
+
+    def save(self, detail: TenderDetail) -> None:
+        self.saved[detail.code] = detail
+
+    def list_all(self) -> Sequence[TenderDetail]:
+        return list(self.saved.values())
