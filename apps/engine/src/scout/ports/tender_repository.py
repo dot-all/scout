@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Protocol
 
 from scout.domain.tender_detail import TenderDetail
@@ -10,6 +11,10 @@ class TenderRepository(Protocol):
     def save(self, detail: TenderDetail) -> None: ...
 
     def list_all(self) -> Sequence[TenderDetail]: ...
+
+    def list_open(self, at: datetime) -> Sequence[TenderDetail]:
+        """Tenders that close at or after the given moment, or have no closing date."""
+        ...
 
     def codes_missing_commune(self) -> frozenset[str]: ...
 

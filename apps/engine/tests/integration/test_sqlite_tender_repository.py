@@ -1,5 +1,6 @@
 import sqlite3
 import threading
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -8,6 +9,11 @@ from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 
 BUYER = Buyer(
     agency_code="7383", agency_name="Hospital", unit_name="Insumos", region="RM", commune="Santiago"
+)
+
+
+ITEMS = (
+    TenderItem(product_code=42271802, category="Equipamiento", name="Nebulizador", quantity=3),
 )
 
 
@@ -128,3 +134,18 @@ def test_commune_and_agency_counts_group_the_stored_tenders() -> None:
 
     assert repository.commune_counts() == [("Santiago", "RM", 2)]
     assert repository.agency_counts() == [("7383", "Hospital", 2)]
+
+
+def test_list_open_returns_only_tenders_that_have_not_closed() -> None:
+    repository = SqliteTenderRepository()
+    for code, closes_at in (
+        ("closed", datetime(2026, 12, 1, 10, 0)),
+        ("open", datetime(2026, 12, 20, 10, 0)),
+        ("undated", None),
+    ):
+        repository.save(replace(make_detail(code), closes_at=closes_at, items=ITEMS))
+
+    open_now = repository.list_open(datetime(2026, 12, 18, 9, 0))
+
+    assert [tender.code for tender in open_now] == ["undated", "open"]
+    assert all(tender.items == ITEMS for tender in open_now)

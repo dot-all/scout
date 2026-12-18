@@ -10,9 +10,10 @@ class FindMatchingTenders:
         self._repository = repository
 
     def run(self, profile: Profile, open_at: datetime | None = None) -> list[Match]:
-        found = find_matches(profile, self._repository.list_all())
-        if open_at is not None:
-            found = [m for m in found if not m.tender.closes_at or m.tender.closes_at >= open_at]
+        tenders = (
+            self._repository.list_all() if open_at is None else self._repository.list_open(open_at)
+        )
+        found = find_matches(profile, tenders)
         return sorted(found, key=self._rank)
 
     @staticmethod

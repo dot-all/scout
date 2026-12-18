@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS tender_items (
     quantity REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS tender_items_by_code ON tender_items(tender_code);
+CREATE INDEX IF NOT EXISTS tenders_by_close ON tenders(closes_at);
 """
 
 
@@ -115,14 +116,23 @@ class SqliteTenderRepository:
         return [(code, name, count) for code, name, count in rows]
 
     def list_all(self) -> Sequence[TenderDetail]:
+        return self._load("", ())
+
+    def list_open(self, at: datetime) -> Sequence[TenderDetail]:
+        return self._load("WHERE closes_at IS NULL OR closes_at >= ?", (at.isoformat(),))
+
+    def _load(self, where: str, params: tuple[str, ...]) -> Sequence[TenderDetail]:
         with self._lock:
             item_rows = self._connection.execute(
                 "SELECT tender_code, product_code, category, name, quantity FROM tender_items"
+                f" WHERE tender_code IN (SELECT code FROM tenders {where})",
+                params,
             ).fetchall()
             rows = self._connection.execute(
                 "SELECT code, name, description, status, currency, estimated_amount, published_at,"
                 " closes_at, agency_code, agency_name, unit_name, region, commune"
-                " FROM tenders ORDER BY closes_at, code"
+                f" FROM tenders {where} ORDER BY closes_at, code",
+                params,
             ).fetchall()
         items: dict[str, list[TenderItem]] = defaultdict(list)
         for code, product_code, category, name, quantity in item_rows:
