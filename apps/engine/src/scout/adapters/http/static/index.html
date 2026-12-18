@@ -421,9 +421,10 @@
   .feed { height: calc(100dvh - var(--bar) - 28px - var(--space-6)); overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; border-radius: 16px; }
   .feed::-webkit-scrollbar { display: none; }
   .slide { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; padding-block: 5px; }
-  .slide-card { height: 100%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: var(--space-5) var(--space-5) var(--space-4); overflow: hidden; }
+  .slide-card { height: 100%; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--pop); padding: var(--space-5) var(--space-5) var(--space-4); overflow: hidden; }
   .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); min-height: 0; }
-  .slide .when { align-self: flex-start; font-size: 15px; padding: 5px 14px; }
+  .slide .pill { align-self: flex-start; font-size: 13px; }
+  .slide .org { display: flex; align-items: center; gap: 12px; color: var(--mute); min-width: 0; }
   .slide h2 { font-size: clamp(22px, 5.4vw, 30px); line-height: 1.2; letter-spacing: -.015em; }
   .slide h2 a { color: inherit; text-decoration: none; }
   .slide .who { color: var(--mute); }
@@ -431,13 +432,17 @@
   .slide .big-amount.unknown { font-size: 15px; font-weight: 400; color: var(--mute); }
   .slide .summary { color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
   .slide .asks { display: flex; flex-wrap: wrap; gap: 6px; }
-  .slide .asks span { padding: 3px 10px; border-radius: 99px; background: var(--fill); font-size: 13px; }
+  .slide .asks span { padding: 2px 8px; border-radius: 6px; background: var(--side); border: 1px solid var(--line); color: var(--mute); font-size: 12.5px; }
+  .slide .asks span.pill { border: 0; background: var(--accent-soft); color: var(--accent-text); }
   .slide-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line); }
-  .slide-actions .act { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .slide-actions .btn { flex: 1 1 140px; min-height: 44px; }
+  .slide-actions .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); box-shadow: none; }
+  .slide-actions kbd { margin-left: 4px; opacity: .75; }
+  .slide-actions .btn.primary kbd { color: #fff; background: transparent; border-color: rgba(255, 255, 255, .4); }
   .slide-links { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: 13px; }
   .slide-links a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
   .slide-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .progress { position: absolute; top: 14px; right: 26px; z-index: 2; padding: 2px 10px; border-radius: 99px; background: var(--bar-bg); font-size: 12px; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .progress { position: absolute; top: 14px; right: 26px; z-index: 2; padding: 2px 10px; border-radius: 99px; background: var(--side); border: 1px solid var(--line); font-size: 12px; font-weight: 550; color: var(--mute); font-variant-numeric: tabular-nums; }
   .hint { margin: var(--space-2) 0 0; text-align: center; font-size: 12px; color: var(--mute); }
   .slide .state { margin: auto; }
   /* detail */
@@ -594,8 +599,8 @@
   <section id="explorar" role="tabpanel" aria-labelledby="tab-explorar">
     <div class="feed-wrap">
       <span class="progress" id="progress" aria-hidden="true"></span>
-      <div class="feed" id="feed" tabindex="0" aria-label="Licitaciones, una por pantalla"></div>
-      <p class="hint" id="feedHint">Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte · G guarda · X descarta</p>
+      <div class="feed" id="feed" tabindex="0" data-i18n-aria="explore.label" aria-label="Licitaciones, una por pantalla"></div>
+      <p class="hint" id="feedHint" data-i18n="explore.hint">Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte · G guarda · X descarta</p>
     </div>
   </section>
 
@@ -796,6 +801,23 @@ const MESSAGES = {
     "common.undo": "Deshacer",
     "common.remove": "Quitar {label}",
     "common.all_category": "{name} (toda la categoría)",
+    "explore.label": "Licitaciones, una por pantalla",
+    "explore.hint": "Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte · G guarda · X descarta",
+    "explore.discarded": "Descartada",
+    "explore.more": "+{n} más",
+    "explore.detail": "Ver ficha",
+    "explore.progress": "{i} de {n}",
+    "explore.end.title": "Llegaste al final",
+    "explore.end.text": "No hay más licitaciones abiertas con tu perfil. Prueba ampliando los filtros.",
+    "explore.end.action": "Cambiar filtros",
+    "explore.nofilter.title": "No hay licitaciones con tus filtros",
+    "explore.nofilter.text": "Filtros activos: {labels}.",
+    "explore.nofilter.action": "Quitar todos los filtros",
+    "explore.done.title": "Ya viste todo lo abierto",
+    "explore.done.text": "Lo que guardaste o descartaste no se repite aquí. Míralo en Mi lista o en Descartadas.",
+    "explore.done.action": "Ir a Mi lista",
+    "explore.error.title": "No pudimos conectar con Scout",
+    "explore.error.text": "Revisa que el servidor siga en marcha.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -934,6 +956,23 @@ const MESSAGES = {
     "common.undo": "Undo",
     "common.remove": "Remove {label}",
     "common.all_category": "{name} (whole category)",
+    "explore.label": "Tenders, one per screen",
+    "explore.hint": "Swipe up for the next one · ↑ ↓ to move · G saves · X discards",
+    "explore.discarded": "Discarded",
+    "explore.more": "+{n} more",
+    "explore.detail": "Open details",
+    "explore.progress": "{i} of {n}",
+    "explore.end.title": "You reached the end",
+    "explore.end.text": "There are no more open tenders for your profile. Try widening the filters.",
+    "explore.end.action": "Change filters",
+    "explore.nofilter.title": "No tenders match your filters",
+    "explore.nofilter.text": "Active filters: {labels}.",
+    "explore.nofilter.action": "Clear all filters",
+    "explore.done.title": "You've seen everything open",
+    "explore.done.text": "What you saved or discarded doesn't show up again here. Find it in My list or Discarded.",
+    "explore.done.action": "Go to My list",
+    "explore.error.title": "We couldn't reach Scout",
+    "explore.error.text": "Check that the server is still running.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -2071,15 +2110,16 @@ let feedObserver = null;
 
 function slideActions(tender) {
   const row = el("div", "slide-actions");
-  const save = el("button", "act");
-  const discard = el("button", "act plain");
+  const save = el("button", "btn primary");
+  const discard = el("button", "btn");
   save.type = discard.type = "button";
   const paint = () => {
     const status = follows.get(tender.code) || null;
     const kept = isKept(tender.code);
     save.setAttribute("aria-pressed", String(kept));
-    save.replaceChildren(icon("star", kept), document.createTextNode(kept ? "Guardada" : "Guardar"));
-    discard.textContent = status === "discarded" ? "Descartada" : "No me interesa";
+    save.replaceChildren(icon("bookmark", kept), document.createTextNode(t(kept ? "tender.saved" : "tender.save")), el("kbd", "", "G"));
+    save.classList.toggle("primary", !kept);
+    discard.replaceChildren(document.createTextNode(t(status === "discarded" ? "explore.discarded" : "tender.discard")), el("kbd", "", "X"));
     discard.disabled = status === "discarded";
   };
   paint();
@@ -2101,23 +2141,25 @@ function renderSlide(tender) {
   const card = el("div", "slide-card");
   const body = el("div", "slide-body");
   const closing = closingInfo(tender);
-  body.append(el("span", `pill when ${closing.level}`.trim(), closing.text));
+  body.append(el("span", `pill ${closing.level}`.trim(), closing.text));
   const title = el("h2");
   const link = el("a", "", sentenceCase(tender.name));
   link.href = "#licitacion/" + encodeURIComponent(tender.code);
   title.append(link);
   body.append(title);
   const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
-  body.append(el("p", "who", `${titleCase(tender.agency)} · ${place}`));
+  const org = el("div", "org");
+  org.append(avatar(tender.agency), el("span", "", `${titleCase(tender.agency)} · ${place}`));
+  body.append(org);
   body.append(tender.estimated_amount === null
-    ? el("p", "big-amount unknown", "Monto no informado")
+    ? el("p", "big-amount unknown", t("tender.amount.unknown"))
     : el("p", "big-amount", (tender.currency === "CLP" ? "$" : tender.currency + " ") + PESOS.format(tender.estimated_amount)));
   const description = sentenceCase((tender.description || "").trim());
   if (description && fold(description) !== fold(tender.name)) body.append(el("p", "summary", description));
   if (tender.item_names.length) {
     const asks = el("div", "asks");
     tender.item_names.forEach((name) => asks.append(el("span", "", sentenceCase(name))));
-    if (tender.item_count > tender.item_names.length) asks.append(el("span", "", `+${tender.item_count - tender.item_names.length} más`));
+    if (tender.item_count > tender.item_names.length) asks.append(el("span", "", t("explore.more", { n: tender.item_count - tender.item_names.length })));
     body.append(asks);
   }
   if (tender.matched_keywords.length) {
@@ -2127,9 +2169,9 @@ function renderSlide(tender) {
   }
   card.append(body, slideActions(tender));
   const links = el("div", "slide-links");
-  const detail = el("a", "", "Ver ficha");
+  const detail = el("a", "", t("explore.detail"));
   detail.href = link.href;
-  const out = el("a", "", "Ver en Mercado Público ↗");
+  const out = el("a", "", t("tender.external") + " ↗");
   out.href = tenderUrl(tender.code);
   out.target = "_blank";
   out.rel = "noopener";
@@ -2146,7 +2188,7 @@ function repaintSlide(code) {
 function endSlide() {
   const slide = el("article", "slide");
   const card = el("div", "slide-card");
-  const box = stateBox("Llegaste al final", "No hay más licitaciones abiertas con tu perfil. Prueba ampliando los filtros.", "Cambiar filtros", () => goTo("perfil"));
+  const box = stateBox(t("explore.end.title"), t("explore.end.text"), t("explore.end.action"), () => goTo("perfil"));
   card.append(box);
   slide.append(card);
   return slide;
@@ -2154,7 +2196,7 @@ function endSlide() {
 
 function updateProgress(index) {
   feedState.active = index;
-  $("progress").textContent = feedState.total ? `${PESOS.format(index + 1)} de ${PESOS.format(feedState.total)}` : "";
+  $("progress").textContent = feedState.total ? t("explore.progress", { i: PESOS.format(index + 1), n: PESOS.format(feedState.total) }) : "";
   if (index >= feedState.slides - 3) loadFeed(false);
 }
 
@@ -2206,15 +2248,15 @@ function emptyFeed() {
     const labels = activeFilterChips().map((item) => item.label);
     if (profile.keywords.trim()) labels.unshift(`«${profile.keywords.trim()}»`);
     const clear = () => { clearFilters(); feedState.dirty = false; loadFeed(true); };
-    card.append(stateBox("No hay licitaciones con tus filtros", `Filtros activos: ${labels.join(", ")}.`, "Quitar todos los filtros", clear));
+    card.append(stateBox(t("explore.nofilter.title"), t("explore.nofilter.text", { labels: labels.join(", ") }), t("explore.nofilter.action"), clear));
   } else {
-    card.append(stateBox("Ya viste todo lo abierto", "Lo que guardaste o descartaste no se repite aquí. Míralo en Mi lista o en Descartadas.", "Ir a Mi lista", () => goTo("seguimiento")));
+    card.append(stateBox(t("explore.done.title"), t("explore.done.text"), t("explore.done.action"), () => goTo("seguimiento")));
   }
   slide.append(card); return slide;
 }
 function errorFeed() {
   const slide = el("article", "slide"); const card = el("div", "slide-card");
-  card.append(stateBox("No pudimos conectar con Scout", "Revisa que el servidor siga en marcha.", "Reintentar", () => loadFeed(true)));
+  card.append(stateBox(t("explore.error.title"), t("explore.error.text"), t("board.error.action"), () => loadFeed(true)));
   slide.append(card); return slide;
 }
 
@@ -2239,8 +2281,8 @@ function setupFeed() {
     const key = event.key.toLowerCase();
     if (key === "arrowdown" || key === "j") { feed.scrollBy({ top: feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
     else if (key === "arrowup" || key === "k") { feed.scrollBy({ top: -feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
-    else if (key === "g" && code) { current.querySelector(".act:not(.plain)")?.click(); }
-    else if (key === "x" && code) { current.querySelector(".act.plain")?.click(); }
+    else if (key === "g" && code) { current.querySelector(".slide-actions .btn:first-child")?.click(); }
+    else if (key === "x" && code) { current.querySelector(".slide-actions .btn:last-child")?.click(); }
     else if (key === "enter" && code && event.target === feed) { location.hash = "licitacion/" + encodeURIComponent(code); }
   });
 }
