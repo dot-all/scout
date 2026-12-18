@@ -4,6 +4,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
+import uvicorn
+
+from scout.adapters.http.app import create_app
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
@@ -35,6 +38,10 @@ def build_parser() -> argparse.ArgumentParser:
     ingest = commands.add_parser("ingest", help="store the details of new active tenders")
     ingest.add_argument("--limit", type=int, help="fetch at most this many new tenders")
     ingest.add_argument("--db", type=Path, help="path of the SQLite database")
+    serve = commands.add_parser("serve", help="run the HTTP API")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--db", type=Path, help="path of the SQLite database")
     return parser
 
 
@@ -44,12 +51,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         settings = load_settings()
         database_path = args.db or settings.database_path
         database_path.parent.mkdir(parents=True, exist_ok=True)
-        run_ingest(
-            MercadoPublicoSource(settings.ticket),
-            SqliteTenderRepository(database_path),
-            args.limit,
-            sys.stdout,
-        )
+        repository = SqliteTenderRepository(database_path)
+        if args.command == "serve":
+            uvicorn.run(create_app(repository), host=args.host, port=args.port)
+        else:
+            run_ingest(
+                MercadoPublicoSource(settings.require_ticket()),
+                repository,
+                args.limit,
+                sys.stdout,
+            )
     except MissingSettingError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

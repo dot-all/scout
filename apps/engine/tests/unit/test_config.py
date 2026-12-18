@@ -39,6 +39,12 @@ def test_database_path_can_be_configured(tmp_path: Path) -> None:
     assert settings.database_path == Path("/tmp/x.db")
 
 
-def test_missing_ticket_is_an_error(tmp_path: Path) -> None:
+def test_settings_load_without_a_ticket(tmp_path: Path) -> None:
+    assert load_settings(env={}, start=tmp_path).ticket is None
+
+
+def test_requiring_a_missing_ticket_is_an_error(tmp_path: Path) -> None:
+    settings = load_settings(env={}, start=tmp_path)
+
     with pytest.raises(MissingSettingError, match="MERCADO_PUBLICO_TICKET"):
-        load_settings(env={}, start=tmp_path)
+        settings.require_ticket()
