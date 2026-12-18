@@ -1,4 +1,5 @@
 import sqlite3
+import threading
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import datetime
@@ -42,16 +43,19 @@ def from_text(value: str | None) -> datetime | None:
 
 class SqliteTenderRepository:
     def __init__(self, path: str | Path = ":memory:") -> None:
-        self._connection = sqlite3.connect(str(path))
+        self._connection = sqlite3.connect(str(path), check_same_thread=False)
+        self._lock = threading.Lock()
+        self._connection.execute("PRAGMA journal_mode = WAL")
         self._connection.execute("PRAGMA foreign_keys = ON")
         self._connection.executescript(SCHEMA)
 
     def known_codes(self) -> frozenset[str]:
-        rows = self._connection.execute("SELECT code FROM tenders")
+        with self._lock:
+            rows = self._connection.execute("SELECT code FROM tenders").fetchall()
         return frozenset(code for (code,) in rows)
 
     def save(self, detail: TenderDetail) -> None:
-        with self._connection:
+        with self._lock, self._connection:
             self._connection.execute("DELETE FROM tenders WHERE code = ?", (detail.code,))
             self._connection.execute(
                 "INSERT INTO tenders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -79,16 +83,18 @@ class SqliteTenderRepository:
             )
 
     def list_all(self) -> Sequence[TenderDetail]:
+        with self._lock:
+            item_rows = self._connection.execute(
+                "SELECT tender_code, product_code, category, name, quantity FROM tender_items"
+            ).fetchall()
+            rows = self._connection.execute(
+                "SELECT code, name, description, status, currency, estimated_amount, published_at,"
+                " closes_at, agency_code, agency_name, unit_name, region"
+                " FROM tenders ORDER BY closes_at, code"
+            ).fetchall()
         items: dict[str, list[TenderItem]] = defaultdict(list)
-        for code, product_code, category, name, quantity in self._connection.execute(
-            "SELECT tender_code, product_code, category, name, quantity FROM tender_items"
-        ):
+        for code, product_code, category, name, quantity in item_rows:
             items[code].append(TenderItem(product_code, category, name, quantity))
-        rows = self._connection.execute(
-            "SELECT code, name, description, status, currency, estimated_amount, published_at,"
-            " closes_at, agency_code, agency_name, unit_name, region"
-            " FROM tenders ORDER BY closes_at, code"
-        )
         return [
             TenderDetail(
                 code=code,

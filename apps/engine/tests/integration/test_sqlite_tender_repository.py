@@ -1,3 +1,4 @@
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -71,3 +72,15 @@ def test_data_persists_in_a_file(tmp_path: Path) -> None:
     SqliteTenderRepository(path).save(make_detail())
 
     assert SqliteTenderRepository(path).known_codes() == {"1-1-LE26"}
+
+
+def test_repository_can_be_read_from_another_thread() -> None:
+    repository = SqliteTenderRepository()
+    repository.save(make_detail())
+    codes: list[frozenset[str]] = []
+
+    worker = threading.Thread(target=lambda: codes.append(repository.known_codes()))
+    worker.start()
+    worker.join()
+
+    assert codes == [frozenset({"1-1-LE26"})]
