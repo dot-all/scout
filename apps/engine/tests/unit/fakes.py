@@ -1,8 +1,10 @@
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 
+from scout.domain.matching import Match
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
+from scout.ports.notifier import NotificationError
 from scout.ports.tender_source import TenderNotFoundError, TenderSourceError
 
 
@@ -56,3 +58,25 @@ class FakeRepository:
 
     def list_all(self) -> Sequence[TenderDetail]:
         return list(self.saved.values())
+
+
+class FakeAlertLog:
+    def __init__(self) -> None:
+        self.sent: dict[str, set[str]] = {}
+
+    def sent_codes(self, recipient: str) -> frozenset[str]:
+        return frozenset(self.sent.get(recipient, set()))
+
+    def mark_sent(self, recipient: str, codes: Iterable[str], sent_at: datetime) -> None:
+        self.sent.setdefault(recipient, set()).update(codes)
+
+
+class FakeNotifier:
+    def __init__(self, fail: bool = False) -> None:
+        self.deliveries: list[tuple[str, list[str]]] = []
+        self._fail = fail
+
+    def notify(self, recipient: str, matches: Sequence[Match]) -> None:
+        if self._fail:
+            raise NotificationError("smtp down")
+        self.deliveries.append((recipient, [found.tender.code for found in matches]))
