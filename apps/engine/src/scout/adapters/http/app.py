@@ -2,12 +2,14 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from scout.application.find_matching_tenders import FindMatchingTenders
+from scout.application.manage_ticket import ManageTicket
 from scout.application.ordering import Order, sort_matches
 from scout.application.search_filters import SearchFilters
 from scout.domain.catalogs import segments
@@ -19,7 +21,9 @@ from scout.domain.rubro_search import search_rubros
 from scout.domain.tracking import ChecklistItem, Tracking
 from scout.ports.award_repository import AwardRepository
 from scout.ports.follow_repository import FollowRepository
+from scout.ports.secret_store import SecretStoreError
 from scout.ports.tender_repository import TenderRepository
+from scout.ports.ticket_verifier import TicketCheck
 from scout.ports.tracking_repository import TrackingRepository
 
 STATIC_DIRECTORY = Path(__file__).parent / "static"
@@ -153,6 +157,37 @@ class AgencyAwardsOut(BaseModel):
     tenders: int
 
 
+class TicketOut(BaseModel):
+    configured: bool
+    source: str | None
+    hint: str | None
+
+
+class SettingsOut(BaseModel):
+    storage: str
+    ticket: TicketOut
+
+
+class TicketIn(BaseModel):
+    ticket: str = Field(min_length=8, max_length=200, pattern=r"^\S+$")
+
+
+class TicketSaved(BaseModel):
+    verified: bool
+    ticket: TicketOut
+
+
+LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "testserver"})
+LOCAL_CLIENTS = frozenset({"127.0.0.1", "::1", "testclient"})
+
+
+def require_local(request: Request) -> None:
+    host = urlsplit("//" + (request.headers.get("host") or "")).hostname or ""
+    client = request.client.host if request.client else ""
+    if host not in LOCAL_HOSTS or client not in LOCAL_CLIENTS:
+        raise HTTPException(403, "settings can only be changed from this computer")
+
+
 class TenderPage(BaseModel):
     total: int
     items: list[TenderOut]
@@ -187,6 +222,7 @@ def create_app(
     follows: FollowRepository,
     tracking: TrackingRepository,
     now: Callable[[], datetime] = datetime.now,
+    ticket: ManageTicket | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -195,6 +231,34 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    if ticket is not None:
+        manage = ticket
+
+        def ticket_out() -> TicketOut:
+            state = manage.state()
+            return TicketOut(configured=state.configured, source=state.source, hint=state.hint)
+
+        @app.get("/settings", dependencies=[Depends(require_local)])
+        def read_settings() -> SettingsOut:
+            return SettingsOut(storage=manage.storage, ticket=ticket_out())
+
+        @app.put("/settings/ticket", dependencies=[Depends(require_local)])
+        def save_ticket(body: TicketIn) -> TicketSaved:
+            try:
+                result = manage.save(body.ticket)
+            except SecretStoreError as error:
+                raise HTTPException(503, str(error)) from error
+            if result is TicketCheck.INVALID:
+                raise HTTPException(422, "Mercado Público rechazó este ticket")
+            return TicketSaved(verified=result is TicketCheck.VALID, ticket=ticket_out())
+
+        @app.delete("/settings/ticket", status_code=204, dependencies=[Depends(require_local)])
+        def remove_ticket() -> None:
+            try:
+                manage.remove()
+            except SecretStoreError as error:
+                raise HTTPException(503, str(error)) from error
 
     @app.get("/regions")
     def regions() -> list[RegionOut]:
