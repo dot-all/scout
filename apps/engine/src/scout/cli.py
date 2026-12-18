@@ -89,6 +89,19 @@ def run_alert(
     return result
 
 
+def profile_from_args(args: argparse.Namespace) -> Profile:
+    return Profile(
+        keywords=tuple(args.keyword),
+        regions=tuple(args.region),
+        segments=tuple(args.segment),
+        min_amount=args.min_amount,
+        region_codes=tuple(args.region_code),
+        communes=tuple(args.commune),
+        agency_codes=tuple(args.agency_code),
+        rubro_codes=tuple(args.rubro),
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="scout")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -112,6 +125,10 @@ def build_parser() -> argparse.ArgumentParser:
     alert.add_argument("--keyword", action="append", default=[], help="repeatable")
     alert.add_argument("--region", action="append", default=[], help="repeatable")
     alert.add_argument("--segment", action="append", type=int, default=[], help="repeatable")
+    alert.add_argument("--region-code", action="append", default=[], help="e.g. 13; repeatable")
+    alert.add_argument("--commune", action="append", default=[], help="repeatable")
+    alert.add_argument("--agency-code", action="append", default=[], help="repeatable")
+    alert.add_argument("--rubro", action="append", default=[], help="8-digit class; repeatable")
     alert.add_argument("--min-amount", type=float)
     alert.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS)
     alert.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
@@ -132,12 +149,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "import-bulk":
             run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)
         elif args.command == "alert":
-            profile = Profile(
-                keywords=tuple(args.keyword),
-                regions=tuple(args.region),
-                segments=tuple(args.segment),
-                min_amount=args.min_amount,
-            )
+            profile = profile_from_args(args)
             notifier = (
                 EmailNotifier(settings.require_smtp()) if not args.dry_run else NoopNotifier()
             )
