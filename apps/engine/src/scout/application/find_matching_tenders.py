@@ -13,4 +13,9 @@ class FindMatchingTenders:
         found = find_matches(profile, self._repository.list_all())
         if open_at is not None:
             found = [m for m in found if not m.tender.closes_at or m.tender.closes_at >= open_at]
-        return sorted(found, key=lambda m: -m.score)
+        return sorted(found, key=self._rank)
+
+    @staticmethod
+    def _rank(found: Match) -> tuple[int, bool, datetime]:
+        closes_at = found.tender.closes_at
+        return (-found.score, closes_at is None, closes_at or datetime.max)
