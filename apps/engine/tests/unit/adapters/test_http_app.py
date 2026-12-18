@@ -362,3 +362,69 @@ def test_tracking_rejects_unknown_tenders_and_blank_items() -> None:
     )
     blank = {"note": "", "checklist": [{"label": "", "done": False}]}
     assert client.put("/tenders/1/tracking", json=blank).status_code == 422
+
+
+def test_agency_profile_returns_totals_top_suppliers_and_dominance() -> None:
+    response = build_client().get("/agencies/77/profile")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "agency_code": "77",
+        "agency_name": "Municipalidad",
+        "awards": 2,
+        "total_amount": 1200.0,
+        "suppliers": 2,
+        "top_suppliers": [
+            {
+                "supplier_code": "s2",
+                "supplier_name": "Aseo Total",
+                "tenders": 1,
+                "amount": 900.0,
+                "share_of_amount": 0.75,
+                "share_of_tenders": 0.5,
+            },
+            {
+                "supplier_code": "s1",
+                "supplier_name": "Panadería Don Juan",
+                "tenders": 1,
+                "amount": 300.0,
+                "share_of_amount": 0.25,
+                "share_of_tenders": 0.5,
+            },
+        ],
+        "top_supplier_share": 0.5,
+    }
+
+
+def test_agency_profile_is_404_when_agency_has_no_awards() -> None:
+    assert build_client().get("/agencies/999/profile").status_code == 404
+
+
+def test_agency_profile_filters_by_rubro_and_rejects_invalid_codes() -> None:
+    awards = FakeAwardRepository(tender_product_codes={"1": (50202301,), "3": (78111801,)})
+    awards.replace_awards(
+        [
+            Award("1", "s1", "Panadería Don Juan", "77", "Municipalidad", 300.0, "CLP"),
+            Award("3", "s2", "Aseo Total", "77", "Municipalidad", 900.0, "CLP"),
+        ]
+    )
+    client = TestClient(
+        create_app(
+            FakeRepository(),
+            awards,
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+        )
+    )
+
+    filtered = client.get("/agencies/77/profile", params={"rubro": "50202300"})
+    assert filtered.status_code == 200
+    body = filtered.json()
+    assert body["awards"] == 1
+    assert body["total_amount"] == 300.0
+    assert body["top_supplier_share"] == 1.0
+    assert [s["supplier_code"] for s in body["top_suppliers"]] == ["s1"]
+
+    assert client.get("/agencies/77/profile", params={"rubro": "42"}).status_code == 404
+    assert client.get("/agencies/77/profile", params={"rubro": "bad"}).status_code == 422

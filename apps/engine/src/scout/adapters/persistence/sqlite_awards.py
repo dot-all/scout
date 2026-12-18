@@ -3,6 +3,7 @@ import threading
 from collections.abc import Sequence
 from pathlib import Path
 
+from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
 from scout.domain.text import normalize
 
@@ -94,3 +95,62 @@ class SqliteAwardRepository:
             ).fetchall()
         found = [SupplierTotal(*row) for row in rows if all(w in normalize(row[1]) for w in words)]
         return sorted(found, key=lambda total: -total.amount)[:limit]
+
+    def _has_tender_items_table(self) -> bool:
+        row = self._connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tender_items'"
+        ).fetchone()
+        return row is not None
+
+    def agency_summary(
+        self,
+        agency_code: str,
+        rubro_codes: Sequence[str] = (),
+        top_limit: int = 5,
+    ) -> AgencyAwardSummary | None:
+        ranges = rubro_product_ranges(rubro_codes) if rubro_codes else ()
+        rubro_clause = ""
+        rubro_params: list[int] = []
+        if ranges:
+            conditions = " OR ".join("ti.product_code BETWEEN ? AND ?" for _ in ranges)
+            rubro_clause = (
+                " AND EXISTS (SELECT 1 FROM tender_items ti"
+                f" WHERE ti.tender_code = a.tender_code AND ({conditions}))"
+            )
+            for low, high in ranges:
+                rubro_params.extend((low, high))
+
+        with self._lock:
+            if ranges and not self._has_tender_items_table():
+                return None
+            totals = self._connection.execute(
+                "SELECT MAX(a.agency_name), COUNT(DISTINCT a.tender_code),"
+                " COALESCE(SUM(CASE WHEN a.currency = ? THEN a.amount ELSE 0.0 END), 0.0),"
+                " COUNT(DISTINCT a.supplier_code)"
+                f" FROM awards a WHERE a.agency_code = ?{rubro_clause}",
+                [PESOS, agency_code, *rubro_params],
+            ).fetchone()
+            if totals is None or totals[1] == 0:
+                return None
+            agency_name, award_count, total_amount, supplier_count = totals
+            top_rows = self._connection.execute(
+                "SELECT a.supplier_code, MAX(a.supplier_name),"
+                " COALESCE(SUM(CASE WHEN a.currency = ? THEN a.amount ELSE 0.0 END), 0.0),"
+                " COUNT(DISTINCT a.tender_code)"
+                f" FROM awards a WHERE a.agency_code = ?{rubro_clause}"
+                " GROUP BY a.supplier_code"
+                " ORDER BY COUNT(DISTINCT a.tender_code) DESC,"
+                " SUM(CASE WHEN a.currency = ? THEN a.amount ELSE 0.0 END) DESC,"
+                " a.supplier_code ASC"
+                " LIMIT ?",
+                [PESOS, agency_code, *rubro_params, PESOS, top_limit],
+            ).fetchall()
+
+        return AgencyAwardSummary(
+            agency_code=agency_code,
+            agency_name=agency_name,
+            awards=award_count,
+            total_amount=total_amount,
+            suppliers=supplier_count,
+            top_suppliers=tuple(SupplierTotal(*row) for row in top_rows),
+        )

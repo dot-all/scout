@@ -2,6 +2,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 
+from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
 from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
@@ -153,8 +154,11 @@ class FakeTrackingRepository:
 
 
 class FakeAwardRepository:
-    def __init__(self) -> None:
+    def __init__(self, tender_product_codes: dict[str, tuple[int, ...]] | None = None) -> None:
         self.awards: list[Award] = []
+        self.tender_product_codes: dict[str, tuple[int, ...]] = (
+            dict(tender_product_codes) if tender_product_codes else {}
+        )
 
     def replace_awards(self, awards: Sequence[Award]) -> None:
         codes = {award.tender_code for award in awards}
@@ -190,6 +194,58 @@ class FakeAwardRepository:
         names = {(a.supplier_code, a.supplier_name) for a in self.awards}
         found = [(c, n) for c, n in names if words and all(w in n.lower() for w in words)]
         return [SupplierTotal(c, n, 0.0, 0) for c, n in found][:limit]
+
+    def agency_summary(
+        self,
+        agency_code: str,
+        rubro_codes: Sequence[str] = (),
+        top_limit: int = 5,
+    ) -> AgencyAwardSummary | None:
+        ranges = rubro_product_ranges(rubro_codes) if rubro_codes else ()
+        matching = [
+            a
+            for a in self.awards
+            if a.agency_code == agency_code
+            and (
+                not ranges
+                or any(
+                    low <= product_code <= high
+                    for product_code in self.tender_product_codes.get(a.tender_code, ())
+                    for low, high in ranges
+                )
+            )
+        ]
+        if not matching:
+            return None
+        agency_name = max(a.agency_name for a in matching)
+        tenders_count = len({a.tender_code for a in matching})
+        total_amount = sum(a.amount for a in matching if a.currency == "CLP")
+        suppliers_count = len({a.supplier_code for a in matching})
+        by_supplier: dict[str, tuple[str, float, set[str]]] = {}
+        for award in matching:
+            name, amount, tender_codes = by_supplier.get(
+                award.supplier_code, (award.supplier_name, 0.0, set())
+            )
+            by_supplier[award.supplier_code] = (
+                max(name, award.supplier_name),
+                amount + (award.amount if award.currency == "CLP" else 0.0),
+                tender_codes | {award.tender_code},
+            )
+        ranked = sorted(
+            (
+                SupplierTotal(code, name, amount, len(tender_codes))
+                for code, (name, amount, tender_codes) in by_supplier.items()
+            ),
+            key=lambda s: (-s.tenders, -s.amount, s.supplier_code),
+        )[:top_limit]
+        return AgencyAwardSummary(
+            agency_code=agency_code,
+            agency_name=agency_name,
+            awards=tenders_count,
+            total_amount=total_amount,
+            suppliers=suppliers_count,
+            top_suppliers=tuple(ranked),
+        )
 
 
 class FakeSecretStore:
