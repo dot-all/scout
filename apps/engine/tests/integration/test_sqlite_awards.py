@@ -1,7 +1,9 @@
 from pathlib import Path
 
+from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
 from scout.domain.award import Award
+from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 
 
 def award(tender: str, supplier: str, agency: str, amount: float, currency: str = "CLP") -> Award:
@@ -76,3 +78,109 @@ def test_awards_of_a_tender_are_listed_largest_first() -> None:
 
     assert [(a.supplier_code, a.amount) for a in found] == [("s9", 500), ("s1", 100)]
     assert repository.for_tender("missing") == []
+
+
+def test_agency_summary_returns_none_when_no_awards_exist() -> None:
+    assert make_repository().agency_summary("missing") is None
+
+
+def test_agency_summary_aggregates_tenders_clp_amount_and_top_suppliers() -> None:
+    repository = make_repository()
+
+    summary = repository.agency_summary("a1")
+
+    assert summary is not None
+    assert summary.agency_code == "a1"
+    assert summary.agency_name == "Organismo a1"
+    assert summary.awards == 4
+    assert summary.total_amount == 550.0
+    assert summary.suppliers == 3
+    assert [(s.supplier_code, s.tenders, s.amount) for s in summary.top_suppliers] == [
+        ("s1", 2, 400.0),
+        ("s2", 1, 150.0),
+        ("s3", 1, 0.0),
+    ]
+
+
+def test_agency_summary_counts_split_tender_once_and_caps_top_suppliers() -> None:
+    repository = SqliteAwardRepository()
+    repository.replace_awards(
+        [
+            award("t1", "s1", "a1", 100),
+            award("t1", "s2", "a1", 200),
+            award("t2", "s3", "a1", 300),
+            award("t3", "s4", "a1", 400),
+            award("t4", "s5", "a1", 500),
+            award("t5", "s6", "a1", 600),
+        ]
+    )
+
+    summary = repository.agency_summary("a1", top_limit=5)
+
+    assert summary is not None
+    assert summary.awards == 5
+    assert summary.suppliers == 6
+    assert summary.total_amount == 2100.0
+    assert len(summary.top_suppliers) == 5
+    assert [s.supplier_code for s in summary.top_suppliers] == ["s6", "s5", "s4", "s3", "s2"]
+
+
+def make_tender(code: str, product_codes: tuple[int, ...]) -> TenderDetail:
+    buyer = Buyer(agency_code="a1", agency_name="Organismo a1", unit_name="U", region="RM")
+    items = tuple(
+        TenderItem(product_code=pc, category="Cat", name=f"Item {pc}", quantity=1.0)
+        for pc in product_codes
+    )
+    return TenderDetail(
+        code=code,
+        name=f"Tender {code}",
+        description="",
+        status="Adjudicada",
+        buyer=buyer,
+        currency="CLP",
+        items=items,
+    )
+
+
+def test_agency_summary_filters_by_rubro_without_duplicating_multi_item_tenders(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "scout.db"
+    tenders = SqliteTenderRepository(db_path)
+    tenders.save(make_tender("t1", (50202301, 50202302)))
+    tenders.save(make_tender("t2", (50202399,)))
+    tenders.save(make_tender("t3", (78111805,)))
+
+    awards = SqliteAwardRepository(db_path)
+    awards.replace_awards(
+        [
+            award("t1", "s1", "a1", 100),
+            award("t2", "s1", "a1", 200),
+            award("t3", "s2", "a1", 900),
+        ]
+    )
+
+    by_class = awards.agency_summary("a1", rubro_codes=("50202300",))
+    by_segment = awards.agency_summary("a1", rubro_codes=("78",))
+    combined = awards.agency_summary("a1", rubro_codes=("50202300", "78"))
+    none_found = awards.agency_summary("a1", rubro_codes=("42",))
+
+    assert by_class is not None
+    assert by_class.awards == 2
+    assert by_class.total_amount == 300.0
+    assert [(s.supplier_code, s.tenders, s.amount) for s in by_class.top_suppliers] == [
+        ("s1", 2, 300.0)
+    ]
+    assert by_segment is not None
+    assert by_segment.awards == 1
+    assert by_segment.total_amount == 900.0
+    assert combined is not None
+    assert combined.awards == 3
+    assert combined.total_amount == 1200.0
+    assert none_found is None
+
+
+def test_agency_summary_with_rubro_returns_none_when_items_table_missing() -> None:
+    repository = make_repository()
+
+    assert repository.agency_summary("a1", rubro_codes=("50202300",)) is None
