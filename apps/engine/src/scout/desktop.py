@@ -14,6 +14,7 @@ from scout.config import DATABASE_VARIABLE, Settings
 
 APP_NAME = "Scout"
 LOCK_PORT = 47293
+LOCK_PORT_VARIABLE = "SCOUT_LOCK_PORT"
 WINDOW_SIZE = (1280, 840)
 WINDOW_MIN_SIZE = (900, 600)
 START_TIMEOUT_SECONDS = 20.0
@@ -99,7 +100,7 @@ def open_window(url: str) -> bool:
 
 
 def run_desktop(settings: Settings) -> int:
-    lock = SingleInstance()
+    lock = SingleInstance(int(os.environ.get(LOCK_PORT_VARIABLE) or LOCK_PORT))
     if not lock.acquire():
         print("Scout is already open.", file=sys.stderr)
         return 1

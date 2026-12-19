@@ -10,3 +10,7 @@ node_modules/
 data/
 *.7z
 .DS_Store
+
+# desktop packaging output
+apps/engine/build/
+apps/engine/dist/

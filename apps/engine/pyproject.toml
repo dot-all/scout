@@ -19,6 +19,7 @@ scout = "scout.cli:main"
 
 [dependency-groups]
 dev = ["pytest", "ruff", "mypy", "import-linter"]
+build = ["pyinstaller>=6.0"]
 
 [build-system]
 requires = ["hatchling"]

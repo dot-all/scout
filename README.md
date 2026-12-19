@@ -178,3 +178,9 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org). Code
 ## License
 
 [MIT](LICENSE)
+
+## Desktop app
+
+`uv run scout desktop` opens Scout in its own window (install the extra first: `uv sync --extra desktop`). Data lives in the per-user folder of the system (`~/Library/Application Support/Scout`, `%APPDATA%\Scout`, `~/.local/share/scout`).
+
+To build a self-contained macOS app and disk image, run `apps/engine/packaging/build_macos.sh` from `apps/engine`; the result is `dist/Scout.app` and `dist/Scout.dmg`. The build is not signed yet, so macOS asks to confirm the first launch (right click, Open).
