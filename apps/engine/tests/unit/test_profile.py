@@ -8,3 +8,5 @@ def test_empty_profile_has_no_restrictions() -> None:
     assert profile.regions == ()
     assert profile.segments == ()
     assert profile.min_amount is None
+    assert profile.max_amount is None
+    assert profile.exclude_keywords == ()

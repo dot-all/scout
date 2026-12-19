@@ -112,6 +112,8 @@ def profile_from_args(args: argparse.Namespace) -> Profile:
         regions=tuple(args.region),
         segments=tuple(args.segment),
         min_amount=args.min_amount,
+        max_amount=args.max_amount,
+        exclude_keywords=tuple(args.exclude),
         region_codes=tuple(args.region_code),
         communes=tuple(args.commune),
         agency_codes=tuple(args.agency_code),
@@ -147,6 +149,8 @@ def build_parser() -> argparse.ArgumentParser:
     alert.add_argument("--agency-code", action="append", default=[], help="repeatable")
     alert.add_argument("--rubro", action="append", default=[], help="8-digit class; repeatable")
     alert.add_argument("--min-amount", type=float)
+    alert.add_argument("--max-amount", type=float)
+    alert.add_argument("--exclude", action="append", default=[], help="repeatable")
     alert.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS)
     alert.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
     alert.add_argument("--db", type=Path, help="path of the SQLite database")
