@@ -136,9 +136,9 @@ Proposed values for the app's existing variables, identical to `tokens.css`. The
 | `--side` | `#ECE8DD` | `#121415` | Sidebar |
 | `--line` | `#D9D4C7` | `#33373C` | Decorative dividers |
 | `--ink` | `#17191B` | `#F5F2EA` | Text |
-| `--accent` | `#C4212B` | `#F0666D` | Primary actions, focus |
-| `--accent-soft` | `#F7E1DF` | `#3A1F22` | Selected and highlighted fills |
-| `--accent-text` | `#9E1A23` | `#FF9A9E` | Accent-coloured text on page, surface, side or soft fill |
+| `--accent` | `#17191B` | `#ECECF1` | Primary actions, focus |
+| `--accent-soft` | `#ECECEF` | `#26282B` | Selected and highlighted fills |
+| `--accent-text` | `#17191B` | `#F5F2EA` | Accent-coloured text on page, surface, side or soft fill |
 | `--ok` | `#1E6B45` | `#6CC795` | Success, open |
 | `--warn` | `#8A5300` | `#E3B25C` | Closing soon |
 | `--danger` | `#A8114A` | `#FF86B0` | Errors, destructive actions |
@@ -146,7 +146,7 @@ Proposed values for the app's existing variables, identical to `tokens.css`. The
 Rules:
 
 - `--accent-text` is accent-coloured text, not the label on a solid accent button. Button labels on `--accent` are `#FFFFFF` in light (5.8:1) and `#17191B` in dark (5.7:1). Check how the app uses the variable before applying.
-- The accent is red, so `--danger` is close to it. Always pair danger with an icon or words; never rely on colour.
+- Colours carry meaning: red is for danger, green for success and amber for warning. The brand red stays in the mark and never becomes the interface accent, so a download or save button is never red. The accent is ink by default and users can pick indigo, ocean, violet or teal; none of the choices may be red, green or amber.
 - `--line` is below 3:1. Do not use it as the only boundary of an input or control.
 
 | Pair | Light | Dark |
@@ -154,9 +154,9 @@ Rules:
 | `--ink` on `--bg` | 15.8 | 15.8 |
 | `--ink` on `--surface` | 17.6 | 14.3 |
 | `--ink` on `--side` | 14.4 | 16.5 |
-| `--accent-text` on `--bg` | 7.2 | 8.7 |
-| `--accent-text` on `--accent-soft` | 6.4 | 7.4 |
-| `--accent` on `--bg` | 5.2 | 5.7 |
+| `--accent-text` on `--bg` | 15.8 | 15.8 |
+| `--accent-text` on `--accent-soft` | 15.0 | 13.2 |
+| `--accent` on `--bg` | 15.8 | 15.0 |
 | `--ok` on `--bg` | 5.8 | 8.6 |
 | `--warn` on `--bg` | 5.7 | 9.1 |
 | `--danger` on `--bg` | 6.6 | 7.8 |
