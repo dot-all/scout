@@ -203,7 +203,7 @@
   input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--hover); }
   input:hover { border-color: var(--line-hover); }
   input:focus-visible { outline-offset: 0; border-color: var(--accent); }
-  .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background-color: var(--surface); font-weight: 550; box-shadow: var(--btn-shadow); transition: background-color .15s ease-out, border-color .15s ease-out; }
+  .btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background-color: var(--surface); font-weight: 550; box-shadow: var(--btn-shadow); transition: background-color .15s ease-out, border-color .15s ease-out; }
   .btn:hover { background-color: var(--hover); }
   .btn:active { background: var(--press); }
   .btn.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent)); border-color: var(--accent-hover); color: var(--accent-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .25); }
@@ -567,11 +567,11 @@
   .io-preview[hidden] { display: none; }
   .io-counts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .io-skips { margin: 0; padding-left: 18px; color: var(--mute); font-size: 13px; display: grid; gap: 2px; }
-  #feedCard .set-row:first-of-type .ctl { grid-column: 1 / -1; justify-content: flex-start; }
+  #feedCard .set-row:first-of-type .ctl:has(input:not([hidden])) { grid-column: 1 / -1; justify-content: flex-start; }
   #feedCard .set-row:first-of-type .ctl input { flex: 1 1 320px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
   #feedCard .set-row:last-of-type { grid-template-columns: minmax(0, 1fr); }
   #dgForm #dgMsg { grid-column: 1 / -1; }
-  #dgForm .ctl input { flex: 1 1 220px; }
+  #dgForm .ctl input { flex: 1 1 140px; }
   .smtp-grid .ctl { display: flex; justify-content: flex-end; gap: 8px; }
   @media (max-width: 700px) { .smtp-grid { grid-template-columns: 1fr; } }
   .mono { color: var(--mute); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
@@ -1400,7 +1400,7 @@
           <div><b data-i18n="set.import.title"></b><small data-i18n="set.import.help"></small></div>
           <div class="ctl">
             <input type="file" id="importFile" accept=".xlsx,.csv,text/csv" hidden>
-            <button class="btn primary" id="importChoose" type="button" data-i18n="set.import.choose"></button>
+            <button class="btn" id="importChoose" type="button" data-i18n="set.import.choose"></button>
           </div>
         </div>
         <div class="io-drop" id="importDrop">
