@@ -357,6 +357,10 @@
   #calDay[hidden] { display: none; }
   #calDay > header { align-items: center; }
   #calDay > header .icon-btn { flex: none; }
+  .ctx { position: fixed; z-index: 60; min-width: 220px; padding: 6px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 0, 0, .08); }
+  .ctx button, .ctx a { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+  .ctx button:hover, .ctx a:hover, .ctx button:focus-visible, .ctx a:focus-visible { background: var(--hover); outline: none; }
+  .ctx hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--line); }
   .day.today .n { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 650; }
   .ev { display: block; overflow: hidden; padding: 3px 8px; border-radius: 6px; background: var(--fill); color: var(--ink); font-size: 12px; font-weight: 550; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
   .ev:hover { filter: brightness(1.08); }
@@ -1805,6 +1809,18 @@ const MESSAGES = {
     "prep.vault.help": "Agrega a esta lista los documentos de tu bóveda. Se marcan listos si tienen archivo y no vencen antes del cierre.",
     "prep.vault.clash": "Vencen antes del cierre: {list}.",
     "cal.add": "+ Calendario",
+    "ctx.open": "Ver ficha",
+    "ctx.save": "Guardar",
+    "ctx.unsave": "Quitar de guardadas",
+    "ctx.discard": "No me interesa",
+    "ctx.restore": "Volver a mostrar",
+    "ctx.calendar": "Agregar al calendario (.ics)",
+    "ctx.copy": "Copiar código",
+    "ctx.copied": "Código copiado",
+    "ctx.market": "Abrir en Mercado Público",
+    "ctx.day.view": "Ver plazos de este día",
+    "ctx.day.today": "Ir a hoy",
+    "ctx.label": "Acciones",
     "cal.add.title": "Agregar a tu calendario",
     "cal.provider.google": "Google Calendar",
     "cal.provider.outlook": "Outlook.com",
@@ -2452,6 +2468,18 @@ const MESSAGES = {
     "prep.vault.help": "Adds your vault documents to this list. They are ticked if they have a file and do not expire before closing.",
     "prep.vault.clash": "Expire before closing: {list}.",
     "cal.add": "+ Calendar",
+    "ctx.open": "Open details",
+    "ctx.save": "Save",
+    "ctx.unsave": "Remove from saved",
+    "ctx.discard": "Not interested",
+    "ctx.restore": "Show again",
+    "ctx.calendar": "Add to calendar (.ics)",
+    "ctx.copy": "Copy code",
+    "ctx.copied": "Code copied",
+    "ctx.market": "Open on Mercado Público",
+    "ctx.day.view": "See this day's deadlines",
+    "ctx.day.today": "Go to today",
+    "ctx.label": "Actions",
     "cal.add.title": "Add to your calendar",
     "cal.provider.google": "Google Calendar",
     "cal.provider.outlook": "Outlook.com",
@@ -3105,6 +3133,112 @@ function renderTender(tender) {
   attachRowHint(hintLine, tender, row);
   return row;
 }
+
+/* ---------- context menu ---------- */
+let contextMenu = null;
+function closeContextMenu() {
+  if (!contextMenu) return;
+  const { node, opener } = contextMenu;
+  contextMenu = null;
+  node.remove();
+  if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+}
+
+function openContextMenu(x, y, entries, opener) {
+  closeContextMenu();
+  const node = el("div", "ctx");
+  node.setAttribute("role", "menu");
+  node.setAttribute("aria-label", t("ctx.label"));
+  entries.forEach((entry) => {
+    if (entry === "-") { node.append(el("hr")); return; }
+    const [label, run, href] = entry;
+    const item = href ? el("a", "", label) : el("button", "", label);
+    if (href) { item.href = href; item.target = "_blank"; item.rel = "noopener"; } else item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.addEventListener("click", () => { closeContextMenu(); if (run) run(); });
+    node.append(item);
+  });
+  document.body.append(node);
+  const box = node.getBoundingClientRect();
+  node.style.left = Math.max(8, Math.min(x, window.innerWidth - box.width - 8)) + "px";
+  node.style.top = Math.max(8, Math.min(y, window.innerHeight - box.height - 8)) + "px";
+  contextMenu = { node, opener };
+  const first = node.querySelector("button, a");
+  if (first) first.focus({ preventScroll: true });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (!contextMenu) return;
+  const items = [...contextMenu.node.querySelectorAll("button, a")];
+  const at = items.indexOf(document.activeElement);
+  if (event.key === "Escape") { event.preventDefault(); closeContextMenu(); }
+  else if (event.key === "ArrowDown") { event.preventDefault(); items[(at + 1) % items.length].focus(); }
+  else if (event.key === "ArrowUp") { event.preventDefault(); items[(at - 1 + items.length) % items.length].focus(); }
+  else if (event.key === "Tab") closeContextMenu();
+});
+document.addEventListener("mousedown", (event) => { if (contextMenu && !contextMenu.node.contains(event.target)) closeContextMenu(); });
+window.addEventListener("blur", closeContextMenu);
+window.addEventListener("resize", closeContextMenu);
+window.addEventListener("scroll", closeContextMenu, true);
+
+function codeOf(target) {
+  const row = target.closest("article.tr");
+  if (row && row.dataset.code) return { code: row.dataset.code, row };
+  const link = target.closest('a[href^="#licitacion/"]');
+  if (link) return { code: decodeURIComponent(link.getAttribute("href").slice("#licitacion/".length)), row: null };
+  return null;
+}
+
+function tenderEntries({ code, row }) {
+  const status = follows.get(code) || null;
+  const kept = isKept(code);
+  const press = (selector, fallback) => () => {
+    const button = row && row.querySelector(selector);
+    if (button) button.click(); else fallback();
+  };
+  return [
+    [t("ctx.open"), () => { location.hash = "licitacion/" + encodeURIComponent(code); }],
+    "-",
+    [t(kept ? "ctx.unsave" : "ctx.save"), press(".c-bm button", () => toggleSaved(code))],
+    [t(status === "discarded" ? "ctx.restore" : "ctx.discard"), press(".c-acts button:first-child", () => setFollow(code, status === "discarded" ? null : "discarded"))],
+    "-",
+    [t("ctx.calendar"), () => { location.href = `/tenders/${encodeURIComponent(code)}/calendar.ics`; }],
+    [t("ctx.copy"), () => { navigator.clipboard.writeText(code).then(() => toast(t("ctx.copied")), () => {}); }],
+    [t("ctx.market"), null, tenderUrl(code)],
+  ];
+}
+
+function dayEntries(cell) {
+  const key = cell.dataset.day;
+  return [
+    [t("ctx.day.view"), () => { calendar.selected = key; renderCalendar(); }],
+    [t("ctx.day.today"), () => $("calToday").click()],
+  ];
+}
+
+function contextEntries(target) {
+  if (target.closest("input, textarea, select, [contenteditable]")) return null;
+  const tender = codeOf(target);
+  if (tender) return tenderEntries(tender);
+  const cell = target.closest(".day[data-day]");
+  return cell ? dayEntries(cell) : null;
+}
+
+document.addEventListener("contextmenu", (event) => {
+  const entries = contextEntries(event.target);
+  if (!entries) return;
+  event.preventDefault();
+  openContextMenu(event.clientX, event.clientY, entries, document.activeElement);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (contextMenu || !(event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) return;
+  const entries = contextEntries(event.target);
+  if (!entries) return;
+  event.preventDefault();
+  const box = event.target.getBoundingClientRect();
+  openContextMenu(box.left + 24, box.top + Math.min(box.height, 40), entries, event.target);
+});
 
 /* ---------- preview panel ---------- */
 let selected = null;
@@ -4873,6 +5007,7 @@ function renderCalendar() {
     const date = new Date(first);
     date.setDate(first.getDate() + index);
     const cell = el("div", "day" + (date.getMonth() !== month.getMonth() ? " out" : "") + (dayKey(date) === todayKey ? " today" : ""));
+    cell.dataset.day = dayKey(date);
     const number = el("button", "n", String(date.getDate()));
     number.type = "button";
     number.setAttribute("aria-label", t("cal.day.pick", { date: date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) }));
