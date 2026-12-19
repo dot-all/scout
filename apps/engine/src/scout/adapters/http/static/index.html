@@ -462,7 +462,7 @@
   .set-nav { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 2px; }
   .set-nav button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: var(--mute); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
   .set-nav button:hover { background: var(--hover); color: var(--ink); }
-  .set-nav button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+  .set-nav button[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
   .set-nav hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--line); }
   .pane-dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
   @media (max-width: 800px) {
@@ -1187,16 +1187,16 @@
       <p class="page-sub" data-i18n="set.subtitle"></p>
     </header>
     <div class="settings">
-      <nav class="set-nav" role="tablist" aria-orientation="vertical" data-i18n-aria="set.nav" aria-label="Secciones de Ajustes">
-        <button type="button" role="tab" id="sp-general" data-pane="general" aria-selected="true" aria-controls="pane-general" data-i18n="set.nav.general"></button>
-        <button type="button" role="tab" id="sp-conexiones" data-pane="conexiones" aria-selected="false" tabindex="-1" aria-controls="pane-conexiones"><span data-i18n="set.nav.connections"></span><i class="pane-dot" id="dotConexiones" hidden></i></button>
-        <button type="button" role="tab" id="sp-avisos" data-pane="avisos" aria-selected="false" tabindex="-1" aria-controls="pane-avisos" data-i18n="set.nav.alerts"></button>
-        <button type="button" role="tab" id="sp-datos" data-pane="datos" aria-selected="false" tabindex="-1" aria-controls="pane-datos" data-i18n="set.nav.data"></button>
+      <nav class="set-nav" data-i18n-aria="set.nav" aria-label="Secciones de Ajustes">
+        <button type="button" id="sp-general" data-pane="general" aria-current="page" aria-controls="pane-general" data-i18n="set.nav.general"></button>
+        <button type="button" id="sp-conexiones" data-pane="conexiones" aria-controls="pane-conexiones"><span data-i18n="set.nav.connections"></span><i class="pane-dot" id="dotConexiones" hidden></i></button>
+        <button type="button" id="sp-avisos" data-pane="avisos" aria-controls="pane-avisos" data-i18n="set.nav.alerts"></button>
+        <button type="button" id="sp-datos" data-pane="datos" aria-controls="pane-datos" data-i18n="set.nav.data"></button>
         <hr>
-        <button type="button" role="tab" id="sp-acerca" data-pane="acerca" aria-selected="false" tabindex="-1" aria-controls="pane-acerca" data-i18n="set.nav.about"></button>
+        <button type="button" id="sp-acerca" data-pane="acerca" aria-controls="pane-acerca" data-i18n="set.nav.about"></button>
       </nav>
       <div class="set-panes">
-      <div class="set-pane" id="pane-general" data-pane="general" role="tabpanel" aria-labelledby="sp-general">
+      <div class="set-pane" id="pane-general" data-pane="general">
       <section class="set-card">
         <header><h2 data-i18n="prefs.title"></h2></header>
         <div class="set-row">
@@ -1232,7 +1232,7 @@
         <div class="set-row"><span></span><div class="ctl"><button class="btn danger-btn" id="resetPrefs" type="button" data-i18n="set.reset.button"></button></div></div>
       </section>
       </div>
-      <div class="set-pane" id="pane-conexiones" data-pane="conexiones" role="tabpanel" aria-labelledby="sp-conexiones" hidden>
+      <div class="set-pane" id="pane-conexiones" data-pane="conexiones" hidden>
       <section class="set-card">
         <header>
           <h2 data-i18n="set.conn.title"></h2>
@@ -1277,7 +1277,7 @@
         </details>
       </section>
       </div>
-      <div class="set-pane" id="pane-avisos" data-pane="avisos" role="tabpanel" aria-labelledby="sp-avisos" hidden>
+      <div class="set-pane" id="pane-avisos" data-pane="avisos" hidden>
       <section class="set-card" id="digestCard">
         <header><h2 data-i18n="dg.title"></h2><p data-i18n="dg.help"></p></header>
         <div class="set-row">
@@ -1311,7 +1311,7 @@
         <div class="set-row"><small data-i18n="feed.reach"></small></div>
       </section>
       </div>
-      <div class="set-pane" id="pane-datos" data-pane="datos" role="tabpanel" aria-labelledby="sp-datos" hidden>
+      <div class="set-pane" id="pane-datos" data-pane="datos" hidden>
       <section class="set-card" id="dataCard">
         <header><h2 data-i18n="set.data.title"></h2><p data-i18n="set.data.help"></p></header>
         <div class="set-row">
@@ -1343,7 +1343,7 @@
         </div>
       </section>
       </div>
-      <div class="set-pane" id="pane-acerca" data-pane="acerca" role="tabpanel" aria-labelledby="sp-acerca" hidden>
+      <div class="set-pane" id="pane-acerca" data-pane="acerca" hidden>
       <section class="set-card">
         <header><h2 data-i18n="set.about.title"></h2></header>
         <div class="set-row">
@@ -3990,8 +3990,7 @@ function ticketMessage(text, tone) {
 function showSettingsPane(name) {
   document.querySelectorAll(".set-nav button").forEach((button) => {
     const on = button.dataset.pane === name;
-    button.setAttribute("aria-selected", String(on));
-    button.tabIndex = on ? 0 : -1;
+    if (on) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
   });
   document.querySelectorAll(".set-pane").forEach((pane) => { pane.hidden = pane.dataset.pane !== name; });
   try { sessionStorage.setItem("scout.settingsPane", name); } catch { /* private mode */ }
