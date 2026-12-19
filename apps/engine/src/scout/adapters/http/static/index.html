@@ -367,6 +367,11 @@
   .agenda small { color: var(--mute); font-size: 12.5px; }
   .agenda .gcal { color: var(--accent-text); font-size: 12px; text-decoration: none; white-space: nowrap; }
   .agenda .gcal:hover { text-decoration: underline; }
+  .sync .pad { font-size: 13px; color: var(--mute); }
+  .sync b { display: block; color: var(--ink); font-size: 14px; }
+  .sync p { margin: 4px 0 0; }
+  .sync .btn { width: 100%; margin-top: 12px; }
+  .sync small { display: block; margin-top: 10px; color: var(--faint); }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 16px; color: var(--mute); font-size: 12.5px; }
   .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
   @media (max-width: 1000px) { .cal { grid-template-columns: minmax(0, 1fr); } .day { min-height: 64px; } .ev { height: 6px; padding: 0; border-left-width: 0; border-radius: 99px; font-size: 0; } }
@@ -815,6 +820,15 @@
             <span><i style="background:var(--dot-amber)"></i><span data-i18n="cal.legend.soon"></span></span>
             <span><i style="background:var(--faint)"></i><span data-i18n="cal.legend.later"></span></span>
             <span><i style="background:var(--ok)"></i><span data-i18n="cal.legend.won"></span></span>
+          </div>
+        </section>
+        <section class="card sync">
+          <header><h2 data-i18n="cal.sync.title"></h2></header>
+          <div class="pad">
+            <b data-i18n="cal.sync.lead"></b>
+            <p data-i18n="cal.sync.text"></p>
+            <a class="btn primary" href="/calendar.ics" download data-i18n="cal.sync.button"></a>
+            <small data-i18n="cal.sync.note"></small>
           </div>
         </section>
       </div>
@@ -1303,6 +1317,11 @@ const MESSAGES = {
     "cal.google.title": "Agregar a Google Calendar",
     "cal.error": "No pudimos cargar tus plazos.",
     "cal.see": "Ver calendario",
+    "cal.sync.title": "Llévalo a tu calendario",
+    "cal.sync.lead": "Un archivo, cualquier calendario",
+    "cal.sync.text": "Descarga tus plazos y ábrelos en Google Calendar, Apple Calendar u Outlook. Cada licitación avisa 1 día antes.",
+    "cal.sync.button": "Descargar plazos (.ics)",
+    "cal.sync.note": "También puedes agregar una sola licitación a Google Calendar con «+ Google», sin iniciar sesión.",
     "cal.dow": "lun mar mié jue vie sáb dom",
     "cal.event.title": "Cierra: {name}",
     "board.title": "Mi lista",
@@ -1678,6 +1697,11 @@ const MESSAGES = {
     "cal.google.title": "Add to Google Calendar",
     "cal.error": "We couldn't load your deadlines.",
     "cal.see": "See calendar",
+    "cal.sync.title": "Take it to your calendar",
+    "cal.sync.lead": "One file, any calendar",
+    "cal.sync.text": "Download your deadlines and open them in Google Calendar, Apple Calendar or Outlook. Each tender reminds you 1 day before.",
+    "cal.sync.button": "Download deadlines (.ics)",
+    "cal.sync.note": "You can also add a single tender to Google Calendar with «+ Google», no sign-in needed.",
     "cal.dow": "mon tue wed thu fri sat sun",
     "cal.event.title": "Closes: {name}",
     "board.title": "My list",
