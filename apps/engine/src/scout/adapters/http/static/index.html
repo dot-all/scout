@@ -4921,7 +4921,7 @@ function moveMonth(step) {
 }
 $("calPrev").addEventListener("click", () => moveMonth(-1));
 $("calNext").addEventListener("click", () => moveMonth(1));
-$("calToday").addEventListener("click", () => { const now = new Date(); calendar.month = new Date(now.getFullYear(), now.getMonth(), 1); renderCalendar(); });
+$("calToday").addEventListener("click", () => { const now = new Date(); calendar.month = new Date(now.getFullYear(), now.getMonth(), 1); calendar.selected = dayKey(now); renderCalendar(); });
 
 /* ---------- document vault ---------- */
 const DOC_CATEGORIES = ["tax", "legal", "technical", "other"];
