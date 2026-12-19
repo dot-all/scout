@@ -2831,7 +2831,9 @@ function renderPreview(tender) {
   }
   const winners = el("div", "sec");
   winners.hidden = true;
-  body.append(winners);
+  const hint = el("div", "sec");
+  hint.hidden = true;
+  body.append(hint, winners);
 
   const foot = el("div", "pfoot");
   const detail = el("a", "btn primary", t("preview.open"));
@@ -2845,6 +2847,9 @@ function renderPreview(tender) {
 
   const request = ++previewSeq;
   fillWinners(winners, tender.agency_code, () => request === previewSeq);
+  getJson(`/tenders/${encodeURIComponent(tender.code)}`)
+    .then((detail) => fillHint(hint, detail, () => request === previewSeq))
+    .catch(() => {});
 }
 
 function fillHint(box, tender, stillWanted) {
