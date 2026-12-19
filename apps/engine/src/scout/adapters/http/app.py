@@ -14,10 +14,12 @@ from pydantic import BaseModel, Field
 from scout.application.build_pack import BuildPack
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
+from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import ManageTicket
 from scout.application.ordering import Order, sort_matches
 from scout.application.search_filters import SearchFilters
 from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, WatchlistFullError
+from scout.config import SmtpSettings
 from scout.domain.calendar import Deadline, render_calendar
 from scout.domain.catalogs import segments
 from scout.domain.document import (
@@ -38,6 +40,7 @@ from scout.ports.award_repository import AwardRepository
 from scout.ports.document_repository import DocumentRepository
 from scout.ports.file_store import FileStore
 from scout.ports.follow_repository import FollowRepository
+from scout.ports.notifier import NotificationError
 from scout.ports.secret_store import SecretStoreError
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.ticket_verifier import TicketCheck
@@ -279,6 +282,62 @@ def require_local(request: Request) -> None:
         raise HTTPException(403, "settings can only be changed from this computer")
 
 
+class ProfileIn(BaseModel):
+    keywords: list[str] = []
+    exclude: list[str] = []
+    region_codes: list[str] = []
+    segments: list[int] = []
+    rubro_codes: list[str] = []
+    communes: list[str] = []
+    agency_codes: list[str] = []
+    min_amount: float | None = Field(default=None, ge=0)
+    max_amount: float | None = Field(default=None, ge=0)
+
+    def to_profile(self) -> Profile:
+        return Profile(
+            keywords=tuple(self.keywords),
+            exclude_keywords=tuple(self.exclude),
+            region_codes=tuple(self.region_codes),
+            segments=tuple(self.segments),
+            rubro_codes=tuple(self.rubro_codes),
+            communes=tuple(self.communes),
+            agency_codes=tuple(self.agency_codes),
+            min_amount=self.min_amount,
+            max_amount=self.max_amount,
+        )
+
+
+class DigestIn(BaseModel):
+    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)
+    profile: ProfileIn
+
+
+class SmtpIn(BaseModel):
+    host: str = Field(min_length=1, max_length=253)
+    port: int = Field(ge=1, le=65535)
+    username: str = Field(default="", max_length=254)
+    password: str = Field(default="", max_length=512)
+    sender: str = Field(min_length=3, max_length=254)
+
+
+class SmtpOut(BaseModel):
+    configured: bool
+    source: str | None
+    host: str | None
+    sender: str | None
+
+
+class DigestOut(BaseModel):
+    subscribed: bool
+    email: str | None
+    last_sent_at: datetime | None
+    smtp: SmtpOut
+
+
+class DigestSent(BaseModel):
+    outcome: str
+
+
 class TenderPage(BaseModel):
     total: int
     items: list[TenderOut]
@@ -317,6 +376,7 @@ def create_app(
     watchlist: WatchlistRepository | None = None,
     documents: DocumentRepository | None = None,
     files: FileStore | None = None,
+    digest: ManageDigest | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -354,6 +414,65 @@ def create_app(
                 manage.remove()
             except SecretStoreError as error:
                 raise HTTPException(503, str(error)) from error
+
+    if digest is not None:
+        mailing = digest
+
+        def digest_out() -> DigestOut:
+            subscription = mailing.subscription()
+            smtp = mailing.smtp_state()
+            return DigestOut(
+                subscribed=subscription is not None,
+                email=subscription.email if subscription else None,
+                last_sent_at=subscription.last_sent_at if subscription else None,
+                smtp=SmtpOut(
+                    configured=smtp.configured,
+                    source=smtp.source,
+                    host=smtp.host,
+                    sender=smtp.sender,
+                ),
+            )
+
+        @app.get("/settings/digest", dependencies=[Depends(require_local)])
+        def read_digest() -> DigestOut:
+            return digest_out()
+
+        @app.put("/settings/digest", dependencies=[Depends(require_local)])
+        def subscribe_digest(body: DigestIn) -> DigestOut:
+            mailing.subscribe(body.email, body.profile.to_profile())
+            return digest_out()
+
+        @app.delete("/settings/digest", status_code=204, dependencies=[Depends(require_local)])
+        def unsubscribe_digest() -> None:
+            mailing.unsubscribe()
+
+        @app.post("/settings/digest/send", dependencies=[Depends(require_local)])
+        def send_digest() -> DigestSent:
+            try:
+                outcome = mailing.send(now(), force=True)
+            except NotificationError as error:
+                raise HTTPException(502, str(error)) from error
+            return DigestSent(outcome=outcome.value)
+
+        @app.put("/settings/smtp", dependencies=[Depends(require_local)])
+        def save_smtp(body: SmtpIn) -> DigestOut:
+            try:
+                mailing.save_smtp(
+                    SmtpSettings(
+                        body.host,
+                        body.port,
+                        body.username or None,
+                        body.password or None,
+                        body.sender,
+                    )
+                )
+            except SecretStoreError as error:
+                raise HTTPException(503, str(error)) from error
+            return digest_out()
+
+        @app.delete("/settings/smtp", status_code=204, dependencies=[Depends(require_local)])
+        def remove_smtp() -> None:
+            mailing.remove_smtp()
 
     @app.get("/regions")
     def regions() -> list[RegionOut]:
