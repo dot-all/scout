@@ -27,7 +27,7 @@ SMTP = {
     "password": "p",
     "sender": "s@example.com",
 }
-PROFILE = {"keywords": ["buses"], "exclude": [], "region_codes": ["13"]}
+PROFILE = {"keywords": ["tender"], "exclude": []}
 
 
 def build_client(environment: SmtpSettings | None = None) -> tuple[TestClient, FakeDigestNotifier]:

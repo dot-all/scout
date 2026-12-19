@@ -79,8 +79,8 @@ def test_it_sends_once_a_week_unless_forced() -> None:
     assert manage.send(NOW) is SendOutcome.SENT
     assert manage.send(NOW + timedelta(days=3)) is SendOutcome.NOT_DUE
     assert manage.send(NOW + timedelta(days=3), force=True) is SendOutcome.SENT
-    assert manage.send(NOW + timedelta(days=11)) is SendOutcome.SENT
-    assert len(notifier.sent) == 3
+    assert manage.send(NOW + timedelta(days=11)) is SendOutcome.EMPTY
+    assert len(notifier.sent) == 2
     assert subscriptions.get() is not None
 
 
