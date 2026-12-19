@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TextIO
 
 import uvicorn
+from fastapi import FastAPI
 
 from scout.adapters.files.local_files import LocalFileStore
 from scout.adapters.http.app import create_app
@@ -164,6 +165,27 @@ def build_manage_digest(
     )
 
 
+def build_app(repository: TenderRepository, database_path: Path, settings: Settings) -> FastAPI:
+    manage_digest = build_manage_digest(repository, database_path, settings)
+    threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
+    return create_app(
+        repository,
+        SqliteAwardRepository(database_path),
+        SqliteFollowRepository(database_path),
+        SqliteTrackingRepository(database_path),
+        ticket=ManageTicket(
+            open_secret_store(database_path.parent),
+            MercadoPublicoTicketVerifier(),
+            settings.ticket,
+        ),
+        watchlist=SqliteWatchlistRepository(database_path),
+        documents=SqliteDocumentRepository(database_path),
+        files=LocalFileStore(database_path.parent / "documents"),
+        digest=manage_digest,
+        calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),
+    )
+
+
 def send_digest_weekly(manage: ManageDigest, check_every: float = CHECK_EVERY_SECONDS) -> None:
     """Runs next to the server: once an hour, sends the digest if the subscription is due."""
     while True:
@@ -238,6 +260,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_profile_options(digest)
     digest.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
     digest.add_argument("--db", type=Path, help="path of the SQLite database")
+    commands.add_parser("desktop", help="open Scout in its own window")
     return parser
 
 
@@ -245,28 +268,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         settings = load_settings()
+        if args.command == "desktop":
+            from scout.desktop import run_desktop
+
+            return run_desktop(settings)
         database_path = args.db or settings.database_path
         database_path.parent.mkdir(parents=True, exist_ok=True)
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":
-            manage_digest = build_manage_digest(repository, database_path, settings)
-            threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
-            app = create_app(
-                repository,
-                SqliteAwardRepository(database_path),
-                SqliteFollowRepository(database_path),
-                SqliteTrackingRepository(database_path),
-                ticket=ManageTicket(
-                    open_secret_store(database_path.parent),
-                    MercadoPublicoTicketVerifier(),
-                    settings.ticket,
-                ),
-                watchlist=SqliteWatchlistRepository(database_path),
-                documents=SqliteDocumentRepository(database_path),
-                files=LocalFileStore(database_path.parent / "documents"),
-                digest=manage_digest,
-                calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),
-            )
+            app = build_app(repository, database_path, settings)
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":
             run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)

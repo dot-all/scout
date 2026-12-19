@@ -11,6 +11,9 @@ dependencies = [
     "uvicorn>=0.58.0",
 ]
 
+[project.optional-dependencies]
+desktop = ["pywebview>=6.0"]
+
 [project.scripts]
 scout = "scout.cli:main"
 
@@ -39,6 +42,10 @@ select = ["E", "F", "I", "UP", "B"]
 strict = true
 mypy_path = "src"
 packages = ["scout"]
+
+[[tool.mypy.overrides]]
+module = ["webview"]
+ignore_missing_imports = true
 
 [tool.importlinter]
 root_package = "scout"
