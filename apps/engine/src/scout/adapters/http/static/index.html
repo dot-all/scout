@@ -335,6 +335,42 @@
   .radar-actions .btn { min-height: 34px; font-size: 13px; }
   @media (max-width: 1100px) { .dash { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 640px) { .step { grid-template-columns: 100px minmax(0, 1fr) 20px; } .todo { grid-template-columns: 4px minmax(0, 1fr); } .todo .btn { grid-column: 2; justify-self: start; } }
+  #calendario { max-width: 1240px; }
+  .cal { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  .cal-main { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .cal-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .cal-bar h2 { margin-right: auto; font-size: 16px; font-weight: 650; }
+  .cal-bar .btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cal-grid .dow { padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--faint); font-size: 12px; font-weight: 600; }
+  .day { display: grid; align-content: start; gap: 3px; min-height: 104px; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .day:nth-child(7n) { border-right: 0; }
+  .day.out { background: var(--side); }
+  .day.out .n { opacity: .4; }
+  .day .n { padding: 2px 4px; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .day.today .n { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 650; }
+  .ev { display: block; overflow: hidden; padding: 3px 7px; border-left: 3px solid var(--faint); border-radius: 6px; background: var(--fill); color: var(--ink); font-size: 12px; font-weight: 550; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+  .ev:hover { filter: brightness(1.08); }
+  .ev.urgent { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .ev.soon { border-color: var(--dot-amber); background: var(--warn-soft); color: var(--warn); }
+  .ev.won { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+  .more { padding: 0 4px; color: var(--mute); font-size: 12px; }
+  .cal-side { display: grid; gap: 16px; }
+  .agenda .grp { padding: 10px 16px 4px; color: var(--faint); font-size: 12px; font-weight: 600; }
+  .agenda .it { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 16px; border-top: 1px solid var(--line); }
+  .agenda .it > i { align-self: stretch; border-radius: 4px; background: var(--faint); }
+  .agenda .it.urgent > i { background: var(--danger); }
+  .agenda .it.soon > i { background: var(--dot-amber); }
+  .agenda .it a.name { color: inherit; text-decoration: none; min-width: 0; }
+  .agenda .it a.name:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .agenda b { display: block; overflow: hidden; font-size: 13.5px; font-weight: 580; text-overflow: ellipsis; white-space: nowrap; }
+  .agenda small { color: var(--mute); font-size: 12.5px; }
+  .agenda .gcal { color: var(--accent-text); font-size: 12px; text-decoration: none; white-space: nowrap; }
+  .agenda .gcal:hover { text-decoration: underline; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 16px; color: var(--mute); font-size: 12.5px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
+  @media (max-width: 1000px) { .cal { grid-template-columns: minmax(0, 1fr); } .day { min-height: 64px; } .ev { height: 6px; padding: 0; border-left-width: 0; border-radius: 99px; font-size: 0; } }
+  @media (max-width: 860px) { #tab-calendario { display: none; } }
   #ajustes, #mapa { max-width: 760px; }
   #perfil { max-width: 1180px; }
   .pf { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
@@ -648,6 +684,7 @@
   <defs>
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></symbol>
     <symbol id="ic-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+    <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
     <symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
     <symbol id="ic-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
     <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5 7-5s6.2 1.5 7 5"/></symbol>
@@ -668,6 +705,7 @@
       <button role="tab" id="tab-inicio" data-tab="inicio" aria-controls="inicio" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-home"/></svg><span data-i18n="nav.home">Inicio</span></button>
       <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-radar"/></svg><span data-i18n="nav.radar">Radar</span></button>
       <button role="tab" id="tab-seguimiento" data-tab="seguimiento" aria-controls="seguimiento" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-list"/></svg><span data-i18n="nav.list">Mi lista</span></button>
+      <button role="tab" id="tab-calendario" data-tab="calendario" aria-controls="calendario" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-calendar"/></svg><span data-i18n="nav.calendar">Calendario</span></button>
       <button role="tab" id="tab-explorar" data-tab="explorar" aria-controls="explorar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-compass"/></svg><span data-i18n="nav.explore">Explorar</span></button>
       </nav>
     </div>
@@ -751,6 +789,36 @@
     </header>
     <p class="board-alert" id="boardAlert" hidden></p>
     <div class="board" id="board"></div>
+  </section>
+
+  <section id="calendario" role="tabpanel" aria-labelledby="tab-calendario">
+    <header class="page-head">
+      <h1 data-i18n="cal.title">Calendario</h1>
+      <p class="page-sub" data-i18n="cal.subtitle"></p>
+    </header>
+    <div class="cal">
+      <div class="cal-main">
+        <div class="cal-bar">
+          <h2 id="calMonth" aria-live="polite"></h2>
+          <button class="btn" id="calPrev" type="button" data-i18n-aria="cal.prev" aria-label="Mes anterior">‹</button>
+          <button class="btn" id="calToday" type="button" data-i18n="cal.today">Hoy</button>
+          <button class="btn" id="calNext" type="button" data-i18n-aria="cal.next" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="cal-side">
+        <section class="card agenda"><header><h2 data-i18n="cal.agenda"></h2></header><div class="body" id="calAgenda"></div></section>
+        <section class="card">
+          <header><h2 data-i18n="cal.legend"></h2></header>
+          <div class="legend">
+            <span><i style="background:var(--danger)"></i><span data-i18n="cal.legend.urgent"></span></span>
+            <span><i style="background:var(--dot-amber)"></i><span data-i18n="cal.legend.soon"></span></span>
+            <span><i style="background:var(--faint)"></i><span data-i18n="cal.legend.later"></span></span>
+            <span><i style="background:var(--ok)"></i><span data-i18n="cal.legend.won"></span></span>
+          </div>
+        </section>
+      </div>
+    </div>
   </section>
 
   <section id="explorar" role="tabpanel" aria-labelledby="tab-explorar">
@@ -1214,6 +1282,29 @@ const MESSAGES = {
     "home.rivals": "Competidores que sigues",
     "home.rivals.all": "Ver en el Mapa",
     "home.error": "No pudimos cargar tu inicio. Inténtalo de nuevo en unos segundos.",
+    "nav.calendar": "Calendario",
+    "cal.title": "Calendario",
+    "cal.subtitle": "Los plazos de las licitaciones que guardaste, en un solo lugar.",
+    "cal.today": "Hoy",
+    "cal.prev": "Mes anterior",
+    "cal.next": "Mes siguiente",
+    "cal.more": "+{n} más",
+    "cal.agenda": "Próximos plazos",
+    "cal.group.urgent": "Hoy y mañana",
+    "cal.group.soon": "Esta semana",
+    "cal.group.later": "Más adelante",
+    "cal.legend": "Leyenda",
+    "cal.legend.urgent": "Hoy o mañana",
+    "cal.legend.soon": "En 2 a 5 días",
+    "cal.legend.later": "Más adelante",
+    "cal.legend.won": "Adjudicada",
+    "cal.empty": "Sin plazos próximos. Guarda licitaciones desde el radar para verlas aquí.",
+    "cal.google": "+ Google",
+    "cal.google.title": "Agregar a Google Calendar",
+    "cal.error": "No pudimos cargar tus plazos.",
+    "cal.see": "Ver calendario",
+    "cal.dow": "lun mar mié jue vie sáb dom",
+    "cal.event.title": "Cierra: {name}",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1566,6 +1657,29 @@ const MESSAGES = {
     "home.rivals": "Competitors you follow",
     "home.rivals.all": "See in the Map",
     "home.error": "We couldn't load your home. Try again in a few seconds.",
+    "nav.calendar": "Calendar",
+    "cal.title": "Calendar",
+    "cal.subtitle": "The deadlines of the tenders you saved, in one place.",
+    "cal.today": "Today",
+    "cal.prev": "Previous month",
+    "cal.next": "Next month",
+    "cal.more": "+{n} more",
+    "cal.agenda": "Upcoming deadlines",
+    "cal.group.urgent": "Today and tomorrow",
+    "cal.group.soon": "This week",
+    "cal.group.later": "Later",
+    "cal.legend": "Legend",
+    "cal.legend.urgent": "Today or tomorrow",
+    "cal.legend.soon": "In 2 to 5 days",
+    "cal.legend.later": "Later",
+    "cal.legend.won": "Awarded",
+    "cal.empty": "No upcoming deadlines. Save tenders from the radar to see them here.",
+    "cal.google": "+ Google",
+    "cal.google.title": "Add to Google Calendar",
+    "cal.error": "We couldn't load your deadlines.",
+    "cal.see": "See calendar",
+    "cal.dow": "mon tue wed thu fri sat sun",
+    "cal.event.title": "Closes: {name}",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3082,6 +3196,7 @@ async function loadHome() {
     const attention = saved.items.filter((item) => (item.follow === "saved" || item.follow === "pending") && future(item)).slice(0, 4);
     const attentionBody = el("div", "body");
     if (attention.length) attention.forEach((item) => attentionBody.append(todoRow(item, prep.get(item.code))));
+    if (attention.length) { const more = el("div", "pad"); const see = el("a", "btn quiet", t("cal.see")); see.href = "#calendario"; more.append(see); attentionBody.append(more); }
     else attentionBody.append(stateBox(t("home.attention.empty.title"), t("home.attention.empty.text"), t("board.empty.action"), () => goTo("explorar")));
 
     const sinceText = new Date(homeSince).toLocaleDateString(locale, { day: "numeric", month: "short" });
@@ -3160,6 +3275,109 @@ async function loadHome() {
     body.replaceChildren(stateBox(t("home.error"), "", t("board.error.action"), loadHome));
   }
 }
+
+/* ---------- calendar ---------- */
+const calendar = { month: new Date(new Date().getFullYear(), new Date().getMonth(), 1), items: [] };
+
+function dayKey(date) { return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`; }
+
+function calendarLevel(item) {
+  if (item.follow === "won") return "won";
+  if (!item.closes_at || new Date(item.closes_at) < new Date()) return "";
+  return closingInfo(item).level;
+}
+
+function googleEventUrl(item) {
+  const end = new Date(item.closes_at);
+  const start = new Date(end.getTime() - 30 * 60000);
+  const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+    action: "TEMPLATE",
+    text: t("cal.event.title", { name: sentenceCase(item.name) }),
+    dates: `${stamp(start)}/${stamp(end)}`,
+    details: `${titleCase(item.agency)}\n${tenderUrl(item.code)}`,
+  });
+}
+
+function eventNode(item) {
+  const link = el("a", `ev ${calendarLevel(item)}`.trim());
+  const time = new Date(item.closes_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+  link.textContent = `${time} ${sentenceCase(item.name)}`;
+  link.title = `${sentenceCase(item.name)} · ${titleCase(item.agency)}`;
+  link.href = "#licitacion/" + encodeURIComponent(item.code);
+  return link;
+}
+
+function renderCalendar() {
+  const month = calendar.month;
+  const title = month.toLocaleDateString(locale, { month: "long", year: "numeric" });
+  $("calMonth").textContent = title.charAt(0).toUpperCase() + title.slice(1);
+  const grid = $("calGrid");
+  const nodes = t("cal.dow").split(" ").map((name) => el("div", "dow", name));
+  const first = new Date(month);
+  first.setDate(1 - ((month.getDay() + 6) % 7));
+  const todayKey = dayKey(new Date());
+  const byDay = new Map();
+  calendar.items.forEach((item) => {
+    const key = dayKey(new Date(item.closes_at));
+    byDay.set(key, [...(byDay.get(key) || []), item]);
+  });
+  for (let index = 0; index < 42; index += 1) {
+    const date = new Date(first);
+    date.setDate(first.getDate() + index);
+    const cell = el("div", "day" + (date.getMonth() !== month.getMonth() ? " out" : "") + (dayKey(date) === todayKey ? " today" : ""));
+    cell.append(el("span", "n", String(date.getDate())));
+    const events = byDay.get(dayKey(date)) || [];
+    events.slice(0, 3).forEach((item) => cell.append(eventNode(item)));
+    if (events.length > 3) cell.append(el("span", "more", t("cal.more", { n: events.length - 3 })));
+    nodes.push(cell);
+  }
+  grid.replaceChildren(...nodes);
+
+  const now = new Date();
+  const upcoming = calendar.items.filter((item) => new Date(item.closes_at) >= now && item.follow !== "won" && item.follow !== "lost");
+  const groups = [["urgent", "cal.group.urgent"], ["soon", "cal.group.soon"], ["", "cal.group.later"]];
+  const agenda = [];
+  groups.forEach(([level, key]) => {
+    const list = upcoming.filter((item) => closingInfo(item).level === level).slice(0, 4);
+    if (!list.length) return;
+    agenda.push(el("div", "grp", t(key)));
+    list.forEach((item) => {
+      const row = el("div", `it ${level}`.trim());
+      const name = el("a", "name");
+      name.href = "#licitacion/" + encodeURIComponent(item.code);
+      const when = new Date(item.closes_at);
+      name.append(el("b", "", sentenceCase(item.name)), el("small", "", `${titleCase(item.agency)} · ${when.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })} ${when.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}`));
+      const google = el("a", "gcal", t("cal.google"));
+      google.href = googleEventUrl(item);
+      google.target = "_blank";
+      google.rel = "noopener";
+      google.title = t("cal.google.title");
+      row.append(el("i"), name, google);
+      agenda.push(row);
+    });
+  });
+  $("calAgenda").replaceChildren(...(agenda.length ? agenda : [el("p", "hint-empty", t("cal.empty"))]));
+}
+
+async function loadCalendar() {
+  try {
+    const page = await getJson("/tenders?view=saved&sort=closing&limit=200");
+    page.items.forEach((item) => follows.set(item.code, item.follow));
+    calendar.items = page.items.filter((item) => item.closes_at);
+    renderCalendar();
+  } catch {
+    $("calAgenda").replaceChildren(stateBox(t("cal.error"), "", t("board.error.action"), loadCalendar));
+  }
+}
+
+function moveMonth(step) {
+  calendar.month = new Date(calendar.month.getFullYear(), calendar.month.getMonth() + step, 1);
+  renderCalendar();
+}
+$("calPrev").addEventListener("click", () => moveMonth(-1));
+$("calNext").addEventListener("click", () => moveMonth(1));
+$("calToday").addEventListener("click", () => { const now = new Date(); calendar.month = new Date(now.getFullYear(), now.getMonth(), 1); renderCalendar(); });
 
 /* ---------- tracking board ---------- */
 let boardItems = [];
@@ -3680,10 +3898,10 @@ async function showDetail(code) {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["inicio", "radar", "seguimiento", "explorar", "perfil", "mapa", "ajustes"];
+const TABS = ["inicio", "radar", "seguimiento", "calendario", "explorar", "perfil", "mapa", "ajustes"];
 
-const NAV_KEYS = { inicio: "nav.home", radar: "nav.radar", seguimiento: "nav.list", explorar: "nav.explore", perfil: "nav.profile", mapa: "nav.map", ajustes: "nav.settings" };
-const NAV_ICONS = { inicio: "home", radar: "radar", seguimiento: "list", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
+const NAV_KEYS = { inicio: "nav.home", radar: "nav.radar", seguimiento: "nav.list", calendario: "nav.calendar", explorar: "nav.explore", perfil: "nav.profile", mapa: "nav.map", ajustes: "nav.settings" };
+const NAV_ICONS = { inicio: "home", radar: "radar", seguimiento: "list", calendario: "calendar", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
 
 function show(tab) {
   $("crumb").textContent = t(NAV_KEYS[tab]);
@@ -3698,6 +3916,7 @@ function show(tab) {
   if (tab === "explorar") enterFeed();
   if (tab === "inicio") loadHome();
   if (tab === "seguimiento") loadBoard();
+  if (tab === "calendario") loadCalendar();
   if (tab === "ajustes") loadSettings();
   if (tab === "mapa") loadWatchlist();
 }
