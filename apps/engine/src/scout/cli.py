@@ -6,11 +6,13 @@ from typing import TextIO
 
 import uvicorn
 
+from scout.adapters.files.local_files import LocalFileStore
 from scout.adapters.http.app import create_app
 from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_for
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
+from scout.adapters.persistence.sqlite_documents import SqliteDocumentRepository
 from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
@@ -176,6 +178,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     settings.ticket,
                 ),
                 watchlist=SqliteWatchlistRepository(database_path),
+                documents=SqliteDocumentRepository(database_path),
+                files=LocalFileStore(database_path.parent / "documents"),
             )
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":

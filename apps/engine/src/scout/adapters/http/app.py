@@ -1,8 +1,10 @@
+import urllib.parse
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import Response
@@ -17,6 +19,13 @@ from scout.application.search_filters import SearchFilters
 from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, WatchlistFullError
 from scout.domain.calendar import Deadline, render_calendar
 from scout.domain.catalogs import segments
+from scout.domain.document import (
+    MAX_FILE_BYTES,
+    Document,
+    expiry_clashes,
+    expiry_state,
+    safe_extension,
+)
 from scout.domain.follow import FollowStatus
 from scout.domain.matching import Match, find_matches
 from scout.domain.post_mortem import Loss, review_losses
@@ -25,6 +34,8 @@ from scout.domain.regions import REGIONS
 from scout.domain.rubro_search import search_rubros
 from scout.domain.tracking import ChecklistItem, Tracking
 from scout.ports.award_repository import AwardRepository
+from scout.ports.document_repository import DocumentRepository
+from scout.ports.file_store import FileStore
 from scout.ports.follow_repository import FollowRepository
 from scout.ports.secret_store import SecretStoreError
 from scout.ports.tender_repository import TenderRepository
@@ -114,6 +125,33 @@ class TrackingSummaryOut(BaseModel):
     done: int
     total: int
     has_note: bool
+
+
+class DocumentIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    category: Literal["tax", "legal", "technical", "other"] = "other"
+    issued_on: date | None = None
+    expires_on: date | None = None
+    channels: list[Literal["tender", "direct", "agile"]] = Field(default_factory=list)
+
+
+class DocumentOut(BaseModel):
+    id: str
+    name: str
+    category: str
+    issued_on: date | None
+    expires_on: date | None
+    channels: list[str]
+    filename: str
+    state: str
+    days_left: int | None
+
+
+class DocumentClashOut(BaseModel):
+    document_id: str
+    name: str
+    expires_on: date
+    tender_codes: list[str]
 
 
 class LossReviewOut(BaseModel):
@@ -276,6 +314,8 @@ def create_app(
     now: Callable[[], datetime] = datetime.now,
     ticket: ManageTicket | None = None,
     watchlist: WatchlistRepository | None = None,
+    documents: DocumentRepository | None = None,
+    files: FileStore | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -575,6 +615,126 @@ def create_app(
     @app.delete("/follows/{code}", status_code=204)
     def clear_follow(code: str) -> None:
         follows.remove(code)
+
+    if documents is not None and files is not None:
+        local = [Depends(require_local)]
+
+        def document_out(value: Document) -> DocumentOut:
+            state, days = expiry_state(value, now().date())
+            return DocumentOut(
+                id=value.id,
+                name=value.name,
+                category=value.category,
+                issued_on=value.issued_on,
+                expires_on=value.expires_on,
+                channels=list(value.channels),
+                filename=value.filename,
+                state=state,
+                days_left=days,
+            )
+
+        def from_input(identifier: str, body: DocumentIn, filename: str) -> Document:
+            return Document(
+                identifier,
+                body.name.strip(),
+                body.category,
+                body.issued_on,
+                body.expires_on,
+                tuple(dict.fromkeys(body.channels)),
+                filename,
+            )
+
+        @app.get("/documents", dependencies=local)
+        def list_documents() -> list[DocumentOut]:
+            return [document_out(d) for d in documents.all()]
+
+        @app.post("/documents", status_code=201, dependencies=local)
+        def add_document(body: DocumentIn) -> DocumentOut:
+            created = from_input(uuid4().hex, body, "")
+            documents.add(created)
+            return document_out(created)
+
+        @app.put("/documents/{document_id}", dependencies=local)
+        def update_document(document_id: str, body: DocumentIn) -> DocumentOut:
+            current = documents.get(document_id)
+            if current is None:
+                raise HTTPException(status_code=404, detail="Document not found")
+            changed = from_input(document_id, body, current.filename)
+            documents.update(changed)
+            return document_out(changed)
+
+        @app.delete("/documents/{document_id}", status_code=204, dependencies=local)
+        def delete_document(document_id: str) -> None:
+            documents.remove(document_id)
+            files.delete(document_id)
+
+        @app.put("/documents/{document_id}/file", dependencies=local)
+        async def upload_document(
+            document_id: str, request: Request, filename: Annotated[str, Query(max_length=200)]
+        ) -> DocumentOut:
+            current = documents.get(document_id)
+            if current is None:
+                raise HTTPException(status_code=404, detail="Document not found")
+            if safe_extension(filename) is None:
+                raise HTTPException(status_code=415, detail="File type not allowed")
+            declared = int(request.headers.get("content-length") or 0)
+            content = await request.body() if declared <= MAX_FILE_BYTES else b""
+            if declared > MAX_FILE_BYTES or len(content) > MAX_FILE_BYTES:
+                raise HTTPException(status_code=413, detail="File too large")
+            if not content:
+                raise HTTPException(status_code=422, detail="Empty file")
+            files.save(document_id, content)
+            changed = Document(
+                current.id,
+                current.name,
+                current.category,
+                current.issued_on,
+                current.expires_on,
+                current.channels,
+                filename.strip(),
+            )
+            documents.update(changed)
+            return document_out(changed)
+
+        @app.get("/documents/{document_id}/file", dependencies=local)
+        def download_document(document_id: str) -> Response:
+            current = documents.get(document_id)
+            content = files.read(document_id) if current is not None else None
+            if current is None or content is None:
+                raise HTTPException(status_code=404, detail="File not found")
+            quoted = urllib.parse.quote(current.filename)
+            return Response(
+                content,
+                media_type="application/octet-stream",
+                headers={
+                    "Content-Disposition": f"attachment; filename*=UTF-8''{quoted}",
+                    "X-Content-Type-Options": "nosniff",
+                },
+            )
+
+        @app.get("/documents-alerts", dependencies=local)
+        def document_alerts() -> list[DocumentClashOut]:
+            at = now()
+            closings = {}
+            for follow in follows.all():
+                if follow.status not in (
+                    FollowStatus.SAVED,
+                    FollowStatus.PENDING,
+                    FollowStatus.APPLIED,
+                ):
+                    continue
+                tender = repository.get(follow.tender_code)
+                if tender is not None and tender.closes_at is not None and tender.closes_at >= at:
+                    closings[tender.code] = tender.closes_at
+            return [
+                DocumentClashOut(
+                    document_id=c.document.id,
+                    name=c.document.name,
+                    expires_on=c.document.expires_on,  # type: ignore[arg-type]
+                    tender_codes=list(c.tender_codes),
+                )
+                for c in expiry_clashes(list(documents.all()), closings)
+            ]
 
     if watchlist is not None:
         watchlist_service = ManageWatchlist(watchlist, awards, repository)
