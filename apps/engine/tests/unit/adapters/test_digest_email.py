@@ -58,3 +58,11 @@ def test_message_has_a_text_and_an_html_part() -> None:
     assert message["To"] == "yo@example.com"
     assert message.get_body(("plain",)) is not None
     assert message.get_body(("html",)) is not None
+
+
+def test_only_this_computer_skips_the_encrypted_upgrade() -> None:
+    from scout.adapters.notifiers.email import is_local_host
+
+    assert is_local_host("localhost") and is_local_host("127.0.0.1")
+    assert not is_local_host("smtp.gmail.com")
+    assert not is_local_host("localhost.example.com")

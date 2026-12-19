@@ -10,6 +10,12 @@ from scout.domain.matching import Match
 from scout.ports.notifier import NotificationError
 
 SMTP_SSL_PORT = 465
+LOCAL_MAIL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def is_local_host(host: str) -> bool:
+    """A mail catcher on this computer has nothing to encrypt: the traffic never leaves it."""
+    return host.lower() in LOCAL_MAIL_HOSTS
 
 
 class SmtpClient(Protocol):
@@ -98,7 +104,8 @@ def connect(settings: SmtpSettings) -> SmtpClient:
     if settings.port == SMTP_SSL_PORT:
         return smtplib.SMTP_SSL(settings.host, settings.port, timeout=30)
     client = smtplib.SMTP(settings.host, settings.port, timeout=30)
-    client.starttls()
+    if not is_local_host(settings.host):
+        client.starttls()
     return client
 
 
