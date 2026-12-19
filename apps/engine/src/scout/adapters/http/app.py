@@ -14,11 +14,18 @@ from pydantic import BaseModel, Field
 from scout.adapters.tabular.csv_codec import (
     CsvFormatError,
     DelimiterName,
+    Grid,
+    decode_csv,
+    detect_kind,
+    follows_from_grid,
+    grid_from_rows,
     read_follows_csv,
     read_watchlist_csv,
+    watchlist_from_grid,
     write_csv,
 )
-from scout.adapters.tabular.xlsx_writer import write_xlsx
+from scout.adapters.tabular.xlsx_reader import XlsxFormatError, is_xlsx, read_xlsx
+from scout.adapters.tabular.xlsx_writer import write_xlsx, write_xlsx_workbook
 from scout.application.build_pack import BuildPack
 from scout.application.export_data import ExportData
 from scout.application.find_matching_tenders import FindMatchingTenders
@@ -378,6 +385,17 @@ class ImportReportOut(BaseModel):
     skipped: list[SkippedRowOut]
 
 
+class ImportSectionOut(BaseModel):
+    kind: Literal["follows", "watchlist"]
+    sheet: str
+    report: ImportReportOut
+
+
+class AutoImportOut(BaseModel):
+    sections: list[ImportSectionOut]
+    ignored: list[str]
+
+
 ExportFormat = Literal["csv", "xlsx"]
 
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -412,6 +430,20 @@ def _report_out(report: ImportReport) -> ImportReportOut:
         will_update=report.will_update,
         skipped=[SkippedRowOut(row=s.row, reason=s.reason) for s in report.skipped],
     )
+
+
+def _read_sheets(content: bytes) -> list[tuple[str, Grid]]:
+    if is_xlsx(content):
+        grids: list[tuple[str, Grid]] = []
+        for name, rows in read_xlsx(content):
+            try:
+                grids.append((name, grid_from_rows(rows)))
+            except CsvFormatError:
+                continue
+        if not grids:
+            raise XlsxFormatError("The workbook has no data")
+        return grids
+    return [("", decode_csv(content))]
 
 
 async def _read_import_body(request: Request) -> bytes:
@@ -470,6 +502,7 @@ def create_app(
     agency_profiles = GetAgencyProfile(awards)
     exporter = ExportData(repository, follows, tracking, watchlist)
     follows_importer = ImportFollows(repository, follows, tracking)
+    watchlist_importer: ImportWatchlist | None = None
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -1112,6 +1145,41 @@ def create_app(
         except CsvFormatError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
         return _report_out(follows_importer.run(rows, now(), apply=apply))
+
+    @app.get("/export/all.xlsx", dependencies=[Depends(require_local)])
+    def export_all() -> Response:
+        content = write_xlsx_workbook([exporter.saved(), exporter.watchlist()])
+        return Response(
+            content,
+            media_type=XLSX_MEDIA_TYPE,
+            headers={
+                "Content-Disposition": 'attachment; filename="scout-data.xlsx"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    @app.post("/import/auto", dependencies=[Depends(require_local)])
+    async def import_auto(request: Request, apply: bool = False) -> AutoImportOut:
+        content = await _read_import_body(request)
+        try:
+            sheets = _read_sheets(content)
+        except (CsvFormatError, XlsxFormatError) as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        sections: list[ImportSectionOut] = []
+        ignored: list[str] = []
+        for sheet, grid in sheets:
+            kind = detect_kind(grid[0])
+            if kind == "follows":
+                report = follows_importer.run(follows_from_grid(grid), now(), apply=apply)
+            elif kind == "watchlist" and watchlist_importer is not None:
+                report = watchlist_importer.run(watchlist_from_grid(grid), now(), apply=apply)
+            else:
+                ignored.append(sheet)
+                continue
+            sections.append(ImportSectionOut(kind=kind, sheet=sheet, report=_report_out(report)))
+        if not sections:
+            raise HTTPException(status_code=422, detail="unrecognized_columns")
+        return AutoImportOut(sections=sections, ignored=ignored)
 
     @app.get("/import/template/{kind}.csv")
     def import_template(

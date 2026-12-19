@@ -480,9 +480,16 @@
   .smtp-grid .wide { grid-column: 1 / -1; }
   #dgMsg, #smtpMsg, #feedMsg, #importMsg { margin: 0; }
   #dgMsg:empty, #smtpMsg:empty, #feedMsg:empty, #importMsg:empty { display: none; }
-  #feedMsg, #importMsg, .io-preview { grid-column: 1 / -1; }
-  .io-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mute); }
-  .io-check input { width: 15px; height: 15px; flex: 0 0 auto; }
+  .io-preview { margin: 0 20px 16px; }
+  .io-preview .ctl { justify-content: flex-end; gap: 8px; }
+  #importMsg { margin: 0 20px 16px; }
+  .link-btn { padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 13.5px; text-decoration: underline; cursor: pointer; }
+  .io-drop { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 20px 16px; padding: 14px; border: 2px dashed var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--mute); font-size: 13.5px; }
+  .io-drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .io-nums { display: flex; flex-wrap: wrap; gap: 22px; }
+  .io-nums div { color: var(--mute); font-size: 13.5px; }
+  .io-nums b { display: block; color: var(--ink); font-size: 22px; font-weight: 700; }
+  .io-nums .warn b { color: var(--warn); }
   .io-preview { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
   .io-preview[hidden] { display: none; }
   .io-counts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -1274,37 +1281,31 @@
       </section>
       </div>
       <div class="set-pane" id="pane-datos" data-pane="datos" role="tabpanel" aria-labelledby="sp-datos" hidden>
-      <section class="set-card">
+      <section class="set-card" id="dataCard">
         <header><h2 data-i18n="set.data.title"></h2><p data-i18n="set.data.help"></p></header>
         <div class="set-row">
           <div><b data-i18n="set.export.title"></b><small data-i18n="set.export.help"></small></div>
           <div class="ctl">
-            <select id="exportFormat" data-i18n-aria="set.export.format">
-              <option value="csv" data-i18n="set.export.csv"></option>
-              <option value="xlsx" data-i18n="set.export.xlsx"></option>
-            </select>
-            <label class="io-check" id="exportDelimWrap">
-              <input type="checkbox" id="exportSemicolon">
-              <span data-i18n="set.export.semicolon"></span>
-            </label>
-            <button class="btn" type="button" data-export="saved" data-i18n="set.export.saved"></button>
-            <button class="btn" type="button" data-export="radar" data-i18n="set.export.radar"></button>
-            <button class="btn" type="button" data-export="watchlist" data-i18n="set.export.watchlist"></button>
+            <button class="link-btn" id="exportMore" type="button" aria-haspopup="menu" data-i18n="set.export.more"></button>
+            <button class="btn primary" id="exportAll" type="button" data-i18n="set.export.button"></button>
           </div>
         </div>
         <div class="set-row">
           <div><b data-i18n="set.import.title"></b><small data-i18n="set.import.help"></small></div>
           <div class="ctl">
-            <select id="importKind" data-i18n-aria="set.import.kind">
-              <option value="follows" data-i18n="set.import.kind.follows"></option>
-              <option value="watchlist" data-i18n="set.import.kind.watchlist"></option>
-            </select>
-            <a class="btn" id="importTemplate" href="/import/template/follows.csv" download data-i18n="set.import.template"></a>
-            <input type="file" id="importFile" accept=".csv,text/csv">
+            <input type="file" id="importFile" accept=".xlsx,.csv,text/csv" hidden>
+            <button class="btn primary" id="importChoose" type="button" data-i18n="set.import.choose"></button>
           </div>
-          <div class="io-preview" id="importPreview" hidden></div>
-          <p class="ticket-msg" id="importMsg" role="status"></p>
         </div>
+        <div class="io-drop" id="importDrop">
+          <span data-i18n="set.import.drop"></span>
+          <span aria-hidden="true">·</span>
+          <a class="link-btn" href="/import/template/follows.csv" download data-i18n="set.import.template.follows"></a>
+          <span aria-hidden="true">·</span>
+          <a class="link-btn" href="/import/template/watchlist.csv" download data-i18n="set.import.template.watchlist"></a>
+        </div>
+        <div class="io-preview" id="importPreview" hidden></div>
+        <p class="ticket-msg" id="importMsg" role="status"></p>
         <div class="set-row">
           <div><b data-i18n="set.docs.title"></b><small data-i18n="set.docs.help"></small></div>
           <div class="ctl"><span class="mono" id="docCount"></span><a class="btn" href="#documentos" data-i18n="set.docs.open"></a></div>
@@ -1794,29 +1795,18 @@ const MESSAGES = {
     "set.data.title": "Tus datos",
     "set.data.help": "Todo queda en este computador. Scout no envía tu información a ningún servidor.",
     "set.export.title": "Exportar",
-    "set.export.help": "Descarga tus datos como CSV o Excel (.xlsx).",
-    "set.export.format": "Formato de exportación",
-    "set.export.csv": "CSV",
-    "set.export.xlsx": "Excel (.xlsx)",
-    "set.export.semicolon": "Punto y coma (Excel en español)",
+    "set.export.help": "Un archivo Excel con tu lista, tus notas y tus competidores.",
     "set.export.saved": "Mi lista",
     "set.export.radar": "Radar",
     "set.export.watchlist": "Competidores",
-    "set.import.title": "Importar",
-    "set.import.help": "Carga un CSV para agregar o actualizar sin borrar nada.",
-    "set.import.kind": "Tipo de datos a importar",
+    "set.import.title": "Traer datos desde una planilla",
+    "set.import.help": "Excel o CSV. Scout reconoce qué contiene y no borra nada: solo agrega o actualiza.",
     "set.import.kind.follows": "Mi lista",
     "set.import.kind.watchlist": "Competidores",
-    "set.import.template": "Descargar plantilla",
-    "set.import.rows": "{n} filas",
-    "set.import.add": "{n} por agregar",
-    "set.import.update": "{n} por actualizar",
-    "set.import.skipped": "{n} omitidas",
     "set.import.skip_row": "Fila {row}: {reason}",
     "set.import.skip_more": "… y {n} omitidas más.",
-    "set.import.apply": "Aplicar",
-    "set.import.applied": "Importación lista: {added} agregadas, {updated} actualizadas.",
-    "set.import.error": "No se pudo leer el archivo CSV.",
+    "set.import.applied": "Listo: {added} nuevas y {updated} actualizadas.",
+    "set.import.error": "No se pudo leer el archivo.",
     "board.export": "Exportar",
     "set.docs.title": "Documentos guardados",
     "set.docs.help": "Archivos y fechas de vencimiento.",
@@ -1842,6 +1832,22 @@ const MESSAGES = {
     "prep.vault.help": "Agrega a esta lista los documentos de tu bóveda. Se marcan listos si tienen archivo y no vencen antes del cierre.",
     "prep.vault.clash": "Vencen antes del cierre: {list}.",
     "cal.add": "+ Calendario",
+    "set.export.button": "Descargar Excel",
+    "set.export.more": "Más formatos",
+    "set.export.radar.xlsx": "Radar (Excel)",
+    "set.import.choose": "Elegir archivo",
+    "set.import.drop": "o arrastra el archivo hasta aquí",
+    "set.import.template.follows": "Plantilla de Mi lista",
+    "set.import.template.watchlist": "Plantilla de Competidores",
+    "set.import.detected": "{kind} · {n} filas",
+    "set.import.n.add": "nuevas",
+    "set.import.n.update": "se actualizan",
+    "set.import.n.skip": "con error (se omiten)",
+    "set.import.confirm": "Importar {n} filas",
+    "set.import.cancel": "Cancelar",
+    "set.import.view": "Ver Mi lista",
+    "set.import.unrecognized": "No reconocemos las columnas. Descarga una plantilla para ver el formato.",
+    "set.import.ignored": "Hojas ignoradas: {names}",
     "set.nav": "Secciones de Ajustes",
     "set.nav.general": "General",
     "set.nav.connections": "Conexiones",
@@ -2461,29 +2467,18 @@ const MESSAGES = {
     "set.data.title": "Your data",
     "set.data.help": "Everything stays on this computer. Scout does not send your information to any server.",
     "set.export.title": "Export",
-    "set.export.help": "Download your data as CSV or Excel (.xlsx).",
-    "set.export.format": "Export format",
-    "set.export.csv": "CSV",
-    "set.export.xlsx": "Excel (.xlsx)",
-    "set.export.semicolon": "Semicolon (Spanish Excel)",
+    "set.export.help": "One Excel file with your list, your notes and your competitors.",
     "set.export.saved": "My list",
     "set.export.radar": "Radar",
     "set.export.watchlist": "Competitors",
-    "set.import.title": "Import",
-    "set.import.help": "Upload a CSV to add or update without deleting anything.",
-    "set.import.kind": "Data type to import",
+    "set.import.title": "Bring in data from a spreadsheet",
+    "set.import.help": "Excel or CSV. Scout works out what it holds and never deletes anything: it only adds or updates.",
     "set.import.kind.follows": "My list",
     "set.import.kind.watchlist": "Competitors",
-    "set.import.template": "Download template",
-    "set.import.rows": "{n} rows",
-    "set.import.add": "{n} to add",
-    "set.import.update": "{n} to update",
-    "set.import.skipped": "{n} skipped",
     "set.import.skip_row": "Row {row}: {reason}",
     "set.import.skip_more": "… and {n} more skipped.",
-    "set.import.apply": "Apply",
-    "set.import.applied": "Import complete: {added} added, {updated} updated.",
-    "set.import.error": "Could not read the CSV file.",
+    "set.import.applied": "Done: {added} new and {updated} updated.",
+    "set.import.error": "Could not read the file.",
     "board.export": "Export",
     "set.docs.title": "Stored documents",
     "set.docs.help": "Files and expiry dates.",
@@ -2509,6 +2504,22 @@ const MESSAGES = {
     "prep.vault.help": "Adds your vault documents to this list. They are ticked if they have a file and do not expire before closing.",
     "prep.vault.clash": "Expire before closing: {list}.",
     "cal.add": "+ Calendar",
+    "set.export.button": "Download Excel",
+    "set.export.more": "More formats",
+    "set.export.radar.xlsx": "Radar (Excel)",
+    "set.import.choose": "Choose file",
+    "set.import.drop": "or drag the file here",
+    "set.import.template.follows": "My list template",
+    "set.import.template.watchlist": "Competitors template",
+    "set.import.detected": "{kind} · {n} rows",
+    "set.import.n.add": "new",
+    "set.import.n.update": "will update",
+    "set.import.n.skip": "with errors (skipped)",
+    "set.import.confirm": "Import {n} rows",
+    "set.import.cancel": "Cancel",
+    "set.import.view": "Open My list",
+    "set.import.unrecognized": "We do not recognise the columns. Download a template to see the format.",
+    "set.import.ignored": "Ignored sheets: {names}",
     "set.nav": "Settings sections",
     "set.nav.general": "General",
     "set.nav.connections": "Connections",
@@ -4124,24 +4135,33 @@ async function removeTicket() {
   }
 }
 
-function exportUrl(kind) {
-  const fmt = $("exportFormat").value === "xlsx" ? "xlsx" : "csv";
+function radarExportUrl(format) {
   const params = new URLSearchParams();
-  if (kind === "radar") {
-    profile.keywords.split(",").map((word) => word.trim()).filter(Boolean).forEach((word) => params.append("keyword", word));
-    profile.regions.forEach((region) => params.append("region_code", region.code));
-    profile.segments.forEach((segment) => params.append("segment", segment.code));
-    profile.rubros.forEach((rubro) => params.append("rubro", rubro.code));
-    profile.communes.forEach((commune) => params.append("commune", commune));
-    profile.agencies.forEach((agency) => params.append("agency_code", agency.code));
-    wordList(profile.exclude).forEach((word) => params.append("exclude", word));
-    if (profile.minAmount) params.append("min_amount", profile.minAmount);
-    if (profile.maxAmount) params.append("max_amount", profile.maxAmount);
-    params.append("sort", view.sort);
-  }
-  if (fmt === "csv" && $("exportSemicolon").checked) params.append("delimiter", "semicolon");
-  const query = params.toString();
-  return `/export/${kind}.${fmt}` + (query ? "?" + query : "");
+  profile.keywords.split(",").map((word) => word.trim()).filter(Boolean).forEach((word) => params.append("keyword", word));
+  profile.regions.forEach((region) => params.append("region_code", region.code));
+  profile.segments.forEach((segment) => params.append("segment", segment.code));
+  profile.rubros.forEach((rubro) => params.append("rubro", rubro.code));
+  profile.communes.forEach((commune) => params.append("commune", commune));
+  profile.agencies.forEach((agency) => params.append("agency_code", agency.code));
+  wordList(profile.exclude).forEach((word) => params.append("exclude", word));
+  if (profile.minAmount) params.append("min_amount", profile.minAmount);
+  if (profile.maxAmount) params.append("max_amount", profile.maxAmount);
+  params.append("sort", view.sort);
+  if (format === "csv" && lang === "es") params.append("delimiter", "semicolon");
+  return `/export/radar.${format}?${params.toString()}`;
+}
+
+function csvExportUrl(kind) {
+  return `/export/${kind}.csv` + (lang === "es" ? "?delimiter=semicolon" : "");
+}
+
+function downloadFile(url) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "";
+  document.body.append(link);
+  link.click();
+  link.remove();
 }
 
 function importMessage(text, tone) {
@@ -4151,51 +4171,62 @@ function importMessage(text, tone) {
 }
 
 function setupDataTransfer() {
-  let pendingBytes = null;
-
-  function syncExportControls() {
-    $("exportDelimWrap").hidden = $("exportFormat").value !== "csv";
-  }
-
-  function syncTemplateLink() {
-    const kind = $("importKind").value === "watchlist" ? "watchlist" : "follows";
-    $("importTemplate").href = `/import/template/${kind}.csv`;
-  }
+  let pending = null;
+  const kindLabel = { follows: () => t("set.import.kind.follows"), watchlist: () => t("set.import.kind.watchlist") };
 
   function clearPreview() {
     $("importPreview").hidden = true;
     $("importPreview").replaceChildren();
   }
 
-  function renderPreview(report) {
-    const box = $("importPreview");
-    const counts = el("div", "io-counts");
-    counts.append(
-      el("span", "chipstate off", t("set.import.rows", { n: report.rows })),
-      el("span", "chipstate", t("set.import.add", { n: report.will_add })),
-      el("span", "chipstate", t("set.import.update", { n: report.will_update })),
-      el("span", report.skipped.length ? "chipstate warn" : "chipstate off", t("set.import.skipped", { n: report.skipped.length })),
-    );
-    const nodes = [counts];
-    if (report.skipped.length) {
+  function reset() {
+    pending = null;
+    $("importFile").value = "";
+    clearPreview();
+  }
+
+  function totals(result) {
+    return result.sections.reduce((sum, section) => ({
+      rows: sum.rows + section.report.rows,
+      add: sum.add + section.report.will_add,
+      update: sum.update + section.report.will_update,
+      skipped: sum.skipped.concat(section.report.skipped),
+    }), { rows: 0, add: 0, update: 0, skipped: [] });
+  }
+
+  function renderPreview(result) {
+    const sum = totals(result);
+    const head = el("div", "io-counts");
+    head.append(el("b", "", pending.name));
+    result.sections.filter((section) => section.report.rows > 0).forEach((section) => {
+      head.append(el("span", "chipstate", t("set.import.detected", { kind: kindLabel[section.kind](), n: section.report.rows })));
+    });
+    const nums = el("div", "io-nums");
+    [["add", sum.add, ""], ["update", sum.update, ""], ["skip", sum.skipped.length, sum.skipped.length ? "warn" : ""]].forEach(([key, value, tone]) => {
+      const cell = el("div", tone);
+      cell.append(el("b", "", String(value)), document.createTextNode(t("set.import.n." + key)));
+      nums.append(cell);
+    });
+    const nodes = [head, nums];
+    if (sum.skipped.length) {
       const list = el("ul", "io-skips");
-      report.skipped.slice(0, 10).forEach((entry) => {
-        list.append(el("li", "", t("set.import.skip_row", { row: entry.row, reason: entry.reason })));
-      });
-      if (report.skipped.length > 10) {
-        list.append(el("li", "", t("set.import.skip_more", { n: report.skipped.length - 10 })));
-      }
+      sum.skipped.slice(0, 5).forEach((entry) => list.append(el("li", "", t("set.import.skip_row", { row: entry.row, reason: entry.reason }))));
+      if (sum.skipped.length > 5) list.append(el("li", "", t("set.import.skip_more", { n: sum.skipped.length - 5 })));
       nodes.push(list);
     }
+    if (result.ignored.length) nodes.push(el("p", "io-skips", t("set.import.ignored", { names: result.ignored.join(", ") })));
     const actions = el("div", "ctl");
-    const applyBtn = el("button", "btn primary", t("set.import.apply"));
-    applyBtn.type = "button";
-    applyBtn.disabled = report.will_add === 0 && report.will_update === 0;
-    applyBtn.addEventListener("click", () => runImport(true));
-    actions.append(applyBtn);
+    const cancel = el("button", "btn", t("set.import.cancel"));
+    cancel.type = "button";
+    cancel.addEventListener("click", () => { reset(); importMessage("", ""); });
+    const apply = el("button", "btn primary", t("set.import.confirm", { n: sum.add + sum.update }));
+    apply.type = "button";
+    apply.disabled = sum.add + sum.update === 0;
+    apply.addEventListener("click", () => run(true));
+    actions.append(cancel, apply);
     nodes.push(actions);
-    box.replaceChildren(...nodes);
-    box.hidden = false;
+    $("importPreview").replaceChildren(...nodes);
+    $("importPreview").hidden = false;
   }
 
   async function reloadImportedData() {
@@ -4210,72 +4241,65 @@ function setupDataTransfer() {
     if (location.hash === "#seguimiento") loadBoard();
   }
 
-  async function runImport(apply) {
-    if (!pendingBytes) return;
-    const kind = $("importKind").value === "watchlist" ? "watchlist" : "follows";
+  async function run(apply) {
+    if (!pending) return;
     importMessage("", "");
     try {
-      const response = await fetch(`/import/${kind}?apply=${apply ? "true" : "false"}`, {
+      const response = await fetch(`/import/auto?apply=${apply ? "true" : "false"}`, {
         method: "POST",
-        headers: { "Content-Type": "text/csv; charset=utf-8" },
-        body: pendingBytes,
+        headers: { "Content-Type": "application/octet-stream" },
+        body: pending.bytes,
       });
       if (!response.ok) {
         let detail = t("set.import.error");
         try {
           const payload = await response.json();
-          if (payload && payload.detail) detail = String(payload.detail);
+          if (payload && payload.detail === "unrecognized_columns") detail = t("set.import.unrecognized");
         } catch { /* keep default */ }
-        clearPreview();
+        reset();
         importMessage(detail, "error");
         return;
       }
-      const report = await response.json();
+      const result = await response.json();
       if (apply) {
-        pendingBytes = null;
-        $("importFile").value = "";
-        clearPreview();
-        importMessage(t("set.import.applied", { added: report.will_add, updated: report.will_update }), "ok");
+        const sum = totals(result);
+        reset();
+        importMessage(t("set.import.applied", { added: sum.add, updated: sum.update }), "ok");
         await reloadImportedData();
       } else {
-        renderPreview(report);
+        renderPreview(result);
       }
     } catch {
-      clearPreview();
+      reset();
       importMessage(t("set.import.error"), "error");
     }
   }
 
-  $("exportFormat").addEventListener("change", syncExportControls);
-  syncExportControls();
-  document.querySelectorAll("[data-export]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const link = document.createElement("a");
-      link.href = exportUrl(button.dataset.export);
-      link.download = "";
-      document.body.append(link);
-      link.click();
-      link.remove();
-    });
+  async function take(file) {
+    if (!file) return;
+    pending = { name: file.name, bytes: await file.arrayBuffer() };
+    await run(false);
+  }
+
+  $("exportAll").addEventListener("click", () => downloadFile("/export/all.xlsx"));
+  $("exportMore").addEventListener("click", () => {
+    const box = $("exportMore").getBoundingClientRect();
+    const entry = (label, url) => [label, () => downloadFile(url)];
+    openContextMenu(box.left, box.bottom + 6, [
+      entry(t("set.export.radar.xlsx"), radarExportUrl("xlsx")),
+      "-",
+      entry(`${t("set.export.saved")} (CSV)`, csvExportUrl("saved")),
+      entry(`${t("set.export.radar")} (CSV)`, radarExportUrl("csv")),
+      entry(`${t("set.export.watchlist")} (CSV)`, csvExportUrl("watchlist")),
+    ], $("exportMore"));
   });
 
-  $("importKind").addEventListener("change", () => {
-    syncTemplateLink();
-    if (pendingBytes) runImport(false);
-  });
-  syncTemplateLink();
-
-  $("importFile").addEventListener("change", async () => {
-    const file = $("importFile").files && $("importFile").files[0];
-    if (!file) {
-      pendingBytes = null;
-      clearPreview();
-      importMessage("", "");
-      return;
-    }
-    pendingBytes = await file.arrayBuffer();
-    await runImport(false);
-  });
+  $("importChoose").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", () => take($("importFile").files && $("importFile").files[0]));
+  const drop = $("importDrop");
+  ["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, (event) => { event.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((name) => drop.addEventListener(name, (event) => { event.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (event) => take(event.dataTransfer && event.dataTransfer.files[0]));
 }
 
 function setupSettings() {

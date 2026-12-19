@@ -68,7 +68,7 @@ def detect_delimiter(text: str) -> str:
     return ","
 
 
-def _decode_csv(raw: bytes) -> tuple[list[str], list[tuple[int, list[str]]]]:
+def decode_csv(raw: bytes) -> tuple[list[str], list[tuple[int, list[str]]]]:
     if not raw or not raw.strip():
         raise CsvFormatError("Empty CSV file")
     try:
@@ -110,8 +110,11 @@ def _cell(values: list[str], index: int | None) -> str | None:
     return values[index].strip()
 
 
-def read_follows_csv(raw: bytes) -> list[FollowImportRow]:
-    headers, rows = _decode_csv(raw)
+Grid = tuple[list[str], list[tuple[int, list[str]]]]
+
+
+def follows_from_grid(grid: Grid) -> list[FollowImportRow]:
+    headers, rows = grid
     columns = _map_columns(headers, FOLLOW_HEADER_ALIASES)
     if "code" not in columns:
         raise CsvFormatError("Missing required column: code")
@@ -129,8 +132,8 @@ def read_follows_csv(raw: bytes) -> list[FollowImportRow]:
     ]
 
 
-def read_watchlist_csv(raw: bytes) -> list[WatchlistImportRow]:
-    headers, rows = _decode_csv(raw)
+def watchlist_from_grid(grid: Grid) -> list[WatchlistImportRow]:
+    headers, rows = grid
     columns = _map_columns(headers, WATCHLIST_HEADER_ALIASES)
     if "supplier_code" not in columns:
         raise CsvFormatError("Missing required column: supplier_code")
@@ -144,3 +147,35 @@ def read_watchlist_csv(raw: bytes) -> list[WatchlistImportRow]:
         )
         for line_number, values in rows
     ]
+
+
+def read_follows_csv(raw: bytes) -> list[FollowImportRow]:
+    return follows_from_grid(decode_csv(raw))
+
+
+def read_watchlist_csv(raw: bytes) -> list[WatchlistImportRow]:
+    return watchlist_from_grid(decode_csv(raw))
+
+
+def grid_from_rows(table: list[list[str]]) -> Grid:
+    """Turn spreadsheet rows (first row = headers) into the same shape a CSV decodes to."""
+    populated = [
+        (number, row) for number, row in enumerate(table, start=1) if any(c.strip() for c in row)
+    ]
+    if not populated:
+        raise CsvFormatError("Missing header row")
+    (_, headers), *body = populated
+    return headers, [(number, row) for number, row in body]
+
+
+def detect_kind(headers: list[str]) -> Literal["follows", "watchlist"] | None:
+    """Guess what a sheet holds from its column names.
+
+    Only columns that belong to one kind decide; a bare "code" column means tenders.
+    """
+    names = {normalize(header) for header in headers}
+    if names & {"supplier_code", "supplier_name", "rut"}:
+        return "watchlist"
+    if names & {"code", "codigo"}:
+        return "follows"
+    return None

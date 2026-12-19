@@ -189,3 +189,58 @@ def test_import_and_export_require_local_host() -> None:
         client.post("/import/watchlist", content=b"rut\n76123456-7\n", headers=remote).status_code
         == 403
     )
+
+
+def test_export_all_has_a_sheet_per_kind_and_imports_back() -> None:
+    client, _, _, _ = build_client()
+
+    exported = client.get("/export/all.xlsx")
+    assert exported.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(exported.content)) as archive:
+        workbook = archive.read("xl/workbook.xml").decode()
+    assert 'name="Mi lista"' in workbook and 'name="Competidores"' in workbook
+
+    preview = client.post("/import/auto", content=exported.content)
+    assert preview.status_code == 200
+    sections = {section["kind"]: section for section in preview.json()["sections"]}
+    assert sections["follows"]["sheet"] == "Mi lista"
+    assert sections["follows"]["report"]["will_update"] == 1
+    assert sections["watchlist"]["report"]["will_update"] == 1
+    assert preview.json()["ignored"] == []
+
+
+def test_import_auto_detects_a_csv_and_applies_it() -> None:
+    client, follows, _, _ = build_client()
+    body = b"codigo;estado\nt2;Por revisar\n"
+
+    preview = client.post("/import/auto", content=body)
+    assert preview.json()["sections"][0]["kind"] == "follows"
+    assert preview.json()["sections"][0]["report"]["will_add"] == 1
+    assert "t2" not in follows.follows
+
+    client.post("/import/auto?apply=true", content=body)
+    assert follows.follows["t2"].status is FollowStatus.SAVED
+
+
+def test_import_auto_rejects_unknown_columns_and_hostile_workbooks() -> None:
+    client, _, _, _ = build_client()
+
+    unknown = client.post("/import/auto", content=b"foo,bar\n1,2\n")
+    assert unknown.status_code == 422
+    assert unknown.json()["detail"] == "unrecognized_columns"
+
+    hostile = io.BytesIO()
+    with zipfile.ZipFile(hostile, "w") as archive:
+        archive.writestr(
+            "xl/workbook.xml", '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "b">]><workbook/>'
+        )
+    assert client.post("/import/auto", content=hostile.getvalue()).status_code == 422
+    assert client.post("/import/auto", content=b"PK\x03\x04nonsense").status_code == 422
+
+
+def test_import_auto_and_export_all_require_local_host() -> None:
+    client, _, _, _ = build_client()
+    remote = {"host": "scout.example.com"}
+
+    assert client.get("/export/all.xlsx", headers=remote).status_code == 403
+    assert client.post("/import/auto", content=b"code\nt1\n", headers=remote).status_code == 403
