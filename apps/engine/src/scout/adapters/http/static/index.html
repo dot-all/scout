@@ -333,6 +333,20 @@
   .agency .note { margin: 0 0 var(--space-3); padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; }
   .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--mute); cursor: pointer; }
   .toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .graph-wrap { margin: var(--space-3) 0 var(--space-4); border: 1px solid var(--line); border-radius: 12px; background: var(--side); overflow: hidden; }
+  .graph { display: block; width: 100%; height: auto; }
+  .g-edge { stroke: var(--line-strong); stroke-linecap: round; transition: stroke .15s, opacity .15s; }
+  .g-edge.on { stroke: var(--accent); }
+  .graph.focus .g-edge:not(.on) { opacity: .35; }
+  .g-node { cursor: pointer; outline: none; animation: g-in .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 35ms); }
+  @keyframes g-in { from { opacity: 0; } }
+  .g-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; transition: fill .15s; }
+  .g-node:hover .g-dot, .g-node:focus-visible .g-dot, .g-node.on .g-dot { fill: var(--accent); }
+  .g-node:focus-visible .g-dot { stroke: var(--ink); }
+  .graph.focus .g-node:not(.on) { opacity: .55; }
+  .g-label { fill: var(--ink-soft); font-size: 12px; font-weight: 500; paint-order: stroke; stroke: var(--side); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .g-center circle { fill: var(--accent); stroke: var(--side); stroke-width: 4px; }
+  .g-title { fill: var(--ink); font-size: 13px; font-weight: 650; paint-order: stroke; stroke: var(--side); stroke-width: 4px; stroke-linejoin: round; }
   .watch { margin-bottom: var(--space-4); }
   .map-head { display: grid; gap: 2px; }
   .map-head .btn { justify-self: start; margin-top: var(--space-3); }
@@ -985,6 +999,7 @@ const MESSAGES = {
     "watch.following": "Siguiendo",
     "watch.full": "Ya sigues el máximo de 20 proveedores. Quita alguno para agregar otro.",
     "watch.error": "No pudimos actualizar tu lista de competidores.",
+    "graph.label": "Relaciones de {name}",
     "map.title": "Mapa de compradores",
     "map.subtitle": "Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.",
     "map.label": "Organismo o proveedor",
@@ -1266,6 +1281,7 @@ const MESSAGES = {
     "watch.following": "Following",
     "watch.full": "You already follow the maximum of 20 suppliers. Remove one to add another.",
     "watch.error": "We couldn't update your competitors list.",
+    "graph.label": "Relationships of {name}",
     "map.title": "Buyer map",
     "map.subtitle": "See who an agency buys from and who a supplier sells to. It is based on the awards in the open data you loaded and only adds amounts in pesos.",
     "map.label": "Agency or supplier",
@@ -2222,6 +2238,77 @@ function setupSettings() {
   });
 }
 
+/* ---------- relationship graph ---------- */
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgNode(name, attrs, text) {
+  const node = document.createElementNS(SVG_NS, name);
+  Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function shorten(text, max) {
+  return text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text;
+}
+
+function buildGraph(center, nodes, onPick, width) {
+  const narrow = width < 520;
+  const W = Math.max(300, Math.min(width, 760));
+  const H = narrow ? Math.round(W * 0.95) : 400;
+  const labelRoom = narrow ? 34 : 150;
+  const rx = W / 2 - labelRoom;
+  const ry = H / 2 - (narrow ? 30 : 50);
+  const cx = W / 2;
+  const cy = H / 2;
+  const maxLabel = Math.floor((labelRoom - 30) / 6.3);
+  const biggest = Math.max(...nodes.map((node) => node.amount), 1);
+  const svg = svgNode("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "group", "aria-label": t("graph.label", { name: titleCase(center.name) }) });
+  const edges = svgNode("g");
+  const dots = svgNode("g");
+  const placed = nodes.map((node, index) => {
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / nodes.length;
+    return { node, angle, x: cx + rx * Math.cos(angle), y: cy + ry * Math.sin(angle), r: 6 + 14 * Math.sqrt(node.amount / biggest) };
+  });
+  placed.forEach((item, index) => {
+    const edge = svgNode("line", { x1: cx, y1: cy, x2: item.x, y2: item.y, class: "g-edge", "stroke-width": (1 + 4 * (item.node.amount / biggest)).toFixed(2) });
+    edges.append(edge);
+    const group = svgNode("g", { class: "g-node", tabindex: "0", role: "button", style: `--i:${index}` });
+    const money = item.node.amount > 0 ? formatPesos(item.node.amount) : t("map.unknown_amount");
+    group.setAttribute("aria-label", `${titleCase(item.node.name)}: ${money}, ${tn("unit.tender", item.node.tenders)}`);
+    group.append(svgNode("title", {}, `${titleCase(item.node.name)} · ${money} · ${tn("unit.tender", item.node.tenders)}`));
+    group.append(svgNode("circle", { cx: item.x, cy: item.y, r: item.r, class: "g-dot" }));
+    const right = Math.cos(item.angle) >= -0.01;
+    const side = Math.abs(Math.cos(item.angle)) < 0.2;
+    const labelY = item.y + (side ? (Math.sin(item.angle) > 0 ? item.r + 14 : -item.r - 6) : 4);
+    const labelX = side ? item.x : item.x + (right ? item.r + 8 : -item.r - 8);
+    if (!narrow) group.append(svgNode("text", { x: labelX, y: labelY, class: "g-label", "text-anchor": side ? "middle" : right ? "start" : "end" }, shorten(titleCase(item.node.name), maxLabel)));
+    const light = (on) => { edge.classList.toggle("on", on); svg.classList.toggle("focus", on); group.classList.toggle("on", on); };
+    group.addEventListener("mouseenter", () => light(true));
+    group.addEventListener("mouseleave", () => light(false));
+    group.addEventListener("focus", () => light(true));
+    group.addEventListener("blur", () => light(false));
+    group.addEventListener("click", () => onPick(item.node));
+    group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onPick(item.node); } });
+    dots.append(group);
+  });
+  const hub = svgNode("g", { class: "g-center" });
+  hub.append(svgNode("circle", { cx, cy, r: narrow ? 20 : 26 }));
+  if (!narrow) hub.append(svgNode("text", { x: cx, y: cy + 44, "text-anchor": "middle", class: "g-title" }, shorten(titleCase(center.name), 40)));
+  svg.append(edges, dots, hub);
+  return svg;
+}
+
+function graphBox(center, nodes, onPick) {
+  const holder = el("div", "graph-wrap");
+  if (!nodes.length) return holder;
+  const draw = () => holder.replaceChildren(buildGraph(center, nodes, onPick, holder.clientWidth || 700));
+  holder.dataset.ready = "";
+  requestAnimationFrame(draw);
+  let last = 0;
+  new ResizeObserver(() => { if (holder.clientWidth && Math.abs(holder.clientWidth - last) > 40) { last = holder.clientWidth; draw(); } }).observe(holder);
+  return holder;
+}
+
 /* ---------- competitors ---------- */
 let watched = new Map();
 
@@ -2344,6 +2431,7 @@ async function showAgencyProfile(code, name, onlyMine) {
     }
     if (mine.length) panel.append(rubroToggle(code, name, onlyMine));
 
+    panel.append(graphBox({ name: data.agency_name || name }, data.top_suppliers.map((row) => ({ code: row.supplier_code, name: row.supplier_name, amount: row.amount, tenders: row.tenders })), (node) => { showMap("supplier", node.code, node.name); window.scrollTo({ top: 0 }); }));
     const biggest = Math.max(...data.top_suppliers.map((row) => row.tenders), 1);
     const ranking = el("ol", "rank");
     data.top_suppliers.forEach((row) => {
@@ -2391,6 +2479,7 @@ async function showMap(kind, code, name) {
     if (!isAgency) head.append(watchButton(code, name, () => showMap(kind, code, name)));
     panel.append(head);
     if (!rows.length) panel.append(el("p", "tender-meta", t("map.none")));
+    panel.append(graphBox({ name }, rows, (node) => { showMap("agency", node.code, node.name); window.scrollTo({ top: 0 }); }));
     const biggest = Math.max(...rows.map((row) => row.amount), 1);
     const ranking = el("ol", "rank");
     rows.forEach((row) => {
