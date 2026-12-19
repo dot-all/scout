@@ -1,5 +1,7 @@
 import argparse
 import sys
+import threading
+import time
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +22,7 @@ from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
 from scout.adapters.persistence.sqlite_documents import SqliteDocumentRepository
 from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
+from scout.adapters.persistence.sqlite_subscription import SqliteSubscriptionRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
 from scout.adapters.secrets import open_secret_store
@@ -30,9 +33,10 @@ from scout.application.build_digest import BuildDigest
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
+from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import TICKET_SECRET, ManageTicket
 from scout.application.send_alerts import DEFAULT_MAX_ITEMS, AlertResult, SendAlerts
-from scout.config import MissingSettingError, load_settings
+from scout.config import MissingSettingError, Settings, load_settings
 from scout.domain.digest import Digest
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
@@ -118,6 +122,9 @@ def run_alert(
     return result
 
 
+CHECK_EVERY_SECONDS = 3600.0
+
+
 def run_digest(
     repository: TenderRepository,
     follows: FollowRepository,
@@ -140,6 +147,30 @@ def run_digest(
         notifier.send(recipient, digest)
         print(f"sent the weekly digest to {recipient}", file=out)
     return digest
+
+
+def build_manage_digest(
+    repository: TenderRepository, database_path: Path, settings: Settings
+) -> ManageDigest:
+    return ManageDigest(
+        SqliteSubscriptionRepository(database_path),
+        open_secret_store(database_path.parent),
+        BuildDigest(
+            FindMatchingTenders(repository), repository, SqliteFollowRepository(database_path)
+        ),
+        EmailDigestNotifier,
+        settings.smtp,
+    )
+
+
+def send_digest_weekly(manage: ManageDigest, check_every: float = CHECK_EVERY_SECONDS) -> None:
+    """Runs next to the server: once an hour, sends the digest if the subscription is due."""
+    while True:
+        try:
+            manage.send(datetime.now())
+        except Exception as error:  # a failed send must not stop the loop
+            print(f"weekly digest: {type(error).__name__}", file=sys.stderr)
+        time.sleep(check_every)
 
 
 def profile_from_args(args: argparse.Namespace) -> Profile:
@@ -197,7 +228,12 @@ def build_parser() -> argparse.ArgumentParser:
     digest = commands.add_parser(
         "digest", help="email a weekly summary of new tenders and deadlines"
     )
-    digest.add_argument("--to", required=True, help="recipient email address")
+    digest.add_argument("--to", help="recipient email address")
+    digest.add_argument(
+        "--subscribed",
+        action="store_true",
+        help="send to the subscription saved in the web app, if it is due",
+    )
     add_profile_options(digest)
     digest.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
     digest.add_argument("--db", type=Path, help="path of the SQLite database")
@@ -212,6 +248,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         database_path.parent.mkdir(parents=True, exist_ok=True)
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":
+            manage_digest = build_manage_digest(repository, database_path, settings)
+            threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
             app = create_app(
                 repository,
                 SqliteAwardRepository(database_path),
@@ -225,11 +263,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                 watchlist=SqliteWatchlistRepository(database_path),
                 documents=SqliteDocumentRepository(database_path),
                 files=LocalFileStore(database_path.parent / "documents"),
+                digest=manage_digest,
             )
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":
             run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)
+        elif args.command == "digest" and args.subscribed:
+            outcome = build_manage_digest(repository, database_path, settings).send(datetime.now())
+            print(f"weekly digest: {outcome.value}")
         elif args.command == "digest":
+            if not args.to:
+                print("error: --to is required unless --subscribed is used", file=sys.stderr)
+                return 2
             run_digest(
                 repository,
                 SqliteFollowRepository(database_path),

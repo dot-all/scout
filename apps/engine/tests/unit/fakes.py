@@ -4,10 +4,12 @@ from datetime import datetime
 
 from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
+from scout.domain.digest import Digest
 from scout.domain.document import Document
 from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
 from scout.domain.outcome import is_void
+from scout.domain.subscription import DigestSubscription
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
 from scout.domain.tracking import Tracking
@@ -341,3 +343,31 @@ class FakeFileStore:
 
     def delete(self, name: str) -> None:
         self.files.pop(name, None)
+
+
+class FakeSubscriptionRepository:
+    def __init__(self) -> None:
+        self.subscription: DigestSubscription | None = None
+
+    def get(self) -> DigestSubscription | None:
+        return self.subscription
+
+    def save(self, subscription: DigestSubscription) -> None:
+        self.subscription = subscription
+
+    def mark_sent(self, at: datetime) -> None:
+        if self.subscription:
+            self.subscription = DigestSubscription(
+                self.subscription.email, self.subscription.profile, at
+            )
+
+    def delete(self) -> None:
+        self.subscription = None
+
+
+class FakeDigestNotifier:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, Digest]] = []
+
+    def send(self, recipient: str, digest: Digest) -> None:
+        self.sent.append((recipient, digest))

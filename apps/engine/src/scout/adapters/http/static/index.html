@@ -157,7 +157,7 @@
   /* shared controls */
   .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 var(--space-1); }
   .field-help { font-size: 13px; color: var(--mute); margin: 0 0 var(--space-2); }
-  input[type="text"], input[type="password"], input[type="search"], input[type="number"] { width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+  input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="email"] { width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
   select { min-height: 40px; padding: 6px 32px 6px 12px; font: inherit; font-weight: 500; color: var(--ink); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8d9a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px; border: 1px solid var(--line-strong); border-radius: 8px; appearance: none; -webkit-appearance: none; cursor: pointer; }
   select:hover { border-color: var(--line-hover); }
   input::placeholder { color: var(--faint); }
@@ -449,6 +449,17 @@
   .chipstate::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .chipstate.off { background: var(--fill); color: var(--mute); }
   .chipstate.warn { background: var(--warn-soft); color: var(--warn); }
+  .set-more { border-top: 1px solid var(--line); padding: 0 20px; }
+  .set-more > summary { cursor: pointer; padding: 12px 0; color: var(--accent-text); font-size: 13.5px; font-weight: 580; }
+  .smtp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 0 16px; }
+  .smtp-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--mute); }
+  .smtp-grid .wide { grid-column: 1 / -1; }
+  #dgMsg, #smtpMsg { margin: 0; }
+  #dgMsg:empty, #smtpMsg:empty { display: none; }
+  #dgForm #dgMsg { grid-column: 1 / -1; }
+  #dgForm .ctl input { flex: 1 1 220px; }
+  .smtp-grid .ctl { display: flex; justify-content: flex-end; gap: 8px; }
+  @media (max-width: 700px) { .smtp-grid { grid-template-columns: 1fr; } }
   .mono { color: var(--mute); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
   .danger-btn { color: var(--danger); }
   @media (max-width: 700px) { .set-row { grid-template-columns: minmax(0, 1fr); } .set-row .ctl { justify-content: flex-start; } }
@@ -1103,6 +1114,40 @@
         </div>
       </section>
 
+      <section class="set-card" id="digestCard">
+        <header><h2 data-i18n="dg.title"></h2><p data-i18n="dg.help"></p></header>
+        <div class="set-row">
+          <div><b data-i18n="dg.row"></b><small id="dgDetail"></small></div>
+          <div class="ctl"><span id="dgState" class="chipstate off" role="status"></span></div>
+        </div>
+        <form id="dgForm" class="set-row" autocomplete="off">
+          <div><b data-i18n="dg.email"></b></div>
+          <div class="ctl">
+            <input id="dgEmail" type="email" autocomplete="email" data-i18n-aria="dg.email" aria-label="Tu correo" placeholder="nombre@empresa.cl">
+            <button type="submit" class="btn primary" id="dgSave" data-i18n="dg.subscribe"></button>
+            <button type="button" class="btn" id="dgSend" hidden data-i18n="dg.send"></button>
+            <button type="button" class="btn danger-btn" id="dgRemove" hidden data-i18n="dg.unsubscribe"></button>
+          </div>
+          <p class="ticket-msg" id="dgMsg" role="status"></p>
+        </form>
+        <div class="set-row">
+          <div><b data-i18n="dg.smtp.row"></b><small id="smtpDetail"></small></div>
+          <div class="ctl"><span id="smtpState" class="chipstate off" role="status"></span></div>
+        </div>
+        <details class="set-more" id="smtpMore">
+          <summary data-i18n="dg.smtp.edit"></summary>
+          <form id="smtpForm" class="smtp-grid" autocomplete="off">
+            <label><span data-i18n="dg.smtp.host"></span><input id="smtpHost" type="text" required placeholder="smtp.gmail.com"></label>
+            <label><span data-i18n="dg.smtp.port"></span><input id="smtpPort" type="number" min="1" max="65535" value="587" required></label>
+            <label><span data-i18n="dg.smtp.user"></span><input id="smtpUser" type="text" autocomplete="off"></label>
+            <label><span data-i18n="dg.smtp.password"></span><input id="smtpPassword" type="password" autocomplete="new-password"></label>
+            <label class="wide"><span data-i18n="dg.smtp.sender"></span><input id="smtpSender" type="email" required placeholder="scout@empresa.cl"></label>
+            <div class="wide ctl"><button type="button" class="btn" id="smtpRemove" hidden data-i18n="dg.smtp.remove"></button><button type="submit" class="btn primary" data-i18n="dg.smtp.save"></button></div>
+            <p class="ticket-msg wide" id="smtpMsg" role="status"></p>
+          </form>
+        </details>
+      </section>
+
       <section class="set-card">
         <header><h2 data-i18n="set.data.title"></h2><p data-i18n="set.data.help"></p></header>
         <div class="set-row">
@@ -1616,6 +1661,43 @@ const MESSAGES = {
     "cal.provider.office": "Microsoft 365",
     "cal.provider.yahoo": "Yahoo Calendar",
     "cal.provider.ics": "Apple y otros (.ics)",
+    "dg.title": "Resumen semanal por correo",
+    "dg.help": "Una vez por semana: las licitaciones nuevas que calzan con tu perfil y los plazos de las que sigues. No envía nada si no hay novedades.",
+    "dg.row": "Suscripción",
+    "dg.chip.on": "Activa",
+    "dg.chip.off": "Sin suscribir",
+    "dg.detail.off": "Usa el perfil que tienes ahora en Mi perfil.",
+    "dg.detail.on": "Se envía a {email}. Último envío: {last}.",
+    "dg.never": "aún ninguno",
+    "dg.email": "Tu correo",
+    "dg.subscribe": "Suscribirme",
+    "dg.update": "Usar mi perfil actual",
+    "dg.send": "Enviar ahora",
+    "dg.unsubscribe": "Darme de baja",
+    "dg.msg.saved": "Listo. Recibirás el resumen cada semana.",
+    "dg.msg.updated": "Perfil actualizado en tu suscripción.",
+    "dg.msg.removed": "Te diste de baja.",
+    "dg.msg.invalid": "Revisa el correo.",
+    "dg.msg.error": "No se pudo guardar. Intenta de nuevo.",
+    "dg.msg.sent": "Enviado. Revisa tu correo.",
+    "dg.msg.empty": "No hay novedades esta semana, no se envió nada.",
+    "dg.msg.no_smtp": "Primero configura el servidor de correo.",
+    "dg.msg.send_error": "No se pudo enviar. Revisa los datos del servidor.",
+    "dg.smtp.row": "Servidor de correo",
+    "dg.smtp.on": "Configurado",
+    "dg.smtp.off": "Sin configurar",
+    "dg.smtp.detail.env": "{host} · viene del archivo .env.",
+    "dg.smtp.detail.stored": "{host} · se guarda cifrado en este computador.",
+    "dg.smtp.detail.off": "El de tu proveedor de correo (Gmail, Outlook, tu dominio…).",
+    "dg.smtp.edit": "Datos del servidor",
+    "dg.smtp.host": "Servidor (SMTP)",
+    "dg.smtp.port": "Puerto",
+    "dg.smtp.user": "Usuario",
+    "dg.smtp.password": "Contraseña",
+    "dg.smtp.sender": "Remitente",
+    "dg.smtp.save": "Guardar servidor",
+    "dg.smtp.remove": "Eliminar el guardado",
+    "dg.smtp.msg.saved": "Servidor guardado.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -2141,6 +2223,43 @@ const MESSAGES = {
     "cal.provider.office": "Microsoft 365",
     "cal.provider.yahoo": "Yahoo Calendar",
     "cal.provider.ics": "Apple and others (.ics)",
+    "dg.title": "Weekly email summary",
+    "dg.help": "Once a week: the new tenders that match your profile and the deadlines of the ones you follow. Nothing is sent when there is no news.",
+    "dg.row": "Subscription",
+    "dg.chip.on": "Active",
+    "dg.chip.off": "Not subscribed",
+    "dg.detail.off": "Uses the profile you have now in My profile.",
+    "dg.detail.on": "Sent to {email}. Last sent: {last}.",
+    "dg.never": "none yet",
+    "dg.email": "Your email",
+    "dg.subscribe": "Subscribe",
+    "dg.update": "Use my current profile",
+    "dg.send": "Send now",
+    "dg.unsubscribe": "Unsubscribe",
+    "dg.msg.saved": "Done. You will get the summary every week.",
+    "dg.msg.updated": "Profile updated in your subscription.",
+    "dg.msg.removed": "You are unsubscribed.",
+    "dg.msg.invalid": "Check the email address.",
+    "dg.msg.error": "Could not save. Try again.",
+    "dg.msg.sent": "Sent. Check your inbox.",
+    "dg.msg.empty": "No news this week, nothing was sent.",
+    "dg.msg.no_smtp": "Set up the mail server first.",
+    "dg.msg.send_error": "Could not send. Check the server settings.",
+    "dg.smtp.row": "Mail server",
+    "dg.smtp.on": "Set",
+    "dg.smtp.off": "Not set",
+    "dg.smtp.detail.env": "{host} · comes from the .env file.",
+    "dg.smtp.detail.stored": "{host} · stored encrypted on this computer.",
+    "dg.smtp.detail.off": "The one from your mail provider (Gmail, Outlook, your domain…).",
+    "dg.smtp.edit": "Server details",
+    "dg.smtp.host": "Server (SMTP)",
+    "dg.smtp.port": "Port",
+    "dg.smtp.user": "User",
+    "dg.smtp.password": "Password",
+    "dg.smtp.sender": "From",
+    "dg.smtp.save": "Save server",
+    "dg.smtp.remove": "Remove the saved one",
+    "dg.smtp.msg.saved": "Server saved.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3261,6 +3380,105 @@ function renderTicketState(settings) {
   $("ticketSave").textContent = t(stored ? "set.ticket.replace.short" : "set.ticket.save.short");
 }
 
+function profilePayload() {
+  const list = (text) => String(text || "").split(",").map((word) => word.trim()).filter(Boolean);
+  return {
+    keywords: list(profile.keywords), exclude: wordList(profile.exclude),
+    region_codes: profile.regions.map((r) => r.code), segments: profile.segments.map((x) => Number(x.code)),
+    rubro_codes: profile.rubros.map((r) => r.code), communes: profile.communes,
+    agency_codes: profile.agencies.map((a) => a.code),
+    min_amount: profile.minAmount ? Number(profile.minAmount) : null,
+    max_amount: profile.maxAmount ? Number(profile.maxAmount) : null,
+  };
+}
+
+function digestMessage(id, text, tone) {
+  const box = $(id);
+  box.textContent = text || "";
+  if (tone) box.dataset.tone = tone; else delete box.dataset.tone;
+}
+
+function renderDigest(state) {
+  const on = state.subscribed;
+  $("dgState").textContent = t(on ? "dg.chip.on" : "dg.chip.off");
+  $("dgState").className = "chipstate" + (on ? "" : " off");
+  const last = state.last_sent_at ? new Date(state.last_sent_at).toLocaleDateString(locale, { day: "numeric", month: "short" }) : t("dg.never");
+  $("dgDetail").textContent = on ? t("dg.detail.on", { email: state.email, last }) : t("dg.detail.off");
+  if (on && !$("dgEmail").value) $("dgEmail").value = state.email;
+  $("dgSave").textContent = t(on ? "dg.update" : "dg.subscribe");
+  $("dgSend").hidden = !on;
+  $("dgRemove").hidden = !on;
+  const smtp = state.smtp;
+  $("smtpState").textContent = t(smtp.configured ? "dg.smtp.on" : "dg.smtp.off");
+  $("smtpState").className = "chipstate" + (smtp.configured ? "" : " off");
+  $("smtpDetail").textContent = !smtp.configured ? t("dg.smtp.detail.off") : t(smtp.source === "environment" ? "dg.smtp.detail.env" : "dg.smtp.detail.stored", { host: smtp.host });
+  $("smtpRemove").hidden = !(smtp.configured && smtp.source === "stored");
+  $("smtpMore").hidden = smtp.source === "environment";
+}
+
+async function loadDigest() {
+  try { renderDigest(await getJson("/settings/digest")); }
+  catch { $("digestCard").hidden = true; }
+}
+
+async function digestRequest(path, method, body) {
+  const response = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  return response;
+}
+
+function setupDigest() {
+  $("dgForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const was = !$("dgSend").hidden;
+    const email = $("dgEmail").value.trim();
+    try {
+      const response = await digestRequest("/settings/digest", "PUT", { email, profile: profilePayload() });
+      if (response.status === 422) { digestMessage("dgMsg", t("dg.msg.invalid"), "error"); return; }
+      if (!response.ok) throw new Error(response.status);
+      renderDigest(await response.json());
+      digestMessage("dgMsg", t(was ? "dg.msg.updated" : "dg.msg.saved"), "ok");
+    } catch { digestMessage("dgMsg", t("dg.msg.error"), "error"); }
+  });
+  $("dgRemove").addEventListener("click", async () => {
+    try {
+      const response = await digestRequest("/settings/digest", "DELETE");
+      if (!response.ok) throw new Error(response.status);
+      $("dgEmail").value = "";
+      await loadDigest();
+      digestMessage("dgMsg", t("dg.msg.removed"), "ok");
+    } catch { digestMessage("dgMsg", t("dg.msg.error"), "error"); }
+  });
+  $("dgSend").addEventListener("click", async () => {
+    $("dgSend").disabled = true;
+    try {
+      const response = await digestRequest("/settings/digest/send", "POST");
+      if (!response.ok) throw new Error(response.status);
+      const { outcome } = await response.json();
+      const key = { sent: "dg.msg.sent", empty: "dg.msg.empty", no_smtp: "dg.msg.no_smtp" }[outcome] || "dg.msg.error";
+      digestMessage("dgMsg", t(key), outcome === "sent" ? "ok" : "warn");
+      await loadDigest();
+    } catch { digestMessage("dgMsg", t("dg.msg.send_error"), "error"); }
+    finally { $("dgSend").disabled = false; }
+  });
+  $("smtpForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const response = await digestRequest("/settings/smtp", "PUT", {
+        host: $("smtpHost").value.trim(), port: Number($("smtpPort").value), username: $("smtpUser").value.trim(),
+        password: $("smtpPassword").value, sender: $("smtpSender").value.trim(),
+      });
+      if (!response.ok) throw new Error(response.status);
+      $("smtpPassword").value = "";
+      renderDigest(await response.json());
+      digestMessage("smtpMsg", t("dg.smtp.msg.saved"), "ok");
+    } catch { digestMessage("smtpMsg", t("dg.msg.error"), "error"); }
+  });
+  $("smtpRemove").addEventListener("click", async () => {
+    await digestRequest("/settings/smtp", "DELETE");
+    await loadDigest();
+  });
+}
+
 async function loadSettings() {
   try {
     renderTicketState(await getJson("/settings"));
@@ -3269,6 +3487,7 @@ async function loadSettings() {
     $("ticketState").className = "chipstate warn";
     $("ticketDetail").textContent = t("set.state.error.text");
   }
+  loadDigest();
   getJson("/documents").then((docs) => { $("docCount").textContent = tn("set.docs.count", docs.length); }).catch(() => { $("docCount").textContent = ""; });
 }
 
@@ -3311,6 +3530,7 @@ async function removeTicket() {
 }
 
 function setupSettings() {
+  setupDigest();
   $("resetPrefs").addEventListener("click", () => {
     if (!confirm(t("set.reset.confirm"))) return;
     Object.keys(localStorage).filter((key) => key.startsWith("scout.")).forEach((key) => localStorage.removeItem(key));
