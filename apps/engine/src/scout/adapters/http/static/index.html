@@ -417,7 +417,28 @@
   .doc-form .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
   @media (max-width: 1000px) { .vault { grid-template-columns: minmax(0, 1fr); } .vault-side { order: -1; } .doc { grid-template-columns: 36px minmax(0, 1fr); } .doc .st, .doc-actions { grid-column: 2; justify-content: flex-start; justify-self: start; } }
   @media (max-width: 860px) { #tab-documentos { display: none; } }
-  #ajustes, #mapa { max-width: 760px; }
+  #ajustes { max-width: 880px; margin-inline: 0; }
+  .settings { display: grid; gap: 16px; }
+  .set-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .set-card > header { padding: 16px 20px 12px; }
+  .set-card > header h2 { font-size: 15px; font-weight: 650; }
+  .set-card > header p { margin: 2px 0 0; color: var(--mute); font-size: 13.5px; }
+  .set-card > header a { color: var(--accent-text); }
+  .set-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px 20px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--line); }
+  .set-row b { display: block; font-size: 14px; font-weight: 580; }
+  .set-row small { display: block; margin-top: 2px; color: var(--mute); font-size: 13px; }
+  .set-row .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  .set-row .ctl input { flex: 1; min-width: 0; }
+  .ticket-form .ticket-msg { grid-column: 1 / -1; min-height: 0; margin: 0; }
+  .ticket-form .ticket-msg:empty { display: none; }
+  .chipstate { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); font-size: 12.5px; font-weight: 600; }
+  .chipstate::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .chipstate.off { background: var(--fill); color: var(--mute); }
+  .chipstate.warn { background: var(--warn-soft); color: var(--warn); }
+  .mono { color: var(--mute); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .danger-btn { color: var(--danger); }
+  @media (max-width: 700px) { .set-row { grid-template-columns: minmax(0, 1fr); } .set-row .ctl { justify-content: flex-start; } }
+  #mapa { max-width: 760px; }
   #perfil { max-width: 1180px; }
   .pf { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
   .pf-main { display: grid; gap: 16px; min-width: 0; }
@@ -1019,36 +1040,75 @@
   <section id="ajustes" role="tabpanel" aria-labelledby="tab-ajustes">
     <header class="page-head">
       <h1 data-i18n="set.title">Ajustes</h1>
-      <p class="page-sub" data-i18n="set.subtitle">Aquí guardas las claves que Scout necesita. Se cifran en este computador y nunca vuelven a mostrarse completas.</p>
+      <p class="page-sub" data-i18n="set.subtitle"></p>
     </header>
-    <div class="panel">
-      <div class="group">
-        <h2 data-i18n="prefs.title">Apariencia e idioma</h2>
-        <p data-i18n="prefs.help">Elige el tema y el idioma de la aplicación.</p>
-        <div class="seg theme-seg" role="group" data-i18n-aria="prefs.theme" aria-label="Tema">
-          <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="prefs.light">Claro</button>
-          <button type="button" data-theme-set="system" aria-pressed="true" data-i18n="prefs.auto">Auto</button>
-          <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="prefs.dark">Oscuro</button>
-        </div>
-        <label class="field" style="display:block;margin-top:12px"><span class="field-label" data-i18n="prefs.language">Idioma</span><select class="lang-select" data-i18n-aria="prefs.language" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option></select></label>
-      </div>
-      <div class="group">
-        <h2 data-i18n="set.ticket.title">Ticket de Mercado Público</h2>
-        <p><span data-i18n="set.ticket.help">Scout lo usa para pedir las licitaciones abiertas. Es gratis: lo solicitas con tu Clave Única en</span> <a href="https://www.chilecompra.cl/api/" target="_blank" rel="noopener noreferrer">chilecompra.cl/api</a>.</p>
-        <div id="ticketState" class="ticket-state" role="status"></div>
-        <form id="ticketForm" class="ticket-form" autocomplete="off">
-          <label class="field-label" for="ticketInput" id="ticketLabel" data-i18n="set.ticket.label">Pega tu ticket</label>
-          <div class="ticket-row">
-            <input id="ticketInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
-            <button type="button" class="btn" id="ticketShow" aria-pressed="false" data-i18n="set.ticket.show">Mostrar</button>
+    <div class="settings">
+      <section class="set-card">
+        <header><h2 data-i18n="prefs.title"></h2></header>
+        <div class="set-row">
+          <div><b data-i18n="prefs.theme"></b><small data-i18n="prefs.theme.help"></small></div>
+          <div class="ctl">
+            <div class="seg theme-seg" role="group" data-i18n-aria="prefs.theme" aria-label="Tema">
+              <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="prefs.light">Claro</button>
+              <button type="button" data-theme-set="system" aria-pressed="true" data-i18n="prefs.auto">Auto</button>
+              <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="prefs.dark">Oscuro</button>
+            </div>
           </div>
-          <div class="ticket-actions">
-            <button type="submit" class="btn primary" id="ticketSave" data-i18n="set.ticket.save">Guardar ticket</button>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="prefs.language"></b><small data-i18n="prefs.language.help"></small></div>
+          <div class="ctl"><select class="lang-select" data-i18n-aria="prefs.language" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
+        </div>
+      </section>
+
+      <section class="set-card">
+        <header>
+          <h2 data-i18n="set.conn.title"></h2>
+          <p><span data-i18n="set.ticket.help">Scout lo usa para pedir las licitaciones abiertas. Es gratis: lo solicitas con tu Clave Única en</span> <a href="https://www.chilecompra.cl/api/" target="_blank" rel="noopener noreferrer">chilecompra.cl/api</a>.</p>
+        </header>
+        <div class="set-row">
+          <div><b data-i18n="set.ticket.row"></b><small id="ticketDetail"></small></div>
+          <div class="ctl"><span id="ticketState" class="chipstate off" role="status"></span></div>
+        </div>
+        <form id="ticketForm" class="set-row ticket-form" autocomplete="off">
+          <div><b id="ticketLabel" data-i18n="set.ticket.row.paste"></b><small data-i18n="set.ticket.row.help"></small></div>
+          <div class="ctl">
+            <input id="ticketInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria="set.ticket.label" aria-label="Pega tu ticket" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
+            <button type="button" class="btn" id="ticketShow" aria-pressed="false" data-i18n="set.ticket.show">Mostrar</button>
+            <button type="submit" class="btn primary" id="ticketSave" data-i18n="set.ticket.save.short">Guardar</button>
             <button type="button" class="btn" id="ticketRemove" hidden data-i18n="set.ticket.remove">Eliminar el guardado</button>
           </div>
           <p class="ticket-msg" id="ticketMsg" role="status"></p>
         </form>
-      </div>
+        <div class="set-row">
+          <div><b data-i18n="set.agile.title"></b><small data-i18n="set.agile.help"></small></div>
+          <div class="ctl"><span class="chipstate off" data-i18n="set.chip.unset"></span></div>
+        </div>
+      </section>
+
+      <section class="set-card">
+        <header><h2 data-i18n="set.data.title"></h2><p data-i18n="set.data.help"></p></header>
+        <div class="set-row">
+          <div><b data-i18n="set.docs.title"></b><small data-i18n="set.docs.help"></small></div>
+          <div class="ctl"><span class="mono" id="docCount"></span><a class="btn" href="#documentos" data-i18n="set.docs.open"></a></div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="set.reset.title"></b><small data-i18n="set.reset.help"></small></div>
+          <div class="ctl"><button class="btn danger-btn" id="resetPrefs" type="button" data-i18n="set.reset.button"></button></div>
+        </div>
+      </section>
+
+      <section class="set-card">
+        <header><h2 data-i18n="set.about.title"></h2></header>
+        <div class="set-row">
+          <div><b data-i18n="set.about.version"></b></div>
+          <div class="ctl"><span class="mono">0.1.0 · MIT</span></div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="set.about.open"></b><small data-i18n="set.about.open.help"></small></div>
+          <div class="ctl"><a class="btn" href="https://github.com/dot-all/scout" target="_blank" rel="noopener noreferrer">github.com/dot-all/scout</a></div>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -1106,7 +1166,6 @@ const MESSAGES = {
     "nav.profile": "Mi perfil",
     "nav.map": "Mapa",
     "nav.settings": "Ajustes",
-    "prefs.title": "Apariencia e idioma",
     "prefs.help": "Elige el tema y el idioma de la aplicación.",
     "prefs.theme": "Tema",
     "prefs.light": "Claro",
@@ -1236,7 +1295,6 @@ const MESSAGES = {
     "prof.commune.empty_any": "Aún no hay comunas con licitaciones{where}.",
     "prof.commune.in_regions": " en las regiones elegidas",
     "set.title": "Ajustes",
-    "set.subtitle": "Aquí guardas las claves que Scout necesita. Se cifran en este computador y nunca vuelven a mostrarse completas.",
     "set.ticket.title": "Ticket de Mercado Público",
     "set.ticket.help": "Scout lo usa para pedir las licitaciones abiertas. Es gratis: lo solicitas con tu Clave Única en",
     "set.ticket.label": "Pega tu ticket",
@@ -1490,6 +1548,41 @@ const MESSAGES = {
     "cal.day.empty": "No vence nada este día.",
     "cal.day.close": "Quitar selección",
     "cal.day.pick": "Ver los plazos del {date}",
+    "set.subtitle": "Cómo se ve Scout, tus conexiones y dónde viven tus datos.",
+    "prefs.title": "Apariencia",
+    "prefs.theme.help": "Auto sigue el de tu sistema.",
+    "prefs.language.help": "Se aplica al instante.",
+    "set.conn.title": "Conexión con Mercado Público",
+    "set.ticket.row": "Ticket de licitaciones",
+    "set.chip.on": "Conectado",
+    "set.chip.off": "Sin ticket",
+    "set.detail.none": "Sin él Scout no puede traer licitaciones nuevas.",
+    "set.detail.env": "Termina en {hint} · viene del archivo .env y tiene prioridad.",
+    "set.detail.stored": "Termina en {hint} · cifrado {where}.",
+    "set.ticket.row.replace": "Reemplazar ticket",
+    "set.ticket.row.paste": "Pegar ticket",
+    "set.ticket.row.help": "Se guarda cifrado en este computador y nunca vuelve a mostrarse completo.",
+    "set.ticket.save.short": "Guardar",
+    "set.ticket.replace.short": "Reemplazar",
+    "set.agile.title": "Ticket de Compra Ágil",
+    "set.agile.help": "Para las compras ágiles. Aún no se usa; se activará cuando Scout las incluya.",
+    "set.chip.unset": "Sin configurar",
+    "set.data.title": "Tus datos",
+    "set.data.help": "Todo queda en este computador. Scout no envía tu información a ningún servidor.",
+    "set.docs.title": "Documentos guardados",
+    "set.docs.help": "Archivos y fechas de vencimiento.",
+    "set.docs.count.one": "{n} documento",
+    "set.docs.count.other": "{n} documentos",
+    "set.docs.open": "Ver",
+    "set.reset.title": "Restablecer preferencias",
+    "set.reset.help": "Borra el perfil, los filtros, el tema y el idioma de este navegador. No toca tus licitaciones guardadas ni tus documentos.",
+    "set.reset.button": "Restablecer",
+    "set.reset.confirm": "¿Restablecer el perfil, los filtros, el tema y el idioma?",
+    "set.about.title": "Acerca de Scout",
+    "set.about.version": "Versión",
+    "set.about.open": "Código abierto",
+    "set.about.open.help": "Reporta un problema o propón ideas.",
+    "set.msg.empty": "Pega primero tu ticket.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1582,7 +1675,6 @@ const MESSAGES = {
     "nav.profile": "My profile",
     "nav.map": "Map",
     "nav.settings": "Settings",
-    "prefs.title": "Appearance and language",
     "prefs.help": "Choose the theme and the language of the app.",
     "prefs.theme": "Theme",
     "prefs.light": "Light",
@@ -1712,7 +1804,6 @@ const MESSAGES = {
     "prof.commune.empty_any": "No communes with tenders yet{where}.",
     "prof.commune.in_regions": " in the chosen regions",
     "set.title": "Settings",
-    "set.subtitle": "Here you keep the keys Scout needs. They are encrypted on this computer and are never shown in full again.",
     "set.ticket.title": "Mercado Público ticket",
     "set.ticket.help": "Scout uses it to fetch open tenders. It's free: request it with your Clave Única at",
     "set.ticket.label": "Paste your ticket",
@@ -1966,6 +2057,41 @@ const MESSAGES = {
     "cal.day.empty": "Nothing is due this day.",
     "cal.day.close": "Clear selection",
     "cal.day.pick": "See the deadlines on {date}",
+    "set.subtitle": "How Scout looks, your connections and where your data lives.",
+    "prefs.title": "Appearance",
+    "prefs.theme.help": "Auto follows your system.",
+    "prefs.language.help": "Applies right away.",
+    "set.conn.title": "Mercado Público connection",
+    "set.ticket.row": "Tenders ticket",
+    "set.chip.on": "Connected",
+    "set.chip.off": "No ticket",
+    "set.detail.none": "Without it Scout can't fetch new tenders.",
+    "set.detail.env": "Ends in {hint} · comes from the .env file and takes priority.",
+    "set.detail.stored": "Ends in {hint} · encrypted {where}.",
+    "set.ticket.row.replace": "Replace ticket",
+    "set.ticket.row.paste": "Paste ticket",
+    "set.ticket.row.help": "Stored encrypted on this computer and never shown in full again.",
+    "set.ticket.save.short": "Save",
+    "set.ticket.replace.short": "Replace",
+    "set.agile.title": "Compra Ágil ticket",
+    "set.agile.help": "For Compra Ágil purchases. Not used yet; it will be enabled when Scout includes them.",
+    "set.chip.unset": "Not set",
+    "set.data.title": "Your data",
+    "set.data.help": "Everything stays on this computer. Scout does not send your information to any server.",
+    "set.docs.title": "Stored documents",
+    "set.docs.help": "Files and expiry dates.",
+    "set.docs.count.one": "{n} document",
+    "set.docs.count.other": "{n} documents",
+    "set.docs.open": "Open",
+    "set.reset.title": "Reset preferences",
+    "set.reset.help": "Clears the profile, filters, theme and language in this browser. It does not touch your saved tenders or your documents.",
+    "set.reset.button": "Reset",
+    "set.reset.confirm": "Reset the profile, filters, theme and language?",
+    "set.about.title": "About Scout",
+    "set.about.version": "Version",
+    "set.about.open": "Open source",
+    "set.about.open.help": "Report a problem or suggest ideas.",
+    "set.msg.empty": "Paste your ticket first.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3073,35 +3199,35 @@ function ticketMessage(text, tone) {
 
 function renderTicketState(settings) {
   const ticket = settings.ticket;
-  const box = $("ticketState");
-  box.replaceChildren();
-  box.dataset.on = String(ticket.configured);
-  if (!ticket.configured) {
-    box.append(el("strong", "", t("set.state.none")), el("span", "", t("set.state.none.text")));
-  } else if (ticket.source === "environment") {
-    box.append(el("strong", "", t("set.state.env", { hint: ticket.hint })), el("span", "", t("set.state.env.text")));
-  } else {
-    box.append(el("strong", "", t("set.state.stored", { hint: ticket.hint })), el("span", "", t("set.state.stored.text", { where: t(STORAGE_KEYS[settings.storage] || "set.storage.default") })));
-  }
+  const chip = $("ticketState");
+  const detail = $("ticketDetail");
+  chip.textContent = t(ticket.configured ? "set.chip.on" : "set.chip.off");
+  chip.className = "chipstate" + (ticket.configured ? "" : " warn");
+  if (!ticket.configured) detail.textContent = t("set.detail.none");
+  else if (ticket.source === "environment") detail.textContent = t("set.detail.env", { hint: ticket.hint });
+  else detail.textContent = t("set.detail.stored", { hint: ticket.hint, where: t(STORAGE_KEYS[settings.storage] || "set.storage.default") });
   const stored = ticket.configured && ticket.source === "stored";
   $("ticketRemove").hidden = !stored;
-  $("ticketLabel").textContent = stored ? "Reemplazar por otro ticket" : "Pega tu ticket";
-  $("ticketSave").textContent = t(stored ? "set.ticket.replace" : "set.ticket.save");
+  $("ticketLabel").textContent = t(ticket.configured ? "set.ticket.row.replace" : "set.ticket.row.paste");
+  $("ticketSave").textContent = t(stored ? "set.ticket.replace.short" : "set.ticket.save.short");
 }
 
 async function loadSettings() {
   try {
     renderTicketState(await getJson("/settings"));
   } catch {
-    $("ticketState").replaceChildren(el("strong", "", t("set.state.error")), el("span", "", t("set.state.error.text")));
+    $("ticketState").textContent = t("set.state.error");
+    $("ticketState").className = "chipstate warn";
+    $("ticketDetail").textContent = t("set.state.error.text");
   }
+  getJson("/documents").then((docs) => { $("docCount").textContent = tn("set.docs.count", docs.length); }).catch(() => { $("docCount").textContent = ""; });
 }
 
 async function saveTicket(event) {
   event.preventDefault();
   const input = $("ticketInput");
   const value = input.value.trim();
-  if (!value) { ticketMessage("Pega primero tu ticket.", "error"); input.focus(); return; }
+  if (!value) { ticketMessage(t("set.msg.empty"), "error"); input.focus(); return; }
   const button = $("ticketSave");
   button.disabled = true;
   ticketMessage(t("set.msg.checking"));
@@ -3136,6 +3262,12 @@ async function removeTicket() {
 }
 
 function setupSettings() {
+  $("resetPrefs").addEventListener("click", () => {
+    if (!confirm(t("set.reset.confirm"))) return;
+    Object.keys(localStorage).filter((key) => key.startsWith("scout.")).forEach((key) => localStorage.removeItem(key));
+    location.hash = "";
+    location.reload();
+  });
   $("ticketForm").addEventListener("submit", saveTicket);
   $("ticketRemove").addEventListener("click", removeTicket);
   $("ticketShow").addEventListener("click", () => {
