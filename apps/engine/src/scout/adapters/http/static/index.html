@@ -688,7 +688,22 @@
   .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--mute); cursor: pointer; }
   .toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
   .graph-wrap { margin: var(--space-3) 0 var(--space-4); border: 1px solid var(--line); border-radius: 12px; background: var(--side); overflow: hidden; }
-  .graph { display: block; width: 100%; height: auto; }
+  .graph-wrap { position: relative; }
+  .graph { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .graph.panning { cursor: grabbing; }
+  .graph.narrow .g-label { display: none; }
+  .graph.narrow.zoomed .g-label { display: block; }
+  .map-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 5px 12px 5px 8px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .map-back:hover { background: var(--hover); }
+  .map-back svg.icon { width: 16px; height: 16px; }
+  .graph-tools { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+  .g-tool { min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px var(--shadow); }
+  .g-tool.wide { font-size: 13px; }
+  .g-tool:hover { background: var(--hover); }
+  .graph-hint { margin: 0; padding: 7px 12px; border-top: 1px solid var(--line); background: var(--surface); color: var(--faint); font-size: 12.5px; }
+  .g-node.dragging { cursor: grabbing; }
+  .g-node.pinned .g-dot { stroke-dasharray: 3 2.5; }
+  .g-center { cursor: grab; }
   .g-edge { stroke: var(--line-strong); stroke-linecap: round; transition: stroke .15s, opacity .15s; }
   .g-edge.on { stroke: var(--accent); }
   .graph.focus .g-edge:not(.on) { opacity: .35; }
@@ -1612,6 +1627,14 @@ const MESSAGES = {
     "watch.full": "Ya sigues el máximo de 20 proveedores. Quita alguno para agregar otro.",
     "watch.error": "No pudimos actualizar tu lista de competidores.",
     "graph.label": "Relaciones de {name}",
+    "graph.back": "Volver a {name}",
+        "graph.zoomin": "Acercar",
+    "graph.zoomout": "Alejar",
+    "graph.reset": "Restablecer vista y nodos",
+    "graph.reset.short": "Restablecer",
+    "graph.tools": "Controles del mapa",
+    "graph.hint": "Arrastra los nodos o el fondo · rueda o pellizco para el zoom · clic en un nodo para abrirlo",
+    "graph.node.hint": "Enter lo abre, las flechas lo mueven",
     "map.title": "Mapa de compradores",
     "map.subtitle": "Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.",
     "map.label": "Organismo o proveedor",
@@ -2302,6 +2325,14 @@ const MESSAGES = {
     "watch.full": "You already follow the maximum of 20 suppliers. Remove one to add another.",
     "watch.error": "We couldn't update your competitors list.",
     "graph.label": "Relationships of {name}",
+    "graph.back": "Back to {name}",
+        "graph.zoomin": "Zoom in",
+    "graph.zoomout": "Zoom out",
+    "graph.reset": "Reset view and nodes",
+    "graph.reset.short": "Reset",
+    "graph.tools": "Map controls",
+    "graph.hint": "Drag nodes or the background · wheel or pinch to zoom · click a node to open it",
+    "graph.node.hint": "Enter opens it, arrow keys move it",
     "map.title": "Buyer map",
     "map.subtitle": "See who an agency buys from and who a supplier sells to. It is based on the awards in the open data you loaded and only adds amounts in pesos.",
     "map.label": "Agency or supplier",
@@ -2925,6 +2956,7 @@ function el(tag, className, text) {
 
 const ICONS = {
   x: "M6 6l12 12M18 6 6 18",
+  "arrow-left": "M19 12H5M11 6l-6 6 6 6",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   bookmark: "M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z",
@@ -4468,58 +4500,300 @@ function shorten(text, max) {
   return text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text;
 }
 
+const mapNav = { stack: [], current: null };
+
+function mapBackButton() {
+  const previous = mapNav.stack[mapNav.stack.length - 1];
+  if (!previous) return null;
+  const button = el("button", "map-back");
+  button.type = "button";
+  button.id = "mapBack";
+  button.append(icon("arrow-left"), el("span", "", t("graph.back", { name: shorten(titleCase(previous.name), 34) })));
+  button.addEventListener("click", mapBack);
+  return button;
+}
+
+function recordMap(kind, code, name) {
+  const now = mapNav.current;
+  if (now && now.kind === kind && String(now.code) === String(code)) { now.name = name; return; }
+  if (now) mapNav.stack.push(now);
+  if (mapNav.stack.length > 30) mapNav.stack.shift();
+  mapNav.current = { kind, code, name };
+}
+
+function mapBack() {
+  const previous = mapNav.stack.pop();
+  if (!previous) return;
+  mapNav.current = previous;
+  showMap(previous.kind, previous.code, previous.name);
+  window.scrollTo({ top: 0 });
+}
+
+function capturePointer(node, id) {
+  try { node.setPointerCapture(id); } catch { /* the pointer is no longer active */ }
+}
+
+const GRAPH_MIN_ZOOM = 0.4;
+const GRAPH_MAX_ZOOM = 4;
+
 function buildGraph(center, nodes, onPick, width) {
   const narrow = width < 520;
   const W = Math.max(300, Math.min(width, 760));
-  const H = narrow ? Math.round(W * 0.95) : 400;
+  const H = narrow ? Math.round(W * 0.95) : 420;
   const labelRoom = narrow ? 34 : 150;
   const rx = W / 2 - labelRoom;
   const ry = H / 2 - (narrow ? 30 : 50);
   const cx = W / 2;
   const cy = H / 2;
-  const maxLabel = Math.floor((labelRoom - 30) / 6.3);
+  const maxLabel = narrow ? 24 : Math.floor((labelRoom - 30) / 6.3);
   const biggest = Math.max(...nodes.map((node) => node.amount), 1);
-  const svg = svgNode("svg", { viewBox: `0 0 ${W} ${H}`, class: "graph", role: "group", "aria-label": t("graph.label", { name: titleCase(center.name) }) });
+  const svg = svgNode("svg", { viewBox: `0 0 ${W} ${H}`, class: narrow ? "graph narrow" : "graph", role: "group", "aria-label": t("graph.label", { name: titleCase(center.name) }) });
+  const world = svgNode("g");
   const edges = svgNode("g");
   const dots = svgNode("g");
-  const placed = nodes.map((node, index) => {
+  const view = { k: 1, x: 0, y: 0 };
+  const hub = { x: cx, y: cy };
+  const paintView = () => {
+    world.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
+    svg.classList.toggle("zoomed", view.k >= 1.7);
+  };
+  const toWorld = (clientX, clientY) => {
+    const box = svg.getBoundingClientRect();
+    const scale = W / box.width;
+    return { x: ((clientX - box.left) * scale - view.x) / view.k, y: ((clientY - box.top) * scale - view.y) / view.k, scale };
+  };
+  const zoomAt = (factor, px, py) => {
+    const next = Math.min(GRAPH_MAX_ZOOM, Math.max(GRAPH_MIN_ZOOM, view.k * factor));
+    const applied = next / view.k;
+    view.x = px - (px - view.x) * applied;
+    view.y = py - (py - view.y) * applied;
+    view.k = next;
+    paintView();
+  };
+
+  const items = nodes.map((node, index) => {
     const angle = -Math.PI / 2 + (index * 2 * Math.PI) / nodes.length;
-    return { node, angle, x: cx + rx * Math.cos(angle), y: cy + ry * Math.sin(angle), r: 6 + 14 * Math.sqrt(node.amount / biggest) };
+    const x = cx + rx * Math.cos(angle);
+    const y = cy + ry * Math.sin(angle);
+    return { node, index, home: { x, y }, x, y, r: 6 + 14 * Math.sqrt(node.amount / biggest), pinned: false };
   });
-  placed.forEach((item, index) => {
-    const edge = svgNode("line", { x1: cx, y1: cy, x2: item.x, y2: item.y, class: "g-edge", "stroke-width": (1 + 4 * (item.node.amount / biggest)).toFixed(2) });
-    edges.append(edge);
-    const group = svgNode("g", { class: "g-node", tabindex: "0", role: "button", style: `--i:${index}` });
+
+  items.forEach((item) => {
+    item.edge = svgNode("line", { class: "g-edge", "stroke-width": (1 + 4 * (item.node.amount / biggest)).toFixed(2) });
+    edges.append(item.edge);
+    const group = svgNode("g", { class: "g-node", tabindex: "0", role: "button", style: `--i:${item.index}` });
     const money = item.node.amount > 0 ? formatPesos(item.node.amount) : t("map.unknown_amount");
-    group.setAttribute("aria-label", `${titleCase(item.node.name)}: ${money}, ${tn("unit.tender", item.node.tenders)}`);
+    group.setAttribute("aria-label", `${titleCase(item.node.name)}: ${money}, ${tn("unit.tender", item.node.tenders)}. ${t("graph.node.hint")}`);
     group.append(svgNode("title", {}, `${titleCase(item.node.name)} · ${money} · ${tn("unit.tender", item.node.tenders)}`));
-    group.append(svgNode("circle", { cx: item.x, cy: item.y, r: item.r, class: "g-dot" }));
-    const right = Math.cos(item.angle) >= -0.01;
-    const side = Math.abs(Math.cos(item.angle)) < 0.2;
-    const labelY = item.y + (side ? (Math.sin(item.angle) > 0 ? item.r + 14 : -item.r - 6) : 4);
-    const labelX = side ? item.x : item.x + (right ? item.r + 8 : -item.r - 8);
-    if (!narrow) group.append(svgNode("text", { x: labelX, y: labelY, class: "g-label", "text-anchor": side ? "middle" : right ? "start" : "end" }, shorten(titleCase(item.node.name), maxLabel)));
-    const light = (on) => { edge.classList.toggle("on", on); svg.classList.toggle("focus", on); group.classList.toggle("on", on); };
-    group.addEventListener("mouseenter", () => light(true));
-    group.addEventListener("mouseleave", () => light(false));
-    group.addEventListener("focus", () => light(true));
-    group.addEventListener("blur", () => light(false));
-    group.addEventListener("click", () => onPick(item.node));
-    group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onPick(item.node); } });
+    item.dot = svgNode("circle", { r: item.r, class: "g-dot" });
+    item.label = svgNode("text", { class: "g-label" }, shorten(titleCase(item.node.name), maxLabel));
+    group.append(item.dot, item.label);
+    item.group = group;
     dots.append(group);
   });
-  const hub = svgNode("g", { class: "g-center" });
-  hub.append(svgNode("circle", { cx, cy, r: narrow ? 20 : 26 }));
-  if (!narrow) hub.append(svgNode("text", { x: cx, y: cy + 44, "text-anchor": "middle", class: "g-title" }, shorten(titleCase(center.name), 40)));
-  svg.append(edges, dots, hub);
+
+  const hubGroup = svgNode("g", { class: "g-center" });
+  const hubDot = svgNode("circle", { r: narrow ? 20 : 26 });
+  const hubTitle = svgNode("text", { "text-anchor": "middle", class: "g-title" }, shorten(titleCase(center.name), 40));
+  hubGroup.append(hubDot, hubTitle);
+
+  const place = (item) => {
+    item.dot.setAttribute("cx", item.x.toFixed(1));
+    item.dot.setAttribute("cy", item.y.toFixed(1));
+    item.edge.setAttribute("x1", hub.x.toFixed(1));
+    item.edge.setAttribute("y1", hub.y.toFixed(1));
+    item.edge.setAttribute("x2", item.x.toFixed(1));
+    item.edge.setAttribute("y2", item.y.toFixed(1));
+    const dx = item.x - hub.x;
+    const dy = item.y - hub.y;
+    const angle = Math.atan2(dy, dx);
+    const right = dx >= -1;
+    const side = Math.abs(Math.cos(angle)) < 0.2;
+    item.label.setAttribute("x", (side ? item.x : item.x + (right ? item.r + 8 : -item.r - 8)).toFixed(1));
+    item.label.setAttribute("y", (item.y + (side ? (dy > 0 ? item.r + 14 : -item.r - 6) : 4)).toFixed(1));
+    item.label.setAttribute("text-anchor", side ? "middle" : right ? "start" : "end");
+  };
+  const placeHub = () => {
+    hubDot.setAttribute("cx", hub.x.toFixed(1));
+    hubDot.setAttribute("cy", hub.y.toFixed(1));
+    hubTitle.setAttribute("x", hub.x.toFixed(1));
+    hubTitle.setAttribute("y", (hub.y + (narrow ? 38 : 44)).toFixed(1));
+    items.forEach(place);
+  };
+
+  const track = new Map();
+  let gesture = null;
+  let pinch = null;
+  const light = (item, on) => { item.edge.classList.toggle("on", on); svg.classList.toggle("focus", on); item.group.classList.toggle("on", on); };
+
+  items.forEach((item) => {
+    const group = item.group;
+    group.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch" && track.size > 0) return;
+      if (event.button > 0) return;
+      event.stopPropagation();
+      capturePointer(group, event.pointerId);
+      track.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      gesture = { kind: "node", item, sx: event.clientX, sy: event.clientY, ox: item.x, oy: item.y, moved: false };
+    });
+    group.addEventListener("pointermove", (event) => {
+      if (!gesture || gesture.item !== item) return;
+      const dx = event.clientX - gesture.sx;
+      const dy = event.clientY - gesture.sy;
+      if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
+      gesture.moved = true;
+      const scale = W / svg.getBoundingClientRect().width;
+      item.x = gesture.ox + (dx * scale) / view.k;
+      item.y = gesture.oy + (dy * scale) / view.k;
+      item.pinned = true;
+      group.classList.add("pinned", "dragging");
+      place(item);
+    });
+    const finish = (event) => {
+      track.delete(event.pointerId);
+      if (!gesture || gesture.item !== item) return;
+      const wasClick = !gesture.moved && event.type === "pointerup";
+      group.classList.remove("dragging");
+      gesture = null;
+      if (wasClick) onPick(item.node);
+    };
+    group.addEventListener("pointerup", finish);
+    group.addEventListener("pointercancel", finish);
+    group.addEventListener("mouseenter", () => light(item, true));
+    group.addEventListener("mouseleave", () => light(item, false));
+    group.addEventListener("focus", () => light(item, true));
+    group.addEventListener("blur", () => light(item, false));
+    group.addEventListener("keydown", (event) => {
+      const step = event.shiftKey ? 30 : 10;
+      const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onPick(item.node); }
+      else if (move) { event.preventDefault(); event.stopPropagation(); item.x += move[0]; item.y += move[1]; item.pinned = true; item.group.classList.add("pinned"); place(item); }
+    });
+  });
+
+  hubGroup.addEventListener("pointerdown", (event) => {
+    if (event.button > 0) return;
+    event.stopPropagation();
+    capturePointer(hubGroup, event.pointerId);
+    gesture = { kind: "hub", sx: event.clientX, sy: event.clientY, ox: hub.x, oy: hub.y, moved: true };
+  });
+  hubGroup.addEventListener("pointermove", (event) => {
+    if (!gesture || gesture.kind !== "hub") return;
+    const scale = W / svg.getBoundingClientRect().width;
+    hub.x = gesture.ox + ((event.clientX - gesture.sx) * scale) / view.k;
+    hub.y = gesture.oy + ((event.clientY - gesture.sy) * scale) / view.k;
+    placeHub();
+  });
+  const endHub = () => { if (gesture && gesture.kind === "hub") gesture = null; };
+  hubGroup.addEventListener("pointerup", endHub);
+  hubGroup.addEventListener("pointercancel", endHub);
+
+  svg.addEventListener("pointerdown", (event) => {
+    if (event.button > 0) return;
+    track.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    capturePointer(svg, event.pointerId);
+    if (track.size === 2) {
+      const [a, b] = [...track.values()];
+      pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y) };
+      gesture = null;
+    } else if (track.size === 1) {
+      gesture = { kind: "pan", sx: event.clientX, sy: event.clientY, ox: view.x, oy: view.y };
+      svg.classList.add("panning");
+    }
+  });
+  svg.addEventListener("pointermove", (event) => {
+    if (!track.has(event.pointerId)) return;
+    track.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch && track.size === 2) {
+      const [a, b] = [...track.values()];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      const box = svg.getBoundingClientRect();
+      const scale = W / box.width;
+      zoomAt(distance / pinch.distance, ((a.x + b.x) / 2 - box.left) * scale, ((a.y + b.y) / 2 - box.top) * scale);
+      pinch.distance = distance;
+    } else if (gesture && gesture.kind === "pan") {
+      const scale = W / svg.getBoundingClientRect().width;
+      view.x = gesture.ox + (event.clientX - gesture.sx) * scale;
+      view.y = gesture.oy + (event.clientY - gesture.sy) * scale;
+      paintView();
+    }
+  });
+  const endPointer = (event) => {
+    track.delete(event.pointerId);
+    if (track.size < 2) pinch = null;
+    if (gesture && gesture.kind === "pan") gesture = null;
+    if (!track.size) svg.classList.remove("panning");
+  };
+  svg.addEventListener("pointerup", endPointer);
+  svg.addEventListener("pointercancel", endPointer);
+  svg.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    const box = svg.getBoundingClientRect();
+    const scale = W / box.width;
+    zoomAt(Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0018)), (event.clientX - box.left) * scale, (event.clientY - box.top) * scale);
+  }, { passive: false });
+  svg.addEventListener("dblclick", (event) => {
+    if (event.target !== svg && !event.target.closest(".g-edge")) return;
+    const box = svg.getBoundingClientRect();
+    const scale = W / box.width;
+    zoomAt(1.6, (event.clientX - box.left) * scale, (event.clientY - box.top) * scale);
+  });
+
+  svg.api = {
+    zoom: (factor) => zoomAt(factor, W / 2, H / 2),
+    reset: () => {
+      view.k = 1; view.x = 0; view.y = 0;
+      hub.x = cx; hub.y = cy;
+      items.forEach((item) => { item.x = item.home.x; item.y = item.home.y; item.pinned = false; item.group.classList.remove("pinned"); });
+      paintView();
+      placeHub();
+    },
+  };
+  world.append(edges, dots, hubGroup);
+  svg.append(world);
+  placeHub();
+  paintView();
   return svg;
 }
 
 function graphBox(center, nodes, onPick) {
   const holder = el("div", "graph-wrap");
   if (!nodes.length) return holder;
-  const draw = () => holder.replaceChildren(buildGraph(center, nodes, onPick, holder.clientWidth || 700));
+  const toolbar = (api) => {
+    const bar = el("div", "graph-tools");
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", t("graph.tools"));
+    const tool = (label, text, action, extra) => {
+      const button = el("button", "g-tool" + (extra ? " " + extra : ""), text);
+      button.type = "button";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.addEventListener("click", action);
+      return button;
+    };
+    bar.append(
+      tool(t("graph.zoomin"), "+", () => api.zoom(1.3)),
+      tool(t("graph.zoomout"), "−", () => api.zoom(1 / 1.3)),
+      tool(t("graph.reset"), t("graph.reset.short"), () => api.reset(), "wide"),
+    );
+    return bar;
+  };
+  const draw = () => {
+    const svg = buildGraph(center, nodes, onPick, holder.clientWidth || 700);
+    const hint = el("p", "graph-hint", t("graph.hint"));
+    holder.replaceChildren(svg, toolbar(svg.api), hint);
+  };
   holder.dataset.ready = "";
+  holder.tabIndex = -1;
+  holder.addEventListener("keydown", (event) => {
+    if (event.target.closest && event.target.closest("button.g-tool")) return;
+    const svg = holder.querySelector("svg");
+    if (!svg) return;
+    if (event.key === "+" || event.key === "=") { event.preventDefault(); svg.api.zoom(1.3); }
+    else if (event.key === "-" || event.key === "_") { event.preventDefault(); svg.api.zoom(1 / 1.3); }
+    else if (event.key === "0") { event.preventDefault(); svg.api.reset(); }
+    else if (event.key === "ArrowLeft" && event.altKey) { event.preventDefault(); mapBack(); }
+  });
   requestAnimationFrame(draw);
   let last = 0;
   new ResizeObserver(() => { if (holder.clientWidth && Math.abs(holder.clientWidth - last) > 40) { last = holder.clientWidth; draw(); } }).observe(holder);
@@ -4623,6 +4897,8 @@ async function showAgencyProfile(code, name, onlyMine) {
       const box = el("div", "panel");
       box.append(el("div", "map-head"), el("p", "tender-meta", t(onlyMine ? "agency.none_rubro" : "map.none")));
       box.firstChild.append(el("h2", "", titleCase(name)));
+      const backNone = mapBackButton();
+      if (backNone) box.prepend(backNone);
       if (onlyMine) box.append(rubroToggle(code, name, true));
       target.replaceChildren(box);
       return;
@@ -4632,6 +4908,8 @@ async function showAgencyProfile(code, name, onlyMine) {
     const panel = el("div", "panel agency");
     const head = el("div", "map-head");
     head.append(el("h2", "", titleCase(data.agency_name || name)), el("p", "", t("map.head.agency")));
+    const backAgency = mapBackButton();
+    if (backAgency) panel.append(backAgency);
     panel.append(head);
 
     const stats = el("dl", "stats");
@@ -4683,6 +4961,7 @@ function rubroToggle(code, name, checked) {
 }
 
 async function showMap(kind, code, name) {
+  recordMap(kind, code, name);
   const isAgency = kind === "agency";
   if (isAgency) { showAgencyProfile(code, name, false); return; }
   const path = isAgency ? `/agencies/${encodeURIComponent(code)}/suppliers` : `/suppliers/${encodeURIComponent(code)}/agencies`;
@@ -4694,6 +4973,8 @@ async function showMap(kind, code, name) {
     const head = el("div", "map-head");
     head.append(el("h2", "", titleCase(name)), el("p", "", t(isAgency ? "map.head.agency" : "map.head.supplier")));
     if (!isAgency) head.append(watchButton(code, name, () => showMap(kind, code, name)));
+    const backSupplier = mapBackButton();
+    if (backSupplier) panel.append(backSupplier);
     panel.append(head);
     if (!rows.length) panel.append(el("p", "tender-meta", t("map.none")));
     panel.append(graphBox({ name }, rows, (node) => { showMap("agency", node.code, node.name); window.scrollTo({ top: 0 }); }));
