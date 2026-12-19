@@ -292,6 +292,49 @@
 
   /* profile */
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: var(--space-5); }
+  #inicio { max-width: 1240px; }
+  .dash { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .dash > div { display: grid; gap: 20px; min-width: 0; }
+  .card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .card > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 0; }
+  .card > header h2 { font-size: 14px; font-weight: 650; letter-spacing: -.005em; }
+  .card > header small { color: var(--faint); font-weight: 450; margin-left: 6px; }
+  .card > header a { font-size: 13px; color: var(--accent-text); text-decoration: none; white-space: nowrap; }
+  .card > header a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .card .body { padding: 8px 0 6px; }
+  .card .pad { padding: 12px 16px 16px; }
+  .card .state { padding: var(--space-5) var(--space-4); }
+  .todo { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .todo:first-child { border-top: 0; }
+  .todo > i { align-self: stretch; border-radius: 4px; background: var(--faint); }
+  .todo.urgent > i { background: var(--danger); }
+  .todo.soon > i { background: var(--dot-amber); }
+  .todo b { display: block; font-weight: 580; letter-spacing: -.005em; }
+  .todo small { display: block; margin-top: 2px; color: var(--mute); }
+  .todo .btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .mini { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .mini:first-child { border-top: 0; }
+  a.mini:hover { background: var(--hover); }
+  .mini b { display: block; overflow: hidden; font-size: 14px; font-weight: 580; text-overflow: ellipsis; white-space: nowrap; }
+  .mini small { display: block; overflow: hidden; color: var(--mute); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  .mini .qty { color: var(--mute); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .funnel { display: grid; gap: 10px; }
+  .step { display: grid; grid-template-columns: 130px minmax(0, 1fr) 24px; gap: 12px; align-items: center; font-size: 13px; }
+  .step span:first-child { display: flex; align-items: center; gap: 8px; color: var(--mute); }
+  .step i.d { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .step .track { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .step .fill { height: 100%; border-radius: 99px; background: var(--accent); }
+  .step b { text-align: right; font-variant-numeric: tabular-nums; }
+  .hint-empty { margin: 14px 0 0; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; background: var(--side); color: var(--mute); font-size: 13px; }
+  .hint-empty.ok { border-style: solid; background: var(--ok-soft); color: var(--ok); }
+  .radar-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--line); overflow: hidden; }
+  .radar-stats > div { padding: 10px 12px; background: var(--surface); }
+  .radar-stats dt { color: var(--faint); font-size: 12px; }
+  .radar-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .radar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .radar-actions .btn { min-height: 34px; font-size: 13px; }
+  @media (max-width: 1100px) { .dash { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .step { grid-template-columns: 100px minmax(0, 1fr) 20px; } .todo { grid-template-columns: 4px minmax(0, 1fr); } .todo .btn { grid-column: 2; justify-self: start; } }
   #ajustes, #mapa { max-width: 760px; }
   #perfil { max-width: 1180px; }
   .pf { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
@@ -603,6 +646,7 @@
 <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></symbol>
     <symbol id="ic-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
     <symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
     <symbol id="ic-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
@@ -621,7 +665,8 @@
     <div>
       <div class="group-title" data-i18n="nav.group.work">Trabajo</div>
       <nav role="tablist" aria-orientation="vertical" data-i18n-aria="nav.group.work" aria-label="Trabajo">
-      <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-radar"/></svg><span data-i18n="nav.radar">Radar</span></button>
+      <button role="tab" id="tab-inicio" data-tab="inicio" aria-controls="inicio" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-home"/></svg><span data-i18n="nav.home">Inicio</span></button>
+      <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-radar"/></svg><span data-i18n="nav.radar">Radar</span></button>
       <button role="tab" id="tab-seguimiento" data-tab="seguimiento" aria-controls="seguimiento" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-list"/></svg><span data-i18n="nav.list">Mi lista</span></button>
       <button role="tab" id="tab-explorar" data-tab="explorar" aria-controls="explorar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-compass"/></svg><span data-i18n="nav.explore">Explorar</span></button>
       </nav>
@@ -648,7 +693,15 @@
       <button class="iconbtn" id="themeToggle" type="button" data-i18n-aria="topbar.theme" aria-label="Cambiar tema"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-moon"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sun"/></svg></button>
     </header>
 <main id="main">
-  <section id="radar" class="on" role="tabpanel" aria-labelledby="tab-radar">
+  <section id="inicio" class="on" role="tabpanel" aria-labelledby="tab-inicio">
+    <header class="page-head">
+      <h1 data-i18n="home.title">Inicio</h1>
+      <p class="page-sub" id="homeSub"></p>
+    </header>
+    <div class="dash" id="homeBody"></div>
+  </section>
+
+  <section id="radar" role="tabpanel" aria-labelledby="tab-radar">
     <header class="page-head">
       <h1 data-i18n="radar.title">Licitaciones abiertas</h1>
       <p class="page-sub" data-i18n="radar.subtitle">Lo que se publicó en Mercado Público y calza con tu negocio.</p>
@@ -1136,6 +1189,31 @@ const MESSAGES = {
     "pv.samples": "Algunas que calzan",
     "pv.show": "Ver las {n} en el radar",
     "pv.empty": "Elige qué haces para ver cuántas licitaciones calzan.",
+    "nav.home": "Inicio",
+    "home.title": "Inicio",
+    "home.subtitle": "{date} · lo que necesita tu atención y cómo va tu radar.",
+    "home.attention": "Requiere tu atención",
+    "home.attention.all": "Ir a Mi lista",
+    "home.attention.empty.title": "No tienes nada pendiente",
+    "home.attention.empty.text": "Guarda licitaciones desde el radar o Explorar y aquí verás cuáles cierran primero.",
+    "home.open": "Abrir",
+    "home.docs": "{done} de {total} documentos listos",
+    "home.new": "Nuevas para ti",
+    "home.new.since": "desde {date}",
+    "home.new.all": "Ver en el radar",
+    "home.new.empty": "Nada nuevo desde tu última visita. Revisa el radar o afina tu perfil.",
+    "home.funnel": "Tu embudo",
+    "home.funnel.hint": "Tu tasa de éxito aparece cuando marques al menos 3 resultados. Hoy tienes {n}.",
+    "home.funnel.rate": "Has ganado {won} de {total} licitaciones con resultado ({pct}%).",
+    "home.radar": "Tu radar",
+    "home.radar.matches": "Calzan con tu perfil",
+    "home.radar.today": "Cierran en 24 horas",
+    "home.radar.week": "Cierran en 7 días",
+    "home.radar.profile": "Afinar mi perfil",
+    "home.radar.see": "Ver el radar",
+    "home.rivals": "Competidores que sigues",
+    "home.rivals.all": "Ver en el Mapa",
+    "home.error": "No pudimos cargar tu inicio. Inténtalo de nuevo en unos segundos.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1463,6 +1541,31 @@ const MESSAGES = {
     "pv.samples": "Some that match",
     "pv.show": "See the {n} in the radar",
     "pv.empty": "Pick what you do to see how many tenders match.",
+    "nav.home": "Home",
+    "home.title": "Home",
+    "home.subtitle": "{date} · what needs your attention and how your radar is doing.",
+    "home.attention": "Needs your attention",
+    "home.attention.all": "Go to My list",
+    "home.attention.empty.title": "Nothing pending",
+    "home.attention.empty.text": "Save tenders from the radar or Explore and you will see which close first here.",
+    "home.open": "Open",
+    "home.docs": "{done} of {total} documents ready",
+    "home.new": "New for you",
+    "home.new.since": "since {date}",
+    "home.new.all": "See in the radar",
+    "home.new.empty": "Nothing new since your last visit. Check the radar or refine your profile.",
+    "home.funnel": "Your funnel",
+    "home.funnel.hint": "Your success rate appears once you mark at least 3 results. Today you have {n}.",
+    "home.funnel.rate": "You won {won} of {total} tenders with a result ({pct}%).",
+    "home.radar": "Your radar",
+    "home.radar.matches": "Match your profile",
+    "home.radar.today": "Close within 24 hours",
+    "home.radar.week": "Close within 7 days",
+    "home.radar.profile": "Refine my profile",
+    "home.radar.see": "See the radar",
+    "home.rivals": "Competitors you follow",
+    "home.rivals.all": "See in the Map",
+    "home.error": "We couldn't load your home. Try again in a few seconds.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -2906,6 +3009,158 @@ function setupMap() {
   });
 }
 
+/* ---------- home ---------- */
+const homeSince = Number(localStorage.getItem("scout.visit")) || Date.now() - 3 * 86400000;
+function rememberVisit() { localStorage.setItem("scout.visit", String(Date.now())); }
+addEventListener("pagehide", rememberVisit);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") rememberVisit(); });
+
+function homeCard(title, link, linkTab, body, extra) {
+  const card = el("section", "card");
+  const head = el("header");
+  const heading = el("h2", "", title);
+  if (extra) heading.append(el("small", "", extra));
+  head.append(heading);
+  if (link) {
+    const anchor = el("a", "", link);
+    anchor.href = "#" + linkTab;
+    head.append(anchor);
+  }
+  card.append(head, body);
+  return card;
+}
+
+function todoRow(item, prep) {
+  const closing = closingInfo(item);
+  const row = el("div", `todo ${closing.level}`.trim());
+  const text = el("div");
+  const detail = [titleCase(item.agency), closing.text];
+  if (prep && prep.total) detail.push(t("home.docs", { done: prep.done, total: prep.total }));
+  text.append(el("b", "", sentenceCase(item.name)), el("small", "", detail.join(" · ")));
+  const open = el("a", "btn", t("home.open"));
+  open.href = "#licitacion/" + encodeURIComponent(item.code);
+  if (closing.level === "urgent") open.classList.add("primary");
+  row.append(el("i"), text, open);
+  return row;
+}
+
+function miniRow(tender) {
+  const link = el("a", "mini");
+  link.href = "#licitacion/" + encodeURIComponent(tender.code);
+  const text = el("div");
+  const place = tender.commune || tender.region;
+  text.append(el("b", "", sentenceCase(tender.name)), el("small", "", `${titleCase(tender.agency)} · ${place} · ${closingInfo(tender).text}`));
+  link.append(avatar(tender.agency), text, el("span", "qty", amountText(tender)));
+  return link;
+}
+
+function withSort(query, sort) {
+  const copy = new URLSearchParams(query);
+  copy.set("sort", sort);
+  return copy;
+}
+
+async function loadHome() {
+  const body = $("homeBody");
+  $("homeSub").textContent = t("home.subtitle", { date: new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) });
+  try {
+    const radarQuery = new URLSearchParams(buildQuery(profile, 0));
+    radarQuery.set("view", "radar");
+    radarQuery.set("limit", 200);
+    const [saved, tracking, radarByClosing, radarByRelevance, rivals] = await Promise.all([
+      getJson("/tenders?view=saved&sort=closing&limit=200"),
+      getJson("/tracking").catch(() => []),
+      getJson("/tenders?" + withSort(radarQuery, "closing")),
+      getJson("/tenders?" + withSort(radarQuery, "relevance")),
+      getJson("/watchlist/awards?limit=4").catch(() => []),
+    ]);
+    const prep = new Map(tracking.map((entry) => [entry.tender_code, entry]));
+    saved.items.forEach((item) => follows.set(item.code, item.follow));
+    const now = Date.now();
+    const future = (item) => item.closes_at && new Date(item.closes_at) > now;
+
+    const attention = saved.items.filter((item) => (item.follow === "saved" || item.follow === "pending") && future(item)).slice(0, 4);
+    const attentionBody = el("div", "body");
+    if (attention.length) attention.forEach((item) => attentionBody.append(todoRow(item, prep.get(item.code))));
+    else attentionBody.append(stateBox(t("home.attention.empty.title"), t("home.attention.empty.text"), t("board.empty.action"), () => goTo("explorar")));
+
+    const sinceText = new Date(homeSince).toLocaleDateString(locale, { day: "numeric", month: "short" });
+    const fresh = radarByRelevance.items.filter((tender) => tender.published_at && new Date(tender.published_at).getTime() > homeSince).slice(0, 5);
+    const freshBody = el("div", "body");
+    if (fresh.length) fresh.forEach((tender) => freshBody.append(miniRow(tender)));
+    else freshBody.append(el("p", "hint-empty", t("home.new.empty")));
+
+    const left = el("div");
+    left.append(
+      homeCard(t("home.attention"), t("home.attention.all"), "seguimiento", attentionBody),
+      homeCard(t("home.new"), t("home.new.all"), "radar", freshBody, t("home.new.since", { date: sinceText })),
+    );
+    if (rivals.length) {
+      const rivalsBody = el("div", "body");
+      rivals.forEach((award) => {
+        const link = el("a", "mini");
+        link.href = "#licitacion/" + encodeURIComponent(award.tender_code);
+        const text = el("div");
+        const when = award.date ? new Date(award.date).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "";
+        text.append(el("b", "", titleCase(award.supplier_name)), el("small", "", [sentenceCase(award.tender_name), titleCase(award.agency_name), when].filter(Boolean).join(" · ")));
+        link.append(avatar(award.supplier_name), text, el("span", "qty", award.amount > 0 ? money(award.amount, award.currency) : ""));
+        rivalsBody.append(link);
+      });
+      left.append(homeCard(t("home.rivals"), t("home.rivals.all"), "mapa", rivalsBody));
+    }
+
+    const counts = Object.fromEntries(STEPS.map((step) => [step.key, 0]));
+    saved.items.forEach((item) => { if (counts[item.follow] !== undefined) counts[item.follow] += 1; });
+    const biggest = Math.max(...Object.values(counts), 1);
+    const colors = { saved: "var(--faint)", pending: "var(--dot-amber)", applied: "var(--accent)", won: "var(--ok)", lost: "var(--danger)" };
+    const funnel = el("div", "funnel");
+    STEPS.forEach((step) => {
+      const row = el("div", "step");
+      const label = el("span");
+      const dot = el("i", "d");
+      dot.style.background = colors[step.key];
+      label.append(dot, step.label);
+      const track = el("div", "track");
+      const fill = el("div", "fill");
+      fill.style.width = (counts[step.key] / biggest) * 100 + "%";
+      fill.style.background = colors[step.key];
+      track.append(fill);
+      row.append(label, track, el("b", "", String(counts[step.key])));
+      funnel.append(row);
+    });
+    const results = counts.won + counts.lost;
+    const rate = results >= 3
+      ? el("p", "hint-empty ok", t("home.funnel.rate", { won: counts.won, total: results, pct: Math.round((counts.won / results) * 100) }))
+      : el("p", "hint-empty", t("home.funnel.hint", { n: results }));
+    const funnelBody = el("div", "pad");
+    funnelBody.append(funnel, rate);
+
+    const day = radarByClosing.items.filter((tender) => future(tender) && new Date(tender.closes_at) - now < 86400000).length;
+    const week = radarByClosing.items.filter((tender) => future(tender) && new Date(tender.closes_at) - now < 7 * 86400000).length;
+    const cap = (n) => (n >= 200 ? "200+" : PESOS.format(n));
+    const stats = el("dl", "radar-stats");
+    [[t("home.radar.matches"), PESOS.format(radarByClosing.total)], [t("home.radar.today"), cap(day)], [t("home.radar.week"), cap(week)]].forEach(([label, value]) => {
+      const box = el("div");
+      box.append(el("dt", "", label), el("dd", "", value));
+      stats.append(box);
+    });
+    const actions = el("div", "radar-actions");
+    const see = el("a", "btn primary", t("home.radar.see"));
+    see.href = "#radar";
+    const refine = el("a", "btn", t("home.radar.profile"));
+    refine.href = "#perfil";
+    actions.append(see, refine);
+    const radarBody = el("div", "pad");
+    radarBody.append(stats, actions);
+
+    const right = el("div");
+    right.append(homeCard(t("home.radar"), "", "", radarBody), homeCard(t("home.funnel"), t("nav.list"), "seguimiento", funnelBody));
+    body.replaceChildren(left, right);
+  } catch {
+    body.replaceChildren(stateBox(t("home.error"), "", t("board.error.action"), loadHome));
+  }
+}
+
 /* ---------- tracking board ---------- */
 let boardItems = [];
 let boardTracking = new Map();
@@ -3291,7 +3546,7 @@ function trackingPanel(code) {
 }
 
 /* ---------- tender detail ---------- */
-let cameFrom = "radar";
+let cameFrom = "inicio";
 
 function formatDate(value, withTime) {
   if (!value) return null;
@@ -3425,10 +3680,10 @@ async function showDetail(code) {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["radar", "seguimiento", "explorar", "perfil", "mapa", "ajustes"];
+const TABS = ["inicio", "radar", "seguimiento", "explorar", "perfil", "mapa", "ajustes"];
 
-const NAV_KEYS = { radar: "nav.radar", seguimiento: "nav.list", explorar: "nav.explore", perfil: "nav.profile", mapa: "nav.map", ajustes: "nav.settings" };
-const NAV_ICONS = { radar: "radar", seguimiento: "list", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
+const NAV_KEYS = { inicio: "nav.home", radar: "nav.radar", seguimiento: "nav.list", explorar: "nav.explore", perfil: "nav.profile", mapa: "nav.map", ajustes: "nav.settings" };
+const NAV_ICONS = { inicio: "home", radar: "radar", seguimiento: "list", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
 
 function show(tab) {
   $("crumb").textContent = t(NAV_KEYS[tab]);
@@ -3441,6 +3696,7 @@ function show(tab) {
   });
   $("licitacion").classList.remove("on");
   if (tab === "explorar") enterFeed();
+  if (tab === "inicio") loadHome();
   if (tab === "seguimiento") loadBoard();
   if (tab === "ajustes") loadSettings();
   if (tab === "mapa") loadWatchlist();
