@@ -12,6 +12,7 @@
     var choice = localStorage.getItem("scout.theme") || "system";
     var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.documentElement.dataset.accent = localStorage.getItem("scout.accent") || "queltehue";
   } catch (error) { /* default light theme */ }
 })();
 </script>
@@ -90,6 +91,19 @@
     --btn-shadow: 0 1px 2px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06);
     color-scheme: dark;
   }
+  /* accent palettes: Settings > General > Color */
+  :root[data-accent="queltehue"] { --accent: #C4212B; --accent-ink: #fff; --accent-soft: #F7E1DF; --accent-text: #9E1A23; --accent-hover: #A81B25; --sel: #FBEEEC; --chip-hover: #F0CFCB; --toast-link: #FFB3B7; }
+  :root[data-accent="queltehue"][data-theme="dark"] { --accent: #F0666D; --accent-ink: #17191B; --accent-soft: #3A1F22; --accent-text: #FF9A9E; --accent-hover: #F58389; --sel: #2D1B1E; --chip-hover: #4A272B; --toast-link: #9E1A23; }
+  :root[data-accent="indigo"] { --accent: #5b5bd6; --accent-ink: #fff; --accent-soft: #efeffd; --accent-text: #4343b8; --accent-hover: #4f4fc8; --sel: #eeeefd; --chip-hover: #e3e3fa; --toast-link: #b9baff; }
+  :root[data-accent="indigo"][data-theme="dark"] { --accent: #7878ea; --accent-ink: #0d0d1a; --accent-soft: #1b1c33; --accent-text: #a9aaff; --accent-hover: #8a8af0; --sel: #1a1b2e; --chip-hover: #26274a; --toast-link: #4343b8; }
+  :root[data-accent="forest"] { --accent: #1E6B45; --accent-ink: #fff; --accent-soft: #E1F0E7; --accent-text: #17583A; --accent-hover: #195A3A; --sel: #E8F3EC; --chip-hover: #CFE6D8; --toast-link: #9BE0BC; }
+  :root[data-accent="forest"][data-theme="dark"] { --accent: #4CC38A; --accent-ink: #0b1f15; --accent-soft: #12281D; --accent-text: #7FDDB0; --accent-hover: #62CD9A; --sel: #10261A; --chip-hover: #1B3A29; --toast-link: #17583A; }
+  :root[data-accent="ocean"] { --accent: #1F5FA8; --accent-ink: #fff; --accent-soft: #E3EEF9; --accent-text: #184C88; --accent-hover: #194F8C; --sel: #E8F1FA; --chip-hover: #CFE1F4; --toast-link: #A9CEF5; }
+  :root[data-accent="ocean"][data-theme="dark"] { --accent: #5AA3F0; --accent-ink: #0a1a2c; --accent-soft: #11233A; --accent-text: #9CC8F7; --accent-hover: #74B2F3; --sel: #0F2237; --chip-hover: #1A3656; --toast-link: #184C88; }
+  :root[data-accent="copper"] { --accent: #B84E0C; --accent-ink: #fff; --accent-soft: #FBE9DC; --accent-text: #8F3C08; --accent-hover: #9C420A; --sel: #FCEFE5; --chip-hover: #F6D8C3; --toast-link: #FFC9A4; }
+  :root[data-accent="copper"][data-theme="dark"] { --accent: #F08A4B; --accent-ink: #2a1304; --accent-soft: #33200F; --accent-text: #FFB88A; --accent-hover: #F39B63; --sel: #2E1D0E; --chip-hover: #4A2E14; --toast-link: #8F3C08; }
+  :root[data-accent="graphite"] { --accent: #3D4348; --accent-ink: #fff; --accent-soft: #E9EAEC; --accent-text: #2B3034; --accent-hover: #2F3438; --sel: #EEEFF0; --chip-hover: #DCDEE0; --toast-link: #D5D9DC; }
+  :root[data-accent="graphite"][data-theme="dark"] { --accent: #C9CED3; --accent-ink: #121416; --accent-soft: #25282B; --accent-text: #DADFE3; --accent-hover: #D8DCE0; --sel: #202326; --chip-hover: #32363A; --toast-link: #2B3034; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); caret-color: var(--accent); accent-color: var(--accent); }
@@ -168,9 +182,9 @@
   .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background-color: var(--surface); font-weight: 550; box-shadow: var(--btn-shadow); transition: background-color .15s ease-out, border-color .15s ease-out; }
   .btn:hover { background-color: var(--hover); }
   .btn:active { background: var(--press); }
-  .btn.primary { background: linear-gradient(180deg, #6a6ae6, #5555d0); border-color: #4949c4; color: #fff; box-shadow: 0 1px 2px rgba(40, 40, 140, .35), inset 0 1px 0 rgba(255, 255, 255, .25); }
+  .btn.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent)); border-color: var(--accent-hover); color: var(--accent-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .25); }
   .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
-  .btn.primary:hover { background: linear-gradient(180deg, #7474ee, #5d5dd8); }
+  .btn.primary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-hover) 88%, #fff), var(--accent-hover)); }
   .btn.quiet { border-color: transparent; background: none; color: var(--mute); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   .btn.quiet:hover { color: var(--ink); background: none; }
   .btn:disabled { opacity: .55; cursor: not-allowed; }
@@ -361,7 +375,7 @@
   .ctx button, .ctx a { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
   .ctx button:hover, .ctx a:hover, .ctx button:focus-visible, .ctx a:focus-visible { background: var(--hover); outline: none; }
   .ctx hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--line); }
-  .day.today .n { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 650; }
+  .day.today .n { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 650; }
   .ev { display: block; overflow: hidden; padding: 3px 8px; border-radius: 6px; background: var(--fill); color: var(--ink); font-size: 12px; font-weight: 550; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
   .ev:hover { filter: brightness(1.08); }
   .ev.urgent { background: var(--danger-soft); color: var(--danger); }
@@ -469,6 +483,10 @@
   .set-row .ctl input { flex: 1; min-width: 0; }
   .ticket-form .ticket-msg { grid-column: 1 / -1; min-height: 0; margin: 0; }
   .ticket-form .ticket-msg:empty { display: none; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .swatches button { width: 28px; height: 28px; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; }
+  .swatches button:hover { box-shadow: 0 0 0 2px var(--line-hover); }
+  .swatches button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ink); }
   .chipstate { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); font-size: 12.5px; font-weight: 600; }
   .chipstate::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .chipstate.off { background: var(--fill); color: var(--mute); }
@@ -785,7 +803,7 @@
   .slide-actions .btn { flex: 1 1 140px; min-height: 44px; }
   .slide-actions .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); box-shadow: none; }
   .slide-actions kbd { margin-left: 4px; opacity: .75; }
-  .slide-actions .btn.primary kbd { color: #fff; background: transparent; border-color: rgba(255, 255, 255, .4); }
+  .slide-actions .btn.primary kbd { color: var(--accent-ink); background: transparent; border-color: color-mix(in srgb, var(--accent-ink) 40%, transparent); }
   .slide-links { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: 13px; }
   .slide-links a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
   .slide-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -1188,6 +1206,19 @@
               <button type="button" data-theme-set="light" aria-pressed="false" data-i18n="prefs.light">Claro</button>
               <button type="button" data-theme-set="system" aria-pressed="true" data-i18n="prefs.auto">Auto</button>
               <button type="button" data-theme-set="dark" aria-pressed="false" data-i18n="prefs.dark">Oscuro</button>
+            </div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="prefs.accent"></b><small data-i18n="prefs.accent.help"></small></div>
+          <div class="ctl">
+            <div class="swatches" role="radiogroup" data-i18n-aria="prefs.accent" aria-label="Color">
+              <button type="button" role="radio" aria-checked="false" data-accent-set="queltehue" style="--sw:#C4212B"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="indigo" style="--sw:#5b5bd6"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="forest" style="--sw:#1E6B45"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="ocean" style="--sw:#1F5FA8"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="copper" style="--sw:#B84E0C"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="graphite" style="--sw:#3D4348"></button>
             </div>
           </div>
         </div>
@@ -1832,6 +1863,14 @@ const MESSAGES = {
     "prep.vault.help": "Agrega a esta lista los documentos de tu bóveda. Se marcan listos si tienen archivo y no vencen antes del cierre.",
     "prep.vault.clash": "Vencen antes del cierre: {list}.",
     "cal.add": "+ Calendario",
+    "prefs.accent": "Color",
+    "prefs.accent.help": "El color de botones y marcas.",
+    "accent.queltehue": "Queltehue",
+    "accent.indigo": "Índigo",
+    "accent.forest": "Bosque",
+    "accent.ocean": "Océano",
+    "accent.copper": "Cobre",
+    "accent.graphite": "Grafito",
     "set.export.button": "Descargar Excel",
     "set.export.more": "Más formatos",
     "set.export.radar.xlsx": "Radar (Excel)",
@@ -2504,6 +2543,14 @@ const MESSAGES = {
     "prep.vault.help": "Adds your vault documents to this list. They are ticked if they have a file and do not expire before closing.",
     "prep.vault.clash": "Expire before closing: {list}.",
     "cal.add": "+ Calendar",
+    "prefs.accent": "Color",
+    "prefs.accent.help": "The color of buttons and highlights.",
+    "accent.queltehue": "Lapwing",
+    "accent.indigo": "Indigo",
+    "accent.forest": "Forest",
+    "accent.ocean": "Ocean",
+    "accent.copper": "Copper",
+    "accent.graphite": "Graphite",
     "set.export.button": "Download Excel",
     "set.export.more": "More formats",
     "set.export.radar.xlsx": "Radar (Excel)",
@@ -2773,6 +2820,35 @@ function switchLanguage() {
   location.reload();
 }
 
+function setAccent(name) {
+  document.documentElement.dataset.accent = name;
+  try { localStorage.setItem("scout.accent", name); } catch { /* private mode */ }
+  document.querySelectorAll("[data-accent-set]").forEach((button) => {
+    const on = button.dataset.accentSet === name;
+    button.setAttribute("aria-checked", String(on));
+    button.tabIndex = on ? 0 : -1;
+  });
+}
+
+function setupAccent() {
+  const buttons = [...document.querySelectorAll("[data-accent-set]")];
+  buttons.forEach((button, index) => {
+    const label = t("accent." + button.dataset.accentSet);
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.addEventListener("click", () => setAccent(button.dataset.accentSet));
+    button.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = buttons[(index + step + buttons.length) % buttons.length];
+      setAccent(next.dataset.accentSet);
+      next.focus();
+    });
+  });
+  setAccent(document.documentElement.dataset.accent || "queltehue");
+}
+
 function setupPreferences() {
   let choice = localStorage.getItem("scout.theme") || "system";
   applyTheme(choice);
@@ -2780,6 +2856,7 @@ function setupPreferences() {
     if ((localStorage.getItem("scout.theme") || "system") === "system") applyTheme("system");
   });
   document.querySelectorAll("[data-theme-set]").forEach((button) => button.addEventListener("click", () => setTheme(button.dataset.themeSet)));
+  setupAccent();
   $("themeToggle").addEventListener("click", toggleTheme);
   document.querySelectorAll(".lang-select").forEach((select) => {
     select.value = lang;
