@@ -11,6 +11,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from scout.application.build_pack import BuildPack
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
 from scout.application.manage_ticket import ManageTicket
@@ -708,6 +709,20 @@ def create_app(
                 media_type="application/octet-stream",
                 headers={
                     "Content-Disposition": f"attachment; filename*=UTF-8''{quoted}",
+                    "X-Content-Type-Options": "nosniff",
+                },
+            )
+
+        @app.get("/documents-pack/{channel}", dependencies=local)
+        def download_pack(channel: Literal["tender", "direct", "agile"]) -> Response:
+            pack = BuildPack(documents, files).run(channel, now().date())
+            if not pack.included:
+                raise HTTPException(status_code=404, detail="No documents ready for this kind")
+            return Response(
+                pack.content,
+                media_type="application/zip",
+                headers={
+                    "Content-Disposition": f'attachment; filename="scout-{channel}.zip"',
                     "X-Content-Type-Options": "nosniff",
                 },
             )

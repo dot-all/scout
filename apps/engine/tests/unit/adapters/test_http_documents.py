@@ -121,3 +121,18 @@ def test_documents_can_only_be_used_from_this_computer() -> None:
     response = client.get("/documents", headers={"host": "scout.example.com"})
 
     assert response.status_code == 403
+
+
+def test_a_pack_downloads_as_a_zip_and_is_404_when_nothing_is_ready() -> None:
+    client, _ = build_client()
+    made = create(client, channels=["agile"])
+    assert client.get("/documents-pack/agile").status_code == 404
+    client.put(f"/documents/{made['id']}/file", params={"filename": "f30.pdf"}, content=b"%PDF-1")
+
+    response = client.get("/documents-pack/agile")
+
+    assert response.headers["content-type"] == "application/zip"
+    assert "scout-agile.zip" in response.headers["content-disposition"]
+    assert response.content[:2] == b"PK"
+    assert client.get("/documents-pack/tender").status_code == 404
+    assert client.get("/documents-pack/other").status_code == 422
