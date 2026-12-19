@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -18,7 +18,7 @@ from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, 
 from scout.domain.calendar import Deadline, render_calendar
 from scout.domain.catalogs import segments
 from scout.domain.follow import FollowStatus
-from scout.domain.matching import Match
+from scout.domain.matching import Match, find_matches
 from scout.domain.post_mortem import Loss, review_losses
 from scout.domain.profile import Profile
 from scout.domain.regions import REGIONS
@@ -228,6 +228,7 @@ class WatchedAwardOut(BaseModel):
     date: datetime | None
 
 
+VOID_WINDOW_DAYS = 60
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "testserver"})
 LOCAL_CLIENTS = frozenset({"127.0.0.1", "::1", "testclient"})
 
@@ -428,7 +429,7 @@ def create_app(
         max_amount: Annotated[float | None, Query(ge=0)] = None,
         exclude: Annotated[list[str] | None, Query()] = None,
         open_only: bool = True,
-        view: Literal["radar", "saved", "discarded"] = "radar",
+        view: Literal["radar", "saved", "discarded", "void"] = "radar",
         sort: Order = "relevance",
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
         offset: Annotated[int, Query(ge=0)] = 0,
@@ -452,6 +453,11 @@ def create_app(
                 for m in finder.run(profile, open_at=now() if open_only else None)
                 if decided.get(m.tender.code) != FollowStatus.DISCARDED
             ]
+        elif view == "void":
+            found = find_matches(
+                profile,
+                repository.list_void_closed(now() - timedelta(days=VOID_WINDOW_DAYS), now()),
+            )
         else:
             stored = (
                 repository.get(code)

@@ -18,6 +18,10 @@ class TenderRepository(Protocol):
         """Tenders that close at or after the given moment, or have no closing date."""
         ...
 
+    def list_void_closed(self, since: datetime, until: datetime) -> Sequence[TenderDetail]:
+        """Tenders deserted or revoked that closed in [since, until)."""
+        ...
+
     def codes_missing_commune(self) -> frozenset[str]: ...
 
     def commune_counts(self) -> Sequence[tuple[str, str, int]]:

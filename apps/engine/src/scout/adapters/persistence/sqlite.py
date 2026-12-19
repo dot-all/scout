@@ -125,6 +125,13 @@ class SqliteTenderRepository:
     def list_open(self, at: datetime) -> Sequence[TenderDetail]:
         return self._load("WHERE closes_at IS NULL OR closes_at >= ?", (at.isoformat(),))
 
+    def list_void_closed(self, since: datetime, until: datetime) -> Sequence[TenderDetail]:
+        return self._load(
+            "WHERE closes_at >= ? AND closes_at < ?"
+            " AND (lower(status) LIKE 'desierta%' OR lower(status) LIKE 'revocada%')",
+            (since.isoformat(), until.isoformat()),
+        )
+
     def _load(self, where: str, params: tuple[str, ...]) -> Sequence[TenderDetail]:
         with self._lock:
             item_rows = self._connection.execute(

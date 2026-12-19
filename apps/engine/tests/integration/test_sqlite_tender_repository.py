@@ -160,3 +160,18 @@ def test_get_returns_one_tender_with_its_items_or_none() -> None:
 
     assert found is not None and found.items == ITEMS
     assert repository.get("zzz") is None
+
+
+def test_void_tenders_are_listed_by_closing_window() -> None:
+    repository = SqliteTenderRepository()
+    for code, status, closes in (
+        ("a", "Desierta (o art. 3 ó 9 Ley 19.886)", datetime(2026, 12, 10)),
+        ("b", "Revocada", datetime(2026, 12, 15)),
+        ("c", "Adjudicada", datetime(2026, 12, 12)),
+        ("d", "Revocada", datetime(2026, 9, 1)),
+    ):
+        repository.save(replace(make_detail(code), status=status, closes_at=closes))
+
+    found = repository.list_void_closed(datetime(2026, 11, 1), datetime(2026, 12, 18))
+
+    assert {tender.code for tender in found} == {"a", "b"}

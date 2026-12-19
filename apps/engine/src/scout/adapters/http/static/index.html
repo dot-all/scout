@@ -763,6 +763,7 @@
       <button type="button" data-view="radar" aria-pressed="true" data-i18n="radar.view.radar">Para ti</button>
       <button type="button" data-view="saved" aria-pressed="false"><span data-i18n="radar.view.saved">Guardadas</span> <span class="n" id="savedCount"></span></button>
       <button type="button" data-view="discarded" aria-pressed="false" data-i18n="radar.view.discarded">Descartadas</button>
+      <button type="button" data-view="void" aria-pressed="false" data-i18n="radar.view.void">Sin adjudicar</button>
     </div>
     <div class="toolbar only-radar">
       <label class="search">
@@ -1370,6 +1371,14 @@ const MESSAGES = {
     "hint.none": "No hay adjudicaciones previas de este organismo en este rubro.",
     "hint.amount": "Esta licitación estima {amount}. En promedio, este organismo adjudicó {average} en este rubro.",
     "hint.basis": "Según {n} adjudicaciones registradas en Scout.",
+    "radar.view.void": "Sin adjudicar",
+    "radar.count.void.one": "licitación sin adjudicar en 60 días",
+    "radar.count.void.other": "licitaciones sin adjudicar en 60 días",
+    "radar.empty.void.title": "Nada sin adjudicar en tu perfil",
+    "radar.empty.void.text": "Aquí aparecen las licitaciones que cerraron desiertas o revocadas en los últimos 60 días: el organismo aún tiene la necesidad y puede volver a publicar.",
+    "closing.void": "Desierta",
+    "closing.revoked": "Revocada",
+    "radar.view.void.help": "Cerraron sin adjudicar: el organismo puede volver a publicar o comprar directo.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1786,6 +1795,14 @@ const MESSAGES = {
     "hint.none": "There are no previous awards from this agency in this category.",
     "hint.amount": "This tender estimates {amount}. On average, this agency awarded {average} in this category.",
     "hint.basis": "Based on {n} awards recorded in Scout.",
+    "radar.view.void": "Unawarded",
+    "radar.count.void.one": "unawarded tender in 60 days",
+    "radar.count.void.other": "unawarded tenders in 60 days",
+    "radar.empty.void.title": "Nothing unawarded in your profile",
+    "radar.empty.void.text": "Tenders that closed deserted or revoked in the last 60 days show up here: the agency still has the need and may publish again.",
+    "closing.void": "Deserted",
+    "closing.revoked": "Revoked",
+    "radar.view.void.help": "Closed without an award: the agency may publish again or buy directly.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -2114,7 +2131,12 @@ function closingInfo(tender) {
   const startOf = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const days = Math.round((startOf(closes) - startOf(new Date())) / 86400000);
   const time = closes.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
-  if (closes < new Date()) return { text: t("closing.closed"), level: "" };
+  if (closes < new Date()) {
+    const status = (tender.status || "").toLowerCase();
+    if (status.startsWith("desierta")) return { text: t("closing.void"), level: "" };
+    if (status.startsWith("revocada")) return { text: t("closing.revoked"), level: "" };
+    return { text: t("closing.closed"), level: "" };
+  }
   if (days <= 0) return { text: t("closing.today", { time }), level: "urgent" };
   if (days === 1) return { text: t("closing.tomorrow", { time }), level: "urgent" };
   if (days <= 5) return { text: t("closing.days", { n: days }), level: "soon" };
@@ -2465,6 +2487,7 @@ function refreshCount() {
 
 function emptyState() {
   if (view.mode === "saved") return stateBox(t("radar.empty.saved.title"), t("radar.empty.saved.text"), t("radar.empty.action"), () => setView("radar"));
+  if (view.mode === "void") return stateBox(t("radar.empty.void.title"), t("radar.empty.void.text"), t("radar.empty.clear"), clearFilters);
   if (view.mode === "discarded") return stateBox(t("radar.empty.discarded.title"), t("radar.empty.discarded.text"), t("radar.empty.action"), () => setView("radar"));
   return stateBox(t("radar.empty.radar.title"), t("radar.empty.radar.text"), t("radar.empty.clear"), clearFilters);
 }
