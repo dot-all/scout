@@ -435,8 +435,38 @@
   @media (max-width: 860px) { #tab-calendario { display: none; } }
   #documentos { max-width: 1240px; }
   .vault { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+  .vault.solo { grid-template-columns: minmax(0, 1fr); }
   .vault-side { display: grid; gap: 16px; }
-  .vault-side > .btn { width: 100%; }
+  .docs-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .docs-head[hidden], .docs-head .btn[hidden] { display: none; }
+  .priv { display: flex; align-items: center; gap: 8px; margin: 22px 0 0; color: var(--faint); font-size: 13px; }
+  .packs > header { display: block; padding: 16px 16px 4px; }
+  .packs > header h2 { margin: 0 0 2px; font-size: 15px; }
+  .packs > header p { margin: 0; color: var(--mute); font-size: 13.5px; }
+  .packs .body { padding: 12px 16px 16px; }
+  .pack-tabs { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--fill); }
+  .pack-tabs button { flex: 1; padding: 6px 4px; border: 0; border-radius: 7px; background: none; color: var(--mute); font: inherit; font-size: 13.5px; cursor: pointer; }
+  .pack-tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+  .pack-info { margin: 12px 0 8px; color: var(--mute); font-size: 13px; }
+  .pack-meter { height: 6px; margin-bottom: 12px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .pack-meter i { display: block; height: 100%; background: var(--accent); }
+  .packs .body .btn { width: 100%; justify-content: center; }
+  .drop-empty { padding: 34px 24px 26px; border: 1.5px dashed var(--line-strong); border-radius: 16px; background: var(--hover); text-align: center; }
+  .drop-empty .big { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .drop-empty .big svg { width: 24px; height: 24px; }
+  .drop-empty h2 { margin: 0 0 4px; font-size: 18px; }
+  .drop-empty p { margin: 0 auto 16px; max-width: 440px; color: var(--mute); }
+  .learn-toggle { display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; padding: 2px 4px; border: 0; background: none; color: var(--mute); font: inherit; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .learn-toggle:hover { color: var(--ink); }
+  .learn-toggle svg { width: 14px; height: 14px; transition: transform .15s; }
+  .learn-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .docs-learn { margin-top: 14px; padding: 6px 6px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .docs-learn .lead { margin: 8px 12px 6px; color: var(--mute); font-size: 13.5px; }
+  .learn-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .learn-item:hover { background: var(--hover); }
+  .learn-item b { display: block; font-size: 14.5px; }
+  .learn-item small { display: block; margin-top: 1px; color: var(--mute); font-size: 13px; }
+  .learn-item .add { flex: none; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 13px; font-weight: 600; }
   .packs .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
   .packs .row:first-child { border-top: 0; }
   .packs .row b { font-size: 14px; }
@@ -464,6 +494,7 @@
   .st.expired { background: var(--danger-soft); color: var(--danger); }
   .st.none { background: var(--fill); color: var(--mute); }
   .doc-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .doc-actions a.btn { color: var(--ink); }
   .doc-actions .btn { min-height: 30px; padding: 0 10px; font-size: 13px; }
   .doc-form { margin-bottom: 16px; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
   .doc-form h2 { margin-bottom: 12px; font-size: 15px; }
@@ -1093,19 +1124,25 @@
   </section>
 
   <section id="documentos" role="tabpanel" aria-labelledby="tab-documentos">
-    <header class="page-head">
-      <h1 data-i18n="docs.title">Documentos</h1>
-      <p class="page-sub" data-i18n="docs.subtitle"></p>
+    <header class="page-head docs-head">
+      <div>
+        <h1 data-i18n="docs.title">Documentos</h1>
+        <p class="page-sub" data-i18n="docs.subtitle"></p>
+      </div>
+      <button class="btn primary" id="docAdd" type="button" data-i18n="docs.add" hidden></button>
     </header>
     <div id="docAlerts"></div>
-    <div class="vault">
+    <div class="vault" id="vault">
       <div id="docBody"></div>
-      <div class="vault-side">
-        <button class="btn primary" id="docAdd" type="button" data-i18n="docs.add"></button>
-        <section class="card packs"><header><h2 data-i18n="docs.packs.title"></h2></header><div class="body" id="docPacks"></div><p class="lock"><span data-i18n="docs.packs.note"></span></p></section>
-        <section class="card"><div class="lock"><b data-i18n="docs.privacy"></b></div></section>
-      </div>
+      <aside class="vault-side" id="docSide" hidden>
+        <section class="card packs">
+          <header><h2 data-i18n="docs.packs.title"></h2><p data-i18n="docs.packs.intro"></p></header>
+          <div class="body" id="docPacks"></div>
+          <p class="lock"><span data-i18n="docs.packs.note"></span></p>
+        </section>
+      </aside>
     </div>
+    <p class="priv"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="docs.privacy"></span></p>
   </section>
 
   <section id="explorar" role="tabpanel" aria-labelledby="tab-explorar">
@@ -1802,6 +1839,25 @@ const MESSAGES = {
     "docs.title": "Documentos",
     "docs.subtitle": "Tus documentos de siempre, a mano y con aviso antes de que venzan.",
     "docs.add": "Subir documento",
+    "docs.empty.title": "Aquí vive tu carpeta de postulación",
+    "docs.empty.text": "Sube una vez tus documentos y Scout te avisa antes de que venzan.",
+    "docs.learn.toggle": "¿Qué documentos suelen pedir?",
+    "docs.learn.lead": "En una licitación o compra suelen pedirte estos papeles. No necesitas todos: cada compra indica los suyos en las bases.",
+    "docs.learn.add": "Agregar",
+    "docs.learn.f30.name": "F30-1 · Antecedentes laborales",
+    "docs.learn.f30.text": "Certifica que estás al día con tus trabajadores. Lo emite la Dirección del Trabajo.",
+    "docs.learn.folder.name": "Carpeta tributaria",
+    "docs.learn.folder.text": "Resume tu situación ante el SII. Se descarga desde el sitio del SII.",
+    "docs.learn.affidavit.name": "Declaración jurada simple",
+    "docs.learn.affidavit.text": "Un texto firmado donde afirmas cumplir ciertos requisitos. Cada compra trae su formato.",
+    "docs.learn.registry.name": "Inscripción en ChileProveedores",
+    "docs.learn.registry.text": "Tu registro como proveedor del Estado. Suele ser obligatoria.",
+    "docs.packs.title": "Armar paquete",
+    "docs.packs.intro": "Un .zip con los documentos vigentes que pide cada tipo de compra.",
+    "docs.channel.short.tender": "Licitación",
+    "docs.channel.short.direct": "Trato",
+    "docs.channel.short.agile": "Ágil",
+    "docs.packs.download.count": "Descargar paquete ({n})",
     "docs.cat.tax": "Tributarios y laborales",
     "docs.cat.legal": "Legales",
     "docs.cat.technical": "Técnicos y experiencia",
@@ -1825,8 +1881,6 @@ const MESSAGES = {
     "docs.edit": "Editar",
     "docs.delete": "Eliminar",
     "docs.delete.confirm": "¿Eliminar «{name}» y su archivo?",
-    "docs.empty.title": "Aún no tienes documentos",
-    "docs.empty.text": "Con «Subir documento» agrega el F30-1, la carpeta tributaria, declaraciones juradas… y ten todo listo para cada postulación.",
     "docs.alert": "{name} vence el {date}, antes del cierre de {count} que guardaste.",
     "docs.alert.count.one": "1 licitación",
     "docs.alert.count.other": "{n} licitaciones",
@@ -1901,7 +1955,6 @@ const MESSAGES = {
     "set.about.open": "Código abierto",
     "set.about.open.help": "Reporta un problema o propón ideas.",
     "set.msg.empty": "Pega primero tu ticket.",
-    "docs.packs.title": "Descarga lo que pide cada tipo",
     "docs.packs.ready": "{ready} de {total} listos",
     "docs.packs.none": "Marca en tus documentos en qué compras se piden.",
     "docs.packs.missing": "falta {n}",
@@ -2500,6 +2553,25 @@ const MESSAGES = {
     "docs.title": "Documents",
     "docs.subtitle": "Your usual documents, at hand and with a warning before they expire.",
     "docs.add": "Add document",
+    "docs.empty.title": "This is your application folder",
+    "docs.empty.text": "Upload your documents once and Scout warns you before they expire.",
+    "docs.learn.toggle": "Which documents are usually requested?",
+    "docs.learn.lead": "Tenders and purchases usually ask for these papers. You don't need all of them: each purchase lists its own in the terms.",
+    "docs.learn.add": "Add",
+    "docs.learn.f30.name": "F30-1 · Labor record",
+    "docs.learn.f30.text": "Shows you are up to date with your employees. Issued by the Labor Directorate.",
+    "docs.learn.folder.name": "Tax folder",
+    "docs.learn.folder.text": "Summarizes your standing with the tax service (SII). Downloaded from the SII website.",
+    "docs.learn.affidavit.name": "Simple sworn statement",
+    "docs.learn.affidavit.text": "A signed text stating you meet certain requirements. Each purchase brings its own format.",
+    "docs.learn.registry.name": "ChileProveedores registration",
+    "docs.learn.registry.text": "Your registration as a state supplier. Usually mandatory.",
+    "docs.packs.title": "Build a package",
+    "docs.packs.intro": "A .zip with the valid documents each type of purchase asks for.",
+    "docs.channel.short.tender": "Tender",
+    "docs.channel.short.direct": "Direct",
+    "docs.channel.short.agile": "Agile",
+    "docs.packs.download.count": "Download package ({n})",
     "docs.cat.tax": "Tax and labor",
     "docs.cat.legal": "Legal",
     "docs.cat.technical": "Technical and experience",
@@ -2523,8 +2595,6 @@ const MESSAGES = {
     "docs.edit": "Edit",
     "docs.delete": "Delete",
     "docs.delete.confirm": "Delete «{name}» and its file?",
-    "docs.empty.title": "You have no documents yet",
-    "docs.empty.text": "Use “Add document” to add your F30-1, tax folder, sworn statements… and have everything ready for every bid.",
     "docs.alert": "{name} expires on {date}, before {count} you saved close.",
     "docs.alert.count.one": "1 tender",
     "docs.alert.count.other": "{n} tenders",
@@ -2599,7 +2669,6 @@ const MESSAGES = {
     "set.about.open": "Open source",
     "set.about.open.help": "Report a problem or suggest ideas.",
     "set.msg.empty": "Paste your ticket first.",
-    "docs.packs.title": "Download what each type asks for",
     "docs.packs.ready": "{ready} of {total} ready",
     "docs.packs.none": "Mark in your documents which purchases ask for them.",
     "docs.packs.missing": "{n} missing",
@@ -2956,6 +3025,8 @@ function el(tag, className, text) {
 
 const ICONS = {
   x: "M6 6l12 12M18 6 6 18",
+  "chevron-down": "M6 9l6 6 6-6",
+  "file": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5",
   "arrow-left": "M19 12H5M11 6l-6 6 6 6",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
@@ -5572,6 +5643,15 @@ $("calToday").addEventListener("click", () => { const now = new Date(); calendar
 const DOC_CATEGORIES = ["tax", "legal", "technical", "other"];
 const DOC_CHANNELS = ["tender", "direct", "agile"];
 let vaultEditing = null;
+let vaultSeed = null;
+let packChannel = "tender";
+let learnOpen = false;
+const DOC_SUGGESTIONS = [
+  { key: "f30", category: "tax" },
+  { key: "folder", category: "tax" },
+  { key: "affidavit", category: "legal" },
+  { key: "registry", category: "legal" },
+];
 
 const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 
@@ -5780,11 +5860,11 @@ function docForm(doc) {
     return wrap;
   };
   const name = el("input");
-  name.id = "docName"; name.type = "text"; name.required = true; name.maxLength = 200; name.placeholder = t("docs.form.name.placeholder"); name.value = doc ? doc.name : "";
+  name.id = "docName"; name.type = "text"; name.required = true; name.maxLength = 200; name.placeholder = t("docs.form.name.placeholder"); name.value = doc ? doc.name : vaultSeed ? vaultSeed.name : "";
   const category = el("select");
   category.id = "docCategory";
   DOC_CATEGORIES.forEach((key) => { const option = el("option", "", t("docs.cat." + key)); option.value = key; category.append(option); });
-  category.value = doc ? doc.category : "tax";
+  category.value = doc ? doc.category : vaultSeed ? vaultSeed.category : "tax";
   const issued = dateField("docIssued", doc && doc.issued_on ? doc.issued_on : "");
   const expires = dateField("docExpires", doc && doc.expires_on ? doc.expires_on : "");
   const top = el("div", "two");
@@ -5809,7 +5889,7 @@ function docForm(doc) {
   save.type = "submit";
   const cancel = el("button", "btn quiet", t("docs.form.cancel"));
   cancel.type = "button";
-  cancel.addEventListener("click", () => { vaultEditing = null; loadDocuments(); });
+  cancel.addEventListener("click", () => { vaultEditing = null; vaultSeed = null; loadDocuments(); });
   actions.append(save, cancel);
   form.append(top, dates, channelsBox, field("docs.form.file", file), actions);
   form.addEventListener("submit", async (event) => {
@@ -5832,6 +5912,7 @@ function docForm(doc) {
         fileFailed = !upload.ok;
       }
       vaultEditing = null;
+      vaultSeed = null;
       toast(t(fileFailed ? "docs.form.file.error" : "docs.form.saved"));
       loadDocuments();
     } catch {
@@ -5842,35 +5923,80 @@ function docForm(doc) {
   return form;
 }
 
-function openDocForm(doc) {
+function openDocForm(doc, seed) {
   vaultEditing = doc || "new";
+  vaultSeed = seed || null;
   loadDocuments();
 }
 
 function renderPacks(docs) {
-  const rows = DOC_CHANNELS.map((channel) => {
-    const asked = docs.filter((doc) => doc.channels.includes(channel));
-    const ready = asked.filter((doc) => doc.filename && doc.state !== "expired");
-    const row = el("div", "row");
-    const text = el("div");
-    text.append(el("b", "", t("docs.channel." + channel)));
-    const missing = asked.length - ready.length;
-    text.append(el("small", "", asked.length ? t("docs.packs.ready", { ready: ready.length, total: asked.length }) + (missing ? ` · ${t("docs.packs.missing", { n: missing })}` : "") : t("docs.packs.none")));
-    row.append(text);
-    const download = el("a", ready.length ? "btn" : "btn quiet", t("docs.packs.download"));
-    if (ready.length) { download.href = `/documents-pack/${channel}`; download.download = `scout-${channel}.zip`; }
-    else { download.setAttribute("aria-disabled", "true"); download.style.pointerEvents = "none"; download.style.opacity = ".5"; }
-    row.append(download);
-    if (asked.length) {
-      const meter = el("div", "meter");
-      const fill = el("i");
-      fill.style.width = (ready.length / asked.length) * 100 + "%";
-      meter.append(fill);
-      row.append(meter);
-    }
-    return row;
+  const tabs = el("div", "pack-tabs");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", t("docs.packs.title"));
+  DOC_CHANNELS.forEach((channel) => {
+    const button = el("button", "", t("docs.channel.short." + channel));
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(channel === packChannel));
+    button.addEventListener("click", () => { packChannel = channel; renderPacks(docs); });
+    tabs.append(button);
   });
-  $("docPacks").replaceChildren(...rows);
+  const asked = docs.filter((doc) => doc.channels.includes(packChannel));
+  const ready = asked.filter((doc) => doc.filename && doc.state !== "expired");
+  const missing = asked.length - ready.length;
+  const info = el("p", "pack-info", asked.length
+    ? t("docs.packs.ready", { ready: ready.length, total: asked.length }) + (missing ? ` · ${t("docs.packs.missing", { n: missing })}` : "")
+    : t("docs.packs.none"));
+  const nodes = [tabs, info];
+  if (asked.length) {
+    const meter = el("div", "pack-meter");
+    const fill = el("i");
+    fill.style.width = (ready.length / asked.length) * 100 + "%";
+    meter.append(fill);
+    nodes.push(meter);
+  }
+  const download = el("a", ready.length ? "btn primary" : "btn", ready.length ? t("docs.packs.download.count", { n: ready.length }) : t("docs.packs.download"));
+  if (ready.length) { download.href = `/documents-pack/${packChannel}`; download.download = `scout-${packChannel}.zip`; }
+  else { download.setAttribute("aria-disabled", "true"); download.style.pointerEvents = "none"; download.style.opacity = ".5"; }
+  nodes.push(download);
+  $("docPacks").replaceChildren(...nodes);
+}
+
+function emptyVault() {
+  const box = el("section", "drop-empty");
+  const big = el("div", "big");
+  big.append(icon("file"));
+  const upload = el("button", "btn primary", t("docs.add"));
+  upload.type = "button";
+  upload.addEventListener("click", () => openDocForm(null));
+  const toggle = el("button", "learn-toggle", t("docs.learn.toggle"));
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", String(learnOpen));
+  toggle.setAttribute("aria-controls", "learnPanel");
+  toggle.append(icon("chevron-down"));
+  const panel = el("div", "docs-learn");
+  panel.id = "learnPanel";
+  panel.hidden = !learnOpen;
+  panel.append(el("p", "lead", t("docs.learn.lead")));
+  DOC_SUGGESTIONS.forEach((item) => {
+    const row = el("button", "learn-item");
+    row.type = "button";
+    const text = el("span");
+    text.append(el("b", "", t(`docs.learn.${item.key}.name`)), el("small", "", t(`docs.learn.${item.key}.text`)));
+    row.append(text, el("span", "add", t("docs.learn.add")));
+    row.addEventListener("click", () => openDocForm(null, { name: t(`docs.learn.${item.key}.name`), category: item.category }));
+    panel.append(row);
+  });
+  toggle.addEventListener("click", () => {
+    learnOpen = !learnOpen;
+    toggle.setAttribute("aria-expanded", String(learnOpen));
+    panel.hidden = !learnOpen;
+  });
+  const toggleRow = el("div");
+  toggleRow.append(toggle);
+  box.append(big, el("h2", "", t("docs.empty.title")), el("p", "", t("docs.empty.text")), upload, toggleRow);
+  const wrap = el("div");
+  wrap.append(box, panel);
+  return wrap;
 }
 
 async function loadDocuments() {
@@ -5887,7 +6013,11 @@ async function loadDocuments() {
     })()] : []));
     const nodes = [];
     if (vaultEditing) nodes.push(docForm(vaultEditing === "new" ? null : vaultEditing));
-    if (!docs.length && !vaultEditing) nodes.push(stateBox(t("docs.empty.title"), t("docs.empty.text")));
+    const hasDocs = docs.length > 0;
+    $("vault").classList.toggle("solo", !hasDocs);
+    $("docSide").hidden = !hasDocs;
+    $("docAdd").hidden = !hasDocs;
+    if (!docs.length && !vaultEditing) nodes.push(emptyVault());
     DOC_CATEGORIES.forEach((category) => {
       const list = docs.filter((doc) => doc.category === category);
       if (!list.length) return;
