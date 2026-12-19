@@ -173,10 +173,19 @@
   /* shared controls */
   .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 var(--space-1); }
   .field-help { font-size: 13px; color: var(--mute); margin: 0 0 var(--space-2); }
-  input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="email"] { width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+  input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="email"], input[type="date"] { width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
   select { min-height: 40px; padding: 6px 32px 6px 12px; font: inherit; font-weight: 500; color: var(--ink); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8d9a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px; border: 1px solid var(--line-strong); border-radius: 8px; appearance: none; -webkit-appearance: none; cursor: pointer; }
   select:hover { border-color: var(--line-hover); }
   input::placeholder { color: var(--faint); }
+  input[type="date"] { appearance: none; -webkit-appearance: none; }
+  input[type="date"]::-webkit-datetime-edit { padding: 0; }
+  input[type="date"]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+  input[type="date"]::-webkit-datetime-edit-day-field:focus, input[type="date"]::-webkit-datetime-edit-month-field:focus, input[type="date"]::-webkit-datetime-edit-year-field:focus { background: var(--accent-soft); color: var(--accent-text); border-radius: 4px; outline: none; }
+  input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .55; border-radius: 4px; }
+  input[type="file"] { font: inherit; font-size: 14px; color: var(--mute); }
+  input[type="file"]::file-selector-button { margin-right: 12px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+  input[type="file"]::file-selector-button:hover { background: var(--hover); }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--hover); }
   input:hover { border-color: var(--line-hover); }
   input:focus-visible { outline-offset: 0; border-color: var(--accent); }
   .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background-color: var(--surface); font-weight: 550; box-shadow: var(--btn-shadow); transition: background-color .15s ease-out, border-color .15s ease-out; }
@@ -1779,7 +1788,7 @@ const MESSAGES = {
     "docs.delete": "Eliminar",
     "docs.delete.confirm": "¿Eliminar «{name}» y su archivo?",
     "docs.empty.title": "Aún no tienes documentos",
-    "docs.empty.text": "Sube el F30-1, la carpeta tributaria, declaraciones juradas… y ten todo listo para cada postulación.",
+    "docs.empty.text": "Con «Subir documento» agrega el F30-1, la carpeta tributaria, declaraciones juradas… y ten todo listo para cada postulación.",
     "docs.alert": "{name} vence el {date}, antes del cierre de {count} que guardaste.",
     "docs.alert.count.one": "1 licitación",
     "docs.alert.count.other": "{n} licitaciones",
@@ -2458,7 +2467,7 @@ const MESSAGES = {
     "docs.delete": "Delete",
     "docs.delete.confirm": "Delete «{name}» and its file?",
     "docs.empty.title": "You have no documents yet",
-    "docs.empty.text": "Add your F30-1, tax folder, sworn statements… and have everything ready for every bid.",
+    "docs.empty.text": "Use “Add document” to add your F30-1, tax folder, sworn statements… and have everything ready for every bid.",
     "docs.alert": "{name} expires on {date}, before {count} you saved close.",
     "docs.alert.count.one": "1 tender",
     "docs.alert.count.other": "{n} tenders",
@@ -5401,7 +5410,7 @@ async function loadDocuments() {
     })()] : []));
     const nodes = [];
     if (vaultEditing) nodes.push(docForm(vaultEditing === "new" ? null : vaultEditing));
-    if (!docs.length && !vaultEditing) nodes.push(stateBox(t("docs.empty.title"), t("docs.empty.text"), t("docs.add"), () => openDocForm(null)));
+    if (!docs.length && !vaultEditing) nodes.push(stateBox(t("docs.empty.title"), t("docs.empty.text")));
     DOC_CATEGORIES.forEach((category) => {
       const list = docs.filter((doc) => doc.category === category);
       if (!list.length) return;
