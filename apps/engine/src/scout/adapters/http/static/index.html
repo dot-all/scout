@@ -1030,7 +1030,7 @@
         <h1 data-i18n="board.title">Mi lista</h1>
         <p class="page-sub" data-i18n="board.subtitle">Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.</p>
       </div>
-      <a class="btn" id="boardExport" href="/export/saved.csv" download data-i18n="board.export">Exportar</a>
+      <button class="btn" id="boardExport" type="button" aria-haspopup="menu" data-i18n="board.export">Exportar</button>
     </header>
     <p class="board-alert" id="boardAlert" hidden></p>
     <div class="board" id="board"></div>
@@ -1354,9 +1354,9 @@
         <div class="io-drop" id="importDrop">
           <span data-i18n="set.import.drop"></span>
           <span aria-hidden="true">·</span>
-          <a class="link-btn" href="/import/template/follows.csv" download data-i18n="set.import.template.follows"></a>
+          <a class="link-btn" href="/import/template/follows.csv" id="tplFollows" download data-i18n="set.import.template.follows"></a>
           <span aria-hidden="true">·</span>
-          <a class="link-btn" href="/import/template/watchlist.csv" download data-i18n="set.import.template.watchlist"></a>
+          <a class="link-btn" href="/import/template/watchlist.csv" id="tplWatchlist" download data-i18n="set.import.template.watchlist"></a>
         </div>
         <div class="io-preview" id="importPreview" hidden></div>
         <p class="ticket-msg" id="importMsg" role="status"></p>
@@ -1862,6 +1862,8 @@ const MESSAGES = {
     "set.import.applied": "Listo: {added} nuevas y {updated} actualizadas.",
     "set.import.error": "No se pudo leer el archivo.",
     "board.export": "Exportar",
+    "board.export.xlsx": "Excel (.xlsx)",
+    "board.export.csv": "CSV",
     "set.docs.title": "Documentos guardados",
     "set.docs.help": "Archivos y fechas de vencimiento.",
     "set.docs.count.one": "{n} documento",
@@ -2550,6 +2552,8 @@ const MESSAGES = {
     "set.import.applied": "Done: {added} new and {updated} updated.",
     "set.import.error": "Could not read the file.",
     "board.export": "Export",
+    "board.export.xlsx": "Excel (.xlsx)",
+    "board.export.csv": "CSV",
     "set.docs.title": "Stored documents",
     "set.docs.help": "Files and expiry dates.",
     "set.docs.count.one": "{n} document",
@@ -4262,12 +4266,13 @@ function radarExportUrl(format) {
   if (profile.minAmount) params.append("min_amount", profile.minAmount);
   if (profile.maxAmount) params.append("max_amount", profile.maxAmount);
   params.append("sort", view.sort);
+  params.append("lang", lang);
   if (format === "csv" && lang === "es") params.append("delimiter", "semicolon");
   return `/export/radar.${format}?${params.toString()}`;
 }
 
 function csvExportUrl(kind) {
-  return `/export/${kind}.csv` + (lang === "es" ? "?delimiter=semicolon" : "");
+  return `/export/${kind}.csv?lang=${lang}` + (lang === "es" ? "&delimiter=semicolon" : "");
 }
 
 function downloadFile(url) {
@@ -4396,7 +4401,11 @@ function setupDataTransfer() {
     await run(false);
   }
 
-  $("exportAll").addEventListener("click", () => downloadFile("/export/all.xlsx"));
+  ["Follows", "Watchlist"].forEach((name) => {
+    const link = $("tpl" + name);
+    link.href = `${link.getAttribute("href").split("?")[0]}?lang=${lang}` + (lang === "es" ? "&delimiter=semicolon" : "");
+  });
+  $("exportAll").addEventListener("click", () => downloadFile(`/export/all.xlsx?lang=${lang}`));
   $("exportMore").addEventListener("click", () => {
     const box = $("exportMore").getBoundingClientRect();
     const entry = (label, url) => [label, () => downloadFile(url)];
@@ -4416,6 +4425,14 @@ function setupDataTransfer() {
   ["dragleave", "drop"].forEach((name) => drop.addEventListener(name, (event) => { event.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (event) => take(event.dataTransfer && event.dataTransfer.files[0]));
 }
+
+$("boardExport").addEventListener("click", () => {
+  const box = $("boardExport").getBoundingClientRect();
+  openContextMenu(box.left, box.bottom + 6, [
+    [t("board.export.xlsx"), () => downloadFile(`/export/saved.xlsx?lang=${lang}`)],
+    [t("board.export.csv"), () => downloadFile(csvExportUrl("saved"))],
+  ], $("boardExport"));
+});
 
 function setupSettings() {
   setupDigest();

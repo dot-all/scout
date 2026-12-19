@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
@@ -9,6 +10,7 @@ from scout.domain.tracking import Tracking
 from scout.domain.watchlist import WatchedSupplier
 
 type CellValue = str | int | float | None
+type Language = Literal["es", "en"]
 
 FORMULA_PREFIXES = ("=", "+", "-", "@")
 MAX_RADAR_EXPORT_ROWS = 5000
@@ -42,6 +44,50 @@ RADAR_HEADERS = (
 )
 
 WATCHLIST_HEADERS = ("supplier_code", "supplier_name", "added_at")
+
+HEADERS_ES: dict[str, str] = {
+    "code": "Código",
+    "name": "Nombre",
+    "agency": "Organismo",
+    "region": "Región",
+    "commune": "Comuna",
+    "status": "Estado",
+    "status_in_scout": "Estado en Scout",
+    "closes_at": "Cierra",
+    "estimated_amount": "Monto estimado",
+    "currency": "Moneda",
+    "my_offer": "Mi oferta",
+    "loss_reason": "Motivo de pérdida",
+    "notes": "Notas",
+    "matched_keywords": "Palabras que calzan",
+    "supplier_code": "RUT",
+    "supplier_name": "Nombre",
+    "added_at": "Agregado el",
+}
+
+STATUS_LABELS_ES: dict[FollowStatus, str] = {
+    FollowStatus.SAVED: "Por revisar",
+    FollowStatus.PENDING: "Pendiente de postular",
+    FollowStatus.APPLIED: "Postulé",
+    FollowStatus.WON: "Adjudicada",
+    FollowStatus.LOST: "No ganada",
+    FollowStatus.DISCARDED: "Descartada",
+}
+
+SHEET_NAMES: dict[str, tuple[str, str]] = {
+    "saved": ("Mi lista", "My list"),
+    "radar": ("Radar", "Radar"),
+    "watchlist": ("Competidores", "Competitors"),
+}
+
+
+def _headers(keys: tuple[str, ...], lang: Language) -> tuple[str, ...]:
+    return tuple(HEADERS_ES[key] for key in keys) if lang == "es" else keys
+
+
+def _sheet(kind: str, lang: Language) -> str:
+    return SHEET_NAMES[kind][0 if lang == "es" else 1]
+
 
 STATUS_ALIASES: dict[str, FollowStatus] = {
     "saved": FollowStatus.SAVED,
@@ -117,14 +163,16 @@ def parse_follow_status(raw: str) -> FollowStatus | None:
     return STATUS_ALIASES.get(normalize(raw))
 
 
-def saved_table(entries: Sequence[tuple[Follow, TenderDetail, Tracking]]) -> Table:
+def saved_table(
+    entries: Sequence[tuple[Follow, TenderDetail, Tracking]], lang: Language = "en"
+) -> Table:
     rows = tuple(
         (
             tender.code,
             tender.name,
             tender.buyer.agency_name,
             tender.buyer.region,
-            follow.status.value,
+            STATUS_LABELS_ES[follow.status] if lang == "es" else follow.status.value,
             tender.closes_at.isoformat() if tender.closes_at else "",
             tender.estimated_amount,
             tender.currency,
@@ -134,10 +182,12 @@ def saved_table(entries: Sequence[tuple[Follow, TenderDetail, Tracking]]) -> Tab
         )
         for follow, tender, track in entries
     )
-    return Table(headers=SAVED_HEADERS, rows=rows, sheet_name="Mi lista")
+    return Table(headers=_headers(SAVED_HEADERS, lang), rows=rows, sheet_name=_sheet("saved", lang))
 
 
-def radar_table(matches: Sequence[Match], limit: int = MAX_RADAR_EXPORT_ROWS) -> Table:
+def radar_table(
+    matches: Sequence[Match], limit: int = MAX_RADAR_EXPORT_ROWS, lang: Language = "en"
+) -> Table:
     rows = tuple(
         (
             found.tender.code,
@@ -152,10 +202,10 @@ def radar_table(matches: Sequence[Match], limit: int = MAX_RADAR_EXPORT_ROWS) ->
         )
         for found in matches[:limit]
     )
-    return Table(headers=RADAR_HEADERS, rows=rows, sheet_name="Radar")
+    return Table(headers=_headers(RADAR_HEADERS, lang), rows=rows, sheet_name=_sheet("radar", lang))
 
 
-def watchlist_table(suppliers: Sequence[WatchedSupplier]) -> Table:
+def watchlist_table(suppliers: Sequence[WatchedSupplier], lang: Language = "en") -> Table:
     rows = tuple(
         (
             supplier.supplier_code,
@@ -164,26 +214,33 @@ def watchlist_table(suppliers: Sequence[WatchedSupplier]) -> Table:
         )
         for supplier in suppliers
     )
-    return Table(headers=WATCHLIST_HEADERS, rows=rows, sheet_name="Competidores")
-
-
-def follows_template_table() -> Table:
     return Table(
-        headers=("code", "status", "notes"),
-        rows=(
-            ("1234-56-LE26", "saved", "Revisar bases técnicas"),
-            ("1234-78-LP26", "applied", "Oferta enviada"),
-        ),
-        sheet_name="Mi lista",
+        headers=_headers(WATCHLIST_HEADERS, lang), rows=rows, sheet_name=_sheet("watchlist", lang)
     )
 
 
-def watchlist_template_table() -> Table:
+def follows_template_table(lang: Language = "en") -> Table:
+    saved, applied = (
+        (STATUS_LABELS_ES[FollowStatus.SAVED], STATUS_LABELS_ES[FollowStatus.APPLIED])
+        if lang == "es"
+        else ("saved", "applied")
+    )
     return Table(
-        headers=("supplier_code", "supplier_name"),
+        headers=_headers(("code", "status", "notes"), lang),
+        rows=(
+            ("1234-56-LE26", saved, "Revisar bases técnicas"),
+            ("1234-78-LP26", applied, "Oferta enviada"),
+        ),
+        sheet_name=_sheet("saved", lang),
+    )
+
+
+def watchlist_template_table(lang: Language = "en") -> Table:
+    return Table(
+        headers=_headers(("supplier_code", "supplier_name"), lang),
         rows=(
             ("76123456-7", "Comercial Ejemplo SpA"),
             ("77654321-K", "Servicios del Sur Ltda"),
         ),
-        sheet_name="Competidores",
+        sheet_name=_sheet("watchlist", lang),
     )
