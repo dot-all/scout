@@ -381,6 +381,7 @@ def test_tender_list_previews_the_requested_items() -> None:
     body = build_client().get("/tenders", params={"keyword": "colaciones"}).json()
 
     assert body["items"][0]["item_names"] == ["Pan"]
+    assert all(c.endswith("00") for c in body["items"][0]["rubro_classes"])
 
 
 def test_saved_view_keeps_tenders_as_they_move_through_the_application_steps() -> None:
