@@ -56,6 +56,7 @@ from scout.domain.rubro_search import search_rubros
 from scout.domain.tabular import (
     MAX_IMPORT_BYTES,
     ImportReport,
+    Language,
     Table,
     follows_template_table,
     watchlist_template_table,
@@ -1086,8 +1087,9 @@ def create_app(
         def export_watchlist(
             fmt: ExportFormat,
             delimiter: DelimiterName = "comma",
+            lang: Language = "en",
         ) -> Response:
-            return _tabular_response(exporter.watchlist(), "scout-watchlist", fmt, delimiter)
+            return _tabular_response(exporter.watchlist(lang), "scout-watchlist", fmt, delimiter)
 
         @app.post("/import/watchlist", dependencies=[Depends(require_local)])
         async def import_watchlist(request: Request, apply: bool = False) -> ImportReportOut:
@@ -1102,8 +1104,9 @@ def create_app(
     def export_saved(
         fmt: ExportFormat,
         delimiter: DelimiterName = "comma",
+        lang: Language = "en",
     ) -> Response:
-        return _tabular_response(exporter.saved(), "scout-saved", fmt, delimiter)
+        return _tabular_response(exporter.saved(lang), "scout-saved", fmt, delimiter)
 
     @app.get("/export/radar.{fmt}", dependencies=[Depends(require_local)])
     def export_radar(
@@ -1121,6 +1124,7 @@ def create_app(
         open_only: bool = True,
         sort: Order = "relevance",
         delimiter: DelimiterName = "comma",
+        lang: Language = "en",
     ) -> Response:
         profile = Profile(
             keywords=tuple(keyword or ()),
@@ -1134,7 +1138,7 @@ def create_app(
             communes=tuple(commune or ()),
             agency_codes=tuple(agency_code or ()),
         )
-        table = exporter.radar(profile, open_at=now() if open_only else None, sort=sort)
+        table = exporter.radar(profile, open_at=now() if open_only else None, sort=sort, lang=lang)
         return _tabular_response(table, "scout-radar", fmt, delimiter)
 
     @app.post("/import/follows", dependencies=[Depends(require_local)])
@@ -1147,8 +1151,8 @@ def create_app(
         return _report_out(follows_importer.run(rows, now(), apply=apply))
 
     @app.get("/export/all.xlsx", dependencies=[Depends(require_local)])
-    def export_all() -> Response:
-        content = write_xlsx_workbook([exporter.saved(), exporter.watchlist()])
+    def export_all(lang: Language = "en") -> Response:
+        content = write_xlsx_workbook([exporter.saved(lang), exporter.watchlist(lang)])
         return Response(
             content,
             media_type=XLSX_MEDIA_TYPE,
@@ -1185,8 +1189,11 @@ def create_app(
     def import_template(
         kind: Literal["follows", "watchlist"],
         delimiter: DelimiterName = "comma",
+        lang: Language = "en",
     ) -> Response:
-        table = follows_template_table() if kind == "follows" else watchlist_template_table()
+        table = (
+            follows_template_table(lang) if kind == "follows" else watchlist_template_table(lang)
+        )
         return _tabular_response(table, f"scout-template-{kind}", "csv", delimiter)
 
     @app.get("/tenders/{code}")

@@ -6,6 +6,7 @@ from scout.domain.follow import FollowStatus
 from scout.domain.profile import Profile
 from scout.domain.tabular import (
     MAX_RADAR_EXPORT_ROWS,
+    Language,
     Table,
     radar_table,
     saved_table,
@@ -31,7 +32,7 @@ class ExportData:
         self._watchlist = watchlist
         self._finder = FindMatchingTenders(tenders)
 
-    def saved(self) -> Table:
+    def saved(self, lang: Language = "en") -> Table:
         entries = []
         for follow in self._follows.all():
             if follow.status == FollowStatus.DISCARDED:
@@ -40,13 +41,14 @@ class ExportData:
             if tender is None:
                 continue
             entries.append((follow, tender, self._tracking.get(follow.tender_code)))
-        return saved_table(entries)
+        return saved_table(entries, lang)
 
     def radar(
         self,
         profile: Profile,
         open_at: datetime | None,
         sort: Order = "relevance",
+        lang: Language = "en",
     ) -> Table:
         discarded = {
             f.tender_code for f in self._follows.all() if f.status == FollowStatus.DISCARDED
@@ -57,8 +59,8 @@ class ExportData:
             if match.tender.code not in discarded
         ]
         ordered = sort_matches(found, sort)
-        return radar_table(ordered, limit=MAX_RADAR_EXPORT_ROWS)
+        return radar_table(ordered, limit=MAX_RADAR_EXPORT_ROWS, lang=lang)
 
-    def watchlist(self) -> Table:
+    def watchlist(self, lang: Language = "en") -> Table:
         suppliers = self._watchlist.all() if self._watchlist is not None else ()
-        return watchlist_table(suppliers)
+        return watchlist_table(suppliers, lang)

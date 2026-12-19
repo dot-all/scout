@@ -194,19 +194,47 @@ def test_import_and_export_require_local_host() -> None:
 def test_export_all_has_a_sheet_per_kind_and_imports_back() -> None:
     client, _, _, _ = build_client()
 
-    exported = client.get("/export/all.xlsx")
-    assert exported.status_code == 200
-    with zipfile.ZipFile(io.BytesIO(exported.content)) as archive:
-        workbook = archive.read("xl/workbook.xml").decode()
-    assert 'name="Mi lista"' in workbook and 'name="Competidores"' in workbook
+    for lang, names in (("en", ("My list", "Competitors")), ("es", ("Mi lista", "Competidores"))):
+        exported = client.get(f"/export/all.xlsx?lang={lang}")
+        assert exported.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(exported.content)) as archive:
+            workbook = archive.read("xl/workbook.xml").decode()
+        assert all(f'name="{name}"' in workbook for name in names)
 
-    preview = client.post("/import/auto", content=exported.content)
-    assert preview.status_code == 200
-    sections = {section["kind"]: section for section in preview.json()["sections"]}
-    assert sections["follows"]["sheet"] == "Mi lista"
-    assert sections["follows"]["report"]["will_update"] == 1
-    assert sections["watchlist"]["report"]["will_update"] == 1
-    assert preview.json()["ignored"] == []
+        preview = client.post("/import/auto", content=exported.content)
+        assert preview.status_code == 200
+        sections = {section["kind"]: section for section in preview.json()["sections"]}
+        assert sections["follows"]["sheet"] == names[0]
+        assert sections["follows"]["report"]["will_update"] == 1
+        assert sections["watchlist"]["report"]["will_update"] == 1
+        assert preview.json()["ignored"] == []
+
+
+def test_exports_use_spanish_headers_and_status_labels_on_request() -> None:
+    client, follows, _, _ = build_client()
+
+    english = client.get("/export/saved.csv").content.decode("utf-8-sig")
+    assert english.startswith("code,name,agency,region,status_in_scout")
+    assert ",applied," in english
+
+    spanish = client.get("/export/saved.csv?lang=es").content.decode("utf-8-sig")
+    assert spanish.startswith("Código,Nombre,Organismo,Región,Estado en Scout,Cierra")
+    assert ",Postulé," in spanish
+    assert (
+        client.get("/export/watchlist.csv?lang=es")
+        .content.decode("utf-8-sig")
+        .startswith("RUT,Nombre,Agregado el")
+    )
+    assert "Estado" in client.get("/import/template/follows.csv?lang=es").content.decode(
+        "utf-8-sig"
+    )
+
+    # a Spanish export imports back, status labels included
+    preview = client.post("/import/auto", content=client.get("/export/saved.csv?lang=es").content)
+    assert preview.json()["sections"][0]["report"]["will_update"] == 1
+    assert preview.json()["sections"][0]["report"]["skipped"] == []
+    client.post("/import/auto?apply=true", content=client.get("/export/saved.csv?lang=es").content)
+    assert follows.follows["t1"].status is FollowStatus.APPLIED
 
 
 def test_import_auto_detects_a_csv_and_applies_it() -> None:

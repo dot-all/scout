@@ -19,6 +19,7 @@ FOLLOW_HEADER_ALIASES: dict[str, str] = {
     "codigo": "code",
     "status": "status",
     "status_in_scout": "status",
+    "estado en scout": "status",
     "estado": "status",
     "notes": "notes",
     "note": "notes",
