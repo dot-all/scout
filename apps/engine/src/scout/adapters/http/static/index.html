@@ -495,6 +495,12 @@
   .learn-actions { display: inline-flex; gap: 6px; }
   .pf-actions { justify-content: space-between; margin-top: 0; }
   .saved { color: var(--faint); font-size: 12.5px; }
+  .save-flash { position: fixed; top: 11px; left: 440px; z-index: 20; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); color: var(--ok); box-shadow: var(--pop); font-size: 13px; font-weight: 580; opacity: 0; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+  .save-flash.on { opacity: 1; transform: none; }
+  .save-flash .ic { width: 14px; height: 14px; }
+  @media (max-width: 1100px) { .save-flash { left: 360px; } }
+  @media (max-width: 860px) { .save-flash { top: 62px; left: auto; right: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .save-flash { transition: none; transform: none; } }
   .pv { position: sticky; top: calc(var(--top) + 20px); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--pop); overflow: hidden; }
   .pv > header { padding: 16px 18px 12px; }
   .pv > header h2 { font-size: 14px; font-weight: 650; }
@@ -962,6 +968,7 @@
     </div>
   </section>
 
+  <div class="save-flash" id="saveFlash" role="status" aria-live="polite" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="prof.saved.flash"></span></div>
   <section id="perfil" role="tabpanel" aria-labelledby="tab-perfil">
     <header class="page-head">
       <h1 data-i18n="prof.title">Mi perfil</h1>
@@ -1442,6 +1449,7 @@ const MESSAGES = {
     "prof.max": "Monto máximo (CLP)",
     "prof.max.placeholder": "Sin tope",
     "prof.autosave": "Los cambios se guardan solos.",
+    "prof.saved.flash": "Cambios guardados",
     "money.upto": "Hasta {amount}",
     "filter.without": "Sin «{word}»",
     "pv.title": "Así se ve tu radar",
@@ -2004,6 +2012,7 @@ const MESSAGES = {
     "prof.max": "Maximum amount (CLP)",
     "prof.max.placeholder": "No cap",
     "prof.autosave": "Changes are saved automatically.",
+    "prof.saved.flash": "Changes saved",
     "money.upto": "Up to {amount}",
     "filter.without": "Without «{word}»",
     "pv.title": "How your radar looks",
@@ -2517,9 +2526,20 @@ function hasFilters(current) {
     || current.rubros.length || current.communes.length || current.agencies.length);
 }
 
+let saveFlashTimer;
+function flashSaved() {
+  if (!$("perfil").classList.contains("on")) return;
+  const box = $("saveFlash");
+  box.hidden = false;
+  requestAnimationFrame(() => box.classList.add("on"));
+  clearTimeout(saveFlashTimer);
+  saveFlashTimer = setTimeout(() => { box.classList.remove("on"); setTimeout(() => { box.hidden = true; }, 200); }, 1800);
+}
+
 function change(mutator) {
   mutator(profile);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  flashSaved();
   feedState.dirty = true;
   renderFilters();
   queueLoad();
