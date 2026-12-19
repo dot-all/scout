@@ -12,7 +12,8 @@
     var choice = localStorage.getItem("scout.theme") || "system";
     var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
-    document.documentElement.dataset.accent = localStorage.getItem("scout.accent") || "queltehue";
+    var accent = localStorage.getItem("scout.accent");
+    document.documentElement.dataset.accent = ["queltehue", "indigo", "ocean", "violet", "teal"].indexOf(accent) >= 0 ? accent : "queltehue";
   } catch (error) { /* default light theme */ }
 })();
 </script>
@@ -91,19 +92,18 @@
     --btn-shadow: 0 1px 2px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06);
     color-scheme: dark;
   }
-  /* accent palettes: Settings > General > Color */
-  :root[data-accent="queltehue"] { --accent: #C4212B; --accent-ink: #fff; --accent-soft: #F7E1DF; --accent-text: #9E1A23; --accent-hover: #A81B25; --sel: #FBEEEC; --chip-hover: #F0CFCB; --toast-link: #FFB3B7; }
-  :root[data-accent="queltehue"][data-theme="dark"] { --accent: #F0666D; --accent-ink: #17191B; --accent-soft: #3A1F22; --accent-text: #FF9A9E; --accent-hover: #F58389; --sel: #2D1B1E; --chip-hover: #4A272B; --toast-link: #9E1A23; }
+  /* Accent palettes (Settings > General > Color). Red, green and amber are reserved for
+     danger, success and warning, so no palette uses them as the accent. */
+  :root[data-accent="queltehue"] { --accent: #17191B; --accent-ink: #fff; --accent-soft: #ECECEF; --accent-text: #17191B; --accent-hover: #2E3236; --sel: #F1F1F3; --chip-hover: #E2E2E6; --toast-link: #D0D3D8; }
+  :root[data-accent="queltehue"][data-theme="dark"] { --accent: #ECECF1; --accent-ink: #17191B; --accent-soft: #26282B; --accent-text: #F5F2EA; --accent-hover: #FFFFFF; --sel: #1A1C1F; --chip-hover: #2E3135; --toast-link: #2B3034; }
   :root[data-accent="indigo"] { --accent: #5b5bd6; --accent-ink: #fff; --accent-soft: #efeffd; --accent-text: #4343b8; --accent-hover: #4f4fc8; --sel: #eeeefd; --chip-hover: #e3e3fa; --toast-link: #b9baff; }
   :root[data-accent="indigo"][data-theme="dark"] { --accent: #7878ea; --accent-ink: #0d0d1a; --accent-soft: #1b1c33; --accent-text: #a9aaff; --accent-hover: #8a8af0; --sel: #1a1b2e; --chip-hover: #26274a; --toast-link: #4343b8; }
-  :root[data-accent="forest"] { --accent: #1E6B45; --accent-ink: #fff; --accent-soft: #E1F0E7; --accent-text: #17583A; --accent-hover: #195A3A; --sel: #E8F3EC; --chip-hover: #CFE6D8; --toast-link: #9BE0BC; }
-  :root[data-accent="forest"][data-theme="dark"] { --accent: #4CC38A; --accent-ink: #0b1f15; --accent-soft: #12281D; --accent-text: #7FDDB0; --accent-hover: #62CD9A; --sel: #10261A; --chip-hover: #1B3A29; --toast-link: #17583A; }
   :root[data-accent="ocean"] { --accent: #1F5FA8; --accent-ink: #fff; --accent-soft: #E3EEF9; --accent-text: #184C88; --accent-hover: #194F8C; --sel: #E8F1FA; --chip-hover: #CFE1F4; --toast-link: #A9CEF5; }
   :root[data-accent="ocean"][data-theme="dark"] { --accent: #5AA3F0; --accent-ink: #0a1a2c; --accent-soft: #11233A; --accent-text: #9CC8F7; --accent-hover: #74B2F3; --sel: #0F2237; --chip-hover: #1A3656; --toast-link: #184C88; }
-  :root[data-accent="copper"] { --accent: #B84E0C; --accent-ink: #fff; --accent-soft: #FBE9DC; --accent-text: #8F3C08; --accent-hover: #9C420A; --sel: #FCEFE5; --chip-hover: #F6D8C3; --toast-link: #FFC9A4; }
-  :root[data-accent="copper"][data-theme="dark"] { --accent: #F08A4B; --accent-ink: #2a1304; --accent-soft: #33200F; --accent-text: #FFB88A; --accent-hover: #F39B63; --sel: #2E1D0E; --chip-hover: #4A2E14; --toast-link: #8F3C08; }
-  :root[data-accent="graphite"] { --accent: #3D4348; --accent-ink: #fff; --accent-soft: #E9EAEC; --accent-text: #2B3034; --accent-hover: #2F3438; --sel: #EEEFF0; --chip-hover: #DCDEE0; --toast-link: #D5D9DC; }
-  :root[data-accent="graphite"][data-theme="dark"] { --accent: #C9CED3; --accent-ink: #121416; --accent-soft: #25282B; --accent-text: #DADFE3; --accent-hover: #D8DCE0; --sel: #202326; --chip-hover: #32363A; --toast-link: #2B3034; }
+  :root[data-accent="violet"] { --accent: #6B3FC0; --accent-ink: #fff; --accent-soft: #EFE9FA; --accent-text: #5530A0; --accent-hover: #5B31A8; --sel: #F3EFFB; --chip-hover: #E3D9F6; --toast-link: #CDB9F5; }
+  :root[data-accent="violet"][data-theme="dark"] { --accent: #A585EE; --accent-ink: #150c2a; --accent-soft: #241838; --accent-text: #C9B3F7; --accent-hover: #B79AF1; --sel: #1E1530; --chip-hover: #33224F; --toast-link: #5530A0; }
+  :root[data-accent="teal"] { --accent: #0E7490; --accent-ink: #fff; --accent-soft: #DDF1F6; --accent-text: #0B5C73; --accent-hover: #0B6077; --sel: #E6F4F8; --chip-hover: #C6E6EE; --toast-link: #8FDCEF; }
+  :root[data-accent="teal"][data-theme="dark"] { --accent: #3CC4E0; --accent-ink: #04202a; --accent-soft: #0E2A33; --accent-text: #8EE3F5; --accent-hover: #5CD0E8; --sel: #0D2229; --chip-hover: #17404C; --toast-link: #0B5C73; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); caret-color: var(--accent); accent-color: var(--accent); }
@@ -1213,12 +1213,11 @@
           <div><b data-i18n="prefs.accent"></b><small data-i18n="prefs.accent.help"></small></div>
           <div class="ctl">
             <div class="swatches" role="radiogroup" data-i18n-aria="prefs.accent" aria-label="Color">
-              <button type="button" role="radio" aria-checked="false" data-accent-set="queltehue" style="--sw:#C4212B"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="queltehue" style="--sw:#17191B"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="indigo" style="--sw:#5b5bd6"></button>
-              <button type="button" role="radio" aria-checked="false" data-accent-set="forest" style="--sw:#1E6B45"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="ocean" style="--sw:#1F5FA8"></button>
-              <button type="button" role="radio" aria-checked="false" data-accent-set="copper" style="--sw:#B84E0C"></button>
-              <button type="button" role="radio" aria-checked="false" data-accent-set="graphite" style="--sw:#3D4348"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="violet" style="--sw:#6B3FC0"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="teal" style="--sw:#0E7490"></button>
             </div>
           </div>
         </div>
@@ -1867,10 +1866,9 @@ const MESSAGES = {
     "prefs.accent.help": "El color de botones y marcas.",
     "accent.queltehue": "Queltehue",
     "accent.indigo": "Índigo",
-    "accent.forest": "Bosque",
+    "accent.violet": "Violeta",
+    "accent.teal": "Turquesa",
     "accent.ocean": "Océano",
-    "accent.copper": "Cobre",
-    "accent.graphite": "Grafito",
     "set.export.button": "Descargar Excel",
     "set.export.more": "Más formatos",
     "set.export.radar.xlsx": "Radar (Excel)",
@@ -2547,10 +2545,9 @@ const MESSAGES = {
     "prefs.accent.help": "The color of buttons and highlights.",
     "accent.queltehue": "Lapwing",
     "accent.indigo": "Indigo",
-    "accent.forest": "Forest",
+    "accent.violet": "Violet",
+    "accent.teal": "Teal",
     "accent.ocean": "Ocean",
-    "accent.copper": "Copper",
-    "accent.graphite": "Graphite",
     "set.export.button": "Download Excel",
     "set.export.more": "More formats",
     "set.export.radar.xlsx": "Radar (Excel)",
