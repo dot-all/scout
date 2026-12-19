@@ -12,16 +12,25 @@ CREATE TABLE IF NOT EXISTS tracking (
     tender_code TEXT PRIMARY KEY,
     note TEXT NOT NULL,
     checklist TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    my_offer REAL,
+    loss_reason TEXT NOT NULL DEFAULT ''
 );
 """
 
+NEW_COLUMNS = (
+    ("my_offer", "REAL"),
+    ("loss_reason", "TEXT NOT NULL DEFAULT ''"),
+)
 
-def _decode(code: str, note: str, checklist: str) -> Tracking:
+
+def _decode(
+    code: str, note: str, checklist: str, my_offer: float | None, loss_reason: str
+) -> Tracking:
     items = tuple(
         ChecklistItem(entry["label"], bool(entry["done"])) for entry in json.loads(checklist)
     )
-    return Tracking(code, note, items)
+    return Tracking(code, note, items, my_offer, loss_reason)
 
 
 class SqliteTrackingRepository:
@@ -30,13 +39,18 @@ class SqliteTrackingRepository:
         self._lock = threading.Lock()
         self._connection.execute("PRAGMA journal_mode = WAL")
         self._connection.executescript(SCHEMA)
+        existing = {row[1] for row in self._connection.execute("PRAGMA table_info(tracking)")}
+        for column, definition in NEW_COLUMNS:
+            if column not in existing:
+                self._connection.execute(f"ALTER TABLE tracking ADD COLUMN {column} {definition}")
 
     def get(self, tender_code: str) -> Tracking:
         with self._lock:
             row = self._connection.execute(
-                "SELECT note, checklist FROM tracking WHERE tender_code = ?", (tender_code,)
+                "SELECT note, checklist, my_offer, loss_reason FROM tracking WHERE tender_code = ?",
+                (tender_code,),
             ).fetchone()
-        return Tracking(tender_code) if row is None else _decode(tender_code, row[0], row[1])
+        return Tracking(tender_code) if row is None else _decode(tender_code, *row)
 
     def save(self, tracking: Tracking, at: datetime) -> None:
         with self._lock, self._connection:
@@ -50,15 +64,25 @@ class SqliteTrackingRepository:
                 ensure_ascii=False,
             )
             self._connection.execute(
-                "INSERT INTO tracking VALUES (?, ?, ?, ?) ON CONFLICT(tender_code) DO UPDATE SET"
+                "INSERT INTO tracking"
+                " (tender_code, note, checklist, updated_at, my_offer, loss_reason)"
+                " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(tender_code) DO UPDATE SET"
                 " note = excluded.note, checklist = excluded.checklist,"
-                " updated_at = excluded.updated_at",
-                (tracking.tender_code, tracking.note, checklist, at.isoformat()),
+                " updated_at = excluded.updated_at, my_offer = excluded.my_offer,"
+                " loss_reason = excluded.loss_reason",
+                (
+                    tracking.tender_code,
+                    tracking.note,
+                    checklist,
+                    at.isoformat(),
+                    tracking.my_offer,
+                    tracking.loss_reason,
+                ),
             )
 
     def all(self) -> Sequence[Tracking]:
         with self._lock:
             rows = self._connection.execute(
-                "SELECT tender_code, note, checklist FROM tracking"
+                "SELECT tender_code, note, checklist, my_offer, loss_reason FROM tracking"
             ).fetchall()
-        return [_decode(code, note, checklist) for code, note, checklist in rows]
+        return [_decode(*row) for row in rows]
