@@ -639,6 +639,14 @@
   .side-actions .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); box-shadow: none; }
   @media (max-width: 960px) { .detail { grid-template-columns: minmax(0, 1fr); } .detail-side { position: static; } }
   .prep > .btn { margin-top: var(--space-2); }
+  .review { margin-top: var(--space-5); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--side); }
+  .review[hidden] { display: none; }
+  .review h3 { margin: 0 0 2px; }
+  .review select, .review input { width: 100%; }
+  .review-winner { margin: 10px 0 12px; font-weight: 580; }
+  .review-gap { margin: 12px 0 0; font-weight: 580; }
+  .review-gap:empty, .review-pattern:empty { display: none; }
+  .review-pattern { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 13.5px; }
   .detail h3 { font-size: 14px; font-weight: 600; color: var(--mute); margin: var(--space-5) 0 var(--space-2); }
   .detail .sec h3 { margin-top: 0; }
   .detail .body { white-space: pre-line; max-width: 70ch; color: var(--ink-soft); }
@@ -1324,6 +1332,31 @@ const MESSAGES = {
     "cal.sync.note": "También puedes agregar una sola licitación a Google Calendar con «+ Google», sin iniciar sesión.",
     "cal.dow": "lun mar mié jue vie sáb dom",
     "cal.event.title": "Cierra: {name}",
+    "pm.title": "¿Por qué no la gané?",
+    "pm.help": "Anótalo mientras lo recuerdas: con varias licitaciones verás qué te cuesta más.",
+    "pm.winner": "Ganó {name} con {amount}.",
+    "pm.winner.many": "Se adjudicó a {count} proveedores.",
+    "pm.winner.none": "Aún no hay adjudicación publicada para esta licitación.",
+    "pm.offer": "Tu oferta (CLP)",
+    "pm.reason": "Motivo principal",
+    "pm.reason.none": "Elige un motivo",
+    "pm.reason.document": "Me faltó un documento",
+    "pm.reason.price": "Otro ofertó más barato",
+    "pm.reason.deadline": "Llegué fuera de plazo",
+    "pm.reason.technical": "No cumplí un requisito técnico",
+    "pm.reason.unknown": "No lo sé",
+    "pm.gap.higher": "Tu oferta fue un {pct}% más alta que la ganadora.",
+    "pm.gap.lower": "Tu oferta fue un {pct}% más baja que la ganadora: el precio no fue la causa.",
+    "pm.gap.equal": "Tu oferta fue igual a la ganadora.",
+    "pm.pattern": "Llevas {lost} no ganadas.",
+    "pm.pattern.reason": "{n} por {reason}",
+    "pm.pattern.gap": "En promedio ofertaste un {pct}% sobre la ganadora ({n} comparadas).",
+    "pm.pattern.gap.below": "En promedio ofertaste un {pct}% bajo la ganadora ({n} comparadas).",
+    "pm.short.document": "falta de documentos",
+    "pm.short.price": "precio",
+    "pm.short.deadline": "plazo",
+    "pm.short.technical": "requisitos técnicos",
+    "pm.short.unknown": "motivo desconocido",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1704,6 +1737,31 @@ const MESSAGES = {
     "cal.sync.note": "You can also add a single tender to Google Calendar with «+ Google», no sign-in needed.",
     "cal.dow": "mon tue wed thu fri sat sun",
     "cal.event.title": "Closes: {name}",
+    "pm.title": "Why didn't I win?",
+    "pm.help": "Write it down while you remember it: over several tenders you will see what costs you the most.",
+    "pm.winner": "{name} won with {amount}.",
+    "pm.winner.many": "It was awarded to {count} suppliers.",
+    "pm.winner.none": "No award has been published for this tender yet.",
+    "pm.offer": "Your offer (CLP)",
+    "pm.reason": "Main reason",
+    "pm.reason.none": "Pick a reason",
+    "pm.reason.document": "I was missing a document",
+    "pm.reason.price": "Someone offered a lower price",
+    "pm.reason.deadline": "I missed the deadline",
+    "pm.reason.technical": "I did not meet a technical requirement",
+    "pm.reason.unknown": "I don't know",
+    "pm.gap.higher": "Your offer was {pct}% higher than the winning one.",
+    "pm.gap.lower": "Your offer was {pct}% lower than the winning one: price was not the cause.",
+    "pm.gap.equal": "Your offer was equal to the winning one.",
+    "pm.pattern": "You have {lost} not won.",
+    "pm.pattern.reason": "{n} due to {reason}",
+    "pm.pattern.gap": "On average you offered {pct}% above the winner ({n} compared).",
+    "pm.pattern.gap.below": "On average you offered {pct}% below the winner ({n} compared).",
+    "pm.short.document": "missing documents",
+    "pm.short.price": "price",
+    "pm.short.deadline": "deadline",
+    "pm.short.technical": "technical requirements",
+    "pm.short.unknown": "unknown reason",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3710,8 +3768,8 @@ function setupFeed() {
 const TYPICAL_KEYS = ["read", "register", "affidavit", "f30", "guarantee", "technical", "economic"];
 const typicalDocs = () => TYPICAL_KEYS.map((key) => t("prep.doc." + key));
 
-function trackingPanel(code) {
-  const state = { note: "", checklist: [] };
+function trackingPanel(code, tender) {
+  const state = { note: "", checklist: [], myOffer: null, lossReason: "" };
   let timer = 0;
   const root = el("section", "prep");
   root.append(el("h3", "", t("prep.title")));
@@ -3736,7 +3794,7 @@ function trackingPanel(code) {
     try {
       const response = await fetch(`/tenders/${encodeURIComponent(code)}/tracking`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note: state.note, checklist: state.checklist }),
+        body: JSON.stringify({ note: state.note, checklist: state.checklist, my_offer: state.myOffer, loss_reason: state.lossReason }),
       });
       if (!response.ok) throw new Error(response.status);
       status.textContent = t("prep.saved");
@@ -3780,9 +3838,57 @@ function trackingPanel(code) {
   addRow.append(input, add);
   root.append(note, status, progress, list, addRow, typical);
 
+  const review = el("section", "review");
+  review.hidden = true;
+  const winner = el("p", "review-winner");
+  const offer = el("input");
+  offer.type = "number"; offer.min = "0"; offer.inputMode = "numeric"; offer.id = "pmOffer";
+  const reason = el("select");
+  reason.id = "pmReason";
+  [["", "pm.reason.none"], ...["document", "price", "deadline", "technical", "unknown"].map((key) => [key, "pm.reason." + key])].forEach(([value, key]) => {
+    const option = el("option", "", t(key)); option.value = value; reason.append(option);
+  });
+  const gap = el("p", "review-gap");
+  const pattern = el("p", "review-pattern");
+  const field = (labelKey, control) => {
+    const wrap = el("div", "field");
+    const label = el("label", "field-label", t(labelKey));
+    label.htmlFor = control.id;
+    wrap.append(label, control);
+    return wrap;
+  };
+  const fields = el("div", "two");
+  fields.append(field("pm.offer", offer), field("pm.reason", reason));
+  review.append(el("h3", "", t("pm.title")), el("p", "field-help", t("pm.help")), winner, fields, gap, pattern);
+  root.append(review);
+
+  const winning = tender && tender.awards.length === 1 && tender.awards[0].currency === "CLP" && tender.awards[0].amount > 0 ? tender.awards[0].amount : null;
+  function paintReview() {
+    if (!tender) return;
+    if (!tender.awards.length) winner.textContent = t("pm.winner.none");
+    else if (tender.awards.length > 1) winner.textContent = t("pm.winner.many", { count: tender.awards.length });
+    else winner.textContent = t("pm.winner", { name: titleCase(tender.awards[0].supplier_name), amount: tender.awards[0].amount > 0 ? money(tender.awards[0].amount, tender.awards[0].currency) : t("detail.award.unknown") });
+    if (state.myOffer !== null && winning) {
+      const pct = Math.round(Math.abs(((state.myOffer - winning) / winning) * 1000)) / 10;
+      gap.textContent = pct === 0 ? t("pm.gap.equal") : t(state.myOffer > winning ? "pm.gap.higher" : "pm.gap.lower", { pct });
+    } else gap.textContent = "";
+  }
+  async function paintPattern() {
+    try {
+      const summary = await getJson("/losses");
+      if (summary.lost < 2) { pattern.textContent = ""; return; }
+      const parts = Object.entries(summary.reasons).sort((a, b) => b[1] - a[1]).map(([key, n]) => t("pm.pattern.reason", { n, reason: t("pm.short." + key) }));
+      const gapText = summary.average_gap_percent === null ? "" : " " + t(summary.average_gap_percent >= 0 ? "pm.pattern.gap" : "pm.pattern.gap.below", { pct: Math.abs(summary.average_gap_percent), n: summary.compared });
+      pattern.textContent = `${t("pm.pattern", { lost: summary.lost })} ${parts.join(", ")}${parts.length ? "." : ""}${gapText}`.trim();
+    } catch { pattern.textContent = ""; }
+  }
+  offer.addEventListener("input", () => { state.myOffer = offer.value === "" ? null : Number(offer.value); paintReview(); queueSave(); });
+  reason.addEventListener("change", () => { state.lossReason = reason.value; queueSave(); setTimeout(paintPattern, 900); });
+  root.showReview = (lost) => { review.hidden = !lost; if (lost) { paintReview(); paintPattern(); } };
+
   getJson(`/tenders/${encodeURIComponent(code)}/tracking`).then((stored) => {
-    state.note = stored.note; state.checklist = stored.checklist;
-    note.value = stored.note; status.textContent = ""; paint();
+    state.note = stored.note; state.checklist = stored.checklist; state.myOffer = stored.my_offer; state.lossReason = stored.loss_reason;
+    note.value = stored.note; offer.value = stored.my_offer === null ? "" : stored.my_offer; reason.value = stored.loss_reason; status.textContent = ""; paint(); paintReview();
   }).catch(() => { status.textContent = t("prep.load_error"); });
   return root;
 }
@@ -3863,7 +3969,7 @@ async function showDetail(code) {
     } else if (tender.closes_at && new Date(tender.closes_at) < new Date()) {
       main.append(el("h3", "", t("detail.awards")), el("p", "tender-meta", t("detail.awards.none")));
     }
-    const prep = trackingPanel(tender.code);
+    const prep = trackingPanel(tender.code, tender);
     main.append(prep);
 
     const side = el("aside", "detail-side");
@@ -3911,10 +4017,11 @@ async function showDetail(code) {
       tracker.hidden = !kept;
       prep.hidden = !kept;
       if (kept) select.value = follows.get(tender.code);
+      prep.showReview(follows.get(tender.code) === "lost");
     };
     paintStar();
     star.addEventListener("click", async () => { if (await toggleSaved(tender.code)) paintStar(); });
-    select.addEventListener("change", async () => { if (!(await setFollow(tender.code, select.value))) paintStar(); });
+    select.addEventListener("change", async () => { if (!(await setFollow(tender.code, select.value))) paintStar(); else prep.showReview(select.value === "lost"); });
     target.replaceChildren(main, side);
   } catch {
     target.replaceChildren(stateBox(t("detail.error.title"), t("detail.error.text"), t("board.error.action"), () => showDetail(code)));
