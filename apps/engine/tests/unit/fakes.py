@@ -4,6 +4,7 @@ from datetime import datetime
 
 from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
+from scout.domain.document import Document
 from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
 from scout.domain.outcome import is_void
@@ -303,3 +304,40 @@ class FakeTicketVerifier:
     def verify(self, ticket: str) -> TicketCheck:
         self.checked.append(ticket)
         return self.result
+
+
+class FakeDocumentRepository:
+    def __init__(self) -> None:
+        self.stored: dict[str, Document] = {}
+
+    def add(self, document: Document) -> None:
+        self.stored[document.id] = document
+
+    def update(self, document: Document) -> bool:
+        if document.id not in self.stored:
+            return False
+        self.stored[document.id] = document
+        return True
+
+    def get(self, document_id: str) -> Document | None:
+        return self.stored.get(document_id)
+
+    def remove(self, document_id: str) -> None:
+        self.stored.pop(document_id, None)
+
+    def all(self) -> Sequence[Document]:
+        return sorted(self.stored.values(), key=lambda d: d.name.lower())
+
+
+class FakeFileStore:
+    def __init__(self) -> None:
+        self.files: dict[str, bytes] = {}
+
+    def save(self, name: str, content: bytes) -> None:
+        self.files[name] = content
+
+    def read(self, name: str) -> bytes | None:
+        return self.files.get(name)
+
+    def delete(self, name: str) -> None:
+        self.files.pop(name, None)
