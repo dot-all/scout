@@ -11,9 +11,19 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from scout.adapters.tabular.csv_codec import (
+    CsvFormatError,
+    DelimiterName,
+    read_follows_csv,
+    read_watchlist_csv,
+    write_csv,
+)
+from scout.adapters.tabular.xlsx_writer import write_xlsx
 from scout.application.build_pack import BuildPack
+from scout.application.export_data import ExportData
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
+from scout.application.import_data import ImportFollows, ImportWatchlist
 from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import ManageTicket
@@ -36,6 +46,13 @@ from scout.domain.post_mortem import Loss, review_losses
 from scout.domain.profile import Profile
 from scout.domain.regions import REGIONS
 from scout.domain.rubro_search import search_rubros
+from scout.domain.tabular import (
+    MAX_IMPORT_BYTES,
+    ImportReport,
+    Table,
+    follows_template_table,
+    watchlist_template_table,
+)
 from scout.domain.tracking import ChecklistItem, Tracking
 from scout.ports.award_repository import AwardRepository
 from scout.ports.document_repository import DocumentRepository
@@ -349,6 +366,65 @@ class TenderPage(BaseModel):
     items: list[TenderOut]
 
 
+class SkippedRowOut(BaseModel):
+    row: int
+    reason: str
+
+
+class ImportReportOut(BaseModel):
+    rows: int
+    will_add: int
+    will_update: int
+    skipped: list[SkippedRowOut]
+
+
+ExportFormat = Literal["csv", "xlsx"]
+
+XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def _tabular_response(
+    table: Table,
+    filename_stem: str,
+    fmt: ExportFormat,
+    delimiter: DelimiterName = "comma",
+) -> Response:
+    if fmt == "xlsx":
+        content = write_xlsx(table)
+        media_type = XLSX_MEDIA_TYPE
+    else:
+        content = write_csv(table, delimiter=delimiter)
+        media_type = "text/csv; charset=utf-8"
+    return Response(
+        content,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename_stem}.{fmt}"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+def _report_out(report: ImportReport) -> ImportReportOut:
+    return ImportReportOut(
+        rows=report.rows,
+        will_add=report.will_add,
+        will_update=report.will_update,
+        skipped=[SkippedRowOut(row=s.row, reason=s.reason) for s in report.skipped],
+    )
+
+
+async def _read_import_body(request: Request) -> bytes:
+    header = request.headers.get("content-length") or "0"
+    declared = int(header) if header.isdigit() else 0
+    if declared > MAX_IMPORT_BYTES:
+        raise HTTPException(status_code=413, detail="Import file exceeds the 1 MB limit")
+    content = await request.body()
+    if len(content) > MAX_IMPORT_BYTES:
+        raise HTTPException(status_code=413, detail="Import file exceeds the 1 MB limit")
+    return content
+
+
 def to_output(found: Match, follow: str | None) -> TenderOut:
     tender = found.tender
     return TenderOut(
@@ -392,6 +468,8 @@ def create_app(
     finder = FindMatchingTenders(repository)
     filters = SearchFilters(repository)
     agency_profiles = GetAgencyProfile(awards)
+    exporter = ExportData(repository, follows, tracking, watchlist)
+    follows_importer = ImportFollows(repository, follows, tracking)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -968,6 +1046,80 @@ def create_app(
         @app.delete("/watchlist/{supplier_code}", status_code=204)
         def unwatch_supplier(supplier_code: str) -> None:
             watchlist_service.remove(supplier_code)
+
+        watchlist_importer = ImportWatchlist(watchlist, awards)
+
+        @app.get("/export/watchlist.{fmt}", dependencies=[Depends(require_local)])
+        def export_watchlist(
+            fmt: ExportFormat,
+            delimiter: DelimiterName = "comma",
+        ) -> Response:
+            return _tabular_response(exporter.watchlist(), "scout-watchlist", fmt, delimiter)
+
+        @app.post("/import/watchlist", dependencies=[Depends(require_local)])
+        async def import_watchlist(request: Request, apply: bool = False) -> ImportReportOut:
+            content = await _read_import_body(request)
+            try:
+                rows = read_watchlist_csv(content)
+            except CsvFormatError as error:
+                raise HTTPException(status_code=422, detail=str(error)) from error
+            return _report_out(watchlist_importer.run(rows, now(), apply=apply))
+
+    @app.get("/export/saved.{fmt}", dependencies=[Depends(require_local)])
+    def export_saved(
+        fmt: ExportFormat,
+        delimiter: DelimiterName = "comma",
+    ) -> Response:
+        return _tabular_response(exporter.saved(), "scout-saved", fmt, delimiter)
+
+    @app.get("/export/radar.{fmt}", dependencies=[Depends(require_local)])
+    def export_radar(
+        fmt: ExportFormat,
+        keyword: Annotated[list[str] | None, Query()] = None,
+        region: Annotated[list[str] | None, Query()] = None,
+        region_code: Annotated[list[str] | None, Query()] = None,
+        commune: Annotated[list[str] | None, Query()] = None,
+        agency_code: Annotated[list[str] | None, Query()] = None,
+        segment: Annotated[list[int] | None, Query()] = None,
+        rubro: Annotated[list[str] | None, Query()] = None,
+        min_amount: Annotated[float | None, Query(ge=0)] = None,
+        max_amount: Annotated[float | None, Query(ge=0)] = None,
+        exclude: Annotated[list[str] | None, Query()] = None,
+        open_only: bool = True,
+        sort: Order = "relevance",
+        delimiter: DelimiterName = "comma",
+    ) -> Response:
+        profile = Profile(
+            keywords=tuple(keyword or ()),
+            regions=tuple(region or ()),
+            segments=tuple(segment or ()),
+            rubro_codes=tuple(rubro or ()),
+            min_amount=min_amount,
+            max_amount=max_amount,
+            exclude_keywords=tuple(exclude or ()),
+            region_codes=tuple(region_code or ()),
+            communes=tuple(commune or ()),
+            agency_codes=tuple(agency_code or ()),
+        )
+        table = exporter.radar(profile, open_at=now() if open_only else None, sort=sort)
+        return _tabular_response(table, "scout-radar", fmt, delimiter)
+
+    @app.post("/import/follows", dependencies=[Depends(require_local)])
+    async def import_follows(request: Request, apply: bool = False) -> ImportReportOut:
+        content = await _read_import_body(request)
+        try:
+            rows = read_follows_csv(content)
+        except CsvFormatError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        return _report_out(follows_importer.run(rows, now(), apply=apply))
+
+    @app.get("/import/template/{kind}.csv")
+    def import_template(
+        kind: Literal["follows", "watchlist"],
+        delimiter: DelimiterName = "comma",
+    ) -> Response:
+        table = follows_template_table() if kind == "follows" else watchlist_template_table()
+        return _tabular_response(table, f"scout-template-{kind}", "csv", delimiter)
 
     @app.get("/tenders/{code}")
     def tender_detail(code: str) -> TenderDetailOut:

@@ -131,6 +131,12 @@ To try the emails without sending any, run a local mail catcher such as Mailpit 
 
 The deadlines of the tenders you follow can also be a subscribed calendar: in **Ajustes** create the secret link and add it to your calendar app as a calendar by URL. Apple Calendar and Outlook on the same computer read it as is; Google Calendar can only read it if Scout is reachable from the internet (for example through a tunnel). Generating a new link disables the old one.
 
+### Export and import
+
+From **Ajustes** (under **Tus datos**) or the **Mi lista** toolbar you can export your saved list, current radar results (up to 5,000 rows), or competitor watchlist as UTF-8 CSV (comma or semicolon delimited for Spanish Excel) or Excel (`.xlsx`). Spreadsheet formula prefixes (`=`, `+`, `-`, `@`) are neutralised automatically.
+
+To bulk-add or update follows or watched competitors without deleting existing data, upload a UTF-8 CSV (up to 1 MB and 2,000 rows) in **Ajustes → Tus datos → Importar** or via `POST /import/follows` and `POST /import/watchlist`. Both Spanish and English column headers are accepted, comma or semicolon delimiters are detected automatically, and `?apply=false` previews additions, updates, and skipped rows before applying with `?apply=true`. Templates are available at `/import/template/follows.csv` and `/import/template/watchlist.csv`.
+
 ### Move the database to another machine
 
 The database is a single SQLite file, `apps/engine/data/scout.db`, and it is git-ignored, so a fresh clone starts empty. Either rebuild it on the new machine with `ingest` and `import-bulk`, or copy the file.

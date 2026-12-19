@@ -427,6 +427,8 @@
   .doc-form .field { margin-bottom: 12px; }
   .doc-form input[type="date"], .doc-form input[type="file"] { width: 100%; }
   .doc-form input[type="file"] { height: auto; padding: 8px 10px; }
+  #importFile { max-width: 100%; flex: 1 1 220px; min-height: 40px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
+  #importFile::file-selector-button { margin-right: 10px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--fill); color: var(--ink); font: inherit; cursor: pointer; }
   .doc-form input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; }
   .doc-form .checks { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 4px; }
   .doc-form .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
@@ -455,9 +457,15 @@
   .smtp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 0 16px; }
   .smtp-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--mute); }
   .smtp-grid .wide { grid-column: 1 / -1; }
-  #dgMsg, #smtpMsg, #feedMsg { margin: 0; }
-  #dgMsg:empty, #smtpMsg:empty, #feedMsg:empty { display: none; }
-  #feedMsg { grid-column: 1 / -1; }
+  #dgMsg, #smtpMsg, #feedMsg, #importMsg { margin: 0; }
+  #dgMsg:empty, #smtpMsg:empty, #feedMsg:empty, #importMsg:empty { display: none; }
+  #feedMsg, #importMsg, .io-preview { grid-column: 1 / -1; }
+  .io-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mute); }
+  .io-check input { width: 15px; height: 15px; flex: 0 0 auto; }
+  .io-preview { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .io-preview[hidden] { display: none; }
+  .io-counts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .io-skips { margin: 0; padding-left: 18px; color: var(--mute); font-size: 13px; display: grid; gap: 2px; }
   #feedCard .set-row:first-of-type .ctl { grid-column: 1 / -1; justify-content: flex-start; }
   #feedCard .set-row:first-of-type .ctl input { flex: 1 1 320px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
   #feedCard .set-row:last-of-type { grid-template-columns: minmax(0, 1fr); }
@@ -938,9 +946,12 @@
   </section>
 
   <section id="seguimiento" role="tabpanel" aria-labelledby="tab-seguimiento">
-    <header class="page-head">
-      <h1 data-i18n="board.title">Mi lista</h1>
-      <p class="page-sub" data-i18n="board.subtitle">Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.</p>
+    <header class="page-head with-action">
+      <div>
+        <h1 data-i18n="board.title">Mi lista</h1>
+        <p class="page-sub" data-i18n="board.subtitle">Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.</p>
+      </div>
+      <a class="btn" id="boardExport" href="/export/saved.csv" download data-i18n="board.export">Exportar</a>
     </header>
     <p class="board-alert" id="boardAlert" hidden></p>
     <div class="board" id="board"></div>
@@ -1216,6 +1227,35 @@
 
       <section class="set-card">
         <header><h2 data-i18n="set.data.title"></h2><p data-i18n="set.data.help"></p></header>
+        <div class="set-row">
+          <div><b data-i18n="set.export.title"></b><small data-i18n="set.export.help"></small></div>
+          <div class="ctl">
+            <select id="exportFormat" data-i18n-aria="set.export.format">
+              <option value="csv" data-i18n="set.export.csv"></option>
+              <option value="xlsx" data-i18n="set.export.xlsx"></option>
+            </select>
+            <label class="io-check" id="exportDelimWrap">
+              <input type="checkbox" id="exportSemicolon">
+              <span data-i18n="set.export.semicolon"></span>
+            </label>
+            <button class="btn" type="button" data-export="saved" data-i18n="set.export.saved"></button>
+            <button class="btn" type="button" data-export="radar" data-i18n="set.export.radar"></button>
+            <button class="btn" type="button" data-export="watchlist" data-i18n="set.export.watchlist"></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="set.import.title"></b><small data-i18n="set.import.help"></small></div>
+          <div class="ctl">
+            <select id="importKind" data-i18n-aria="set.import.kind">
+              <option value="follows" data-i18n="set.import.kind.follows"></option>
+              <option value="watchlist" data-i18n="set.import.kind.watchlist"></option>
+            </select>
+            <a class="btn" id="importTemplate" href="/import/template/follows.csv" download data-i18n="set.import.template"></a>
+            <input type="file" id="importFile" accept=".csv,text/csv">
+          </div>
+          <div class="io-preview" id="importPreview" hidden></div>
+          <p class="ticket-msg" id="importMsg" role="status"></p>
+        </div>
         <div class="set-row">
           <div><b data-i18n="set.docs.title"></b><small data-i18n="set.docs.help"></small></div>
           <div class="ctl"><span class="mono" id="docCount"></span><a class="btn" href="#documentos" data-i18n="set.docs.open"></a></div>
@@ -1705,6 +1745,31 @@ const MESSAGES = {
     "set.chip.unset": "Sin configurar",
     "set.data.title": "Tus datos",
     "set.data.help": "Todo queda en este computador. Scout no envía tu información a ningún servidor.",
+    "set.export.title": "Exportar",
+    "set.export.help": "Descarga tus datos como CSV o Excel (.xlsx).",
+    "set.export.format": "Formato de exportación",
+    "set.export.csv": "CSV",
+    "set.export.xlsx": "Excel (.xlsx)",
+    "set.export.semicolon": "Punto y coma (Excel en español)",
+    "set.export.saved": "Mi lista",
+    "set.export.radar": "Radar",
+    "set.export.watchlist": "Competidores",
+    "set.import.title": "Importar",
+    "set.import.help": "Carga un CSV para agregar o actualizar sin borrar nada.",
+    "set.import.kind": "Tipo de datos a importar",
+    "set.import.kind.follows": "Mi lista",
+    "set.import.kind.watchlist": "Competidores",
+    "set.import.template": "Descargar plantilla",
+    "set.import.rows": "{n} filas",
+    "set.import.add": "{n} por agregar",
+    "set.import.update": "{n} por actualizar",
+    "set.import.skipped": "{n} omitidas",
+    "set.import.skip_row": "Fila {row}: {reason}",
+    "set.import.skip_more": "… y {n} omitidas más.",
+    "set.import.apply": "Aplicar",
+    "set.import.applied": "Importación lista: {added} agregadas, {updated} actualizadas.",
+    "set.import.error": "No se pudo leer el archivo CSV.",
+    "board.export": "Exportar",
     "set.docs.title": "Documentos guardados",
     "set.docs.help": "Archivos y fechas de vencimiento.",
     "set.docs.count.one": "{n} documento",
@@ -2327,6 +2392,31 @@ const MESSAGES = {
     "set.chip.unset": "Not set",
     "set.data.title": "Your data",
     "set.data.help": "Everything stays on this computer. Scout does not send your information to any server.",
+    "set.export.title": "Export",
+    "set.export.help": "Download your data as CSV or Excel (.xlsx).",
+    "set.export.format": "Export format",
+    "set.export.csv": "CSV",
+    "set.export.xlsx": "Excel (.xlsx)",
+    "set.export.semicolon": "Semicolon (Spanish Excel)",
+    "set.export.saved": "My list",
+    "set.export.radar": "Radar",
+    "set.export.watchlist": "Competitors",
+    "set.import.title": "Import",
+    "set.import.help": "Upload a CSV to add or update without deleting anything.",
+    "set.import.kind": "Data type to import",
+    "set.import.kind.follows": "My list",
+    "set.import.kind.watchlist": "Competitors",
+    "set.import.template": "Download template",
+    "set.import.rows": "{n} rows",
+    "set.import.add": "{n} to add",
+    "set.import.update": "{n} to update",
+    "set.import.skipped": "{n} skipped",
+    "set.import.skip_row": "Row {row}: {reason}",
+    "set.import.skip_more": "… and {n} more skipped.",
+    "set.import.apply": "Apply",
+    "set.import.applied": "Import complete: {added} added, {updated} updated.",
+    "set.import.error": "Could not read the CSV file.",
+    "board.export": "Export",
     "set.docs.title": "Stored documents",
     "set.docs.help": "Files and expiry dates.",
     "set.docs.count.one": "{n} document",
@@ -3816,10 +3906,165 @@ async function removeTicket() {
   }
 }
 
+function exportUrl(kind) {
+  const fmt = $("exportFormat").value === "xlsx" ? "xlsx" : "csv";
+  const params = new URLSearchParams();
+  if (kind === "radar") {
+    profile.keywords.split(",").map((word) => word.trim()).filter(Boolean).forEach((word) => params.append("keyword", word));
+    profile.regions.forEach((region) => params.append("region_code", region.code));
+    profile.segments.forEach((segment) => params.append("segment", segment.code));
+    profile.rubros.forEach((rubro) => params.append("rubro", rubro.code));
+    profile.communes.forEach((commune) => params.append("commune", commune));
+    profile.agencies.forEach((agency) => params.append("agency_code", agency.code));
+    wordList(profile.exclude).forEach((word) => params.append("exclude", word));
+    if (profile.minAmount) params.append("min_amount", profile.minAmount);
+    if (profile.maxAmount) params.append("max_amount", profile.maxAmount);
+    params.append("sort", view.sort);
+  }
+  if (fmt === "csv" && $("exportSemicolon").checked) params.append("delimiter", "semicolon");
+  const query = params.toString();
+  return `/export/${kind}.${fmt}` + (query ? "?" + query : "");
+}
+
+function importMessage(text, tone) {
+  const node = $("importMsg");
+  node.textContent = text;
+  if (tone) node.dataset.tone = tone; else delete node.dataset.tone;
+}
+
+function setupDataTransfer() {
+  let pendingBytes = null;
+
+  function syncExportControls() {
+    $("exportDelimWrap").hidden = $("exportFormat").value !== "csv";
+  }
+
+  function syncTemplateLink() {
+    const kind = $("importKind").value === "watchlist" ? "watchlist" : "follows";
+    $("importTemplate").href = `/import/template/${kind}.csv`;
+  }
+
+  function clearPreview() {
+    $("importPreview").hidden = true;
+    $("importPreview").replaceChildren();
+  }
+
+  function renderPreview(report) {
+    const box = $("importPreview");
+    const counts = el("div", "io-counts");
+    counts.append(
+      el("span", "chipstate off", t("set.import.rows", { n: report.rows })),
+      el("span", "chipstate", t("set.import.add", { n: report.will_add })),
+      el("span", "chipstate", t("set.import.update", { n: report.will_update })),
+      el("span", report.skipped.length ? "chipstate warn" : "chipstate off", t("set.import.skipped", { n: report.skipped.length })),
+    );
+    const nodes = [counts];
+    if (report.skipped.length) {
+      const list = el("ul", "io-skips");
+      report.skipped.slice(0, 10).forEach((entry) => {
+        list.append(el("li", "", t("set.import.skip_row", { row: entry.row, reason: entry.reason })));
+      });
+      if (report.skipped.length > 10) {
+        list.append(el("li", "", t("set.import.skip_more", { n: report.skipped.length - 10 })));
+      }
+      nodes.push(list);
+    }
+    const actions = el("div", "ctl");
+    const applyBtn = el("button", "btn primary", t("set.import.apply"));
+    applyBtn.type = "button";
+    applyBtn.disabled = report.will_add === 0 && report.will_update === 0;
+    applyBtn.addEventListener("click", () => runImport(true));
+    actions.append(applyBtn);
+    nodes.push(actions);
+    box.replaceChildren(...nodes);
+    box.hidden = false;
+  }
+
+  async function reloadImportedData() {
+    try {
+      const list = await getJson("/follows");
+      follows.clear();
+      list.forEach((item) => follows.set(item.tender_code, item.status));
+      updateSavedCount();
+    } catch { /* ignore */ }
+    load(true);
+    loadWatchlist();
+    if (location.hash === "#seguimiento") loadBoard();
+  }
+
+  async function runImport(apply) {
+    if (!pendingBytes) return;
+    const kind = $("importKind").value === "watchlist" ? "watchlist" : "follows";
+    importMessage("", "");
+    try {
+      const response = await fetch(`/import/${kind}?apply=${apply ? "true" : "false"}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/csv; charset=utf-8" },
+        body: pendingBytes,
+      });
+      if (!response.ok) {
+        let detail = t("set.import.error");
+        try {
+          const payload = await response.json();
+          if (payload && payload.detail) detail = String(payload.detail);
+        } catch { /* keep default */ }
+        clearPreview();
+        importMessage(detail, "error");
+        return;
+      }
+      const report = await response.json();
+      if (apply) {
+        pendingBytes = null;
+        $("importFile").value = "";
+        clearPreview();
+        importMessage(t("set.import.applied", { added: report.will_add, updated: report.will_update }), "ok");
+        await reloadImportedData();
+      } else {
+        renderPreview(report);
+      }
+    } catch {
+      clearPreview();
+      importMessage(t("set.import.error"), "error");
+    }
+  }
+
+  $("exportFormat").addEventListener("change", syncExportControls);
+  syncExportControls();
+  document.querySelectorAll("[data-export]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = exportUrl(button.dataset.export);
+      link.download = "";
+      document.body.append(link);
+      link.click();
+      link.remove();
+    });
+  });
+
+  $("importKind").addEventListener("change", () => {
+    syncTemplateLink();
+    if (pendingBytes) runImport(false);
+  });
+  syncTemplateLink();
+
+  $("importFile").addEventListener("change", async () => {
+    const file = $("importFile").files && $("importFile").files[0];
+    if (!file) {
+      pendingBytes = null;
+      clearPreview();
+      importMessage("", "");
+      return;
+    }
+    pendingBytes = await file.arrayBuffer();
+    await runImport(false);
+  });
+}
+
 function setupSettings() {
   setupDigest();
   $("replayTour").addEventListener("click", () => startTour());
   setupCalendarFeed();
+  setupDataTransfer();
   $("resetPrefs").addEventListener("click", () => {
     if (!confirm(t("set.reset.confirm"))) return;
     Object.keys(localStorage).filter((key) => key.startsWith("scout.")).forEach((key) => localStorage.removeItem(key));
