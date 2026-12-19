@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -14,6 +15,7 @@ from scout.application.manage_ticket import ManageTicket
 from scout.application.ordering import Order, sort_matches
 from scout.application.search_filters import SearchFilters
 from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, WatchlistFullError
+from scout.domain.calendar import Deadline, render_calendar
 from scout.domain.catalogs import segments
 from scout.domain.follow import FollowStatus
 from scout.domain.matching import Match
@@ -494,6 +496,26 @@ def create_app(
             )
             for t in tracking.all()
         ]
+
+    @app.get("/calendar.ics")
+    def deadlines_calendar() -> Response:
+        at = now()
+        open_steps = {FollowStatus.SAVED, FollowStatus.PENDING, FollowStatus.APPLIED}
+        deadlines = []
+        for follow in follows.all():
+            tender = repository.get(follow.tender_code)
+            if follow.status not in open_steps or tender is None or tender.closes_at is None:
+                continue
+            if tender.closes_at >= at:
+                deadlines.append(
+                    Deadline(tender.code, tender.name, tender.buyer.agency_name, tender.closes_at)
+                )
+        deadlines.sort(key=lambda d: d.closes_at)
+        return Response(
+            render_calendar(deadlines, at),
+            media_type="text/calendar",
+            headers={"Content-Disposition": 'attachment; filename="scout-plazos.ics"'},
+        )
 
     @app.get("/follows")
     def list_follows() -> list[FollowOut]:

@@ -142,6 +142,26 @@ def test_maximum_amount_and_exclusions_filter_tenders() -> None:
     assert excluded["total"] < everything["total"]
 
 
+def test_calendar_export_includes_only_open_follows_that_have_not_closed() -> None:
+    client = build_client()
+    for code, status in (
+        ("1", "saved"),
+        ("3", "applied"),
+        ("4", "saved"),
+        ("5", "saved"),
+        ("2", "lost"),
+    ):
+        client.put(f"/follows/{code}", json={"status": status})
+
+    response = client.get("/calendar.ics")
+
+    assert response.headers["content-type"].startswith("text/calendar")
+    assert "attachment" in response.headers["content-disposition"]
+    assert response.text.count("BEGIN:VEVENT") == 2
+    assert "UID:1@scout" in response.text
+    assert "UID:3@scout" in response.text
+
+
 def test_pagination_returns_the_total_and_a_slice() -> None:
     body = build_client().get("/tenders", params={"limit": 2, "offset": 2}).json()
 
