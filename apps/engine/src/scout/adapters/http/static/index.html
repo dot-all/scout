@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Scout</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20role=%22img%22%20aria-label=%22Scout%22%3E%0A%3Cstyle%3E.k%7Bfill:%2317191B%7D%40media%20(prefers-color-scheme:dark)%7B.k%7Bfill:%23F5F2EA%7D%7D%3C/style%3E%0A%3Cpath%20class=%22k%22%20d=%22M7%204C5%204%203%203%200%201C1%203.5%202%205.5%203.5%206.5Z%22/%3E%0A%3Cpath%20class=%22k%22%20fill-rule=%22evenodd%22%20d=%22M1%2010a6%206%200%201%200%2012%200a6%206%200%201%200-12%200ZM3%2010a4%204%200%201%200%208%200a4%204%200%201%200-8%200Z%22/%3E%0A%3Cpath%20fill=%22%23C4212B%22%20d=%22M12%206L16%2010L12%2014C13.3%2013%2014%2011.5%2014%2010C14%208.5%2013.3%207%2012%206Z%22/%3E%0A%3Ccircle%20fill=%22%23C4212B%22%20cx=%227%22%20cy=%2210%22%20r=%222%22/%3E%0A%3C/svg%3E">
 <script>
 (function () {
   try {
@@ -108,7 +109,8 @@
   .shell { min-height: 100vh; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); }
   .side { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 18px; padding: 12px 10px; background: var(--side); border-right: 1px solid var(--line); overflow: auto; z-index: 10; }
   .ws { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
-  .logo { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #7b7bef, #4a4ac4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .logo { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
+  .logo svg { width: 26px; height: 26px; display: block; }
   .ws b { display: block; font-weight: 650; letter-spacing: -.01em; }
   .ws small { display: block; margin-top: -2px; font-size: 12px; color: var(--faint); }
   .group-title { padding: 0 10px 4px; font-size: 12px; font-weight: 550; color: var(--faint); }
@@ -858,7 +860,16 @@
 </svg>
 <div class="shell">
   <aside class="side">
-    <div class="ws"><span class="logo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><use href="#ic-radar"/></svg></span><span><b>Scout</b><small data-i18n="ws.tagline">Radar de licitaciones</small></span></div>
+    <div class="ws"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
+<rect width="26" height="26" aria-hidden="true" rx="228" fill="#17191B"/>
+<g transform="translate(80 84) scale(4.1)">
+<path fill="#F5F2EA" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
+<path fill="#F5F2EA" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0ZM112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
+<path fill="#C4212B" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/>
+<path fill="#F5F2EA" d="M184.7 101.1L204 118L182.7 132.2Z"/>
+<circle fill="#C4212B" cx="112" cy="112" r="14"/>
+</g>
+</svg></span><span><b>Scout</b><small data-i18n="ws.tagline">Radar de licitaciones</small></span></div>
     <div>
       <div class="group-title" data-i18n="nav.group.work">Trabajo</div>
       <nav role="tablist" aria-orientation="vertical" data-i18n-aria="nav.group.work" aria-label="Trabajo">

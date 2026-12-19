@@ -28,11 +28,13 @@ executable = EXE(
     exclude_binaries=True,
     name="Scout",
     console=False,
+    icon=str(root / "packaging" / "icons" / "scout.ico"),
 )
 bundle = COLLECT(executable, analysis.binaries, analysis.datas, name="Scout")
 app = BUNDLE(
     bundle,
     name="Scout.app",
+    icon=str(root / "packaging" / "icons" / "scout.icns"),
     bundle_identifier="cl.scout.desktop",
     info_plist={"CFBundleName": "Scout", "CFBundleShortVersionString": "0.1.0", "NSHighResolutionCapable": True},
 )

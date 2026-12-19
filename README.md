@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
+    <img src="brand/lockup.svg" alt="Scout" height="64">
+  </picture>
+</p>
+
 # scout
 
 Open-source radar for Chilean public tenders. Scout watches [Mercado Público](https://www.mercadopublico.cl), matches new tenders against a business profile and sends an alert, so small companies stop missing opportunities.

@@ -1,0 +1,30 @@
+/* Scout: proposed UI tokens. Same names and values as GUIDE.md. Not yet applied to the app. */
+:root {
+  --bg: #F5F2EA;
+  --surface: #FFFFFF;
+  --side: #ECE8DD;
+  --line: #D9D4C7;
+  --ink: #17191B;
+  --accent: #C4212B;
+  --accent-soft: #F7E1DF;
+  --accent-text: #9E1A23;
+  --ok: #1E6B45;
+  --warn: #8A5300;
+  --danger: #A8114A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191B;
+    --surface: #1F2225;
+    --side: #121415;
+    --line: #33373C;
+    --ink: #F5F2EA;
+    --accent: #F0666D;
+    --accent-soft: #3A1F22;
+    --accent-text: #FF9A9E;
+    --ok: #6CC795;
+    --warn: #E3B25C;
+    --danger: #FF86B0;
+  }
+}
