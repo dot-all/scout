@@ -500,6 +500,42 @@
   .learn-actions { display: inline-flex; gap: 6px; }
   .pf-actions { justify-content: space-between; margin-top: 0; }
   .saved { color: var(--faint); font-size: 12.5px; }
+  .ob { margin-bottom: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .ob > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px 12px; }
+  .ob h2 { font-size: 15px; font-weight: 650; }
+  .ob header p { margin: 2px 0 0; color: var(--mute); font-size: 13.5px; }
+  .ob .prog { display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: 13px; white-space: nowrap; }
+  .ob .bar { width: 120px; height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .ob .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
+  .ob ol { margin: 0; padding: 0; list-style: none; }
+  .ob li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 13px 20px; border-top: 1px solid var(--line); }
+  .ob .tick { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; color: transparent; }
+  .ob .tick svg { width: 12px; height: 12px; }
+  .ob li.done .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .ob li.done b { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+  .ob li.next { background: var(--accent-soft); }
+  .ob li b { display: block; font-size: 14px; font-weight: 580; }
+  .ob li small { display: block; margin-top: 2px; color: var(--mute); font-size: 13px; }
+  .ob .optional { color: var(--faint); font-weight: 500; font-size: 12px; margin-left: 6px; text-decoration: none; }
+  .ob footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12.5px; }
+  .ob footer .links { display: flex; gap: 14px; }
+  .ob footer button { padding: 0; border: 0; background: none; color: var(--mute); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ob-show { margin-bottom: 16px; padding: 0; border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  @media (max-width: 700px) { .ob li { grid-template-columns: 24px minmax(0, 1fr); } .ob li .btn { grid-column: 2; justify-self: start; } .ob .bar { width: 72px; } }
+  .tour-shade { position: fixed; inset: 0; z-index: 60; }
+  .tour-spot { position: fixed; z-index: 61; border-radius: 8px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(8, 8, 12, .55); pointer-events: none; transition: all .2s ease; }
+  .tour-spot.none { box-shadow: 0 0 0 9999px rgba(8, 8, 12, .55); }
+  .tour-pop { position: fixed; z-index: 62; width: min(340px, calc(100vw - 24px)); padding: 18px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); box-shadow: var(--pop); }
+  .tour-pop .step { color: var(--faint); font-size: 12px; font-weight: 600; }
+  .tour-pop h3 { margin: 4px 0 6px; font-size: 16px; font-weight: 650; }
+  .tour-pop p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+  .tour-pop .dots { display: flex; gap: 6px; margin-top: 14px; }
+  .tour-pop .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+  .tour-pop .dots i.on { width: 18px; border-radius: 99px; background: var(--accent); }
+  .tour-pop .acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+  .tour-pop .acts > div { display: flex; gap: 8px; }
+  .tour-pop .tour-skip { padding: 0; border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .tour-spot, .ob .bar i { transition: none; } }
   .save-flash { position: fixed; top: 11px; left: 440px; z-index: 20; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); color: var(--ok); box-shadow: var(--pop); font-size: 13px; font-weight: 580; opacity: 0; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
   .save-flash.on { opacity: 1; transform: none; }
   .save-flash .ic { width: 14px; height: 14px; }
@@ -853,6 +889,7 @@
       <h1 data-i18n="home.title">Inicio</h1>
       <p class="page-sub" id="homeSub"></p>
     </header>
+    <div id="onboard"></div>
     <div class="dash" id="homeBody"></div>
   </section>
 
@@ -1191,6 +1228,10 @@
 
       <section class="set-card">
         <header><h2 data-i18n="set.about.title"></h2></header>
+        <div class="set-row">
+          <div><b data-i18n="set.about.tour"></b><small data-i18n="set.about.tour.help"></small></div>
+          <div class="ctl"><button class="btn" id="replayTour" type="button" data-i18n="ob.tour"></button></div>
+        </div>
         <div class="set-row">
           <div><b data-i18n="set.about.version"></b></div>
           <div class="ctl"><span class="mono">0.1.0 · MIT</span></div>
@@ -1745,6 +1786,48 @@ const MESSAGES = {
     "feed.reach": "Apple Calendar y Outlook en este computador lo leen tal cual. Google Calendar necesita que Scout sea accesible desde internet (por ejemplo, con un túnel), porque no puede abrir localhost.",
     "feed.error": "No se pudo actualizar el enlace. Intenta de nuevo.",
     "cal.sync.subscribe": "Que se actualice solo",
+    "ob.title": "Primeros pasos",
+    "ob.sub": "Cuatro cosas y Scout empieza a trabajar por ti.",
+    "ob.progress": "{done} de {total}",
+    "ob.ticket": "Conecta tu ticket de Mercado Público",
+    "ob.ticket.done": "Listo, termina en {hint}.",
+    "ob.ticket.todo": "Sin él Scout no puede traer licitaciones nuevas. Es gratis.",
+    "ob.ticket.go": "Conectar",
+    "ob.profile": "Cuéntanos qué haces",
+    "ob.profile.done": "Tu perfil ya filtra el radar.",
+    "ob.profile.todo": "Elige tu actividad y Scout filtra las licitaciones que calzan.",
+    "ob.profile.go": "Ir a Mi perfil",
+    "ob.save": "Guarda tu primera licitación",
+    "ob.save.done": "Ya tienes licitaciones en Mi lista.",
+    "ob.save.todo": "Usa el marcador en cualquier fila del radar. Después la sigues en Mi lista.",
+    "ob.save.go": "Abrir el radar",
+    "ob.digest": "Recibe un resumen cada semana",
+    "ob.digest.done": "Activo, llega a {email}.",
+    "ob.digest.todo": "Las nuevas y los plazos que se vienen, en tu correo.",
+    "ob.digest.go": "Activar",
+    "ob.optional": "Opcional",
+    "ob.note": "Se marca solo a medida que avanzas.",
+    "ob.tour": "Ver el recorrido",
+    "ob.hide": "Ocultar",
+    "ob.show": "Mostrar primeros pasos",
+    "tour.step": "{n} de {total}",
+    "tour.next": "Siguiente",
+    "tour.back": "Atrás",
+    "tour.done": "Listo",
+    "tour.skip": "Saltar recorrido",
+    "tour.label": "Recorrido de Scout",
+    "tour.s1.title": "Bienvenido a Scout",
+    "tour.s1.text": "Scout vigila Mercado Público y te muestra las licitaciones que calzan con tu negocio. Te mostramos lo básico en un minuto.",
+    "tour.s2.title": "El radar, tu lista de oportunidades",
+    "tour.s2.text": "Aquí aparecen las licitaciones abiertas que calzan con tu perfil. Marca con el marcador las que te interesan.",
+    "tour.s3.title": "Mi lista, lo que sigues",
+    "tour.s3.text": "Lo que guardas vive aquí, con su estado, notas y la lista de documentos que te piden.",
+    "tour.s4.title": "Mi perfil, qué buscas",
+    "tour.s4.text": "Cuéntanos qué haces, dónde y con qué montos. Se guarda solo y el radar se ajusta al instante.",
+    "tour.s5.title": "Ajustes, tus conexiones",
+    "tour.s5.text": "Conecta tu ticket, activa el resumen semanal por correo y suscribe tu calendario. Puedes repetir este recorrido cuando quieras.",
+    "set.about.tour": "Recorrido guiado",
+    "set.about.tour.help": "Un repaso rápido de las secciones principales.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -2325,6 +2408,48 @@ const MESSAGES = {
     "feed.reach": "Apple Calendar and Outlook on this computer read it as is. Google Calendar needs Scout to be reachable from the internet (for example, through a tunnel), because it cannot open localhost.",
     "feed.error": "Could not update the link. Try again.",
     "cal.sync.subscribe": "Keep it updated",
+    "ob.title": "Getting started",
+    "ob.sub": "Four things and Scout starts working for you.",
+    "ob.progress": "{done} of {total}",
+    "ob.ticket": "Connect your Mercado Público ticket",
+    "ob.ticket.done": "Done, it ends in {hint}.",
+    "ob.ticket.todo": "Without it Scout cannot fetch new tenders. It is free.",
+    "ob.ticket.go": "Connect",
+    "ob.profile": "Tell us what you do",
+    "ob.profile.done": "Your profile already filters the radar.",
+    "ob.profile.todo": "Pick your activity and Scout filters the tenders that match.",
+    "ob.profile.go": "Go to My profile",
+    "ob.save": "Save your first tender",
+    "ob.save.done": "You already have tenders in My list.",
+    "ob.save.todo": "Use the bookmark on any radar row. Then follow it in My list.",
+    "ob.save.go": "Open the radar",
+    "ob.digest": "Get a summary every week",
+    "ob.digest.done": "On, it goes to {email}.",
+    "ob.digest.todo": "The new ones and the coming deadlines, in your email.",
+    "ob.digest.go": "Turn on",
+    "ob.optional": "Optional",
+    "ob.note": "It ticks itself as you go.",
+    "ob.tour": "Take the tour",
+    "ob.hide": "Hide",
+    "ob.show": "Show getting started",
+    "tour.step": "{n} of {total}",
+    "tour.next": "Next",
+    "tour.back": "Back",
+    "tour.done": "Done",
+    "tour.skip": "Skip tour",
+    "tour.label": "Scout tour",
+    "tour.s1.title": "Welcome to Scout",
+    "tour.s1.text": "Scout watches Mercado Público and shows the tenders that fit your business. Here is the basics in a minute.",
+    "tour.s2.title": "The radar, your list of opportunities",
+    "tour.s2.text": "Open tenders that match your profile show up here. Use the bookmark on the ones you like.",
+    "tour.s3.title": "My list, what you follow",
+    "tour.s3.text": "What you save lives here, with its status, notes and the checklist of documents they ask for.",
+    "tour.s4.title": "My profile, what you look for",
+    "tour.s4.text": "Tell us what you do, where and in what amounts. It saves itself and the radar adjusts instantly.",
+    "tour.s5.title": "Settings, your connections",
+    "tour.s5.text": "Connect your ticket, turn on the weekly email and subscribe your calendar. You can repeat this tour any time.",
+    "set.about.tour": "Guided tour",
+    "set.about.tour.help": "A quick look at the main sections.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3693,6 +3818,7 @@ async function removeTicket() {
 
 function setupSettings() {
   setupDigest();
+  $("replayTour").addEventListener("click", () => startTour());
   setupCalendarFeed();
   $("resetPrefs").addEventListener("click", () => {
     if (!confirm(t("set.reset.confirm"))) return;
@@ -4058,7 +4184,213 @@ function withSort(query, sort) {
   return copy;
 }
 
+/* ---------- getting started and tour ---------- */
+const ONBOARD_KEY = "scout.onboarding";
+const readOnboarding = () => { try { return JSON.parse(localStorage.getItem(ONBOARD_KEY)) || {}; } catch { return {}; } };
+const writeOnboarding = (patch) => localStorage.setItem(ONBOARD_KEY, JSON.stringify({ ...readOnboarding(), ...patch }));
+const CHECK_PATH = "M5 12.5l4.5 4.5L19 7.5";
+
+function checkIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "3.5");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", CHECK_PATH);
+  svg.append(path);
+  return svg;
+}
+
+async function onboardingSteps() {
+  const [settings, digest] = await Promise.all([getJson("/settings").catch(() => null), getJson("/settings/digest").catch(() => null)]);
+  const saved = [...follows.values()].some((status) => status && status !== "discarded");
+  const ticket = settings && settings.ticket;
+  return [
+    { key: "ticket", done: Boolean(ticket && ticket.configured), detail: ticket && ticket.configured ? t("ob.ticket.done", { hint: ticket.hint }) : t("ob.ticket.todo"), tab: "ajustes", action: "ob.ticket.go", hidden: !settings },
+    { key: "profile", done: hasFilters(profile), tab: "perfil", action: "ob.profile.go" },
+    { key: "save", done: saved, tab: "radar", action: "ob.save.go" },
+    { key: "digest", done: Boolean(digest && digest.subscribed), detail: digest && digest.subscribed ? t("ob.digest.done", { email: digest.email }) : null, tab: "ajustes", action: "ob.digest.go", optional: true, hidden: !digest },
+  ].filter((step) => !step.hidden);
+}
+
+async function renderOnboarding() {
+  const box = $("onboard");
+  const state = readOnboarding();
+  const steps = await onboardingSteps();
+  const required = steps.filter((step) => !step.optional);
+  const finished = required.every((step) => step.done);
+  if (state.hidden || (finished && state.seenDone)) {
+    const show = el("button", "ob-show", t("ob.show"));
+    show.type = "button";
+    show.addEventListener("click", () => { writeOnboarding({ hidden: false, seenDone: false }); renderOnboarding(); });
+    box.replaceChildren(show);
+    return;
+  }
+  if (finished) writeOnboarding({ seenDone: true });
+  const doneCount = steps.filter((step) => step.done).length;
+  const next = steps.find((step) => !step.done && !step.optional) || steps.find((step) => !step.done);
+  const section = el("section", "ob");
+  section.setAttribute("aria-label", t("ob.title"));
+  const head = el("header");
+  const title = el("div");
+  title.append(el("h2", "", t("ob.title")), el("p", "", t("ob.sub")));
+  const progress = el("div", "prog");
+  const bar = el("span", "bar");
+  const fill = el("i");
+  fill.style.width = (doneCount / steps.length) * 100 + "%";
+  bar.append(fill);
+  progress.append(el("span", "", t("ob.progress", { done: doneCount, total: steps.length })), bar);
+  head.append(title, progress);
+  const list = el("ol");
+  steps.forEach((step) => {
+    const item = el("li", (step.done ? "done " : "") + (step === next ? "next" : ""));
+    const tick = el("span", "tick");
+    if (step.done) tick.append(checkIcon());
+    const text = el("div");
+    const label = el("b", "", t(`ob.${step.key}`));
+    if (step.optional) label.append(el("span", "optional", t("ob.optional")));
+    text.append(label, el("small", "", step.detail || t(step.done ? `ob.${step.key}.done` : `ob.${step.key}.todo`)));
+    item.append(tick, text);
+    if (!step.done) {
+      const go = el("button", step === next ? "btn primary" : "btn", t(step.action));
+      go.type = "button";
+      go.addEventListener("click", () => goTo(step.tab));
+      item.append(go);
+    } else item.append(el("span"));
+    list.append(item);
+  });
+  const foot = el("footer");
+  const links = el("span", "links");
+  const tour = el("button", "", t("ob.tour"));
+  tour.type = "button";
+  tour.addEventListener("click", () => startTour());
+  const hide = el("button", "", t("ob.hide"));
+  hide.type = "button";
+  hide.addEventListener("click", () => { writeOnboarding({ hidden: true }); renderOnboarding(); });
+  links.append(tour, hide);
+  foot.append(el("span", "", t("ob.note")), links);
+  section.append(head, list, foot);
+  box.replaceChildren(section);
+}
+
+const TOUR_STEPS = [
+  { target: () => document.querySelector(".side .ws"), key: "s1" },
+  { target: () => $("tab-radar"), key: "s2" },
+  { target: () => $("tab-seguimiento"), key: "s3" },
+  { target: () => $("tab-perfil"), key: "s4" },
+  { target: () => $("tab-ajustes"), key: "s5" },
+];
+let tourIndex = -1;
+let tourOpener = null;
+
+function visibleRect(node) {
+  if (!node) return null;
+  const rect = node.getBoundingClientRect();
+  return rect.width && rect.height ? rect : null;
+}
+
+function stopTour(markSeen = true) {
+  document.querySelectorAll(".tour-shade, .tour-spot, .tour-pop").forEach((node) => node.remove());
+  document.removeEventListener("keydown", tourKeys, true);
+  window.removeEventListener("resize", drawTour);
+  tourIndex = -1;
+  if (markSeen) writeOnboarding({ tourSeen: true });
+  if (tourOpener && document.contains(tourOpener)) tourOpener.focus();
+  tourOpener = null;
+}
+
+function tourKeys(event) {
+  if (event.key === "Escape") { event.preventDefault(); stopTour(); }
+  else if (event.key === "ArrowRight") { event.preventDefault(); stepTour(1); }
+  else if (event.key === "ArrowLeft") { event.preventDefault(); stepTour(-1); }
+  else if (event.key === "Tab") {
+    const buttons = [...document.querySelectorAll(".tour-pop button")];
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+}
+
+function stepTour(delta) {
+  const next = tourIndex + delta;
+  if (next < 0) return;
+  if (next >= TOUR_STEPS.length) { stopTour(); return; }
+  tourIndex = next;
+  drawTour();
+}
+
+function drawTour() {
+  if (tourIndex < 0) return;
+  const step = TOUR_STEPS[tourIndex];
+  const rect = visibleRect(step.target());
+  let spot = document.querySelector(".tour-spot");
+  if (!spot) { spot = el("div", "tour-spot"); document.body.append(spot); }
+  if (rect) {
+    Object.assign(spot.style, { left: rect.left - 4 + "px", top: rect.top - 3 + "px", width: rect.width + 8 + "px", height: rect.height + 6 + "px" });
+    spot.classList.remove("none");
+  } else {
+    Object.assign(spot.style, { left: "50%", top: "50%", width: "0", height: "0" });
+    spot.classList.add("none");
+  }
+  document.querySelector(".tour-pop")?.remove();
+  const pop = el("div", "tour-pop");
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-modal", "true");
+  pop.setAttribute("aria-label", t("tour.label"));
+  const dots = el("div", "dots");
+  TOUR_STEPS.forEach((_, index) => dots.append(el("i", index === tourIndex ? "on" : "")));
+  const skip = el("button", "tour-skip", t("tour.skip"));
+  skip.type = "button";
+  skip.addEventListener("click", () => stopTour());
+  const back = el("button", "btn", t("tour.back"));
+  back.type = "button";
+  back.hidden = tourIndex === 0;
+  back.addEventListener("click", () => stepTour(-1));
+  const forward = el("button", "btn primary", t(tourIndex === TOUR_STEPS.length - 1 ? "tour.done" : "tour.next"));
+  forward.type = "button";
+  forward.addEventListener("click", () => stepTour(1));
+  const buttons = el("div");
+  buttons.append(back, forward);
+  const actions = el("div", "acts");
+  actions.append(skip, buttons);
+  pop.append(el("span", "step", t("tour.step", { n: tourIndex + 1, total: TOUR_STEPS.length })), el("h3", "", t(`tour.${step.key}.title`)), el("p", "", t(`tour.${step.key}.text`)), dots, actions);
+  document.body.append(pop);
+  const width = pop.offsetWidth;
+  const height = pop.offsetHeight;
+  const wide = innerWidth > 860;
+  let left;
+  let top;
+  if (!rect) { left = (innerWidth - width) / 2; top = (innerHeight - height) / 2; }
+  else if (wide) { left = rect.right + 16; top = Math.min(Math.max(12, rect.top - 18), innerHeight - height - 12); }
+  else { left = Math.min(Math.max(12, rect.left + rect.width / 2 - width / 2), innerWidth - width - 12); top = rect.top - height - 14; }
+  Object.assign(pop.style, { left: left + "px", top: Math.max(12, top) + "px" });
+  forward.focus();
+}
+
+function startTour() {
+  if (tourIndex >= 0) return;
+  tourOpener = document.activeElement;
+  if (!$("inicio").classList.contains("on")) goTo("inicio");
+  document.body.append(el("div", "tour-shade"));
+  document.addEventListener("keydown", tourKeys, true);
+  window.addEventListener("resize", drawTour);
+  tourIndex = 0;
+  drawTour();
+}
+
+function offerTour() {
+  if (readOnboarding().tourSeen) return;
+  setTimeout(() => { if (!readOnboarding().tourSeen && $("inicio").classList.contains("on") && !document.querySelector(".palette-open")) startTour(); }, 900);
+}
+
 async function loadHome() {
+  renderOnboarding();
+  offerTour();
   const body = $("homeBody");
   $("homeSub").textContent = t("home.subtitle", { date: new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) });
   try {
@@ -5196,6 +5528,7 @@ function paletteGroups(query) {
     ...TABS.map((tab) => ({ label: t("palette.go", { to: t(NAV_KEYS[tab]) }), icon: NAV_ICONS[tab], run: () => goTo(tab) })),
     { label: t("palette.theme"), icon: currentTheme() === "dark" ? "sun" : "moon", run: toggleTheme },
     { label: t("palette.language", { lang: lang === "es" ? "English" : "Español" }), icon: "arrow", run: switchLanguage },
+    { label: t("ob.tour"), icon: "arrow", run: () => setTimeout(startTour, 50) },
   ].filter((entry) => match(entry.label));
   const tenders = palette.tenders.map((tender) => ({
     label: sentenceCase(tender.name),
