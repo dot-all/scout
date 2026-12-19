@@ -385,7 +385,15 @@
   #documentos { max-width: 1240px; }
   .vault { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
   .vault-side { display: grid; gap: 16px; }
-  .vault-side .btn { width: 100%; }
+  .vault-side > .btn { width: 100%; }
+  .packs .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .packs .row:first-child { border-top: 0; }
+  .packs .row b { font-size: 14px; }
+  .packs .row small { display: block; margin-top: 2px; color: var(--mute); font-size: 12.5px; }
+  .packs .row .btn { min-height: 30px; padding: 0 10px; font-size: 13px; }
+  .packs .row .meter { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .packs .row .meter i { display: block; height: 100%; background: var(--accent); }
+  .packs .lock { margin: 0; border-top: 1px solid var(--line); }
   .lock { padding: 14px 16px; color: var(--mute); font-size: 13px; }
   .lock b { font-weight: 450; }
   .warn-banner { display: grid; gap: 4px; margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--dot-amber); border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 14px; }
@@ -703,6 +711,8 @@
   .prep > .btn { margin-top: var(--space-2); }
   .facts { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
   .facts li { margin: 6px 0; }
+  .vault-link { margin-top: var(--space-3); }
+  .vault-link .field-help { margin: 6px 0 0; }
   .review { margin-top: var(--space-5); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--side); }
   .review[hidden] { display: none; }
   .review h3 { margin: 0 0 2px; }
@@ -921,6 +931,7 @@
       <div id="docBody"></div>
       <div class="vault-side">
         <button class="btn primary" id="docAdd" type="button" data-i18n="docs.add"></button>
+        <section class="card packs"><header><h2 data-i18n="docs.packs.title"></h2></header><div class="body" id="docPacks"></div><p class="lock"><span data-i18n="docs.packs.note"></span></p></section>
         <section class="card"><div class="lock"><b data-i18n="docs.privacy"></b></div></section>
       </div>
     </div>
@@ -1583,6 +1594,15 @@ const MESSAGES = {
     "set.about.open": "Código abierto",
     "set.about.open.help": "Reporta un problema o propón ideas.",
     "set.msg.empty": "Pega primero tu ticket.",
+    "docs.packs.title": "Descarga lo que pide cada tipo",
+    "docs.packs.ready": "{ready} de {total} listos",
+    "docs.packs.none": "Marca en tus documentos en qué compras se piden.",
+    "docs.packs.missing": "falta {n}",
+    "docs.packs.download": "Descargar (.zip)",
+    "docs.packs.note": "Incluye los que tienen archivo y no están vencidos. Cada licitación pide lo suyo en sus bases: revísalas.",
+    "prep.vault.add": "Traer mis documentos",
+    "prep.vault.help": "Agrega a esta lista los documentos de tu bóveda. Se marcan listos si tienen archivo y no vencen antes del cierre.",
+    "prep.vault.clash": "Vencen antes del cierre: {list}.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -2092,6 +2112,15 @@ const MESSAGES = {
     "set.about.open": "Open source",
     "set.about.open.help": "Report a problem or suggest ideas.",
     "set.msg.empty": "Paste your ticket first.",
+    "docs.packs.title": "Download what each type asks for",
+    "docs.packs.ready": "{ready} of {total} ready",
+    "docs.packs.none": "Mark in your documents which purchases ask for them.",
+    "docs.packs.missing": "{n} missing",
+    "docs.packs.download": "Download (.zip)",
+    "docs.packs.note": "Includes those with a file that are not expired. Each tender asks for its own in its terms: always check them.",
+    "prep.vault.add": "Bring my documents",
+    "prep.vault.help": "Adds your vault documents to this list. They are ticked if they have a file and do not expire before closing.",
+    "prep.vault.clash": "Expire before closing: {list}.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -4001,6 +4030,32 @@ function openDocForm(doc) {
   loadDocuments();
 }
 
+function renderPacks(docs) {
+  const rows = DOC_CHANNELS.map((channel) => {
+    const asked = docs.filter((doc) => doc.channels.includes(channel));
+    const ready = asked.filter((doc) => doc.filename && doc.state !== "expired");
+    const row = el("div", "row");
+    const text = el("div");
+    text.append(el("b", "", t("docs.channel." + channel)));
+    const missing = asked.length - ready.length;
+    text.append(el("small", "", asked.length ? t("docs.packs.ready", { ready: ready.length, total: asked.length }) + (missing ? ` · ${t("docs.packs.missing", { n: missing })}` : "") : t("docs.packs.none")));
+    row.append(text);
+    const download = el("a", ready.length ? "btn" : "btn quiet", t("docs.packs.download"));
+    if (ready.length) { download.href = `/documents-pack/${channel}`; download.download = `scout-${channel}.zip`; }
+    else { download.setAttribute("aria-disabled", "true"); download.style.pointerEvents = "none"; download.style.opacity = ".5"; }
+    row.append(download);
+    if (asked.length) {
+      const meter = el("div", "meter");
+      const fill = el("i");
+      fill.style.width = (ready.length / asked.length) * 100 + "%";
+      meter.append(fill);
+      row.append(meter);
+    }
+    return row;
+  });
+  $("docPacks").replaceChildren(...rows);
+}
+
 async function loadDocuments() {
   const body = $("docBody");
   try {
@@ -4026,6 +4081,7 @@ async function loadDocuments() {
       nodes.push(card);
     });
     body.replaceChildren(...nodes);
+    renderPacks(docs);
   } catch {
     body.replaceChildren(stateBox(t("docs.error"), "", t("board.error.action"), loadDocuments));
   }
@@ -4407,7 +4463,34 @@ function trackingPanel(code, tender) {
 
   const addRow = el("div", "add-row");
   addRow.append(input, add);
-  root.append(note, status, progress, list, addRow, typical);
+  const vaultBox = el("div", "vault-link");
+  const vaultButton = el("button", "btn", t("prep.vault.add"));
+  vaultButton.type = "button";
+  const vaultNote = el("p", "field-help", t("prep.vault.help"));
+  const vaultClash = el("p", "review-pattern");
+  vaultBox.append(vaultButton, vaultNote, vaultClash);
+  vaultBox.hidden = true;
+  let vaultDocs = [];
+  const closesOn = tender && tender.closes_at ? new Date(tender.closes_at) : null;
+  const expiresBefore = (doc) => closesOn && doc.expires_on && new Date(doc.expires_on + "T23:59:59") < closesOn;
+  getJson("/documents").then((docs) => {
+    vaultDocs = docs;
+    if (!docs.length) return;
+    vaultBox.hidden = false;
+    const clashing = docs.filter(expiresBefore).map((doc) => doc.name);
+    vaultClash.textContent = clashing.length ? t("prep.vault.clash", { list: clashing.join(", ") }) : "";
+  }).catch(() => {});
+  vaultButton.addEventListener("click", () => {
+    vaultDocs.forEach((doc) => {
+      if (state.checklist.length >= 50) return;
+      const found = state.checklist.find((item) => fold(item.label) === fold(doc.name));
+      const ready = Boolean(doc.filename) && doc.state !== "expired" && !expiresBefore(doc);
+      if (found) { if (ready) found.done = true; return; }
+      state.checklist.push({ label: doc.name, done: ready });
+    });
+    paint(); queueSave();
+  });
+  root.append(note, status, progress, list, addRow, typical, vaultBox);
 
   const review = el("section", "review");
   review.hidden = true;
