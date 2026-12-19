@@ -376,6 +376,41 @@
   .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
   @media (max-width: 1000px) { .cal { grid-template-columns: minmax(0, 1fr); } .day { min-height: 64px; } .ev { height: 6px; padding: 0; border-left-width: 0; border-radius: 99px; font-size: 0; } }
   @media (max-width: 860px) { #tab-calendario { display: none; } }
+  #documentos { max-width: 1240px; }
+  .vault { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+  .vault-side { display: grid; gap: 16px; }
+  .vault-side .btn { width: 100%; }
+  .lock { padding: 14px 16px; color: var(--mute); font-size: 13px; }
+  .lock b { font-weight: 450; }
+  .warn-banner { display: grid; gap: 4px; margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--dot-amber); border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 14px; }
+  .grp-card { margin-bottom: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .grp-card > header { display: flex; justify-content: space-between; padding: 14px 16px 8px; }
+  .grp-card h2 { font-size: 14px; font-weight: 650; }
+  .grp-card header small { color: var(--faint); }
+  .doc { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--line); }
+  .doc .ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--fill); color: var(--mute); font-size: 11px; font-weight: 700; }
+  .doc b { display: block; overflow-wrap: anywhere; font-size: 14px; font-weight: 580; }
+  .doc small { display: block; margin-top: 2px; color: var(--mute); font-size: 12.5px; }
+  .doc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .doc-tags span { padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--mute); font-size: 11.5px; }
+  .st { padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st.valid { background: var(--ok-soft); color: var(--ok); }
+  .st.soon { background: var(--warn-soft); color: var(--warn); }
+  .st.expired { background: var(--danger-soft); color: var(--danger); }
+  .st.none { background: var(--fill); color: var(--mute); }
+  .doc-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .doc-actions .btn { min-height: 30px; padding: 0 10px; font-size: 13px; }
+  .doc-form { margin-bottom: 16px; padding: 16px 18px; border: 1px solid var(--accent); border-radius: 12px; background: var(--surface); }
+  .doc-form h2 { margin-bottom: 12px; font-size: 15px; }
+  .doc-form .two { margin-bottom: 12px; }
+  .doc-form .field { margin-bottom: 12px; }
+  .doc-form input[type="date"], .doc-form input[type="file"] { width: 100%; }
+  .doc-form input[type="file"] { height: auto; padding: 8px 10px; }
+  .doc-form input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; }
+  .doc-form .checks { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 4px; }
+  .doc-form .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+  @media (max-width: 1000px) { .vault { grid-template-columns: minmax(0, 1fr); } .vault-side { order: -1; } .doc { grid-template-columns: 36px minmax(0, 1fr); } .doc .st, .doc-actions { grid-column: 2; justify-content: flex-start; justify-self: start; } }
+  @media (max-width: 860px) { #tab-documentos { display: none; } }
   #ajustes, #mapa { max-width: 760px; }
   #perfil { max-width: 1180px; }
   .pf { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
@@ -700,6 +735,7 @@
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></symbol>
     <symbol id="ic-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
     <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+    <symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
     <symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
     <symbol id="ic-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
     <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5 7-5s6.2 1.5 7 5"/></symbol>
@@ -721,6 +757,7 @@
       <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-radar"/></svg><span data-i18n="nav.radar">Radar</span></button>
       <button role="tab" id="tab-seguimiento" data-tab="seguimiento" aria-controls="seguimiento" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-list"/></svg><span data-i18n="nav.list">Mi lista</span></button>
       <button role="tab" id="tab-calendario" data-tab="calendario" aria-controls="calendario" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-calendar"/></svg><span data-i18n="nav.calendar">Calendario</span></button>
+      <button role="tab" id="tab-documentos" data-tab="documentos" aria-controls="documentos" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-file"/></svg><span data-i18n="nav.documents">Documentos</span></button>
       <button role="tab" id="tab-explorar" data-tab="explorar" aria-controls="explorar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-compass"/></svg><span data-i18n="nav.explore">Explorar</span></button>
       </nav>
     </div>
@@ -842,6 +879,21 @@
             <small data-i18n="cal.sync.note"></small>
           </div>
         </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="documentos" role="tabpanel" aria-labelledby="tab-documentos">
+    <header class="page-head">
+      <h1 data-i18n="docs.title">Documentos</h1>
+      <p class="page-sub" data-i18n="docs.subtitle"></p>
+    </header>
+    <div id="docAlerts"></div>
+    <div class="vault">
+      <div id="docBody"></div>
+      <div class="vault-side">
+        <button class="btn primary" id="docAdd" type="button" data-i18n="docs.add"></button>
+        <section class="card"><div class="lock"><b data-i18n="docs.privacy"></b></div></section>
       </div>
     </div>
   </section>
@@ -1379,6 +1431,54 @@ const MESSAGES = {
     "closing.void": "Desierta",
     "closing.revoked": "Revocada",
     "radar.view.void.help": "Cerraron sin adjudicar: el organismo puede volver a publicar o comprar directo.",
+    "nav.documents": "Documentos",
+    "docs.title": "Documentos",
+    "docs.subtitle": "Tus documentos de siempre, a mano y con aviso antes de que venzan.",
+    "docs.add": "Subir documento",
+    "docs.cat.tax": "Tributarios y laborales",
+    "docs.cat.legal": "Legales",
+    "docs.cat.technical": "Técnicos y experiencia",
+    "docs.cat.other": "Otros",
+    "docs.count.one": "{n} documento",
+    "docs.count.other": "{n} documentos",
+    "docs.channel.tender": "Licitación",
+    "docs.channel.direct": "Trato directo",
+    "docs.channel.agile": "Compra ágil",
+    "docs.state.valid": "Vigente",
+    "docs.state.none": "Sin vencimiento",
+    "docs.state.soon.one": "Vence en {n} día",
+    "docs.state.soon.other": "Vence en {n} días",
+    "docs.state.today": "Vence hoy",
+    "docs.state.expired": "Vencido",
+    "docs.nofile": "Sin archivo",
+    "docs.issued": "Emitido {date}",
+    "docs.expires": "vence {date}",
+    "docs.download": "Descargar",
+    "docs.upload": "Subir archivo",
+    "docs.edit": "Editar",
+    "docs.delete": "Eliminar",
+    "docs.delete.confirm": "¿Eliminar «{name}» y su archivo?",
+    "docs.empty.title": "Aún no tienes documentos",
+    "docs.empty.text": "Sube el F30-1, la carpeta tributaria, declaraciones juradas… y ten todo listo para cada postulación.",
+    "docs.alert": "{name} vence el {date}, antes del cierre de {count} que guardaste.",
+    "docs.alert.count.one": "1 licitación",
+    "docs.alert.count.other": "{n} licitaciones",
+    "docs.form.new": "Nuevo documento",
+    "docs.form.edit": "Editar documento",
+    "docs.form.name": "Nombre",
+    "docs.form.name.placeholder": "Ej.: Certificado F30-1",
+    "docs.form.category": "Categoría",
+    "docs.form.issued": "Fecha de emisión",
+    "docs.form.expires": "Fecha de vencimiento",
+    "docs.form.channels": "¿En qué compras suele pedirse?",
+    "docs.form.file": "Archivo (PDF, imagen o Word, hasta 10 MB)",
+    "docs.form.save": "Guardar",
+    "docs.form.cancel": "Cancelar",
+    "docs.form.saved": "Documento guardado",
+    "docs.form.error": "No pudimos guardar el documento.",
+    "docs.form.file.error": "Se guardaron los datos, pero el archivo no se pudo subir (tipo no permitido o más de 10 MB).",
+    "docs.privacy": "Los archivos se guardan solo en tu equipo, en una carpeta privada de Scout. No se suben a internet.",
+    "docs.error": "No pudimos cargar tus documentos.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1803,6 +1903,54 @@ const MESSAGES = {
     "closing.void": "Deserted",
     "closing.revoked": "Revoked",
     "radar.view.void.help": "Closed without an award: the agency may publish again or buy directly.",
+    "nav.documents": "Documents",
+    "docs.title": "Documents",
+    "docs.subtitle": "Your usual documents, at hand and with a warning before they expire.",
+    "docs.add": "Add document",
+    "docs.cat.tax": "Tax and labor",
+    "docs.cat.legal": "Legal",
+    "docs.cat.technical": "Technical and experience",
+    "docs.cat.other": "Other",
+    "docs.count.one": "{n} document",
+    "docs.count.other": "{n} documents",
+    "docs.channel.tender": "Tender",
+    "docs.channel.direct": "Direct award",
+    "docs.channel.agile": "Compra Ágil",
+    "docs.state.valid": "Valid",
+    "docs.state.none": "No expiry",
+    "docs.state.soon.one": "Expires in {n} day",
+    "docs.state.soon.other": "Expires in {n} days",
+    "docs.state.today": "Expires today",
+    "docs.state.expired": "Expired",
+    "docs.nofile": "No file",
+    "docs.issued": "Issued {date}",
+    "docs.expires": "expires {date}",
+    "docs.download": "Download",
+    "docs.upload": "Upload file",
+    "docs.edit": "Edit",
+    "docs.delete": "Delete",
+    "docs.delete.confirm": "Delete «{name}» and its file?",
+    "docs.empty.title": "You have no documents yet",
+    "docs.empty.text": "Add your F30-1, tax folder, sworn statements… and have everything ready for every bid.",
+    "docs.alert": "{name} expires on {date}, before {count} you saved close.",
+    "docs.alert.count.one": "1 tender",
+    "docs.alert.count.other": "{n} tenders",
+    "docs.form.new": "New document",
+    "docs.form.edit": "Edit document",
+    "docs.form.name": "Name",
+    "docs.form.name.placeholder": "E.g.: F30-1 certificate",
+    "docs.form.category": "Category",
+    "docs.form.issued": "Issue date",
+    "docs.form.expires": "Expiry date",
+    "docs.form.channels": "Where is it usually asked for?",
+    "docs.form.file": "File (PDF, image or Word, up to 10 MB)",
+    "docs.form.save": "Save",
+    "docs.form.cancel": "Cancel",
+    "docs.form.saved": "Document saved",
+    "docs.form.error": "We couldn't save the document.",
+    "docs.form.file.error": "The details were saved, but the file could not be uploaded (type not allowed or over 10 MB).",
+    "docs.privacy": "Files are stored only on your computer, in a private Scout folder. They are not uploaded anywhere.",
+    "docs.error": "We couldn't load your documents.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3536,6 +3684,170 @@ $("calPrev").addEventListener("click", () => moveMonth(-1));
 $("calNext").addEventListener("click", () => moveMonth(1));
 $("calToday").addEventListener("click", () => { const now = new Date(); calendar.month = new Date(now.getFullYear(), now.getMonth(), 1); renderCalendar(); });
 
+/* ---------- document vault ---------- */
+const DOC_CATEGORIES = ["tax", "legal", "technical", "other"];
+const DOC_CHANNELS = ["tender", "direct", "agile"];
+let vaultEditing = null;
+
+const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+
+function docState(doc) {
+  if (doc.state === "expired") return ["expired", t("docs.state.expired")];
+  if (doc.state === "soon") return ["soon", doc.days_left === 0 ? t("docs.state.today") : tn("docs.state.soon", doc.days_left)];
+  return [doc.state, t(doc.state === "none" ? "docs.state.none" : "docs.state.valid")];
+}
+
+function docRow(doc) {
+  const row = el("div", "doc");
+  const ext = (doc.filename.split(".").pop() || "").toUpperCase();
+  row.append(el("span", "ico", doc.filename ? ext.slice(0, 4) : "—"));
+  const text = el("div");
+  const dates = [doc.issued_on && t("docs.issued", { date: shortDate(doc.issued_on) }), doc.expires_on && t("docs.expires", { date: shortDate(doc.expires_on) })].filter(Boolean).join(" · ");
+  text.append(el("b", "", doc.name), el("small", "", doc.filename ? dates || doc.filename : t("docs.nofile")));
+  if (doc.channels.length) {
+    const tags = el("div", "doc-tags");
+    doc.channels.forEach((channel) => tags.append(el("span", "", t("docs.channel." + channel))));
+    text.append(tags);
+  }
+  const [stateClass, stateText] = docState(doc);
+  const actions = el("div", "doc-actions");
+  if (doc.filename) {
+    const download = el("a", "btn", t("docs.download"));
+    download.href = `/documents/${encodeURIComponent(doc.id)}/file`;
+    download.download = doc.filename;
+    actions.append(download);
+  } else {
+    const upload = el("button", "btn", t("docs.upload"));
+    upload.type = "button";
+    upload.addEventListener("click", () => openDocForm(doc));
+    actions.append(upload);
+  }
+  const edit = el("button", "btn quiet", t("docs.edit"));
+  edit.type = "button";
+  edit.addEventListener("click", () => openDocForm(doc));
+  const drop = el("button", "btn quiet", t("docs.delete"));
+  drop.type = "button";
+  drop.addEventListener("click", async () => {
+    if (!confirm(t("docs.delete.confirm", { name: doc.name }))) return;
+    await fetch(`/documents/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
+    loadDocuments();
+  });
+  actions.append(edit, drop);
+  row.append(text, el("span", `st ${stateClass}`, stateText), actions);
+  return row;
+}
+
+function docForm(doc) {
+  const form = el("form", "doc-form");
+  form.append(el("h2", "", t(doc ? "docs.form.edit" : "docs.form.new")));
+  const field = (labelKey, control) => {
+    const wrap = el("div", "field");
+    const label = el("label", "field-label", t(labelKey));
+    label.htmlFor = control.id;
+    wrap.append(label, control);
+    return wrap;
+  };
+  const name = el("input");
+  name.id = "docName"; name.type = "text"; name.required = true; name.maxLength = 200; name.placeholder = t("docs.form.name.placeholder"); name.value = doc ? doc.name : "";
+  const category = el("select");
+  category.id = "docCategory";
+  DOC_CATEGORIES.forEach((key) => { const option = el("option", "", t("docs.cat." + key)); option.value = key; category.append(option); });
+  category.value = doc ? doc.category : "tax";
+  const issued = el("input");
+  issued.id = "docIssued"; issued.type = "date"; issued.value = doc && doc.issued_on ? doc.issued_on : "";
+  const expires = el("input");
+  expires.id = "docExpires"; expires.type = "date"; expires.value = doc && doc.expires_on ? doc.expires_on : "";
+  const top = el("div", "two");
+  top.append(field("docs.form.name", name), field("docs.form.category", category));
+  const dates = el("div", "two");
+  dates.append(field("docs.form.issued", issued), field("docs.form.expires", expires));
+  const channelsBox = el("div", "field");
+  channelsBox.append(el("span", "field-label", t("docs.form.channels")));
+  const checks = el("div", "checks");
+  DOC_CHANNELS.forEach((key) => {
+    const label = el("label");
+    const box = el("input");
+    box.type = "checkbox"; box.value = key; box.checked = Boolean(doc && doc.channels.includes(key));
+    label.append(box, document.createTextNode(t("docs.channel." + key)));
+    checks.append(label);
+  });
+  channelsBox.append(checks);
+  const file = el("input");
+  file.id = "docFile"; file.type = "file"; file.accept = ".pdf,.png,.jpg,.jpeg,.doc,.docx";
+  const actions = el("div", "actions");
+  const save = el("button", "btn primary", t("docs.form.save"));
+  save.type = "submit";
+  const cancel = el("button", "btn quiet", t("docs.form.cancel"));
+  cancel.type = "button";
+  cancel.addEventListener("click", () => { vaultEditing = null; loadDocuments(); });
+  actions.append(save, cancel);
+  form.append(top, dates, channelsBox, field("docs.form.file", file), actions);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    const body = {
+      name: name.value.trim(), category: category.value,
+      issued_on: issued.value || null, expires_on: expires.value || null,
+      channels: [...checks.querySelectorAll("input:checked")].map((box) => box.value),
+    };
+    try {
+      const response = await fetch(doc ? `/documents/${encodeURIComponent(doc.id)}` : "/documents", {
+        method: doc ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(response.status);
+      const saved = await response.json();
+      let fileFailed = false;
+      if (file.files[0]) {
+        const upload = await fetch(`/documents/${encodeURIComponent(saved.id)}/file?${new URLSearchParams({ filename: file.files[0].name })}`, { method: "PUT", body: file.files[0] });
+        fileFailed = !upload.ok;
+      }
+      vaultEditing = null;
+      toast(t(fileFailed ? "docs.form.file.error" : "docs.form.saved"));
+      loadDocuments();
+    } catch {
+      save.disabled = false;
+      toast(t("docs.form.error"));
+    }
+  });
+  return form;
+}
+
+function openDocForm(doc) {
+  vaultEditing = doc || "new";
+  loadDocuments();
+}
+
+async function loadDocuments() {
+  const body = $("docBody");
+  try {
+    const [docs, alerts] = await Promise.all([getJson("/documents"), getJson("/documents-alerts").catch(() => [])]);
+    const alertBox = $("docAlerts");
+    alertBox.replaceChildren(...(alerts.length ? [(() => {
+      const banner = el("div", "warn-banner");
+      alerts.forEach((alert) => banner.append(el("span", "", t("docs.alert", {
+        name: alert.name, date: shortDate(alert.expires_on), count: tn("docs.alert.count", alert.tender_codes.length),
+      }))));
+      return banner;
+    })()] : []));
+    const nodes = [];
+    if (vaultEditing) nodes.push(docForm(vaultEditing === "new" ? null : vaultEditing));
+    if (!docs.length && !vaultEditing) nodes.push(stateBox(t("docs.empty.title"), t("docs.empty.text"), t("docs.add"), () => openDocForm(null)));
+    DOC_CATEGORIES.forEach((category) => {
+      const list = docs.filter((doc) => doc.category === category);
+      if (!list.length) return;
+      const card = el("section", "grp-card");
+      const head = el("header");
+      head.append(el("h2", "", t("docs.cat." + category)), el("small", "", tn("docs.count", list.length)));
+      card.append(head, ...list.map(docRow));
+      nodes.push(card);
+    });
+    body.replaceChildren(...nodes);
+  } catch {
+    body.replaceChildren(stateBox(t("docs.error"), "", t("board.error.action"), loadDocuments));
+  }
+}
+$("docAdd").addEventListener("click", () => openDocForm(null));
+
 /* ---------- tracking board ---------- */
 let boardItems = [];
 let boardTracking = new Map();
@@ -4107,10 +4419,10 @@ async function showDetail(code) {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["inicio", "radar", "seguimiento", "calendario", "explorar", "perfil", "mapa", "ajustes"];
+const TABS = ["inicio", "radar", "seguimiento", "calendario", "documentos", "explorar", "perfil", "mapa", "ajustes"];
 
-const NAV_KEYS = { inicio: "nav.home", radar: "nav.radar", seguimiento: "nav.list", calendario: "nav.calendar", explorar: "nav.explore", perfil: "nav.profile", mapa: "nav.map", ajustes: "nav.settings" };
-const NAV_ICONS = { inicio: "home", radar: "radar", seguimiento: "list", calendario: "calendar", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
+const NAV_KEYS = { inicio: "nav.home", radar: "nav.radar", seguimiento: "nav.list", calendario: "nav.calendar", documentos: "nav.documents", explorar: "nav.explore", perfil: "nav.profile", mapa: "nav.map", ajustes: "nav.settings" };
+const NAV_ICONS = { inicio: "home", radar: "radar", seguimiento: "list", calendario: "calendar", documentos: "file", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
 
 function show(tab) {
   $("crumb").textContent = t(NAV_KEYS[tab]);
@@ -4126,6 +4438,7 @@ function show(tab) {
   if (tab === "inicio") loadHome();
   if (tab === "seguimiento") loadBoard();
   if (tab === "calendario") loadCalendar();
+  if (tab === "documentos") loadDocuments();
   if (tab === "ajustes") loadSettings();
   if (tab === "mapa") loadWatchlist();
 }

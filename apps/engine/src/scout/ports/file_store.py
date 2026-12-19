@@ -1,0 +1,9 @@
+from typing import Protocol
+
+
+class FileStore(Protocol):
+    def save(self, name: str, content: bytes) -> None: ...
+
+    def read(self, name: str) -> bytes | None: ...
+
+    def delete(self, name: str) -> None: ...
