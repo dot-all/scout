@@ -455,8 +455,12 @@
   .smtp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 0 16px; }
   .smtp-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--mute); }
   .smtp-grid .wide { grid-column: 1 / -1; }
-  #dgMsg, #smtpMsg { margin: 0; }
-  #dgMsg:empty, #smtpMsg:empty { display: none; }
+  #dgMsg, #smtpMsg, #feedMsg { margin: 0; }
+  #dgMsg:empty, #smtpMsg:empty, #feedMsg:empty { display: none; }
+  #feedMsg { grid-column: 1 / -1; }
+  #feedCard .set-row:first-of-type .ctl { grid-column: 1 / -1; justify-content: flex-start; }
+  #feedCard .set-row:first-of-type .ctl input { flex: 1 1 320px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  #feedCard .set-row:last-of-type { grid-template-columns: minmax(0, 1fr); }
   #dgForm #dgMsg { grid-column: 1 / -1; }
   #dgForm .ctl input { flex: 1 1 220px; }
   .smtp-grid .ctl { display: flex; justify-content: flex-end; gap: 8px; }
@@ -938,6 +942,7 @@
             <b data-i18n="cal.sync.lead"></b>
             <p data-i18n="cal.sync.text"></p>
             <a class="btn primary" href="/calendar.ics" download data-i18n="cal.sync.button"></a>
+            <a class="btn" href="#ajustes" data-i18n="cal.sync.subscribe"></a>
             <small data-i18n="cal.sync.note"></small>
           </div>
         </section>
@@ -1120,6 +1125,22 @@
           <div><b data-i18n="set.agile.title"></b><small data-i18n="set.agile.help"></small></div>
           <div class="ctl"><span class="chipstate off" data-i18n="set.chip.unset"></span></div>
         </div>
+      </section>
+
+      <section class="set-card" id="feedCard">
+        <header><h2 data-i18n="feed.title"></h2><p data-i18n="feed.help"></p></header>
+        <div class="set-row">
+          <div><b data-i18n="feed.row"></b><small id="feedNote"></small></div>
+          <div class="ctl">
+            <input id="feedUrl" type="text" readonly hidden data-i18n-aria="feed.row" aria-label="Enlace de suscripción">
+            <button type="button" class="btn" id="feedCopy" hidden data-i18n="feed.copy"></button>
+            <button type="button" class="btn primary" id="feedCreate" data-i18n="feed.create"></button>
+            <button type="button" class="btn" id="feedRotate" hidden data-i18n="feed.rotate"></button>
+            <button type="button" class="btn danger-btn" id="feedRevoke" hidden data-i18n="feed.revoke"></button>
+          </div>
+          <p class="ticket-msg" id="feedMsg" role="status"></p>
+        </div>
+        <div class="set-row"><small data-i18n="feed.reach"></small></div>
       </section>
 
       <section class="set-card" id="digestCard">
@@ -1710,6 +1731,20 @@ const MESSAGES = {
     "dg.smtp.save": "Guardar servidor",
     "dg.smtp.remove": "Eliminar el guardado",
     "dg.smtp.msg.saved": "Servidor guardado.",
+    "feed.title": "Calendario que se actualiza solo",
+    "feed.help": "Un enlace secreto con tus plazos. Pégalo en tu app de calendario (\"agregar calendario por URL\") y se mantiene al día.",
+    "feed.row": "Enlace de suscripción",
+    "feed.off": "Aún no hay un enlace creado.",
+    "feed.on": "Cualquiera que tenga este enlace puede ver tus plazos. Si se filtra, genera uno nuevo.",
+    "feed.create": "Crear enlace",
+    "feed.copy": "Copiar",
+    "feed.copied": "Copiado",
+    "feed.rotate": "Generar uno nuevo",
+    "feed.revoke": "Desactivar",
+    "feed.rotate.confirm": "El enlace anterior dejará de funcionar y tendrás que pegar el nuevo en tu calendario. ¿Continuar?",
+    "feed.reach": "Apple Calendar y Outlook en este computador lo leen tal cual. Google Calendar necesita que Scout sea accesible desde internet (por ejemplo, con un túnel), porque no puede abrir localhost.",
+    "feed.error": "No se pudo actualizar el enlace. Intenta de nuevo.",
+    "cal.sync.subscribe": "Que se actualice solo",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -2276,6 +2311,20 @@ const MESSAGES = {
     "dg.smtp.save": "Save server",
     "dg.smtp.remove": "Remove the saved one",
     "dg.smtp.msg.saved": "Server saved.",
+    "feed.title": "Self-updating calendar",
+    "feed.help": "A secret link with your deadlines. Paste it in your calendar app (\"add calendar by URL\") and it stays up to date.",
+    "feed.row": "Subscription link",
+    "feed.off": "No link created yet.",
+    "feed.on": "Anyone with this link can see your deadlines. If it leaks, generate a new one.",
+    "feed.create": "Create link",
+    "feed.copy": "Copy",
+    "feed.copied": "Copied",
+    "feed.rotate": "Generate a new one",
+    "feed.revoke": "Turn off",
+    "feed.rotate.confirm": "The old link will stop working and you will have to paste the new one in your calendar. Continue?",
+    "feed.reach": "Apple Calendar and Outlook on this computer read it as is. Google Calendar needs Scout to be reachable from the internet (for example, through a tunnel), because it cannot open localhost.",
+    "feed.error": "Could not update the link. Try again.",
+    "cal.sync.subscribe": "Keep it updated",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3554,6 +3603,43 @@ function setupDigest() {
   });
 }
 
+function renderCalendarFeed(state) {
+  const on = Boolean(state.token);
+  $("feedUrl").hidden = !on;
+  $("feedCopy").hidden = !on;
+  $("feedRotate").hidden = !on;
+  $("feedRevoke").hidden = !on;
+  $("feedCreate").hidden = on;
+  $("feedUrl").value = on ? `${location.origin}/calendar/${state.token}.ics` : "";
+  $("feedNote").textContent = t(on ? "feed.on" : "feed.off");
+}
+
+async function loadCalendarFeed() {
+  try { renderCalendarFeed(await getJson("/settings/calendar")); }
+  catch { $("feedCard").hidden = true; }
+}
+
+async function calendarFeedRequest(method) {
+  const response = await fetch("/settings/calendar", { method });
+  if (!response.ok) throw new Error(response.status);
+  return method === "DELETE" ? { token: null } : response.json();
+}
+
+function setupCalendarFeed() {
+  const run = async (method) => {
+    try { renderCalendarFeed(await calendarFeedRequest(method)); digestMessage("feedMsg", ""); }
+    catch { digestMessage("feedMsg", t("feed.error"), "error"); }
+  };
+  $("feedCreate").addEventListener("click", () => run("PUT"));
+  $("feedRotate").addEventListener("click", () => { if (confirm(t("feed.rotate.confirm"))) run("PUT"); });
+  $("feedRevoke").addEventListener("click", () => run("DELETE"));
+  $("feedCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("feedUrl").value); }
+    catch { $("feedUrl").select(); document.execCommand("copy"); }
+    digestMessage("feedMsg", t("feed.copied"), "ok");
+  });
+}
+
 async function loadSettings() {
   try {
     renderTicketState(await getJson("/settings"));
@@ -3563,6 +3649,7 @@ async function loadSettings() {
     $("ticketDetail").textContent = t("set.state.error.text");
   }
   loadDigest();
+  loadCalendarFeed();
   getJson("/documents").then((docs) => { $("docCount").textContent = tn("set.docs.count", docs.length); }).catch(() => { $("docCount").textContent = ""; });
 }
 
@@ -3606,6 +3693,7 @@ async function removeTicket() {
 
 function setupSettings() {
   setupDigest();
+  setupCalendarFeed();
   $("resetPrefs").addEventListener("click", () => {
     if (!confirm(t("set.reset.confirm"))) return;
     Object.keys(localStorage).filter((key) => key.startsWith("scout.")).forEach((key) => localStorage.removeItem(key));
