@@ -19,6 +19,7 @@ from scout.domain.calendar import Deadline, render_calendar
 from scout.domain.catalogs import segments
 from scout.domain.follow import FollowStatus
 from scout.domain.matching import Match
+from scout.domain.post_mortem import Loss, review_losses
 from scout.domain.profile import Profile
 from scout.domain.regions import REGIONS
 from scout.domain.rubro_search import search_rubros
@@ -103,6 +104,8 @@ class ChecklistItemModel(BaseModel):
 
 class TrackingModel(BaseModel):
     note: str = Field(default="", max_length=5000)
+    my_offer: float | None = Field(default=None, ge=0)
+    loss_reason: Literal["", "document", "price", "deadline", "technical", "unknown"] = ""
     checklist: list[ChecklistItemModel] = Field(default_factory=list, max_length=50)
 
 
@@ -111,6 +114,13 @@ class TrackingSummaryOut(BaseModel):
     done: int
     total: int
     has_note: bool
+
+
+class LossReviewOut(BaseModel):
+    lost: int
+    reasons: dict[str, int]
+    compared: int
+    average_gap_percent: float | None
 
 
 class RegionOut(BaseModel):
@@ -464,6 +474,8 @@ def create_app(
     def tracking_out(value: Tracking) -> TrackingModel:
         return TrackingModel(
             note=value.note,
+            my_offer=value.my_offer,
+            loss_reason=value.loss_reason,  # type: ignore[arg-type]
             checklist=[ChecklistItemModel(label=i.label, done=i.done) for i in value.checklist],
         )
 
@@ -481,6 +493,8 @@ def create_app(
             tender_code=code,
             note=body.note,
             checklist=tuple(ChecklistItem(i.label.strip(), i.done) for i in body.checklist),
+            my_offer=body.my_offer,
+            loss_reason=body.loss_reason,
         )
         tracking.save(value, now())
         return tracking_out(value)
@@ -496,6 +510,26 @@ def create_app(
             )
             for t in tracking.all()
         ]
+
+    @app.get("/losses")
+    def loss_review() -> LossReviewOut:
+        losses = []
+        for follow in follows.all():
+            if follow.status != FollowStatus.LOST:
+                continue
+            notes = tracking.get(follow.tender_code)
+            winners = awards.for_tender(follow.tender_code)
+            amount = (
+                winners[0].amount if len(winners) == 1 and winners[0].currency == "CLP" else None
+            )
+            losses.append(Loss(notes.loss_reason, notes.my_offer, amount))
+        review = review_losses(losses)
+        return LossReviewOut(
+            lost=review.lost,
+            reasons=review.reasons,
+            compared=review.compared,
+            average_gap_percent=review.average_gap_percent,
+        )
 
     @app.get("/calendar.ics")
     def deadlines_calendar() -> Response:

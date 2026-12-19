@@ -370,8 +370,17 @@ def test_notes_and_checklist_are_stored_per_tender_and_summarised() -> None:
 
     assert client.put("/tenders/1/tracking", json=body).status_code == 200
 
-    assert client.get("/tenders/1/tracking").json() == body
-    assert client.get("/tenders/2/tracking").json() == {"note": "", "checklist": []}
+    assert client.get("/tenders/1/tracking").json() == {
+        **body,
+        "my_offer": None,
+        "loss_reason": "",
+    }
+    assert client.get("/tenders/2/tracking").json() == {
+        "note": "",
+        "checklist": [],
+        "my_offer": None,
+        "loss_reason": "",
+    }
     assert client.get("/tracking").json() == [
         {"tender_code": "1", "done": 1, "total": 2, "has_note": True}
     ]

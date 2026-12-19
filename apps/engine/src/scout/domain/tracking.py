@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+LOSS_REASONS = ("document", "price", "deadline", "technical", "unknown")
+
 
 @dataclass(frozen=True)
 class ChecklistItem:
@@ -14,10 +16,17 @@ class Tracking:
     tender_code: str
     note: str = ""
     checklist: tuple[ChecklistItem, ...] = ()
+    my_offer: float | None = None
+    loss_reason: str = ""
 
     @property
     def is_empty(self) -> bool:
-        return not self.note.strip() and not self.checklist
+        return (
+            not self.note.strip()
+            and not self.checklist
+            and self.my_offer is None
+            and not self.loss_reason
+        )
 
     @property
     def done_count(self) -> int:
