@@ -639,6 +639,8 @@
   .side-actions .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); box-shadow: none; }
   @media (max-width: 960px) { .detail { grid-template-columns: minmax(0, 1fr); } .detail-side { position: static; } }
   .prep > .btn { margin-top: var(--space-2); }
+  .facts { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+  .facts li { margin: 6px 0; }
   .review { margin-top: var(--space-5); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--side); }
   .review[hidden] { display: none; }
   .review h3 { margin: 0 0 2px; }
@@ -1357,6 +1359,17 @@ const MESSAGES = {
     "pm.short.deadline": "plazo",
     "pm.short.technical": "requisitos técnicos",
     "pm.short.unknown": "motivo desconocido",
+    "hint.title": "Lo que dicen los datos",
+    "hint.sub": "Hechos de adjudicaciones anteriores, no una predicción.",
+    "hint.competition": "En este rubro, este organismo adjudicó {n} a {m}. El proveedor principal se llevó el {pct}% del monto.",
+    "hint.competition.n.one": "{n} licitación",
+    "hint.competition.n.other": "{n} licitaciones",
+    "hint.competition.m.one": "{n} proveedor",
+    "hint.competition.m.other": "{n} proveedores distintos",
+    "hint.competition.few": "Hay pocas adjudicaciones previas en este rubro ({n}): la información es limitada.",
+    "hint.none": "No hay adjudicaciones previas de este organismo en este rubro.",
+    "hint.amount": "Esta licitación estima {amount}. En promedio, este organismo adjudicó {average} en este rubro.",
+    "hint.basis": "Según {n} adjudicaciones registradas en Scout.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1762,6 +1775,17 @@ const MESSAGES = {
     "pm.short.deadline": "deadline",
     "pm.short.technical": "technical requirements",
     "pm.short.unknown": "unknown reason",
+    "hint.title": "What the data says",
+    "hint.sub": "Facts from past awards, not a prediction.",
+    "hint.competition": "In this category, this agency made {n} awards to {m}. The top supplier took {pct}% of the amount.",
+    "hint.competition.n.one": "{n} tender",
+    "hint.competition.n.other": "{n} tenders",
+    "hint.competition.m.one": "{n} supplier",
+    "hint.competition.m.other": "{n} different suppliers",
+    "hint.competition.few": "There are few previous awards in this category ({n}): the information is limited.",
+    "hint.none": "There are no previous awards from this agency in this category.",
+    "hint.amount": "This tender estimates {amount}. On average, this agency awarded {average} in this category.",
+    "hint.basis": "Based on {n} awards recorded in Scout.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -2322,6 +2346,34 @@ function renderPreview(tender) {
 
   const request = ++previewSeq;
   fillWinners(winners, tender.agency_code, () => request === previewSeq);
+}
+
+function fillHint(box, tender, stillWanted) {
+  const classes = [...new Set(tender.items.map((item) => String(Math.floor(item.product_code / 100) * 100)))].slice(0, 5);
+  const query = new URLSearchParams(classes.map((code) => ["rubro", code]));
+  const facts = [];
+  const closing = closingInfo(tender);
+  if (tender.closes_at && closing.text) facts.push(closing.text + ".");
+  const finish = (basis) => {
+    if (!stillWanted() || !facts.length) return;
+    const list = el("ul", "facts");
+    facts.forEach((text) => list.append(el("li", "", text)));
+    box.replaceChildren(el("h3", "", t("hint.title")), el("p", "field-help", t("hint.sub")), list, ...(basis ? [el("p", "field-help", basis)] : []));
+    box.hidden = false;
+  };
+  if (!classes.length) { finish(""); return; }
+  getJson(`/agencies/${encodeURIComponent(tender.agency_code)}/profile?${query}`).then((profile) => {
+    if (profile.awards < 3) facts.push(t("hint.competition.few", { n: profile.awards }));
+    else facts.push(t("hint.competition", {
+      n: tn("hint.competition.n", profile.awards),
+      m: tn("hint.competition.m", profile.suppliers),
+      pct: Math.round(profile.top_supplier_share * 100),
+    }));
+    if (tender.estimated_amount && profile.awards >= 3 && profile.total_amount > 0) {
+      facts.push(t("hint.amount", { amount: formatPesos(tender.estimated_amount), average: formatPesos(profile.total_amount / profile.awards) }));
+    }
+    finish(t("hint.basis", { n: PESOS.format(profile.awards) }));
+  }).catch(() => { facts.push(t("hint.none")); finish(""); });
 }
 
 function fillWinners(box, agencyCode, stillWanted) {
@@ -4006,7 +4058,10 @@ async function showDetail(code) {
 
     const winners = el("div", "side-card sec");
     winners.hidden = true;
-    side.append(card, winners);
+    const hint = el("div", "side-card sec");
+    hint.hidden = true;
+    side.append(card, hint, winners);
+    fillHint(hint, tender, () => $("detail").contains(hint));
     fillWinners(winners, tender.agency_code, () => $("detail").contains(winners));
 
     const paintStar = () => {
