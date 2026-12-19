@@ -5,8 +5,8 @@ from html import escape
 
 from scout.adapters.notifiers.email import SmtpClient, connect, format_amount, format_closing
 from scout.config import SmtpSettings
-from scout.domain.digest import Digest
 from scout.domain.calendar import readable
+from scout.domain.digest import Digest
 from scout.domain.links import public_tender_url
 from scout.ports.notifier import NotificationError
 
