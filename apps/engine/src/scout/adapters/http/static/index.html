@@ -173,15 +173,30 @@
   /* shared controls */
   .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 var(--space-1); }
   .field-help { font-size: 13px; color: var(--mute); margin: 0 0 var(--space-2); }
-  input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="email"], input[type="date"] { width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+  input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="email"] { width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
   select { min-height: 40px; padding: 6px 32px 6px 12px; font: inherit; font-weight: 500; color: var(--ink); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8d9a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px; border: 1px solid var(--line-strong); border-radius: 8px; appearance: none; -webkit-appearance: none; cursor: pointer; }
   select:hover { border-color: var(--line-hover); }
   input::placeholder { color: var(--faint); }
-  input[type="date"] { appearance: none; -webkit-appearance: none; }
-  input[type="date"]::-webkit-datetime-edit { padding: 0; }
-  input[type="date"]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
-  input[type="date"]::-webkit-datetime-edit-day-field:focus, input[type="date"]::-webkit-datetime-edit-month-field:focus, input[type="date"]::-webkit-datetime-edit-year-field:focus { background: var(--accent-soft); color: var(--accent-text); border-radius: 4px; outline: none; }
-  input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .55; border-radius: 4px; }
+  .datefield { position: relative; }
+  .datefield .dateinput { padding-right: 42px; }
+  .datefield .datebtn { position: absolute; right: 4px; top: 4px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--mute); cursor: pointer; }
+  .datefield .datebtn:hover { background: var(--hover); color: var(--ink); }
+  .datefield .datebtn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .datepop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 288px; padding: 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--pop); }
+  .datepop.up { top: auto; bottom: calc(100% + 6px); }
+  .datepop header { display: flex; align-items: center; gap: 2px; margin-bottom: 8px; }
+  .datepop header b { flex: 1; text-align: center; font-size: 14px; font-weight: 650; }
+  .datepop header button { width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--mute); font-size: 15px; line-height: 1; cursor: pointer; }
+  .datepop header button:hover { background: var(--hover); color: var(--ink); }
+  .dategrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .dategrid .dow { padding: 4px 0; text-align: center; color: var(--faint); font-size: 11.5px; font-weight: 600; text-transform: capitalize; }
+  .dategrid button { height: 34px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+  .dategrid button:hover { background: var(--hover); }
+  .dategrid button.out { color: var(--faint); }
+  .dategrid button.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .dategrid button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 650; box-shadow: none; }
+  .dategrid button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .datepop footer { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
   input[type="file"] { font: inherit; font-size: 14px; color: var(--mute); }
   input[type="file"]::file-selector-button { margin-right: 12px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
   input[type="file"]::file-selector-button:hover { background: var(--hover); }
@@ -454,7 +469,7 @@
   .doc-form h2 { margin-bottom: 12px; font-size: 15px; }
   .doc-form .two { margin-bottom: 12px; }
   .doc-form .field { margin-bottom: 12px; }
-  .doc-form input[type="date"], .doc-form input[type="file"] { width: 100%; }
+  .doc-form input[type="file"] { width: 100%; }
   .doc-form input[type="file"] { height: auto; padding: 8px 10px; }
   #importFile { max-width: 100%; flex: 1 1 220px; min-height: 40px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
   #importFile::file-selector-button { margin-right: 10px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--fill); color: var(--ink); font: inherit; cursor: pointer; }
@@ -1871,6 +1886,15 @@ const MESSAGES = {
     "prep.vault.help": "Agrega a esta lista los documentos de tu bóveda. Se marcan listos si tienen archivo y no vencen antes del cierre.",
     "prep.vault.clash": "Vencen antes del cierre: {list}.",
     "cal.add": "+ Calendario",
+    "date.placeholder": "dd/mm/aaaa",
+    "date.open": "Elegir fecha",
+    "date.invalid": "Escribe la fecha como dd/mm/aaaa.",
+    "date.today": "Hoy",
+    "date.clear": "Borrar",
+    "date.prev.month": "Mes anterior",
+    "date.next.month": "Mes siguiente",
+    "date.prev.year": "Año anterior",
+    "date.next.year": "Año siguiente",
     "prefs.accent": "Color",
     "prefs.accent.help": "El color de botones y marcas.",
     "accent.queltehue": "Queltehue",
@@ -2550,6 +2574,15 @@ const MESSAGES = {
     "prep.vault.help": "Adds your vault documents to this list. They are ticked if they have a file and do not expire before closing.",
     "prep.vault.clash": "Expire before closing: {list}.",
     "cal.add": "+ Calendar",
+    "date.placeholder": "dd/mm/yyyy",
+    "date.open": "Pick a date",
+    "date.invalid": "Type the date as dd/mm/yyyy.",
+    "date.today": "Today",
+    "date.clear": "Clear",
+    "date.prev.month": "Previous month",
+    "date.next.month": "Next month",
+    "date.prev.year": "Previous year",
+    "date.next.year": "Next year",
     "prefs.accent": "Color",
     "prefs.accent.help": "The color of buttons and highlights.",
     "accent.queltehue": "Lapwing",
@@ -5290,13 +5323,161 @@ function docRow(doc) {
   return row;
 }
 
+/* ---------- date picker ---------- */
+const isoOf = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const dateOf = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
+const displayDate = (iso) => { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };
+
+function parseTypedDate(text) {
+  const clean = text.trim();
+  if (!clean) return { iso: "" };
+  const match = clean.match(/^(\d{1,2})[/.\-\s]?(\d{1,2})[/.\-\s]?(\d{4})$/);
+  if (!match) return null;
+  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return { iso: isoOf(date) };
+}
+
+function dateField(id, initial) {
+  const wrap = el("div", "datefield");
+  wrap.dataset.for = id;
+  const input = el("input", "dateinput");
+  input.id = id; input.type = "text"; input.inputMode = "numeric"; input.autocomplete = "off";
+  input.placeholder = t("date.placeholder");
+  const open = el("button", "datebtn");
+  open.type = "button";
+  open.setAttribute("aria-label", t("date.open"));
+  open.setAttribute("aria-haspopup", "dialog");
+  const glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  glyph.setAttribute("viewBox", "0 0 24 24");
+  glyph.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "#ic-calendar");
+  glyph.append(use);
+  open.append(glyph);
+  wrap.append(input, open);
+
+  const state = { iso: initial || "", month: null, pop: null, focus: null };
+  input.value = state.iso ? displayDate(state.iso) : "";
+
+  const commit = (iso) => {
+    state.iso = iso;
+    input.value = iso ? displayDate(iso) : "";
+    input.setCustomValidity("");
+    input.removeAttribute("aria-invalid");
+  };
+
+  input.addEventListener("change", () => {
+    const parsed = parseTypedDate(input.value);
+    if (parsed) { commit(parsed.iso); return; }
+    input.setCustomValidity(t("date.invalid"));
+    input.setAttribute("aria-invalid", "true");
+  });
+
+  function close(returnFocus) {
+    if (!state.pop) return;
+    state.pop.remove();
+    state.pop = null;
+    document.removeEventListener("mousedown", outside, true);
+    if (returnFocus) input.focus();
+  }
+  function outside(event) { if (state.pop && !wrap.contains(event.target)) close(false); }
+
+  function render() {
+    const pop = state.pop;
+    const first = new Date(state.month);
+    const title = state.month.toLocaleDateString(locale, { month: "long", year: "numeric" });
+    const head = el("header");
+    const nav = (label, glyph, months) => {
+      const button = el("button", "", glyph);
+      button.type = "button"; button.setAttribute("aria-label", label); button.title = label;
+      button.addEventListener("click", () => { state.month = new Date(state.month.getFullYear(), state.month.getMonth() + months, 1); state.focus = null; render(); });
+      return button;
+    };
+    const heading = el("b", "", title.charAt(0).toUpperCase() + title.slice(1));
+    heading.setAttribute("aria-live", "polite");
+    head.append(nav(t("date.prev.year"), "«", -12), nav(t("date.prev.month"), "‹", -1), heading, nav(t("date.next.month"), "›", 1), nav(t("date.next.year"), "»", 12));
+    const grid = el("div", "dategrid");
+    grid.setAttribute("role", "grid");
+    t("cal.dow").split(" ").forEach((name) => grid.append(el("div", "dow", name.slice(0, 3))));
+    first.setDate(1 - ((state.month.getDay() + 6) % 7));
+    const todayIso = isoOf(new Date());
+    const focusIso = state.focus || state.iso || todayIso;
+    for (let index = 0; index < 42; index += 1) {
+      const day = new Date(first);
+      day.setDate(first.getDate() + index);
+      const iso = isoOf(day);
+      const button = el("button", "", String(day.getDate()));
+      button.type = "button";
+      if (day.getMonth() !== state.month.getMonth()) button.classList.add("out");
+      if (iso === todayIso) button.classList.add("today");
+      button.dataset.iso = iso;
+      button.setAttribute("aria-label", day.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+      button.setAttribute("aria-pressed", String(iso === state.iso));
+      button.tabIndex = iso === focusIso ? 0 : -1;
+      button.addEventListener("click", () => { commit(iso); close(true); input.dispatchEvent(new Event("input", { bubbles: true })); });
+      grid.append(button);
+    }
+    if (!grid.querySelector('button[tabindex="0"]')) grid.querySelector("button:not(.out)").tabIndex = 0;
+    grid.addEventListener("keydown", (event) => {
+      const current = document.activeElement && document.activeElement.dataset.iso;
+      if (!current) return;
+      const move = { ArrowLeft: [0, 0, -1], ArrowRight: [0, 0, 1], ArrowUp: [0, 0, -7], ArrowDown: [0, 0, 7], PageUp: [0, -1, 0], PageDown: [0, 1, 0] }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      const next = dateOf(current);
+      next.setFullYear(next.getFullYear() + move[0], next.getMonth() + move[1], next.getDate() + move[2]);
+      state.focus = isoOf(next);
+      state.month = new Date(next.getFullYear(), next.getMonth(), 1);
+      render();
+      pop.querySelector(`[data-iso="${state.focus}"]`).focus();
+    });
+    const foot = el("footer");
+    const today = el("button", "link-btn", t("date.today"));
+    today.type = "button";
+    today.addEventListener("click", () => { commit(todayIso); close(true); input.dispatchEvent(new Event("input", { bubbles: true })); });
+    const clear = el("button", "link-btn", t("date.clear"));
+    clear.type = "button";
+    clear.addEventListener("click", () => { commit(""); close(true); });
+    foot.append(today, clear);
+    pop.replaceChildren(head, grid, foot);
+  }
+
+  function show() {
+    if (state.pop) { close(true); return; }
+    const parsed = parseTypedDate(input.value);
+    if (parsed && parsed.iso) state.iso = parsed.iso;
+    const base = state.iso ? dateOf(state.iso) : new Date();
+    state.month = new Date(base.getFullYear(), base.getMonth(), 1);
+    state.focus = null;
+    state.pop = el("div", "datepop");
+    state.pop.setAttribute("role", "dialog");
+    state.pop.setAttribute("aria-label", t("date.open"));
+    wrap.append(state.pop);
+    render();
+    const room = window.innerHeight - wrap.getBoundingClientRect().bottom;
+    state.pop.classList.toggle("up", room < state.pop.offsetHeight + 16);
+    document.addEventListener("mousedown", outside, true);
+    const target = state.pop.querySelector('.dategrid button[tabindex="0"]');
+    if (target) target.focus();
+  }
+
+  open.addEventListener("click", show);
+  wrap.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.pop) { event.preventDefault(); event.stopPropagation(); close(true); }
+    if (event.key === "ArrowDown" && event.altKey && !state.pop) { event.preventDefault(); show(); }
+  });
+  return { node: wrap, get value() { return state.iso; } };
+}
+
 function docForm(doc) {
   const form = el("form", "doc-form");
   form.append(el("h2", "", t(doc ? "docs.form.edit" : "docs.form.new")));
   const field = (labelKey, control) => {
     const wrap = el("div", "field");
     const label = el("label", "field-label", t(labelKey));
-    label.htmlFor = control.id;
+    label.htmlFor = control.dataset.for || control.id;
     wrap.append(label, control);
     return wrap;
   };
@@ -5306,14 +5487,12 @@ function docForm(doc) {
   category.id = "docCategory";
   DOC_CATEGORIES.forEach((key) => { const option = el("option", "", t("docs.cat." + key)); option.value = key; category.append(option); });
   category.value = doc ? doc.category : "tax";
-  const issued = el("input");
-  issued.id = "docIssued"; issued.type = "date"; issued.value = doc && doc.issued_on ? doc.issued_on : "";
-  const expires = el("input");
-  expires.id = "docExpires"; expires.type = "date"; expires.value = doc && doc.expires_on ? doc.expires_on : "";
+  const issued = dateField("docIssued", doc && doc.issued_on ? doc.issued_on : "");
+  const expires = dateField("docExpires", doc && doc.expires_on ? doc.expires_on : "");
   const top = el("div", "two");
   top.append(field("docs.form.name", name), field("docs.form.category", category));
   const dates = el("div", "two");
-  dates.append(field("docs.form.issued", issued), field("docs.form.expires", expires));
+  dates.append(field("docs.form.issued", issued.node), field("docs.form.expires", expires.node));
   const channelsBox = el("div", "field");
   channelsBox.append(el("span", "field-label", t("docs.form.channels")));
   const checks = el("div", "checks");
