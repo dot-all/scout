@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Scout">
+<!-- 32 px grid: head centre (15,19); eye, rings and sweep step in whole pixels. -->
+<path fill="currentColor" d="M15 8C11 8 6 6 0 1C3 7 7 12 12 14Z"/>
+<path fill="currentColor" fill-rule="evenodd" d="M4 19a11 11 0 1 0 22 0a11 11 0 1 0-22 0ZM10 19a5 5 0 1 0 10 0a5 5 0 1 0-10 0ZM15 10A9 9 0 0 1 15 28V26A7 7 0 0 0 15 12Z"/>
+<path fill="#C4212B" d="M23 11L32 19L23 27C26 25 27 22 27 19C27 16 26 13 23 11Z"/>
+<path fill="currentColor" d="M29 16.3L32 19L29 21.7Z"/>
+<circle fill="#C4212B" cx="15" cy="19" r="3"/>
+</svg>
