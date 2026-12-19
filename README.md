@@ -117,6 +117,14 @@ A month loads in a couple of seconds, including who won each tender (supplier tr
 
 `alert` prints the email without sending it when `--dry-run` is set. To send for real, set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (and optionally `SMTP_PORT` and `SMTP_FROM`) in `.env`. Each tender is emailed to a recipient only once, so the command is safe to schedule daily.
 
+The weekly summary uses the same profile options and the same SMTP settings:
+
+```bash
+uv run scout digest --to you@example.com --keyword colaciones --dry-run
+```
+
+It lists the best tenders published in the last 7 days and the deadlines in the next 7 days of the ones you follow. Schedule it weekly with `cron` or `launchd`; it sends nothing when there is nothing to report.
+
 ### Move the database to another machine
 
 The database is a single SQLite file, `apps/engine/data/scout.db`, and it is git-ignored, so a fresh clone starts empty. Either rebuild it on the new machine with `ingest` and `import-bulk`, or copy the file.

@@ -1,6 +1,7 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
@@ -8,6 +9,11 @@ import uvicorn
 
 from scout.adapters.files.local_files import LocalFileStore
 from scout.adapters.http.app import create_app
+from scout.adapters.notifiers.digest_email import (
+    EmailDigestNotifier,
+    digest_subject,
+    render_digest_text,
+)
 from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_for
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
@@ -20,16 +26,20 @@ from scout.adapters.secrets import open_secret_store
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.adapters.sources.mercado_publico.ticket_check import MercadoPublicoTicketVerifier
+from scout.application.build_digest import BuildDigest
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
 from scout.application.manage_ticket import TICKET_SECRET, ManageTicket
 from scout.application.send_alerts import DEFAULT_MAX_ITEMS, AlertResult, SendAlerts
 from scout.config import MissingSettingError, load_settings
+from scout.domain.digest import Digest
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
 from scout.ports.alert_log import AlertLog
 from scout.ports.award_repository import AwardRepository
+from scout.ports.digest_notifier import DigestNotifier
+from scout.ports.follow_repository import FollowRepository
 from scout.ports.notifier import NotificationError, Notifier
 from scout.ports.secret_store import SecretStore, SecretStoreError
 from scout.ports.tender_repository import TenderRepository
@@ -108,6 +118,30 @@ def run_alert(
     return result
 
 
+def run_digest(
+    repository: TenderRepository,
+    follows: FollowRepository,
+    notifier: DigestNotifier | None,
+    recipient: str,
+    profile: Profile,
+    out: TextIO,
+) -> Digest:
+    digest = BuildDigest(FindMatchingTenders(repository), repository, follows).run(
+        profile, datetime.now()
+    )
+    print(f"new this week: {digest.total_new} | deadlines: {len(digest.deadlines)}", file=out)
+    if digest.is_empty:
+        print("nothing to report this week", file=out)
+    elif notifier is None:
+        print(f"\n[preview] {digest_subject(digest)}\n", file=out)
+        print(render_digest_text(digest), file=out)
+        print("dry run: nothing was sent", file=out)
+    else:
+        notifier.send(recipient, digest)
+        print(f"sent the weekly digest to {recipient}", file=out)
+    return digest
+
+
 def profile_from_args(args: argparse.Namespace) -> Profile:
     return Profile(
         keywords=tuple(args.keyword),
@@ -121,6 +155,19 @@ def profile_from_args(args: argparse.Namespace) -> Profile:
         agency_codes=tuple(args.agency_code),
         rubro_codes=tuple(args.rubro),
     )
+
+
+def add_profile_options(command: argparse.ArgumentParser) -> None:
+    command.add_argument("--keyword", action="append", default=[], help="repeatable")
+    command.add_argument("--region", action="append", default=[], help="repeatable")
+    command.add_argument("--segment", action="append", type=int, default=[], help="repeatable")
+    command.add_argument("--region-code", action="append", default=[], help="e.g. 13; repeatable")
+    command.add_argument("--commune", action="append", default=[], help="repeatable")
+    command.add_argument("--agency-code", action="append", default=[], help="repeatable")
+    command.add_argument("--rubro", action="append", default=[], help="8-digit class; repeatable")
+    command.add_argument("--min-amount", type=float)
+    command.add_argument("--max-amount", type=float)
+    command.add_argument("--exclude", action="append", default=[], help="repeatable")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -143,19 +190,17 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--db", type=Path, help="path of the SQLite database")
     alert = commands.add_parser("alert", help="email the new tenders that match a profile")
     alert.add_argument("--to", required=True, help="recipient email address")
-    alert.add_argument("--keyword", action="append", default=[], help="repeatable")
-    alert.add_argument("--region", action="append", default=[], help="repeatable")
-    alert.add_argument("--segment", action="append", type=int, default=[], help="repeatable")
-    alert.add_argument("--region-code", action="append", default=[], help="e.g. 13; repeatable")
-    alert.add_argument("--commune", action="append", default=[], help="repeatable")
-    alert.add_argument("--agency-code", action="append", default=[], help="repeatable")
-    alert.add_argument("--rubro", action="append", default=[], help="8-digit class; repeatable")
-    alert.add_argument("--min-amount", type=float)
-    alert.add_argument("--max-amount", type=float)
-    alert.add_argument("--exclude", action="append", default=[], help="repeatable")
+    add_profile_options(alert)
     alert.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS)
     alert.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
     alert.add_argument("--db", type=Path, help="path of the SQLite database")
+    digest = commands.add_parser(
+        "digest", help="email a weekly summary of new tenders and deadlines"
+    )
+    digest.add_argument("--to", required=True, help="recipient email address")
+    add_profile_options(digest)
+    digest.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
+    digest.add_argument("--db", type=Path, help="path of the SQLite database")
     return parser
 
 
@@ -184,6 +229,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":
             run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)
+        elif args.command == "digest":
+            run_digest(
+                repository,
+                SqliteFollowRepository(database_path),
+                None if args.dry_run else EmailDigestNotifier(settings.require_smtp()),
+                args.to,
+                profile_from_args(args),
+                sys.stdout,
+            )
         elif args.command == "alert":
             profile = profile_from_args(args)
             notifier = (
