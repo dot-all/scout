@@ -189,6 +189,19 @@ def test_void_view_lists_recent_deserted_and_revoked_tenders() -> None:
     assert body["items"][0]["status"].startswith("Desierta")
 
 
+def test_a_single_tender_can_be_exported_as_an_event() -> None:
+    client = build_client()
+
+    response = client.get("/tenders/1/calendar.ics")
+
+    assert response.headers["content-type"].startswith("text/calendar")
+    assert "scout-1.ics" in response.headers["content-disposition"]
+    assert response.text.count("BEGIN:VEVENT") == 1
+    assert "UID:1@scout" in response.text
+    assert client.get("/tenders/5/calendar.ics").status_code == 404
+    assert client.get("/tenders/nope/calendar.ics").status_code == 404
+
+
 def test_pagination_returns_the_total_and_a_slice() -> None:
     body = build_client().get("/tenders", params={"limit": 2, "offset": 2}).json()
 

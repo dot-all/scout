@@ -373,6 +373,12 @@
   .agenda small { color: var(--mute); font-size: 12.5px; }
   .agenda .gcal { color: var(--accent-text); font-size: 12px; text-decoration: none; white-space: nowrap; }
   .agenda .gcal:hover { text-decoration: underline; }
+  .addcal { position: relative; }
+  .addcal > summary { list-style: none; cursor: pointer; }
+  .addcal > summary::-webkit-details-marker { display: none; }
+  .addcal-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; display: grid; min-width: 190px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); box-shadow: var(--pop); }
+  .addcal-list a { padding: 8px 10px; border-radius: 6px; color: var(--ink); font-size: 13px; text-decoration: none; white-space: nowrap; }
+  .addcal-list a:hover { background: var(--hover); }
   .sync .pad { font-size: 13px; color: var(--mute); }
   .sync b { display: block; color: var(--ink); font-size: 14px; }
   .sync p { margin: 4px 0 0; }
@@ -1603,6 +1609,13 @@ const MESSAGES = {
     "prep.vault.add": "Traer mis documentos",
     "prep.vault.help": "Agrega a esta lista los documentos de tu bóveda. Se marcan listos si tienen archivo y no vencen antes del cierre.",
     "prep.vault.clash": "Vencen antes del cierre: {list}.",
+    "cal.add": "+ Calendario",
+    "cal.add.title": "Agregar a tu calendario",
+    "cal.provider.google": "Google Calendar",
+    "cal.provider.outlook": "Outlook.com",
+    "cal.provider.office": "Microsoft 365",
+    "cal.provider.yahoo": "Yahoo Calendar",
+    "cal.provider.ics": "Apple y otros (.ics)",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -2121,6 +2134,13 @@ const MESSAGES = {
     "prep.vault.add": "Bring my documents",
     "prep.vault.help": "Adds your vault documents to this list. They are ticked if they have a file and do not expire before closing.",
     "prep.vault.clash": "Expire before closing: {list}.",
+    "cal.add": "+ Calendar",
+    "cal.add.title": "Add to your calendar",
+    "cal.provider.google": "Google Calendar",
+    "cal.provider.outlook": "Outlook.com",
+    "cal.provider.office": "Microsoft 365",
+    "cal.provider.yahoo": "Yahoo Calendar",
+    "cal.provider.ics": "Apple and others (.ics)",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3768,17 +3788,57 @@ function calendarLevel(item) {
   return closingInfo(item).level;
 }
 
-function googleEventUrl(item) {
+function eventWindow(item) {
   const end = new Date(item.closes_at);
-  const start = new Date(end.getTime() - 30 * 60000);
-  const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
-    action: "TEMPLATE",
-    text: t("cal.event.title", { name: sentenceCase(item.name) }),
-    dates: `${stamp(start)}/${stamp(end)}`,
-    details: `${titleCase(item.agency)}\n${tenderUrl(item.code)}`,
+  return { start: new Date(end.getTime() - 30 * 60000), end };
+}
+
+const calendarProviders = [
+  ["google", "cal.provider.google", (item) => {
+    const { start, end } = eventWindow(item);
+    const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+      action: "TEMPLATE", text: eventTitle(item), dates: `${stamp(start)}/${stamp(end)}`, details: eventDetails(item),
+    });
+  }],
+  ["outlook", "cal.provider.outlook", (item) => outlookUrl("https://outlook.live.com", item)],
+  ["office", "cal.provider.office", (item) => outlookUrl("https://outlook.office.com", item)],
+  ["yahoo", "cal.provider.yahoo", (item) => {
+    const { start, end } = eventWindow(item);
+    const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    return "https://calendar.yahoo.com/?" + new URLSearchParams({ v: "60", title: eventTitle(item), st: stamp(start), et: stamp(end), desc: eventDetails(item) });
+  }],
+  ["ics", "cal.provider.ics", (item) => `/tenders/${encodeURIComponent(item.code)}/calendar.ics`],
+];
+
+const eventTitle = (item) => t("cal.event.title", { name: sentenceCase(item.name) });
+const eventDetails = (item) => `${titleCase(item.agency)}\n${tenderUrl(item.code)}`;
+
+function outlookUrl(base, item) {
+  const { start, end } = eventWindow(item);
+  return `${base}/calendar/0/deeplink/compose?` + new URLSearchParams({
+    path: "/calendar/action/compose", rru: "addevent", subject: eventTitle(item),
+    startdt: start.toISOString(), enddt: end.toISOString(), body: eventDetails(item),
   });
 }
+
+function addToCalendarMenu(item) {
+  const menu = el("details", "addcal");
+  const summary = el("summary", "gcal", t("cal.add"));
+  summary.title = t("cal.add.title");
+  const list = el("div", "addcal-list");
+  calendarProviders.forEach(([key, label, build]) => {
+    const link = el("a", "", t(label));
+    link.href = build(item);
+    if (key !== "ics") { link.target = "_blank"; link.rel = "noopener"; }
+    list.append(link);
+  });
+  menu.append(summary, list);
+  return menu;
+}
+document.addEventListener("click", (event) => {
+  document.querySelectorAll("details.addcal[open]").forEach((menu) => { if (!menu.contains(event.target)) menu.removeAttribute("open"); });
+});
 
 function eventNode(item) {
   const link = el("a", `ev ${calendarLevel(item)}`.trim());
@@ -3797,12 +3857,7 @@ function agendaRow(item, level, withDate) {
   const time = when.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
   const day = withDate ? when.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }) + " " : "";
   name.append(el("b", "", sentenceCase(item.name)), el("small", "", `${titleCase(item.agency)} · ${day}${time}`));
-  const google = el("a", "gcal", t("cal.google"));
-  google.href = googleEventUrl(item);
-  google.target = "_blank";
-  google.rel = "noopener";
-  google.title = t("cal.google.title");
-  row.append(el("i"), name, google);
+  row.append(el("i"), name, addToCalendarMenu(item));
   return row;
 }
 

@@ -578,6 +578,18 @@ def create_app(
             average_gap_percent=review.average_gap_percent,
         )
 
+    @app.get("/tenders/{code}/calendar.ics")
+    def tender_calendar(code: str) -> Response:
+        tender = repository.get(code)
+        if tender is None or tender.closes_at is None:
+            raise HTTPException(status_code=404, detail="Tender has no closing date")
+        deadline = Deadline(tender.code, tender.name, tender.buyer.agency_name, tender.closes_at)
+        return Response(
+            render_calendar([deadline], now()),
+            media_type="text/calendar",
+            headers={"Content-Disposition": f'attachment; filename="scout-{tender.code}.ics"'},
+        )
+
     @app.get("/calendar.ics")
     def deadlines_calendar() -> Response:
         at = now()
