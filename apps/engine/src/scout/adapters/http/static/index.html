@@ -223,6 +223,7 @@
   .tr h3 { font-size: 14px; line-height: 1.35; font-weight: 580; letter-spacing: -.005em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tr h3 a { color: var(--ink); text-decoration: none; }
   .tr h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tr .row-hint { margin-top: 1px; font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tr .who { margin-top: 1px; font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tr .acts { display: flex; justify-content: flex-end; gap: 2px; opacity: 0; transition: opacity .1s; }
   .tr:hover .acts, .tr:focus-within .acts, .tr[aria-selected="true"] .acts { opacity: 1; }
@@ -1557,6 +1558,9 @@ const MESSAGES = {
     "hint.competition.few": "Hay pocas adjudicaciones previas en este rubro ({n}): la información es limitada.",
     "hint.none": "No hay adjudicaciones previas de este organismo en este rubro.",
     "hint.amount": "Esta licitación estima {amount}. En promedio, este organismo adjudicó {average} en este rubro.",
+    "hint.row.few": "Pocas adjudicaciones previas de este organismo en este rubro ({n})",
+    "hint.row.none": "Sin adjudicaciones previas de este organismo en este rubro",
+    "hint.row": "Este organismo adjudicó {n} en este rubro · el principal proveedor se llevó el {pct}%",
     "hint.basis": "Según {n} adjudicaciones registradas en Scout.",
     "radar.view.void": "Sin adjudicar",
     "radar.count.void.one": "licitación sin adjudicar en 60 días",
@@ -2120,6 +2124,9 @@ const MESSAGES = {
     "hint.competition.few": "There are few previous awards in this category ({n}): the information is limited.",
     "hint.none": "There are no previous awards from this agency in this category.",
     "hint.amount": "This tender estimates {amount}. On average, this agency awarded {average} in this category.",
+    "hint.row.few": "Few previous awards from this agency in this category ({n})",
+    "hint.row.none": "No previous awards from this agency in this category",
+    "hint.row": "This agency made {n} awards in this category · the top supplier took {pct}%",
     "hint.basis": "Based on {n} awards recorded in Scout.",
     "radar.view.void": "Unawarded",
     "radar.count.void.one": "unawarded tender in 60 days",
@@ -2745,6 +2752,47 @@ function whenNode(tender) {
   return node;
 }
 
+const rowHints = new Map();
+let rowHintsInFlight = 0;
+const rowHintQueue = [];
+
+function rowHintText(profile) {
+  if (profile.awards === 0) return t("hint.row.none");
+  if (profile.awards < 3) return t("hint.row.few", { n: profile.awards });
+  return t("hint.row", { n: tn("hint.competition.n", profile.awards), pct: Math.round(profile.top_supplier_share * 100) });
+}
+
+function pumpRowHints() {
+  while (rowHintsInFlight < 3 && rowHintQueue.length) {
+    const { key, url, done } = rowHintQueue.shift();
+    rowHintsInFlight += 1;
+    getJson(url).then((profile) => rowHints.set(key, rowHintText(profile)), (error) => rowHints.set(key, error.message === "404" ? t("hint.row.none") : ""))
+      .finally(() => { rowHintsInFlight -= 1; done(rowHints.get(key)); pumpRowHints(); });
+  }
+}
+
+const rowHintObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    rowHintObserver.unobserve(entry.target);
+    entry.target.load();
+  });
+}, { rootMargin: "200px" }) : null;
+
+function attachRowHint(line, tender, row) {
+  if (!tender.rubro_classes || !tender.rubro_classes.length) return;
+  const query = new URLSearchParams(tender.rubro_classes.map((code) => ["rubro", code]));
+  const url = `/agencies/${encodeURIComponent(tender.agency_code)}/profile?${query}`;
+  const show = (text) => { line.textContent = text || ""; line.hidden = !text; };
+  line.hidden = true;
+  row.load = () => {
+    if (rowHints.has(url)) { show(rowHints.get(url)); return; }
+    rowHintQueue.push({ key: url, url, done: show });
+    pumpRowHints();
+  };
+  if (rowHintObserver) rowHintObserver.observe(row); else row.load();
+}
+
 function renderTender(tender) {
   const row = el("article", "tr");
   row.dataset.code = tender.code;
@@ -2761,7 +2809,8 @@ function renderTender(tender) {
   link.href = "#licitacion/" + encodeURIComponent(tender.code);
   title.append(link);
   const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
-  name.append(title, el("p", "who", `${titleCase(tender.agency)} · ${place}`));
+  const hintLine = el("p", "row-hint");
+  name.append(title, el("p", "who", `${titleCase(tender.agency)} · ${place}`), hintLine);
   org.append(avatar(tender.agency), name);
 
   const closes = el("span", "c-when");
@@ -2778,6 +2827,7 @@ function renderTender(tender) {
     if (event.target === row && event.key === "Enter") selectTender(tender);
   });
   row.tender = tender;
+  attachRowHint(hintLine, tender, row);
   return row;
 }
 
