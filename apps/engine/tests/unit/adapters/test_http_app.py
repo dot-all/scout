@@ -130,6 +130,18 @@ def test_minimum_amount_and_segment_filters() -> None:
     assert by_segment["total"] == 0
 
 
+def test_maximum_amount_and_exclusions_filter_tenders() -> None:
+    client = build_client()
+    everything = client.get("/tenders").json()
+    names = [item["name"] for item in everything["items"]]
+
+    capped = client.get("/tenders", params={"max_amount": 1}).json()
+    excluded = client.get("/tenders", params={"exclude": names[0].split()[0]}).json()
+
+    assert capped["total"] < everything["total"]
+    assert excluded["total"] < everything["total"]
+
+
 def test_pagination_returns_the_total_and_a_slice() -> None:
     body = build_client().get("/tenders", params={"limit": 2, "offset": 2}).json()
 

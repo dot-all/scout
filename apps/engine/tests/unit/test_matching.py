@@ -84,6 +84,28 @@ def test_minimum_amount_rejects_smaller_tenders() -> None:
     assert match(Profile(min_amount=4_000_000), make_tender(amount=4_800_000)) is not None
 
 
+def test_maximum_amount_rejects_larger_tenders() -> None:
+    assert match(Profile(max_amount=4_000_000), make_tender(amount=4_800_000)) is None
+    assert match(Profile(max_amount=5_000_000), make_tender(amount=4_800_000)) is not None
+
+
+def test_excluded_words_reject_tenders_that_mention_them_in_name_or_items() -> None:
+    taxi = make_tender(name="Servicio de radio taxi")
+    item = TenderItem(product_code=1, category="Transporte", name="Servicios de taxi", quantity=1)
+    by_item = make_tender(name="Traslados", items=(item,))
+    profile = Profile(exclude_keywords=("TAXI",))
+
+    assert match(profile, taxi) is None
+    assert match(profile, by_item) is None
+    assert match(profile, make_tender(name="Servicio de buses")) is not None
+
+
+def test_excluded_words_are_ignored_in_the_description() -> None:
+    tender = make_tender(name="Servicio de buses", description="No se aceptan taxis")
+
+    assert match(Profile(exclude_keywords=("taxi",)), tender) is not None
+
+
 def test_unknown_amount_is_not_rejected() -> None:
     assert match(Profile(min_amount=5_000_000), make_tender(amount=None)) is not None
 

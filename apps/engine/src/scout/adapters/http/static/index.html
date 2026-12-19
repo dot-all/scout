@@ -292,7 +292,64 @@
 
   /* profile */
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: var(--space-5); }
-  #perfil, #ajustes, #mapa { max-width: 760px; }
+  #ajustes, #mapa { max-width: 760px; }
+  #perfil { max-width: 1180px; }
+  .pf { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+  .pf-main { display: grid; gap: 16px; min-width: 0; }
+  .sect { padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .sect h2 { font-size: 16px; letter-spacing: -.01em; }
+  .sect > p { margin: 2px 0 14px; color: var(--mute); font-size: 14px; }
+  .sect .two { align-items: start; }
+  .range { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sug { display: grid; gap: 8px; margin-top: 12px; }
+  .sug:empty { display: none; }
+  .sug .note-line { margin: 0; color: var(--mute); font-size: 13px; }
+  .opt { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; cursor: pointer; transition: border-color .12s, background-color .12s; }
+  .opt:hover { border-color: var(--line-hover); }
+  .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .opt .ck { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--line-strong); border-radius: 5px; color: #fff; }
+  .opt[aria-pressed="true"] .ck { background: var(--accent); border-color: var(--accent); }
+  .opt .ck svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .opt[aria-pressed="true"] .ck svg { opacity: 1; }
+  .opt b { display: block; font-weight: 580; font-size: 14px; }
+  .opt small { display: block; margin-top: 1px; color: var(--mute); font-size: 12.5px; }
+  .opt .cnt { color: var(--mute); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chips.neg .chip { background: var(--danger-soft); color: var(--danger); }
+  .chips.neg .chip button:hover { background: rgba(214, 49, 59, .15); }
+  .field .chips, .sect > .chips { margin-top: 8px; }
+  .learn { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 13.5px; }
+  .learn[hidden] { display: none; }
+  .learn b { color: var(--ink); }
+  .learn .btn { min-height: 32px; font-size: 13px; }
+  .learn-actions { display: inline-flex; gap: 6px; }
+  .pf-actions { justify-content: space-between; margin-top: 0; }
+  .saved { color: var(--faint); font-size: 12.5px; }
+  .pv { position: sticky; top: calc(var(--top) + 20px); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--pop); overflow: hidden; }
+  .pv > header { padding: 16px 18px 12px; }
+  .pv > header h2 { font-size: 14px; font-weight: 650; }
+  .pv > header p { margin: 2px 0 0; color: var(--mute); font-size: 13px; }
+  .fun { padding: 0 18px 12px; }
+  .fun > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .fun > div:first-child { border-top: 0; }
+  .fun span { color: var(--mute); }
+  .fun b { font-variant-numeric: tabular-nums; }
+  .fun i { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .fun u { display: block; height: 100%; min-width: 3px; border-radius: 99px; background: var(--accent); transition: width .3s cubic-bezier(.2, .8, .2, 1); }
+  .fun .last b { color: var(--accent-text); font-size: 18px; letter-spacing: -.01em; }
+  .gauge { margin: 0 18px 14px; padding: 10px 12px; border-radius: 8px; font-size: 13px; background: var(--ok-soft); color: var(--ok); }
+  .gauge.mid { background: var(--warn-soft); color: var(--warn); }
+  .gauge.broad { background: var(--danger-soft); color: var(--danger); }
+  .gauge[hidden], .samples[hidden] { display: none; }
+  .samples { border-top: 1px solid var(--line); background: var(--side); }
+  .samples h3 { margin: 0; padding: 12px 18px 4px; font-size: 12px; font-weight: 600; color: var(--faint); }
+  .samples a { display: block; padding: 9px 18px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .samples a:first-of-type { border-top: 0; }
+  .samples a:hover { background: var(--hover); }
+  .samples b { display: block; overflow: hidden; font-size: 13.5px; font-weight: 580; text-overflow: ellipsis; white-space: nowrap; }
+  .samples small { display: block; overflow: hidden; color: var(--mute); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+  .pv .btn { width: calc(100% - 36px); margin: 14px 18px 18px; }
+  @media (max-width: 1100px) { .pf { grid-template-columns: minmax(0, 1fr); } .pv { position: static; } }
+  @media (max-width: 640px) { .range { grid-template-columns: 1fr; } }
   .seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--side); }
   .seg button { min-height: 30px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: var(--mute); font-weight: 550; }
   .seg button:hover { color: var(--ink); }
@@ -654,74 +711,98 @@
   <section id="perfil" role="tabpanel" aria-labelledby="tab-perfil">
     <header class="page-head">
       <h1 data-i18n="prof.title">Mi perfil</h1>
-      <p class="page-sub" data-i18n="prof.subtitle">Cuéntanos qué vendes y dónde. Los cambios se aplican solos: el radar se actualiza mientras eliges.</p>
+      <p class="page-sub" data-i18n="prof.subtitle"></p>
     </header>
-    <div class="panel">
-      <div class="group">
-        <h2 data-i18n="prof.what.title">¿Qué vendes?</h2>
-        <p data-i18n="prof.what.help">Escribe palabras o elige el rubro oficial. Puedes combinar varios.</p>
-        <div class="field">
-          <label class="field-label" for="keywords" data-i18n="prof.keywords">Palabras clave</label>
-          <input id="keywords" type="text" data-i18n-placeholder="prof.keywords.placeholder" placeholder="panadería, colaciones, aseo" autocomplete="off">
-          <p class="field-help" style="margin-top:6px" data-i18n="prof.keywords.help">Sepáralas con coma. Basta con que aparezca una.</p>
-        </div>
-        <div class="field">
-          <label class="field-label" for="rubroInput" data-i18n="prof.rubro">Rubro</label>
-          <div class="combo">
-            <input id="rubroInput" type="text" role="combobox" aria-expanded="false" aria-controls="rubroList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.rubro.placeholder" placeholder="Escribe: transporte, aseo, computadores…">
-            <ul id="rubroList" role="listbox" hidden></ul>
-          </div>
+    <div class="pf">
+      <div class="pf-main">
+        <section class="sect">
+          <h2 data-i18n="prof.what.title"></h2>
+          <p data-i18n="prof.what.help"></p>
+          <label class="field-label" for="activity" data-i18n="prof.activity"></label>
+          <input id="activity" type="search" autocomplete="off" data-i18n-placeholder="prof.activity.placeholder" placeholder="">
+          <div class="sug" id="activityList" aria-live="polite"></div>
           <div class="chips" id="rubroChips"></div>
-        </div>
-      </div>
+        </section>
 
-      <div class="group">
-        <h2 data-i18n="prof.where.title">¿Dónde?</h2>
-        <p data-i18n="prof.where.help">Es la ubicación del organismo que compra, no necesariamente la del lugar de entrega.</p>
-        <div class="two">
-          <div class="field">
-            <label class="field-label" for="regionInput" data-i18n="prof.region">Región</label>
-            <div class="combo">
-              <input id="regionInput" type="text" role="combobox" aria-expanded="false" aria-controls="regionList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.pick" placeholder="Elige o escribe">
-              <ul id="regionList" role="listbox" hidden></ul>
+        <section class="sect">
+          <h2 data-i18n="prof.words.title"></h2>
+          <p data-i18n="prof.words.help"></p>
+          <div class="two">
+            <div class="field">
+              <label class="field-label" for="keywords" data-i18n="prof.include"></label>
+              <input id="keywords" type="text" autocomplete="off" data-i18n-placeholder="prof.include.placeholder" placeholder="">
+              <div class="chips" id="keywordChips"></div>
             </div>
-            <div class="chips" id="regionChips"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="communeInput" data-i18n="prof.commune">Comuna</label>
-            <div class="combo">
-              <input id="communeInput" type="text" role="combobox" aria-expanded="false" aria-controls="communeList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.pick" placeholder="Elige o escribe">
-              <ul id="communeList" role="listbox" hidden></ul>
+            <div class="field">
+              <label class="field-label" for="exclude" data-i18n="prof.exclude"></label>
+              <input id="exclude" type="text" autocomplete="off" data-i18n-placeholder="prof.exclude.placeholder" placeholder="">
+              <p class="field-help" style="margin-top:6px" data-i18n="prof.exclude.help"></p>
+              <div class="chips neg" id="excludeChips"></div>
             </div>
-            <div class="chips" id="communeChips"></div>
           </div>
-        </div>
-      </div>
+          <div class="learn" id="learn" hidden>
+            <span id="learnText"></span>
+            <span class="learn-actions"><button class="btn" type="button" id="learnYes"></button><button class="btn quiet" type="button" id="learnNo" data-i18n="prof.learn.no"></button></span>
+          </div>
+        </section>
 
-      <div class="group">
-        <h2 data-i18n="prof.who.title">¿A quién y cuánto?</h2>
-        <p data-i18n="prof.who.help">Opcional. Útil si ya sabes a qué organismos quieres venderles.</p>
-        <div class="two">
+        <section class="sect">
+          <h2 data-i18n="prof.where.title"></h2>
+          <p data-i18n="prof.where.help"></p>
+          <div class="two">
+            <div class="field">
+              <label class="field-label" for="regionInput" data-i18n="prof.region"></label>
+              <div class="combo">
+                <input id="regionInput" type="text" role="combobox" aria-expanded="false" aria-controls="regionList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.pick" placeholder="">
+                <ul id="regionList" role="listbox" hidden></ul>
+              </div>
+              <div class="chips" id="regionChips"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="communeInput" data-i18n="prof.commune"></label>
+              <div class="combo">
+                <input id="communeInput" type="text" role="combobox" aria-expanded="false" aria-controls="communeList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.pick" placeholder="">
+                <ul id="communeList" role="listbox" hidden></ul>
+              </div>
+              <div class="chips" id="communeChips"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sect">
+          <h2 data-i18n="prof.size.title"></h2>
+          <p data-i18n="prof.size.help"></p>
+          <div class="range">
+            <div class="field"><label class="field-label" for="minAmount" data-i18n="prof.min"></label><input id="minAmount" type="number" inputmode="numeric" min="0" placeholder="1000000"></div>
+            <div class="field"><label class="field-label" for="maxAmount" data-i18n="prof.max"></label><input id="maxAmount" type="number" inputmode="numeric" min="0" data-i18n-placeholder="prof.max.placeholder" placeholder=""></div>
+          </div>
+        </section>
+
+        <section class="sect">
+          <h2 data-i18n="prof.agency.title"></h2>
+          <p data-i18n="prof.agency.help"></p>
           <div class="field">
-            <label class="field-label" for="agencyInput" data-i18n="prof.agency">Organismo comprador</label>
+            <label class="field-label" for="agencyInput" data-i18n="prof.agency"></label>
             <div class="combo">
-              <input id="agencyInput" type="text" role="combobox" aria-expanded="false" aria-controls="agencyList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.agency.placeholder" placeholder="Escribe un nombre">
+              <input id="agencyInput" type="text" role="combobox" aria-expanded="false" aria-controls="agencyList" aria-autocomplete="list" autocomplete="off" data-i18n-placeholder="prof.agency.placeholder" placeholder="">
               <ul id="agencyList" role="listbox" hidden></ul>
             </div>
             <div class="chips" id="agencyChips"></div>
           </div>
-          <div class="field">
-            <label class="field-label" for="minAmount" data-i18n="prof.min">Monto mínimo (CLP)</label>
-            <input id="minAmount" type="number" inputmode="numeric" min="0" placeholder="1000000">
-            <p class="field-help" style="margin-top:6px" data-i18n="prof.min.help">Las licitaciones sin monto informado se muestran igual.</p>
-          </div>
+        </section>
+        <div class="actions pf-actions">
+          <button class="btn quiet" id="clear" type="button" data-i18n="prof.clear"></button>
+          <span class="saved" data-i18n="prof.autosave"></span>
         </div>
       </div>
 
-      <div class="actions">
-        <button class="btn primary" id="showResults" type="button" data-i18n="prof.show">Ver licitaciones</button>
-        <button class="btn quiet" id="clear" type="button" data-i18n="prof.clear">Limpiar filtros</button>
-      </div>
+      <aside class="pv" aria-labelledby="pvTitle">
+        <header><h2 id="pvTitle" data-i18n="pv.title"></h2><p data-i18n="pv.help"></p></header>
+        <div class="fun" id="funnel" aria-live="polite"></div>
+        <p class="gauge" id="gauge" hidden></p>
+        <div class="samples" id="samples" hidden></div>
+        <button class="btn primary" id="showResults" type="button"></button>
+      </aside>
     </div>
   </section>
 
@@ -925,15 +1006,11 @@ const MESSAGES = {
     "prep.doc.technical": "Oferta técnica",
     "prep.doc.economic": "Oferta económica",
     "prof.title": "Mi perfil",
-    "prof.subtitle": "Cuéntanos qué vendes y dónde. Los cambios se aplican solos: el radar se actualiza mientras eliges.",
-    "prof.what.title": "¿Qué vendes?",
-    "prof.what.help": "Escribe palabras o elige el rubro oficial. Puedes combinar varios.",
     "prof.keywords": "Palabras clave",
     "prof.keywords.placeholder": "panadería, colaciones, aseo",
     "prof.keywords.help": "Sepáralas con coma. Basta con que aparezca una.",
     "prof.rubro": "Rubro",
     "prof.rubro.placeholder": "Escribe: transporte, aseo, computadores…",
-    "prof.where.title": "¿Dónde?",
     "prof.where.help": "Es la ubicación del organismo que compra, no necesariamente la del lugar de entrega.",
     "prof.region": "Región",
     "prof.commune": "Comuna",
@@ -942,7 +1019,6 @@ const MESSAGES = {
     "prof.who.help": "Opcional. Útil si ya sabes a qué organismos quieres venderles.",
     "prof.agency": "Organismo comprador",
     "prof.agency.placeholder": "Escribe un nombre",
-    "prof.min": "Monto mínimo (CLP)",
     "prof.min.help": "Las licitaciones sin monto informado se muestran igual.",
     "prof.show": "Ver licitaciones",
     "prof.clear": "Limpiar filtros",
@@ -1010,6 +1086,56 @@ const MESSAGES = {
     "map.none": "Sin adjudicaciones registradas en los datos cargados.",
     "map.error.title": "No pudimos cargar el mapa",
     "map.unknown_amount": "monto no informado",
+    "prof.subtitle": "Cuéntanos qué haces con precisión. Mientras más específico, menos ruido en tu radar. A la derecha ves el efecto al instante.",
+    "prof.what.title": "¿Qué haces exactamente?",
+    "prof.what.help": "Escribe tu actividad con tus palabras y elige lo que corresponde. Cada opción es un tipo de producto o servicio oficial.",
+    "prof.activity": "Mi actividad",
+    "prof.activity.placeholder": "Ej.: transporte de pasajeros, aseo, computadores…",
+    "prof.activity.hint": "Escribe al menos 3 letras para ver opciones.",
+    "prof.activity.none": "No encontramos nada para «{typed}». Prueba con otra palabra.",
+    "prof.open_count": "{n} abiertas",
+    "prof.whole_category": "toda la categoría",
+    "prof.broad_note": "Elegir una categoría entera trae más resultados y más ruido.",
+    "prof.words.title": "Palabras que afinan",
+    "prof.words.help": "Úsalas para precisar dentro de lo que elegiste y para sacar lo que no te sirve. Escribe una y presiona Enter.",
+    "prof.include": "Debe mencionar (basta una)",
+    "prof.include.placeholder": "bus, minibús, traslado",
+    "prof.exclude": "No mostrar si dice",
+    "prof.exclude.placeholder": "taxi, escolar, ambulancia",
+    "prof.exclude.help": "Se busca en el nombre y en los productos, no en la descripción.",
+    "prof.learn": "Descartaste {count} que mencionan «{word}». ¿Excluir «{word}» de tu radar?",
+    "prof.learn.count.one": "{n} licitación",
+    "prof.learn.count.other": "{n} licitaciones",
+    "prof.learn.yes": "Excluir «{word}»",
+    "prof.learn.no": "Ahora no",
+    "prof.where.title": "¿Dónde?",
+    "prof.agency.title": "¿A quién? (opcional)",
+    "prof.agency.help": "Útil si ya sabes a qué organismos quieres venderles.",
+    "prof.size.title": "¿De qué tamaño?",
+    "prof.size.help": "Útil para no ver compras demasiado chicas o demasiado grandes para tu capacidad. Las que no informan monto se muestran igual.",
+    "prof.min": "Monto mínimo (CLP)",
+    "prof.max": "Monto máximo (CLP)",
+    "prof.max.placeholder": "Sin tope",
+    "prof.autosave": "Los cambios se guardan solos.",
+    "money.upto": "Hasta {amount}",
+    "filter.without": "Sin «{word}»",
+    "pv.title": "Así se ve tu radar",
+    "pv.help": "Cada filtro reduce las licitaciones abiertas.",
+    "pv.all": "Abiertas hoy",
+    "pv.rubro": "En lo que haces",
+    "pv.place": "En tu ubicación",
+    "pv.agency": "De esos organismos",
+    "pv.words": "Con tus palabras",
+    "pv.exclude": "Sin lo que excluyes",
+    "pv.size": "En tu rango de monto",
+    "pv.final": "Te mostramos",
+    "pv.gauge.none": "No calza ninguna. Prueba quitando el último filtro.",
+    "pv.gauge.good": "Perfil preciso: pocas licitaciones, fáciles de revisar.",
+    "pv.gauge.mid": "Perfil medio: aún puedes afinar con una categoría más específica o palabras.",
+    "pv.gauge.broad": "Perfil amplio: verás mucho ruido. Elige una categoría específica.",
+    "pv.samples": "Algunas que calzan",
+    "pv.show": "Ver las {n} en el radar",
+    "pv.empty": "Elige qué haces para ver cuántas licitaciones calzan.",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1207,15 +1333,11 @@ const MESSAGES = {
     "prep.doc.technical": "Technical offer",
     "prep.doc.economic": "Economic offer",
     "prof.title": "My profile",
-    "prof.subtitle": "Tell us what you sell and where. Changes apply on their own: the radar updates as you choose.",
-    "prof.what.title": "What do you sell?",
-    "prof.what.help": "Type words or pick the official category. You can combine several.",
     "prof.keywords": "Keywords",
     "prof.keywords.placeholder": "bakery, catering, cleaning",
     "prof.keywords.help": "Separate them with commas. One match is enough.",
     "prof.rubro": "Category",
     "prof.rubro.placeholder": "Type: transport, cleaning, computers…",
-    "prof.where.title": "Where?",
     "prof.where.help": "This is the buying agency's location, not necessarily the delivery place.",
     "prof.region": "Region",
     "prof.commune": "Commune",
@@ -1224,7 +1346,6 @@ const MESSAGES = {
     "prof.who.help": "Optional. Useful if you already know which agencies you want to sell to.",
     "prof.agency": "Buying agency",
     "prof.agency.placeholder": "Type a name",
-    "prof.min": "Minimum amount (CLP)",
     "prof.min.help": "Tenders with no reported amount are still shown.",
     "prof.show": "Show tenders",
     "prof.clear": "Clear filters",
@@ -1292,6 +1413,56 @@ const MESSAGES = {
     "map.none": "No awards recorded in the loaded data.",
     "map.error.title": "We couldn't load the map",
     "map.unknown_amount": "amount not reported",
+    "prof.subtitle": "Tell us what you do precisely. The more specific, the less noise in your radar. On the right you see the effect right away.",
+    "prof.what.title": "What exactly do you do?",
+    "prof.what.help": "Describe your activity in your own words and pick what fits. Each option is an official type of product or service.",
+    "prof.activity": "My activity",
+    "prof.activity.placeholder": "E.g.: passenger transport, cleaning, computers…",
+    "prof.activity.hint": "Type at least 3 letters to see options.",
+    "prof.activity.none": "Nothing found for «{typed}». Try another word.",
+    "prof.open_count": "{n} open",
+    "prof.whole_category": "whole category",
+    "prof.broad_note": "Choosing a whole category brings more results and more noise.",
+    "prof.words.title": "Words that refine",
+    "prof.words.help": "Use them to narrow down within what you picked and to drop what is useless. Type one and press Enter.",
+    "prof.include": "Must mention (any one)",
+    "prof.include.placeholder": "bus, minibus, transfer",
+    "prof.exclude": "Hide if it says",
+    "prof.exclude.placeholder": "taxi, school, ambulance",
+    "prof.exclude.help": "Looked up in the name and products, not in the description.",
+    "prof.learn": "You discarded {count} that mention «{word}». Hide «{word}» from your radar?",
+    "prof.learn.count.one": "{n} tender",
+    "prof.learn.count.other": "{n} tenders",
+    "prof.learn.yes": "Hide «{word}»",
+    "prof.learn.no": "Not now",
+    "prof.where.title": "Where?",
+    "prof.agency.title": "To whom? (optional)",
+    "prof.agency.help": "Useful if you already know which agencies you want to sell to.",
+    "prof.size.title": "How big?",
+    "prof.size.help": "Useful to skip purchases too small or too large for your capacity. Those with no reported amount are still shown.",
+    "prof.min": "Minimum amount (CLP)",
+    "prof.max": "Maximum amount (CLP)",
+    "prof.max.placeholder": "No cap",
+    "prof.autosave": "Changes are saved automatically.",
+    "money.upto": "Up to {amount}",
+    "filter.without": "Without «{word}»",
+    "pv.title": "How your radar looks",
+    "pv.help": "Each filter narrows down the open tenders.",
+    "pv.all": "Open today",
+    "pv.rubro": "In what you do",
+    "pv.place": "In your location",
+    "pv.agency": "From those agencies",
+    "pv.words": "With your words",
+    "pv.exclude": "Without what you exclude",
+    "pv.size": "In your amount range",
+    "pv.final": "We show you",
+    "pv.gauge.none": "None match. Try removing the last filter.",
+    "pv.gauge.good": "Precise profile: few tenders, easy to review.",
+    "pv.gauge.mid": "Medium profile: you can still refine with a more specific category or words.",
+    "pv.gauge.broad": "Broad profile: you will see a lot of noise. Pick a specific category.",
+    "pv.samples": "Some that match",
+    "pv.show": "See the {n} in the radar",
+    "pv.empty": "Pick what you do to see how many tenders match.",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -1521,7 +1692,7 @@ function chip(label, onRemove) {
 }
 
 /* ---------- profile state ---------- */
-const emptyProfile = () => ({ keywords: "", minAmount: "", regions: [], segments: [], rubros: [], communes: [], agencies: [] });
+const emptyProfile = () => ({ keywords: "", exclude: "", minAmount: "", maxAmount: "", regions: [], segments: [], rubros: [], communes: [], agencies: [] });
 
 function loadProfile() {
   try { return { ...emptyProfile(), ...JSON.parse(localStorage.getItem(STORAGE_KEY)) }; }
@@ -1542,8 +1713,10 @@ async function toggleSaved(code) {
   return setFollow(code, isKept(code) ? null : "saved");
 }
 
+const wordList = (text) => text.split(",").map((word) => word.trim()).filter(Boolean);
+
 function hasFilters(current) {
-  return Boolean(current.keywords.trim() || current.minAmount || current.regions.length || current.segments.length
+  return Boolean(current.keywords.trim() || current.exclude.trim() || current.minAmount || current.maxAmount || current.regions.length || current.segments.length
     || current.rubros.length || current.communes.length || current.agencies.length);
 }
 
@@ -1563,7 +1736,9 @@ function activeFilterChips() {
     ...profile.regions.map((item) => ({ label: item.name, remove: drop("regions", item) })),
     ...profile.communes.map((item) => ({ label: item, remove: drop("communes", item) })),
     ...profile.agencies.map((item) => ({ label: titleCase(item.name), remove: drop("agencies", item) })),
+    ...wordList(profile.exclude).map((word) => ({ label: t("filter.without", { word }), remove: () => change((p) => { p.exclude = wordList(p.exclude).filter((other) => other !== word).join(", "); }) })),
     ...(profile.minAmount ? [{ label: t("money.from", { amount: formatPesos(Number(profile.minAmount)) }), remove: () => change((p) => { p.minAmount = ""; }) }] : []),
+    ...(profile.maxAmount ? [{ label: t("money.upto", { amount: formatPesos(Number(profile.maxAmount)) }), remove: () => change((p) => { p.maxAmount = ""; }) }] : []),
   ];
 }
 
@@ -1576,13 +1751,20 @@ function renderFilters() {
     communeChips: profile.communes.map((i) => ["communes", i, i]),
     agencyChips: profile.agencies.map((i) => ["agencies", i, titleCase(i.name)]),
   };
+  const wordChips = (id, key) => $(id).replaceChildren(...wordList(profile[key]).map((word) =>
+    chip(word, () => change((p) => { p[key] = wordList(p[key]).filter((other) => other !== word).join(", "); }))));
+  wordChips("keywordChips", "keywords");
+  wordChips("excludeChips", "exclude");
   for (const [id, entries] of Object.entries(groups)) {
     $(id).replaceChildren(...entries.map(([key, item, label]) =>
       chip(label, () => change((p) => { p[key] = p[key].filter((other) => other !== item); }))));
   }
   if (document.activeElement !== $("quick")) $("quick").value = profile.keywords;
-  if (document.activeElement !== $("keywords")) $("keywords").value = profile.keywords;
   if (document.activeElement !== $("minAmount")) $("minAmount").value = profile.minAmount;
+  if (document.activeElement !== $("maxAmount")) $("maxAmount").value = profile.maxAmount;
+  refreshActivity();
+  queueFunnel();
+  refreshLearn();
   $("banner").hidden = hasFilters(profile);
 }
 
@@ -1594,7 +1776,9 @@ function buildQuery(current, offset) {
   current.rubros.forEach((rubro) => params.append("rubro", rubro.code));
   current.communes.forEach((commune) => params.append("commune", commune));
   current.agencies.forEach((agency) => params.append("agency_code", agency.code));
+  wordList(current.exclude).forEach((word) => params.append("exclude", word));
   if (current.minAmount) params.append("min_amount", current.minAmount);
+  if (current.maxAmount) params.append("max_amount", current.maxAmount);
   params.append("view", view.mode);
   params.append("sort", view.sort);
   return params.toString();
@@ -2088,25 +2272,16 @@ async function getJson(url) {
 let regions = [];
 
 function setupProfileControls() {
-  $("keywords").addEventListener("input", (event) => change((p) => { p.keywords = event.target.value; }));
   $("quick").addEventListener("input", (event) => change((p) => { p.keywords = event.target.value; }));
   $("minAmount").addEventListener("input", (event) => change((p) => { p.minAmount = event.target.value; }));
-
-  combobox({
-    input: $("rubroInput"), list: $("rubroList"),
-    search: async (typed) => {
-      const result = await getJson(`/rubros?${new URLSearchParams({ query: typed })}`);
-      let note = null;
-      if (result.did_you_mean) note = t("prof.rubro.didyoumean", { typed, alt: result.did_you_mean });
-      else if (result.items.length && result.items.every((item) => item.reason === "synonym")) note = t("prof.rubro.related", { typed });
-      return { items: result.items, note };
-    },
-    describe: (item) => ({ title: item.name, sub: item.path, tag: item.kind === "segment" ? t("prof.rubro.segment") : "" }),
-    pick: (item) => change((p) => {
-      const key = item.kind === "segment" ? "segments" : "rubros";
-      const code = item.kind === "segment" ? Number(item.code) : item.code;
-      if (!p[key].some((chosen) => chosen.code === code)) p[key].push({ code, name: item.name });
-    }),
+  $("maxAmount").addEventListener("input", (event) => change((p) => { p.maxAmount = event.target.value; }));
+  tokenInput($("keywords"), "keywords");
+  tokenInput($("exclude"), "exclude");
+  setupActivity();
+  $("learnYes").addEventListener("click", () => { if (learnWord) { const word = learnWord; change((p) => { p.exclude = [...wordList(p.exclude), word].join(", "); }); } });
+  $("learnNo").addEventListener("click", () => {
+    if (learnWord) { dismissed.add(learnWord); localStorage.setItem("scout.dismissed", JSON.stringify([...dismissed])); }
+    refreshLearn();
   });
 
   combobox({
@@ -2150,6 +2325,204 @@ function setupProfileControls() {
   document.querySelectorAll(".views [data-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
   new ResizeObserver(() => placePill(false)).observe(document.querySelector(".views.first"));
   placePill(false);
+}
+
+/* ---------- profile: token inputs, activity search, preview ---------- */
+function tokenInput(input, key) {
+  const commit = () => {
+    const words = wordList(input.value);
+    input.value = "";
+    if (!words.length) return;
+    change((p) => {
+      const current = wordList(p[key]);
+      words.forEach((word) => { if (!current.some((other) => fold(other) === fold(word))) current.push(word); });
+      p[key] = current.join(", ");
+    });
+  };
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === ",") { event.preventDefault(); commit(); }
+    else if (event.key === "Backspace" && !input.value) change((p) => { p[key] = wordList(p[key]).slice(0, -1).join(", "); });
+  });
+  input.addEventListener("blur", commit);
+}
+
+const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+let activityHits = [];
+let activitySeq = 0;
+let activityTimer = 0;
+
+async function countOpen(extra) {
+  const params = new URLSearchParams({ limit: 1, view: "radar", sort: "relevance" });
+  extra.forEach(([key, value]) => params.append(key, value));
+  return (await getJson("/tenders?" + params)).total;
+}
+
+function isRubroPicked(hit) {
+  return hit.kind === "segment" ? profile.segments.some((item) => String(item.code) === String(Number(hit.code))) : profile.rubros.some((item) => item.code === hit.code);
+}
+
+function toggleRubro(hit) {
+  change((p) => {
+    if (hit.kind === "segment") {
+      const code = Number(hit.code);
+      p.segments = p.segments.some((item) => item.code === code) ? p.segments.filter((item) => item.code !== code) : [...p.segments, { code, name: hit.name }];
+    } else {
+      p.rubros = p.rubros.some((item) => item.code === hit.code) ? p.rubros.filter((item) => item.code !== hit.code) : [...p.rubros, { code: hit.code, name: hit.name }];
+    }
+  });
+}
+
+function renderActivity() {
+  const box = $("activityList");
+  const typed = $("activity").value.trim();
+  if (typed.length < 3) { box.replaceChildren(); return; }
+  if (!activityHits.length) { box.replaceChildren(el("p", "note-line", t("prof.activity.none", { typed }))); return; }
+  const nodes = activityHits.map((hit) => {
+    const button = el("button", "opt");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(isRubroPicked(hit)));
+    const check = el("span", "ck");
+    check.innerHTML = CHECK_SVG;
+    const text = el("span");
+    text.append(el("b", "", hit.kind === "segment" ? `${hit.name} (${t("prof.whole_category")})` : hit.name), el("small", "", hit.path));
+    button.append(check, text, el("span", "cnt", hit.count === undefined ? "" : t("prof.open_count", { n: PESOS.format(hit.count) })));
+    button.addEventListener("click", () => toggleRubro(hit));
+    return button;
+  });
+  if (activityHits.some((hit) => hit.kind === "segment")) nodes.push(el("p", "note-line", t("prof.broad_note")));
+  box.replaceChildren(...nodes);
+}
+
+function refreshActivity() {
+  if (activityHits.length) renderActivity();
+}
+
+async function searchActivity() {
+  const typed = $("activity").value.trim();
+  const request = ++activitySeq;
+  if (typed.length < 3) { activityHits = []; renderActivity(); return; }
+  try {
+    const result = await getJson(`/rubros?${new URLSearchParams({ query: typed, limit: 6 })}`);
+    const hits = result.items;
+    const counts = await Promise.all(hits.map((hit) => countOpen([[hit.kind === "segment" ? "segment" : "rubro", hit.kind === "segment" ? Number(hit.code) : hit.code]]).catch(() => undefined)));
+    if (request !== activitySeq) return;
+    activityHits = hits.map((hit, index) => ({ ...hit, count: counts[index] })).sort((x, y) => (y.count || 0) - (x.count || 0));
+  } catch {
+    if (request !== activitySeq) return;
+    activityHits = [];
+  }
+  renderActivity();
+}
+
+function setupActivity() {
+  $("activity").addEventListener("input", () => {
+    clearTimeout(activityTimer);
+    activityTimer = setTimeout(searchActivity, 250);
+    if ($("activity").value.trim().length < 3) { activitySeq++; activityHits = []; renderActivity(); }
+  });
+}
+
+/* the funnel counts what each group of filters leaves, in order */
+let funnelTimer = 0;
+let funnelSeq = 0;
+function queueFunnel() {
+  clearTimeout(funnelTimer);
+  funnelTimer = setTimeout(refreshFunnel, 300);
+}
+
+function previewStages() {
+  const stages = [];
+  const params = [];
+  const add = (label, pairs) => { if (!pairs.length) return; params.push(...pairs); stages.push({ label, params: [...params] }); };
+  add(t("pv.rubro"), [...profile.segments.map((i) => ["segment", i.code]), ...profile.rubros.map((i) => ["rubro", i.code])]);
+  add(t("pv.place"), [...profile.regions.map((i) => ["region_code", i.code]), ...profile.communes.map((c) => ["commune", c])]);
+  add(t("pv.agency"), profile.agencies.map((i) => ["agency_code", i.code]));
+  add(t("pv.words"), wordList(profile.keywords).map((w) => ["keyword", w]));
+  add(t("pv.exclude"), wordList(profile.exclude).map((w) => ["exclude", w]));
+  add(t("pv.size"), [...(profile.minAmount ? [["min_amount", profile.minAmount]] : []), ...(profile.maxAmount ? [["max_amount", profile.maxAmount]] : [])]);
+  return stages;
+}
+
+async function refreshFunnel() {
+  const request = ++funnelSeq;
+  const stages = previewStages();
+  const funnel = $("funnel");
+  const show = $("showResults");
+  try {
+    const counts = await Promise.all([countOpen([]), ...stages.map((stage) => countOpen(stage.params))]);
+    if (request !== funnelSeq) return;
+    const total = counts[0];
+    const rows = [[t("pv.all"), total], ...stages.map((stage, index) => [stage.label, counts[index + 1]])];
+    const final = counts[counts.length - 1];
+    const nodes = rows.map(([label, count]) => {
+      const row = el("div");
+      const bar = el("i");
+      const fill = el("u");
+      fill.style.width = (total ? (count / total) * 100 : 0) + "%";
+      bar.append(fill);
+      row.append(el("span", "", label), el("b", "", PESOS.format(count)), bar);
+      return row;
+    });
+    if (stages.length) {
+      const last = el("div", "last");
+      last.append(el("span", "", t("pv.final")), el("b", "", PESOS.format(final)));
+      nodes.push(last);
+    } else {
+      nodes.push(el("p", "field-help", t("pv.empty")));
+    }
+    funnel.replaceChildren(...nodes);
+    const gauge = $("gauge");
+    if (stages.length) {
+      gauge.hidden = false;
+      gauge.className = "gauge" + (final === 0 || final > 300 ? " broad" : final > 40 ? " mid" : "");
+      gauge.textContent = t(final === 0 ? "pv.gauge.none" : final <= 40 ? "pv.gauge.good" : final <= 300 ? "pv.gauge.mid" : "pv.gauge.broad");
+    } else {
+      gauge.hidden = true;
+    }
+    show.textContent = t("pv.show", { n: PESOS.format(final) });
+    show.disabled = final === 0;
+    const query = new URLSearchParams(buildQuery(profile, 0));
+    query.set("limit", 3);
+    query.set("view", "radar");
+    const page = await getJson("/tenders?" + query);
+    if (request !== funnelSeq) return;
+    const box = $("samples");
+    if (!stages.length || !page.items.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.replaceChildren(el("h3", "", t("pv.samples")), ...page.items.map((tender) => {
+      const link = el("a");
+      link.href = "#licitacion/" + encodeURIComponent(tender.code);
+      link.append(el("b", "", sentenceCase(tender.name)), el("small", "", `${titleCase(tender.agency)} · ${amountText(tender)} · ${closingInfo(tender).text}`));
+      return link;
+    }));
+  } catch {
+    if (request === funnelSeq) funnel.replaceChildren();
+  }
+}
+
+/* suggests excluding a word that keeps showing up in what the user discards */
+const dismissed = new Set(JSON.parse(localStorage.getItem("scout.dismissed") || "[]"));
+let learnWord = "";
+let learnSeq = 0;
+const LEARN_STOP = new Set("para servicio servicios suministro suministros compra adquisicion adquisiciones contratacion contrato licitacion publica privada mantencion arriendo equipos equipo insumos productos obras proyecto programa region municipalidad hospital universidad direccion ministerio sector comuna trato directo abastecimiento general unidad".split(" "));
+
+async function refreshLearn() {
+  const request = ++learnSeq;
+  let page;
+  try { page = await getJson("/tenders?view=discarded&limit=100&open_only=false"); } catch { return; }
+  if (request !== learnSeq) return;
+  const known = new Set([...wordList(profile.keywords), ...wordList(profile.exclude)].map(fold));
+  const counts = new Map();
+  page.items.forEach((tender) => {
+    new Set(fold(tender.name).split(/[^a-z0-9ñ]+/).filter((word) => word.length >= 4 && !LEARN_STOP.has(word))).forEach((word) => counts.set(word, (counts.get(word) || 0) + 1));
+  });
+  const best = [...counts].filter(([word, count]) => count >= 3 && !known.has(word) && !dismissed.has(word)).sort((a, b) => b[1] - a[1])[0];
+  const box = $("learn");
+  if (!best) { learnWord = ""; box.hidden = true; return; }
+  learnWord = best[0];
+  $("learnText").textContent = t("prof.learn", { count: tn("prof.learn.count", best[1]), word: best[0] });
+  $("learnYes").textContent = t("prof.learn.yes", { word: best[0] });
+  box.hidden = false;
 }
 
 /* ---------- settings ---------- */

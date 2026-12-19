@@ -78,6 +78,8 @@ def test_alert_options_build_a_profile_with_the_code_filters() -> None:
             "--rubro", "78111800",
             "--segment", "50",
             "--min-amount", "1000000",
+            "--max-amount", "9000000",
+            "--exclude", "taxi", "--exclude", "escolar",
         ]
     )  # fmt: skip
 
@@ -90,6 +92,8 @@ def test_alert_options_build_a_profile_with_the_code_filters() -> None:
     assert profile.rubro_codes == ("78111800",)
     assert profile.segments == (50,)
     assert profile.min_amount == 1_000_000
+    assert profile.max_amount == 9_000_000
+    assert profile.exclude_keywords == ("taxi", "escolar")
 
 
 def test_alert_requires_a_recipient() -> None:

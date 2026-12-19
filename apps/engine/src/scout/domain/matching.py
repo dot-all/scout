@@ -82,14 +82,29 @@ def segment_matches(profile: Profile, tender: TenderDetail) -> bool:
 
 
 def amount_matches(profile: Profile, tender: TenderDetail) -> bool:
-    if profile.min_amount is None or tender.estimated_amount is None:
+    if tender.estimated_amount is None:
         return True
-    return tender.estimated_amount >= profile.min_amount
+    if profile.min_amount is not None and tender.estimated_amount < profile.min_amount:
+        return False
+    return profile.max_amount is None or tender.estimated_amount <= profile.max_amount
+
+
+def is_excluded(profile: Profile, tender: TenderDetail) -> bool:
+    """Unwanted words are looked up in the name and items only, never in the description,
+    which often mentions other things in passing."""
+    if not profile.exclude_keywords:
+        return False
+    text = normalize(f"{tender.name} " + " ".join(f"{i.name} {i.category}" for i in tender.items))
+    return any(
+        re.search(rf"\b{re.escape(normalize(word))}", text) for word in profile.exclude_keywords
+    )
 
 
 def match(profile: Profile, tender: TenderDetail) -> Match | None:
     keywords, score, scope = score_keywords(profile, tender)
     if profile.keywords and not keywords:
+        return None
+    if is_excluded(profile, tender):
         return None
     if not (
         region_matches(profile, tender)
