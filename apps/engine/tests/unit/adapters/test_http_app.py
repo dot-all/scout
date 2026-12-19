@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import datetime
 
 from fastapi.testclient import TestClient
@@ -160,6 +161,32 @@ def test_calendar_export_includes_only_open_follows_that_have_not_closed() -> No
     assert response.text.count("BEGIN:VEVENT") == 2
     assert "UID:1@scout" in response.text
     assert "UID:3@scout" in response.text
+
+
+def test_void_view_lists_recent_deserted_and_revoked_tenders() -> None:
+    repository = FakeRepository()
+    for code, status, closes in (
+        ("1", "Desierta (o art. 3 ó 9 Ley 19.886)", datetime(2026, 12, 10)),
+        ("2", "Adjudicada", datetime(2026, 12, 10)),
+        ("3", "Revocada", datetime(2026, 8, 1)),
+    ):
+        repository.save(
+            replace(make_tender(code, "Buses", "RM", None), status=status, closes_at=closes)
+        )
+    client = TestClient(
+        create_app(
+            repository,
+            FakeAwardRepository(),
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+        )
+    )
+
+    body = client.get("/tenders", params={"view": "void"}).json()
+
+    assert [item["code"] for item in body["items"]] == ["1"]
+    assert body["items"][0]["status"].startswith("Desierta")
 
 
 def test_pagination_returns_the_total_and_a_slice() -> None:

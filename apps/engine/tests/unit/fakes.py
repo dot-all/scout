@@ -6,6 +6,7 @@ from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
 from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
+from scout.domain.outcome import is_void
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
 from scout.domain.tracking import Tracking
@@ -81,6 +82,13 @@ class FakeRepository:
             tender
             for tender in self.saved.values()
             if tender.closes_at is None or tender.closes_at >= at
+        ]
+
+    def list_void_closed(self, since: datetime, until: datetime) -> Sequence[TenderDetail]:
+        return [
+            tender
+            for tender in self.saved.values()
+            if is_void(tender.status) and tender.closes_at and since <= tender.closes_at < until
         ]
 
     def codes_missing_commune(self) -> frozenset[str]:
