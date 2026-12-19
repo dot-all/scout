@@ -347,7 +347,13 @@
   .day:nth-child(7n) { border-right: 0; }
   .day.out { background: var(--side); }
   .day.out .n { opacity: .4; }
-  .day .n { padding: 2px 4px; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .day { cursor: pointer; transition: background-color .12s; }
+  .day:hover { background: var(--hover); }
+  .day.selected { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+  .day .n { justify-self: start; min-width: 22px; padding: 2px 4px; border: 0; border-radius: 6px; background: none; color: var(--mute); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; }
+  #calDay[hidden] { display: none; }
+  #calDay > header { align-items: center; }
+  #calDay > header .icon-btn { flex: none; }
   .day.today .n { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 650; }
   .ev { display: block; overflow: hidden; padding: 3px 7px; border-left: 3px solid var(--faint); border-radius: 6px; background: var(--fill); color: var(--ink); font-size: 12px; font-weight: 550; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
   .ev:hover { filter: brightness(1.08); }
@@ -860,6 +866,7 @@
         <div class="cal-grid" id="calGrid"></div>
       </div>
       <div class="cal-side">
+        <section class="card agenda" id="calDay" hidden></section>
         <section class="card agenda"><header><h2 data-i18n="cal.agenda"></h2></header><div class="body" id="calAgenda"></div></section>
         <section class="card">
           <header><h2 data-i18n="cal.legend"></h2></header>
@@ -1479,6 +1486,10 @@ const MESSAGES = {
     "docs.form.file.error": "Se guardaron los datos, pero el archivo no se pudo subir (tipo no permitido o más de 10 MB).",
     "docs.privacy": "Los archivos se guardan solo en tu equipo, en una carpeta privada de Scout. No se suben a internet.",
     "docs.error": "No pudimos cargar tus documentos.",
+    "cal.day.title": "Plazos del {date}",
+    "cal.day.empty": "No vence nada este día.",
+    "cal.day.close": "Quitar selección",
+    "cal.day.pick": "Ver los plazos del {date}",
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
@@ -1951,6 +1962,10 @@ const MESSAGES = {
     "docs.form.file.error": "The details were saved, but the file could not be uploaded (type not allowed or over 10 MB).",
     "docs.privacy": "Files are stored only on your computer, in a private Scout folder. They are not uploaded anywhere.",
     "docs.error": "We couldn't load your documents.",
+    "cal.day.title": "Deadlines on {date}",
+    "cal.day.empty": "Nothing is due this day.",
+    "cal.day.close": "Clear selection",
+    "cal.day.pick": "See the deadlines on {date}",
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
@@ -3582,7 +3597,7 @@ async function loadHome() {
 }
 
 /* ---------- calendar ---------- */
-const calendar = { month: new Date(new Date().getFullYear(), new Date().getMonth(), 1), items: [] };
+const calendar = { month: new Date(new Date().getFullYear(), new Date().getMonth(), 1), items: [], selected: "" };
 
 function dayKey(date) { return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`; }
 
@@ -3613,6 +3628,46 @@ function eventNode(item) {
   return link;
 }
 
+function agendaRow(item, level, withDate) {
+  const row = el("div", `it ${level}`.trim());
+  const name = el("a", "name");
+  name.href = "#licitacion/" + encodeURIComponent(item.code);
+  const when = new Date(item.closes_at);
+  const time = when.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+  const day = withDate ? when.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }) + " " : "";
+  name.append(el("b", "", sentenceCase(item.name)), el("small", "", `${titleCase(item.agency)} · ${day}${time}`));
+  const google = el("a", "gcal", t("cal.google"));
+  google.href = googleEventUrl(item);
+  google.target = "_blank";
+  google.rel = "noopener";
+  google.title = t("cal.google.title");
+  row.append(el("i"), name, google);
+  return row;
+}
+
+function renderDayPanel(byDay) {
+  const panel = $("calDay");
+  if (!calendar.selected) { panel.hidden = true; return; }
+  const [year, month, day] = calendar.selected.split("-").map(Number);
+  const date = new Date(year, month, day);
+  const label = date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+  const head = el("header");
+  head.append(el("h2", "", t("cal.day.title", { date: label })));
+  const clear = el("button", "icon-btn");
+  clear.type = "button";
+  clear.setAttribute("aria-label", t("cal.day.close"));
+  clear.title = t("cal.day.close");
+  clear.append(icon("x"));
+  clear.addEventListener("click", () => { calendar.selected = ""; renderCalendar(); });
+  head.append(clear);
+  const items = (byDay.get(calendar.selected) || []).slice().sort((a, b) => new Date(a.closes_at) - new Date(b.closes_at));
+  const body = el("div", "body");
+  if (items.length) items.forEach((item) => body.append(agendaRow(item, calendarLevel(item), false)));
+  else body.append(el("p", "hint-empty", t("cal.day.empty")));
+  panel.replaceChildren(head, body);
+  panel.hidden = false;
+}
+
 function renderCalendar() {
   const month = calendar.month;
   const title = month.toLocaleDateString(locale, { month: "long", year: "numeric" });
@@ -3631,13 +3686,23 @@ function renderCalendar() {
     const date = new Date(first);
     date.setDate(first.getDate() + index);
     const cell = el("div", "day" + (date.getMonth() !== month.getMonth() ? " out" : "") + (dayKey(date) === todayKey ? " today" : ""));
-    cell.append(el("span", "n", String(date.getDate())));
+    const number = el("button", "n", String(date.getDate()));
+    number.type = "button";
+    number.setAttribute("aria-label", t("cal.day.pick", { date: date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) }));
+    number.setAttribute("aria-pressed", String(calendar.selected === dayKey(date)));
+    const key = dayKey(date);
+    const select = () => { calendar.selected = calendar.selected === key ? "" : key; renderCalendar(); };
+    number.addEventListener("click", (event) => { event.stopPropagation(); select(); });
+    cell.addEventListener("click", (event) => { if (!event.target.closest("a")) select(); });
+    if (calendar.selected === key) cell.classList.add("selected");
+    cell.append(number);
     const events = byDay.get(dayKey(date)) || [];
     events.slice(0, 3).forEach((item) => cell.append(eventNode(item)));
     if (events.length > 3) cell.append(el("span", "more", t("cal.more", { n: events.length - 3 })));
     nodes.push(cell);
   }
   grid.replaceChildren(...nodes);
+  renderDayPanel(byDay);
 
   const now = new Date();
   const upcoming = calendar.items.filter((item) => new Date(item.closes_at) >= now && item.follow !== "won" && item.follow !== "lost");
@@ -3647,20 +3712,7 @@ function renderCalendar() {
     const list = upcoming.filter((item) => closingInfo(item).level === level).slice(0, 4);
     if (!list.length) return;
     agenda.push(el("div", "grp", t(key)));
-    list.forEach((item) => {
-      const row = el("div", `it ${level}`.trim());
-      const name = el("a", "name");
-      name.href = "#licitacion/" + encodeURIComponent(item.code);
-      const when = new Date(item.closes_at);
-      name.append(el("b", "", sentenceCase(item.name)), el("small", "", `${titleCase(item.agency)} · ${when.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })} ${when.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}`));
-      const google = el("a", "gcal", t("cal.google"));
-      google.href = googleEventUrl(item);
-      google.target = "_blank";
-      google.rel = "noopener";
-      google.title = t("cal.google.title");
-      row.append(el("i"), name, google);
-      agenda.push(row);
-    });
+    list.forEach((item) => agenda.push(agendaRow(item, level, true)));
   });
   $("calAgenda").replaceChildren(...(agenda.length ? agenda : [el("p", "hint-empty", t("cal.empty"))]));
 }
