@@ -127,6 +127,8 @@ It lists the best tenders published in the last 7 days and the deadlines in the 
 
 You can also subscribe from **Ajustes** in the web app: it saves your email and the profile you have at that moment, and the mail server (stored encrypted, unless `SMTP_*` are in `.env`). While `scout serve` runs it sends the digest once a week; without the server, run `uv run scout digest --subscribed` from `cron`. Unsubscribe with one button in the same card.
 
+The deadlines of the tenders you follow can also be a subscribed calendar: in **Ajustes** create the secret link and add it to your calendar app as a calendar by URL. Apple Calendar and Outlook on the same computer read it as is; Google Calendar can only read it if Scout is reachable from the internet (for example through a tunnel). Generating a new link disables the old one.
+
 ### Move the database to another machine
 
 The database is a single SQLite file, `apps/engine/data/scout.db`, and it is git-ignored, so a fresh clone starts empty. Either rebuild it on the new machine with `ingest` and `import-bulk`, or copy the file.

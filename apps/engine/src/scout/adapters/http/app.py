@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from scout.application.build_pack import BuildPack
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
+from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import ManageTicket
 from scout.application.ordering import Order, sort_matches
@@ -335,6 +336,10 @@ class DigestOut(BaseModel):
     smtp: SmtpOut
 
 
+class CalendarFeedOut(BaseModel):
+    token: str | None
+
+
 class DigestSent(BaseModel):
     outcome: str
 
@@ -381,6 +386,7 @@ def create_app(
     documents: DocumentRepository | None = None,
     files: FileStore | None = None,
     digest: ManageDigest | None = None,
+    calendar_feed: ManageCalendarFeed | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -713,8 +719,7 @@ def create_app(
             headers={"Content-Disposition": f'attachment; filename="scout-{tender.code}.ics"'},
         )
 
-    @app.get("/calendar.ics")
-    def deadlines_calendar() -> Response:
+    def deadlines_response() -> Response:
         at = now()
         open_steps = {FollowStatus.SAVED, FollowStatus.PENDING, FollowStatus.APPLIED}
         deadlines = []
@@ -732,6 +737,34 @@ def create_app(
             media_type="text/calendar",
             headers={"Content-Disposition": 'attachment; filename="scout-plazos.ics"'},
         )
+
+    @app.get("/calendar.ics", dependencies=[Depends(require_local)])
+    def deadlines_calendar() -> Response:
+        return deadlines_response()
+
+    if calendar_feed is not None:
+        feed = calendar_feed
+
+        @app.get("/settings/calendar", dependencies=[Depends(require_local)])
+        def read_calendar_feed() -> CalendarFeedOut:
+            return CalendarFeedOut(token=feed.token())
+
+        @app.put("/settings/calendar", dependencies=[Depends(require_local)])
+        def create_calendar_feed() -> CalendarFeedOut:
+            try:
+                return CalendarFeedOut(token=feed.create())
+            except SecretStoreError as error:
+                raise HTTPException(503, str(error)) from error
+
+        @app.delete("/settings/calendar", status_code=204, dependencies=[Depends(require_local)])
+        def revoke_calendar_feed() -> None:
+            feed.revoke()
+
+        @app.get("/calendar/{token}.ics")
+        def subscribed_calendar(token: str) -> Response:
+            if not feed.accepts(token):
+                raise HTTPException(status_code=404, detail="Not found")
+            return deadlines_response()
 
     @app.get("/follows")
     def list_follows() -> list[FollowOut]:

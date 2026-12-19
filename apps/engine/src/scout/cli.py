@@ -33,6 +33,7 @@ from scout.application.build_digest import BuildDigest
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
+from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import TICKET_SECRET, ManageTicket
 from scout.application.send_alerts import DEFAULT_MAX_ITEMS, AlertResult, SendAlerts
@@ -264,6 +265,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 documents=SqliteDocumentRepository(database_path),
                 files=LocalFileStore(database_path.parent / "documents"),
                 digest=manage_digest,
+                calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),
             )
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "import-bulk":
