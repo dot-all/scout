@@ -23,6 +23,7 @@ from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_activity import SqliteActivityLog
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
+from scout.adapters.persistence.sqlite_changes import SqliteChangeLog
 from scout.adapters.persistence.sqlite_documents import SqliteDocumentRepository
 from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
 from scout.adapters.persistence.sqlite_profile import SqliteProfileRepository
@@ -250,6 +251,7 @@ def build_app(
             refresh=refresh,
             watchlist=SqliteWatchlistRepository(database_path),
             documents=SqliteDocumentRepository(database_path),
+            changes=SqliteChangeLog(database_path),
             files=LocalFileStore(database_path.parent / "documents"),
             digest=manage_digest,
             calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),

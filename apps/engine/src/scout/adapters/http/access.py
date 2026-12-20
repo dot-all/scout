@@ -33,7 +33,7 @@ API_PREFIXES = (
     "/profile", "/activity", "/proposals",
     "/regions", "/segments", "/rubros", "/communes", "/agencies", "/suppliers", "/tenders",
     "/tracking", "/losses", "/calendar", "/follows", "/documents", "/documents-pack",
-    "/documents-alerts", "/watchlist", "/export", "/import", "/health",
+    "/documents-alerts", "/changes", "/watchlist", "/export", "/import", "/health",
 )  # fmt: skip
 
 

@@ -377,6 +377,9 @@
   .todo b { display: block; font-weight: 580; letter-spacing: -.005em; }
   .todo small { display: block; margin-top: 2px; color: var(--mute); }
   .todo .btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .mini.chg { grid-template-columns: minmax(0, 1fr) auto; }
+  .changes-box { margin: 0 0 18px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .changes-box h3 { margin: 0; padding: 12px 16px 10px; }
   .mini { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
   .mini:first-child { border-top: 0; }
   a.mini:hover { background: var(--hover); }
@@ -2254,6 +2257,15 @@ const MESSAGES = {
     "home.title": "Inicio",
     "home.subtitle": "{date} · lo que necesita tu atención y cómo va tu radar.",
     "home.attention": "Requiere tu atención",
+    "home.changes": "Qué cambió",
+    "home.changes.help": "En las licitaciones que sigues, últimos 14 días",
+    "change.closing.later": "Plazo extendido: del {from} al {to}",
+    "change.closing.sooner": "Plazo adelantado: del {from} al {to}",
+    "change.closing.set": "Nuevo plazo: {to}",
+    "change.status": "Estado: {from} → {to}",
+    "change.amount": "Monto estimado: {from} → {to}",
+    "change.amount.set": "Monto estimado informado: {to}",
+    "change.detail": "Cambios recientes",
     "home.attention.all": "Ir a Mi lista",
     "home.attention.empty.title": "No tienes nada pendiente",
     "home.attention.empty.text": "Guarda licitaciones desde el radar o Explorar y aquí verás cuáles cierran primero.",
@@ -3228,6 +3240,15 @@ const MESSAGES = {
     "home.title": "Home",
     "home.subtitle": "{date} · what needs your attention and how your radar is doing.",
     "home.attention": "Needs your attention",
+    "home.changes": "What changed",
+    "home.changes.help": "On the tenders you follow, last 14 days",
+    "change.closing.later": "Deadline extended: from {from} to {to}",
+    "change.closing.sooner": "Deadline moved up: from {from} to {to}",
+    "change.closing.set": "New deadline: {to}",
+    "change.status": "Status: {from} → {to}",
+    "change.amount": "Estimated amount: {from} → {to}",
+    "change.amount.set": "Estimated amount published: {to}",
+    "change.detail": "Recent changes",
     "home.attention.all": "Go to My list",
     "home.attention.empty.title": "Nothing pending",
     "home.attention.empty.text": "Save tenders from the radar or Explore and you will see which close first here.",
@@ -6375,6 +6396,35 @@ function todoRow(item, prep) {
   return row;
 }
 
+function changeText(change) {
+  const day = (value) => new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  if (change.field === "closing") {
+    if (!change.before) return t("change.closing.set", { to: day(change.after) });
+    if (!change.after) return t("change.closing.set", { to: "—" });
+    const later = new Date(change.after) > new Date(change.before);
+    return t(later ? "change.closing.later" : "change.closing.sooner", { from: day(change.before), to: day(change.after) });
+  }
+  if (change.field === "amount") {
+    const peso = (value) => "$" + PESOS.format(Number(value));
+    return change.before
+      ? t("change.amount", { from: peso(change.before), to: change.after ? peso(change.after) : "—" })
+      : t("change.amount.set", { to: peso(change.after) });
+  }
+  return t("change.status", { from: change.before || "—", to: change.after || "—" });
+}
+
+function changeRows(changes, withName) {
+  return changes.map((change) => {
+    const row = el(withName ? "a" : "div", "mini chg");
+    if (withName) row.href = "#licitacion/" + encodeURIComponent(change.tender_code);
+    const text = el("div");
+    text.append(el("b", "", withName ? sentenceCase(change.name) : changeText(change)));
+    if (withName) text.append(el("small", "", changeText(change)));
+    row.append(text, el("span", "qty", agoText(change.seen_at)));
+    return row;
+  });
+}
+
 function miniRow(tender) {
   const link = el("a", "mini");
   link.href = "#licitacion/" + encodeURIComponent(tender.code);
@@ -6612,7 +6662,7 @@ async function loadHome() {
     const radarQuery = new URLSearchParams(buildQuery(profile, 0));
     radarQuery.set("view", "radar");
     radarQuery.set("limit", 200);
-    const [saved, tracking, radarByClosing, radarByRelevance, rivals, activityItems, pendingProposals] = await Promise.all([
+    const [saved, tracking, radarByClosing, radarByRelevance, rivals, activityItems, pendingProposals, recentChanges] = await Promise.all([
       getJson("/tenders?view=saved&sort=closing&limit=200"),
       getJson("/tracking").catch(() => []),
       getJson("/tenders?" + withSort(radarQuery, "closing")),
@@ -6620,6 +6670,7 @@ async function loadHome() {
       getJson("/watchlist/awards?limit=4").catch(() => []),
       team ? getJson("/activity?limit=8").catch(() => []) : Promise.resolve([]),
       team && can("decide_bid") ? getJson("/proposals?state=pending").catch(() => []) : Promise.resolve([]),
+      getJson("/changes").catch(() => []),
     ]);
     const prep = new Map(tracking.map((entry) => [entry.tender_code, entry]));
     saved.items.forEach((item) => follows.set(item.code, item.follow));
@@ -6653,8 +6704,13 @@ async function loadHome() {
     else freshBody.append(el("p", "hint-empty", t("home.new.empty")));
 
     const left = el("div");
+    left.append(homeCard(t("home.attention"), t("home.attention.all"), "seguimiento", attentionBody));
+    if (recentChanges.length) {
+      const changesBody = el("div", "body");
+      changesBody.append(...changeRows(recentChanges.slice(0, 6), true));
+      left.append(homeCard(t("home.changes"), "", "", changesBody, t("home.changes.help")));
+    }
     left.append(
-      homeCard(t("home.attention"), t("home.attention.all"), "seguimiento", attentionBody),
       homeCard(t("home.new"), t("home.new.all"), "radar", freshBody, t("home.new.since", { date: sinceText })),
     );
     if (rivals.length) {
@@ -8034,6 +8090,12 @@ async function showDetail(code) {
     } else if (tender.closes_at && new Date(tender.closes_at) < new Date()) {
       main.append(el("h3", "", t("detail.awards")), el("p", "tender-meta", t("detail.awards.none")));
     }
+    getJson(`/tenders/${encodeURIComponent(code)}/changes`).then((changes) => {
+      if (!changes.length || !$("detail").contains(main)) return;
+      const box = el("div", "changes-box");
+      box.append(el("h3", "", t("change.detail")), ...changeRows(changes.slice(0, 5), false));
+      main.prepend(box);
+    }).catch(() => {});
     const activityCard = el("div", "side-card sec act-card");
     activityCard.hidden = !team;
     const activityTitle = el("h3", "", t("act.title"));
