@@ -57,7 +57,8 @@ def region_code_matches(profile: Profile, tender: TenderDetail) -> bool:
 
 
 def commune_matches(profile: Profile, tender: TenderDetail) -> bool:
-    if not profile.communes:
+    """A quick buy with no commune cannot be judged on it, so it is kept."""
+    if not profile.communes or (tender.is_quick_buy and not tender.buyer.commune):
         return True
     wanted = {normalize(commune) for commune in profile.communes}
     return normalize(tender.buyer.commune) in wanted
@@ -70,8 +71,13 @@ def agency_matches(profile: Profile, tender: TenderDetail) -> bool:
 
 
 def segment_matches(profile: Profile, tender: TenderDetail) -> bool:
-    """Items must fall in a chosen category or class (both are the rubro dimension)."""
+    """Items must fall in a chosen category or class (both are the rubro dimension).
+
+    A quick buy with no items cannot be judged on it, so it is kept.
+    """
     if not profile.segments and not profile.rubro_codes:
+        return True
+    if tender.is_quick_buy and not tender.items:
         return True
     classes = {int(code) // UNSPSC_CLASS_DIVISOR for code in profile.rubro_codes}
     return any(

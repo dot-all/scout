@@ -1,6 +1,7 @@
 from dataclasses import replace
 from datetime import datetime
 
+import pytest
 from fastapi.testclient import TestClient
 
 from scout.adapters.http.app import create_app
@@ -605,3 +606,28 @@ def test_criteria_are_saved_with_the_tracking_and_summarised() -> None:
         ).status_code
         == 422
     )
+
+
+@pytest.mark.parametrize("path", ["/tenders", "/export/radar.csv"])
+def test_radar_and_export_keep_quick_buys_under_rubro_and_commune_filters(path: str) -> None:
+    repository = FakeRepository()
+    repository.save(
+        replace(
+            make_tender("9-1-COT26", "Compra rápida", "Región Metropolitana", 1),
+            kind="quick_buy",
+            items=(),
+        )
+    )
+    client = TestClient(
+        create_app(
+            repository,
+            FakeAwardRepository(),
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+        )
+    )
+
+    response = client.get(path, params={"segment": 78, "commune": "Maipú"})
+
+    assert "9-1-COT26" in response.text

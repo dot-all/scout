@@ -1,6 +1,11 @@
+from dataclasses import replace
+from typing import Any
+
+import pytest
+
 from scout.domain.matching import find_matches, match
 from scout.domain.profile import Profile
-from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
+from scout.domain.tender_detail import QUICK_BUY, Buyer, TenderDetail, TenderItem
 
 
 def make_tender(
@@ -225,3 +230,40 @@ def test_segment_and_rubro_choices_are_alternatives() -> None:
 
     assert match(Profile(segments=(50,), rubro_codes=("78111500",)), tender) is not None
     assert match(Profile(segments=(50,), rubro_codes=("78111800",)), tender) is None
+
+
+def quick_buy(**changes: Any) -> TenderDetail:
+    return replace(make_tender(**changes), code="9-1-COT26", kind=QUICK_BUY)
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        Profile(segments=(50,)),
+        Profile(rubro_codes=("501000",)),
+        Profile(communes=("Maipú",)),
+        Profile(segments=(50,), communes=("Maipú",)),
+    ],
+)
+def test_criteria_without_data_do_not_reject_a_quick_buy(profile: Profile) -> None:
+    assert match(profile, quick_buy()) is not None
+
+
+def test_other_criteria_still_apply_to_a_quick_buy() -> None:
+    blind = Profile(segments=(50,), communes=("Maipú",))
+
+    assert match(replace(blind, keywords=("vigas",)), quick_buy()) is None
+    assert match(replace(blind, regions=("Valparaíso",)), quick_buy()) is None
+    assert match(replace(blind, region_codes=("05",)), quick_buy()) is None
+    assert match(replace(blind, max_amount=1_000), quick_buy()) is None
+    assert match(replace(blind, exclude_keywords=("colaciones",)), quick_buy()) is None
+
+
+def test_known_data_and_regular_tenders_are_still_checked() -> None:
+    item = TenderItem(product_code=42000000, category="Salud", name="Camilla", quantity=1)
+    tender = make_tender(items=(item,))
+    located = replace(tender, buyer=replace(tender.buyer, commune="Ñuñoa"))
+
+    assert match(Profile(segments=(50,)), tender) is None
+    assert match(Profile(communes=("Maipú",)), located) is None
+    assert match(Profile(segments=(50,)), make_tender()) is None
