@@ -26,6 +26,21 @@ class TenderItem:
     quantity: float
 
 
+@dataclass(frozen=True)
+class Schedule:
+    """Dates the buyer publishes besides opening and closing, and two contract conditions."""
+
+    visit_at: datetime | None = None
+    visit_address: str = ""
+    questions_until: datetime | None = None
+    answers_at: datetime | None = None
+    technical_opening_at: datetime | None = None
+    economic_opening_at: datetime | None = None
+    estimated_award_at: datetime | None = None
+    renewable: bool | None = None
+    subcontracting: bool | None = None
+
+
 TENDER = "tender"
 QUICK_BUY = "quick_buy"
 
@@ -43,6 +58,7 @@ class TenderDetail:
     closes_at: datetime | None = None
     items: tuple[TenderItem, ...] = ()
     kind: str = TENDER
+    schedule: Schedule | None = None
 
     @property
     def is_quick_buy(self) -> bool:

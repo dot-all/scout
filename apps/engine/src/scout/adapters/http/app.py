@@ -1,6 +1,7 @@
 import json
 import urllib.parse
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -46,7 +47,7 @@ from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, 
 from scout.config import SmtpSettings
 from scout.domain.access import ActiveUser, Permission, can
 from scout.domain.activity import ActivityAction, ActivityEntry
-from scout.domain.calendar import Deadline, render_calendar
+from scout.domain.calendar import Deadline, Milestone, render_calendar
 from scout.domain.catalogs import segments
 from scout.domain.competitor import Winner
 from scout.domain.document import (
@@ -129,6 +130,18 @@ class AwardOut(BaseModel):
     currency: str
 
 
+class ScheduleOut(BaseModel):
+    visit_at: datetime | None
+    visit_address: str
+    questions_until: datetime | None
+    answers_at: datetime | None
+    technical_opening_at: datetime | None
+    economic_opening_at: datetime | None
+    estimated_award_at: datetime | None
+    renewable: bool | None
+    subcontracting: bool | None
+
+
 class TenderDetailOut(BaseModel):
     code: str
     name: str
@@ -146,6 +159,7 @@ class TenderDetailOut(BaseModel):
     items: list[ItemOut]
     awards: list[AwardOut]
     kind: str
+    schedule: ScheduleOut | None = None
 
 
 class WinnerOut(BaseModel):
@@ -1046,17 +1060,35 @@ def create_app(
         at = now()
         open_steps = {FollowStatus.SAVED, FollowStatus.PENDING, FollowStatus.APPLIED}
         deadlines = []
+        milestones: list[Milestone] = []
         for follow in follows.all():
             tender = repository.get(follow.tender_code)
             if follow.status not in open_steps or tender is None or tender.closes_at is None:
                 continue
+            steps = (
+                (
+                    "visit",
+                    "Visita a terreno",
+                    tender.schedule.visit_at if tender.schedule else None,
+                ),
+                (
+                    "questions",
+                    "Fin de consultas",
+                    tender.schedule.questions_until if tender.schedule else None,
+                ),
+            )
+            milestones += [
+                Milestone(tender.code, tender.name, tender.buyer.agency_name, key, label, when)
+                for key, label, when in steps
+                if when is not None and when >= at
+            ]
             if tender.closes_at >= at:
                 deadlines.append(
                     Deadline(tender.code, tender.name, tender.buyer.agency_name, tender.closes_at)
                 )
         deadlines.sort(key=lambda d: d.closes_at)
         return Response(
-            render_calendar(deadlines, at),
+            render_calendar(deadlines, at, milestones),
             media_type="text/calendar",
             headers={"Content-Disposition": 'attachment; filename="scout-plazos.ics"'},
         )
@@ -1694,6 +1726,7 @@ def create_app(
                 for a in awards.for_tender(code)
             ],
             kind=tender.kind,
+            schedule=ScheduleOut(**asdict(tender.schedule)) if tender.schedule else None,
         )
 
     if access is not None:

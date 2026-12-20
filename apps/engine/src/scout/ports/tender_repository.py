@@ -22,6 +22,10 @@ class TenderRepository(Protocol):
         """Tenders deserted or revoked that closed in [since, until)."""
         ...
 
+    def codes_missing_schedule(self, at: datetime) -> frozenset[str]:
+        """Open tenders stored before their schedule was read."""
+        ...
+
     def codes_missing_commune(self) -> frozenset[str]: ...
 
     def commune_counts(self) -> Sequence[tuple[str, str, int]]:

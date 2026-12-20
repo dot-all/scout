@@ -15,6 +15,16 @@ class Deadline:
     closes_at: datetime
 
 
+@dataclass(frozen=True)
+class Milestone:
+    code: str
+    name: str
+    agency: str
+    key: str
+    label: str
+    at: datetime
+
+
 def readable(text: str) -> str:
     """Tender names often come in capitals; show them as plain sentences."""
     return text.capitalize() if text.isupper() else text
@@ -45,7 +55,9 @@ def moment(value: datetime) -> str:
     return value.strftime("%Y%m%dT%H%M%S")
 
 
-def render_calendar(deadlines: list[Deadline], stamp: datetime) -> str:
+def render_calendar(
+    deadlines: list[Deadline], stamp: datetime, milestones: list[Milestone] | None = None
+) -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -69,6 +81,19 @@ def render_calendar(deadlines: list[Deadline], stamp: datetime) -> str:
             "DESCRIPTION:Cierra mañana",
             f"TRIGGER:{ALARM_BEFORE}",
             "END:VALARM",
+            "END:VEVENT",
+        ]
+    for milestone in milestones or []:
+        description = f"{readable(milestone.agency)}\n{public_tender_url(milestone.code)}"
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:{milestone.code}-{milestone.key}@scout",
+            f"DTSTAMP:{moment(stamp)}",
+            f"DTSTART:{moment(milestone.at)}",
+            "DURATION:PT30M",
+            f"SUMMARY:{escape(f'{milestone.label}: {readable(milestone.name)}')}",
+            f"DESCRIPTION:{escape(description)}",
+            f"URL:{public_tender_url(milestone.code)}",
             "END:VEVENT",
         ]
     lines.append("END:VCALENDAR")
