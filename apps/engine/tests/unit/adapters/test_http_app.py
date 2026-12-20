@@ -561,3 +561,21 @@ def test_refresh_endpoints_report_and_start_an_update() -> None:
 
     assert started.status_code == 202
     assert started.json()["state"] == "running"
+
+
+def test_a_followed_tender_can_be_archived_and_brought_back() -> None:
+    follows = FakeFollowRepository()
+    repository = FakeRepository()
+    repository.save(make_tender("7", "Algo", "Región Metropolitana", 1))
+    client = TestClient(
+        create_app(
+            repository, FakeAwardRepository(), follows, FakeTrackingRepository(), now=lambda: NOW
+        )
+    )
+    client.put("/follows/7", json={"status": "applied"})
+
+    assert client.put("/follows/7/archive", json={"archived": True}).status_code == 204
+    assert client.get("/follows").json()[0]["archived"] is True
+    client.put("/follows/7/archive", json={"archived": None})
+    assert client.get("/follows").json()[0]["archived"] is None
+    assert client.put("/follows/zzz/archive", json={"archived": True}).status_code == 404

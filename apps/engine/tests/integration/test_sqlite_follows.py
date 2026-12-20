@@ -21,3 +21,22 @@ def test_status_can_be_set_changed_and_removed() -> None:
 
 def test_removing_something_unknown_does_nothing() -> None:
     SqliteFollowRepository().remove("zzz")
+
+
+def test_archiving_is_a_three_way_flag_and_a_new_status_resets_it() -> None:
+    repository = SqliteFollowRepository()
+    repository.set_status("a", FollowStatus.APPLIED, NOW)
+
+    assert repository.all()[0].archived is None
+    assert repository.set_archived("a", True)
+    assert repository.all()[0].archived is True
+    assert repository.set_archived("a", False)
+    assert repository.all()[0].archived is False
+    repository.set_archived("a", True)
+    repository.set_status("a", FollowStatus.WON, NOW)
+
+    assert repository.all()[0].archived is None
+
+
+def test_archiving_something_not_followed_reports_it() -> None:
+    assert SqliteFollowRepository().set_archived("zzz", True) is False

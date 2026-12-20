@@ -19,3 +19,5 @@ class Follow:
     tender_code: str
     status: FollowStatus
     updated_at: datetime
+    archived: bool | None = None
+    """True hides it from the board, False keeps it there, None follows the age rule."""

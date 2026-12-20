@@ -1,5 +1,6 @@
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from datetime import datetime
 
 from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
@@ -140,6 +141,13 @@ class FakeFollowRepository:
 
     def set_status(self, tender_code: str, status: FollowStatus, at: datetime) -> None:
         self.follows[tender_code] = Follow(tender_code, status, at)
+
+    def set_archived(self, tender_code: str, archived: bool | None) -> bool:
+        found = self.follows.get(tender_code)
+        if found is None:
+            return False
+        self.follows[tender_code] = replace(found, archived=archived)
+        return True
 
     def remove(self, tender_code: str) -> None:
         self.follows.pop(tender_code, None)

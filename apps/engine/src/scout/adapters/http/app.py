@@ -140,6 +140,11 @@ class FollowOut(BaseModel):
     tender_code: str
     status: FollowStatus
     updated_at: datetime
+    archived: bool | None = None
+
+
+class ArchiveIn(BaseModel):
+    archived: bool | None
 
 
 class ChecklistItemModel(BaseModel):
@@ -923,7 +928,12 @@ def create_app(
     @app.get("/follows")
     def list_follows() -> list[FollowOut]:
         return [
-            FollowOut(tender_code=f.tender_code, status=f.status, updated_at=f.updated_at)
+            FollowOut(
+                tender_code=f.tender_code,
+                status=f.status,
+                updated_at=f.updated_at,
+                archived=f.archived,
+            )
             for f in follows.all()
         ]
 
@@ -934,6 +944,11 @@ def create_app(
         at = now()
         follows.set_status(code, body.status, at)
         return FollowOut(tender_code=code, status=body.status, updated_at=at)
+
+    @app.put("/follows/{code}/archive", status_code=204)
+    def archive_follow(code: str, body: ArchiveIn) -> None:
+        if not follows.set_archived(code, body.archived):
+            raise HTTPException(status_code=404, detail="Tender is not followed")
 
     @app.delete("/follows/{code}", status_code=204)
     def clear_follow(code: str) -> None:
