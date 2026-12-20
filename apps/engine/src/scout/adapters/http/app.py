@@ -11,6 +11,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from scout.adapters.http.access import install_access
 from scout.adapters.tabular.csv_codec import (
     CsvFormatError,
     DelimiterName,
@@ -31,6 +32,7 @@ from scout.application.export_data import ExportData
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
 from scout.application.import_data import ImportFollows, ImportWatchlist
+from scout.application.manage_access import ManageAccess
 from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import ManageTicket
@@ -539,6 +541,7 @@ def create_app(
     digest: ManageDigest | None = None,
     calendar_feed: ManageCalendarFeed | None = None,
     refresh: RefreshData | None = None,
+    access: ManageAccess | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -1303,5 +1306,8 @@ def create_app(
             kind=tender.kind,
         )
 
+    if access is not None:
+        app.dependency_overrides[require_local] = lambda: None
+        install_access(app, access, now)
     app.mount("/", StaticFiles(directory=STATIC_DIRECTORY, html=True), name="radar")
     return app

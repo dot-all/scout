@@ -26,8 +26,10 @@ from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
 from scout.adapters.persistence.sqlite_refresh_log import SqliteRefreshLog
 from scout.adapters.persistence.sqlite_subscription import SqliteSubscriptionRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
+from scout.adapters.persistence.sqlite_users import SqliteSessionStore, SqliteUserRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
 from scout.adapters.secrets import open_secret_store
+from scout.adapters.security.scrypt_hasher import ScryptHasher
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.compra_agil.client import CompraAgilSource
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
@@ -37,6 +39,7 @@ from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
 from scout.application.ingest_quick_buys import IngestQuickBuys, QuickBuyIngestResult
+from scout.application.manage_access import ManageAccess
 from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import TICKET_SECRET, ManageTicket
@@ -182,7 +185,15 @@ def build_manage_digest(
     )
 
 
-def build_app(repository: TenderRepository, database_path: Path, settings: Settings) -> FastAPI:
+def build_access(database_path: Path) -> ManageAccess:
+    return ManageAccess(
+        SqliteUserRepository(database_path), SqliteSessionStore(database_path), ScryptHasher()
+    )
+
+
+def build_app(
+    repository: TenderRepository, database_path: Path, settings: Settings, team: bool = False
+) -> FastAPI:
     manage_digest = build_manage_digest(repository, database_path, settings)
     threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
     manage_ticket = ManageTicket(
@@ -196,6 +207,7 @@ def build_app(repository: TenderRepository, database_path: Path, settings: Setti
         SqliteFollowRepository(database_path),
         SqliteTrackingRepository(database_path),
         ticket=manage_ticket,
+        access=build_access(database_path) if team else None,
         refresh=RefreshData(
             repository,
             SqliteRefreshLog(database_path),
@@ -269,6 +281,9 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--db", type=Path, help="path of the SQLite database")
+    serve.add_argument(
+        "--team", action="store_true", help="require sign-in and apply roles (for shared use)"
+    )
     alert = commands.add_parser("alert", help="email the new tenders that match a profile")
     alert.add_argument("--to", required=True, help="recipient email address")
     add_profile_options(alert)
@@ -303,7 +318,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         database_path.parent.mkdir(parents=True, exist_ok=True)
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":
-            app = build_app(repository, database_path, settings)
+            app = build_app(repository, database_path, settings, team=args.team)
             uvicorn.run(app, host=args.host, port=args.port)
         elif args.command == "ingest-quick-buys":
             run_ingest_quick_buys(
