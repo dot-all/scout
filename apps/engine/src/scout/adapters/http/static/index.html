@@ -2179,6 +2179,14 @@ const MESSAGES = {
     "ctx.day.view": "Ver plazos de este día",
     "ctx.day.today": "Ir a hoy",
     "ctx.label": "Acciones",
+    "ctx.copy.link": "Copiar enlace de Mercado Público",
+    "ctx.link.open": "Abrir enlace",
+    "ctx.link.copy": "Copiar enlace",
+    "ctx.selection": "Copiar texto seleccionado",
+    "ctx.refresh": "Actualizar datos",
+    "ctx.theme": "Cambiar tema",
+    "ctx.side": "Mostrar u ocultar la barra lateral",
+    "ctx.go": "Ir a {name}",
     "cal.add.title": "Agregar a tu calendario",
     "cal.provider.google": "Google Calendar",
     "cal.provider.outlook": "Outlook.com",
@@ -2970,6 +2978,14 @@ const MESSAGES = {
     "ctx.day.view": "See this day's deadlines",
     "ctx.day.today": "Go to today",
     "ctx.label": "Actions",
+    "ctx.copy.link": "Copy Mercado Público link",
+    "ctx.link.open": "Open link",
+    "ctx.link.copy": "Copy link",
+    "ctx.selection": "Copy selected text",
+    "ctx.refresh": "Refresh data",
+    "ctx.theme": "Change theme",
+    "ctx.side": "Show or hide the sidebar",
+    "ctx.go": "Go to {name}",
     "cal.add.title": "Add to your calendar",
     "cal.provider.google": "Google Calendar",
     "cal.provider.outlook": "Outlook.com",
@@ -3757,7 +3773,8 @@ function tenderEntries({ code, row, card }) {
       ...(item ? [[t(offBoard(item) ? "board.unarchive" : "board.archive"), () => setArchived(item, !offBoard(item))]] : []),
       "-",
       [t("ctx.calendar"), () => { location.href = `/tenders/${encodeURIComponent(code)}/calendar.ics`; }],
-      [t("ctx.copy"), () => { navigator.clipboard.writeText(code).then(() => toast(t("ctx.copied")), () => {}); }],
+      [t("ctx.copy"), () => copyText(code, t("ctx.copied"))],
+      [t("ctx.copy.link"), () => copyText(tenderUrl(code), t("ctx.copied"))],
       [t("ctx.market"), null, tenderUrl(code)],
     ];
   }
@@ -3774,7 +3791,8 @@ function tenderEntries({ code, row, card }) {
     [t(status === "discarded" ? "ctx.restore" : "ctx.discard"), press(".c-acts button:first-child", () => setFollow(code, status === "discarded" ? null : "discarded"))],
     "-",
     [t("ctx.calendar"), () => { location.href = `/tenders/${encodeURIComponent(code)}/calendar.ics`; }],
-    [t("ctx.copy"), () => { navigator.clipboard.writeText(code).then(() => toast(t("ctx.copied")), () => {}); }],
+    [t("ctx.copy"), () => copyText(code, t("ctx.copied"))],
+    [t("ctx.copy.link"), () => copyText(tenderUrl(code), t("ctx.copied"))],
     [t("ctx.market"), null, tenderUrl(code)],
   ];
 }
@@ -3787,12 +3805,33 @@ function dayEntries(cell) {
   ];
 }
 
+function copyText(text, message) {
+  navigator.clipboard.writeText(text).then(() => toast(message), () => {});
+}
+
+function pageEntries(general) {
+  const go = (tab, key) => [t("ctx.go", { name: t(key) }), () => $("tab-" + tab).click()];
+  return [
+    ...(general ? [go("inicio", "nav.home"), go("radar", "nav.radar"), go("seguimiento", "nav.list"), go("calendario", "nav.calendar"), go("documentos", "nav.documents"), "-"] : []),
+    [t("ctx.refresh"), () => $("refreshBtn").click()],
+    [t("ctx.theme"), () => toggleTheme()],
+    [t("ctx.side"), () => $("sideToggle").click()],
+  ];
+}
+
 function contextEntries(target) {
   if (target.closest("input, textarea, select, [contenteditable]")) return null;
   const tender = codeOf(target);
-  if (tender) return tenderEntries(tender);
   const cell = target.closest(".day[data-day]");
-  return cell ? dayEntries(cell) : null;
+  const specific = tender ? tenderEntries(tender) : cell ? dayEntries(cell) : [];
+  const link = target.closest('a[href^="http"]');
+  const picked = String(window.getSelection() || "").trim();
+  const extra = [
+    ...(picked ? [[t("ctx.selection"), () => copyText(picked, t("ctx.copied"))]] : []),
+    ...(link && !tender ? [[t("ctx.link.open"), null, link.href], [t("ctx.link.copy"), () => copyText(link.href, t("ctx.copied"))]] : []),
+  ];
+  const head = [...extra, ...(extra.length && specific.length ? ["-"] : []), ...specific];
+  return [...head, ...(head.length ? ["-"] : []), ...pageEntries(!specific.length)];
 }
 
 document.addEventListener("contextmenu", (event) => {
