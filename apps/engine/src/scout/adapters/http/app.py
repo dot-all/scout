@@ -71,9 +71,11 @@ from scout.domain.tabular import (
     parse_follow_status,
     watchlist_template_table,
 )
+from scout.domain.tender_change import TenderChange
 from scout.domain.tracking import ChecklistItem, Criterion, Tracking
 from scout.ports.activity_log import ActivityLog
 from scout.ports.award_repository import AwardRepository
+from scout.ports.change_log import ChangeLog
 from scout.ports.document_repository import DocumentRepository
 from scout.ports.file_store import FileStore
 from scout.ports.follow_repository import FollowRepository
@@ -155,6 +157,16 @@ class FollowOut(BaseModel):
     archived: bool | None = None
 
 
+class ChangeOut(BaseModel):
+    tender_code: str
+    name: str
+    field: str
+    before: str
+    after: str
+    seen_at: datetime
+
+
+CHANGE_WINDOW_DAYS = 14
 MAX_PROFILE_BYTES = 20 * 1024
 
 
@@ -575,6 +587,7 @@ def create_app(
     ticket: ManageTicket | None = None,
     watchlist: WatchlistRepository | None = None,
     documents: DocumentRepository | None = None,
+    changes: ChangeLog | None = None,
     files: FileStore | None = None,
     digest: ManageDigest | None = None,
     calendar_feed: ManageCalendarFeed | None = None,
@@ -1059,6 +1072,32 @@ def create_app(
             if not feed.accepts(token):
                 raise HTTPException(status_code=404, detail="Not found")
             return deadlines_response()
+
+    if changes is not None:
+        change_log = changes
+
+        def change_out(change: TenderChange) -> ChangeOut:
+            tender = repository.get(change.tender_code)
+            return ChangeOut(
+                tender_code=change.tender_code,
+                name=tender.name if tender else change.tender_code,
+                field=change.field,
+                before=change.before,
+                after=change.after,
+                seen_at=change.seen_at,
+            )
+
+        @app.get("/changes")
+        def recent_changes(
+            days: Annotated[int, Query(ge=1, le=60)] = CHANGE_WINDOW_DAYS,
+        ) -> list[ChangeOut]:
+            followed = {f.tender_code for f in follows.all()}
+            since = now() - timedelta(days=days)
+            return [change_out(c) for c in change_log.since(since) if c.tender_code in followed]
+
+        @app.get("/tenders/{code}/changes")
+        def tender_changes(code: str) -> list[ChangeOut]:
+            return [change_out(c) for c in change_log.for_tender(code)]
 
     @app.get("/follows")
     def list_follows() -> list[FollowOut]:

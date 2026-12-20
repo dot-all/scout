@@ -2,9 +2,12 @@ import sqlite3
 import threading
 from collections import defaultdict
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
+from scout.adapters.persistence.sqlite_changes import SCHEMA as CHANGES_SCHEMA
+from scout.domain.tender_change import detect_changes
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 
 SCHEMA = """
@@ -51,6 +54,7 @@ class SqliteTenderRepository:
         self._connection.execute("PRAGMA journal_mode = WAL")
         self._connection.execute("PRAGMA foreign_keys = ON")
         self._connection.executescript(SCHEMA)
+        self._connection.executescript(CHANGES_SCHEMA)
         self._add_missing_columns()
 
     def _add_missing_columns(self) -> None:
@@ -71,6 +75,7 @@ class SqliteTenderRepository:
 
     def save(self, detail: TenderDetail) -> None:
         with self._lock, self._connection:
+            self._record_changes(detail)
             self._connection.execute("DELETE FROM tenders WHERE code = ?", (detail.code,))
             self._connection.execute(
                 "INSERT INTO tenders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -97,6 +102,29 @@ class SqliteTenderRepository:
                     (detail.code, item.product_code, item.category, item.name, item.quantity)
                     for item in detail.items
                 ],
+            )
+
+    def _record_changes(self, detail: TenderDetail) -> None:
+        row = self._connection.execute(
+            "SELECT status, estimated_amount, closes_at FROM tenders WHERE code = ?",
+            (detail.code,),
+        ).fetchone()
+        if row is None:
+            return
+        previous = replace(
+            detail, status=row[0], estimated_amount=row[1], closes_at=from_text(row[2])
+        )
+        for change in detect_changes(previous, detail, datetime.now()):
+            self._connection.execute(
+                "INSERT INTO tender_changes (tender_code, field, before, after, seen_at)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (
+                    change.tender_code,
+                    change.field,
+                    change.before,
+                    change.after,
+                    change.seen_at.isoformat(),
+                ),
             )
 
     def codes_missing_commune(self) -> frozenset[str]:
