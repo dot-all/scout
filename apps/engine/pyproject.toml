@@ -45,7 +45,7 @@ mypy_path = "src"
 packages = ["scout"]
 
 [[tool.mypy.overrides]]
-module = ["webview"]
+module = ["webview", "webview.*"]
 ignore_missing_imports = true
 
 [tool.importlinter]
