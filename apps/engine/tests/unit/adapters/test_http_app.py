@@ -534,3 +534,30 @@ def test_quick_buys_are_marked_in_the_list_and_the_detail() -> None:
 
     assert kinds == {"9-1-COT26": "quick_buy", "9-1-LE26": "tender"}
     assert client.get("/tenders/9-1-COT26").json()["kind"] == "quick_buy"
+
+
+def test_refresh_endpoints_report_and_start_an_update() -> None:
+    from scout.application.refresh_data import RefreshData
+    from tests.unit.application.test_refresh_data import FakeLog, FakeQuickBuys
+    from tests.unit.fakes import FakeSource
+
+    repository = FakeRepository()
+    updater = RefreshData(
+        repository, FakeLog(), lambda: None, lambda _: FakeSource([]), lambda _: FakeQuickBuys([])
+    )
+    client = TestClient(
+        create_app(
+            repository,
+            FakeAwardRepository(),
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+            refresh=updater,
+        )
+    )
+
+    assert client.get("/refresh").json()["state"] == "idle"
+    started = client.post("/refresh")
+
+    assert started.status_code == 202
+    assert started.json()["state"] == "running"

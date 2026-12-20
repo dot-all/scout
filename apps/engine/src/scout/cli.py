@@ -23,6 +23,7 @@ from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
 from scout.adapters.persistence.sqlite_documents import SqliteDocumentRepository
 from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
+from scout.adapters.persistence.sqlite_refresh_log import SqliteRefreshLog
 from scout.adapters.persistence.sqlite_subscription import SqliteSubscriptionRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
@@ -39,6 +40,7 @@ from scout.application.ingest_quick_buys import IngestQuickBuys, QuickBuyIngestR
 from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import TICKET_SECRET, ManageTicket
+from scout.application.refresh_data import RefreshData
 from scout.application.send_alerts import DEFAULT_MAX_ITEMS, AlertResult, SendAlerts
 from scout.config import MissingSettingError, Settings, load_settings
 from scout.domain.digest import Digest
@@ -183,15 +185,23 @@ def build_manage_digest(
 def build_app(repository: TenderRepository, database_path: Path, settings: Settings) -> FastAPI:
     manage_digest = build_manage_digest(repository, database_path, settings)
     threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
+    manage_ticket = ManageTicket(
+        open_secret_store(database_path.parent),
+        MercadoPublicoTicketVerifier(),
+        settings.ticket,
+    )
     return create_app(
         repository,
         SqliteAwardRepository(database_path),
         SqliteFollowRepository(database_path),
         SqliteTrackingRepository(database_path),
-        ticket=ManageTicket(
-            open_secret_store(database_path.parent),
-            MercadoPublicoTicketVerifier(),
-            settings.ticket,
+        ticket=manage_ticket,
+        refresh=RefreshData(
+            repository,
+            SqliteRefreshLog(database_path),
+            manage_ticket.current,
+            MercadoPublicoSource,
+            CompraAgilSource,
         ),
         watchlist=SqliteWatchlistRepository(database_path),
         documents=SqliteDocumentRepository(database_path),

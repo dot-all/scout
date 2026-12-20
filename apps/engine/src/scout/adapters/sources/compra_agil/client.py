@@ -8,7 +8,7 @@ from scout.adapters.sources.compra_agil.mapping import parse_quick_buy
 from scout.adapters.sources.mercado_publico.throttle import Throttle
 from scout.domain.tender_detail import TenderDetail
 from scout.ports.quick_buy_source import PageCallback
-from scout.ports.tender_source import TenderSourceError
+from scout.ports.tender_source import DailyLimitError, TenderSourceError
 
 BASE_URL = "https://api2.mercadopublico.cl/v2/compra-agil"
 RETRYABLE_STATUSES = frozenset({500, 502, 503, 504})
@@ -69,7 +69,7 @@ class CompraAgilSource:
                 if response.status_code == 200:
                     return dict(response.json().get("payload") or {})
                 if response.status_code == DAILY_LIMIT_STATUS:
-                    raise TenderSourceError("Compra Ágil daily request limit reached; try tomorrow")
+                    raise DailyLimitError("Compra Ágil daily request limit reached; try tomorrow")
                 if response.status_code not in RETRYABLE_STATUSES:
                     raise TenderSourceError(f"unexpected status {response.status_code}")
                 last_failure = f"status {response.status_code}"

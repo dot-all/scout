@@ -9,6 +9,10 @@ class TenderSourceError(Exception):
     pass
 
 
+class DailyLimitError(TenderSourceError):
+    pass
+
+
 class TenderNotFoundError(TenderSourceError):
     pass
 
