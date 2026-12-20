@@ -839,7 +839,7 @@
   .board-alert { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-4); padding: 10px 14px; border-radius: 9px; background: var(--warn-soft); color: var(--warn); font-weight: 500; }
   .board-alert[hidden] { display: none; }
   .page-head.with-action { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-  .board { display: grid; grid-template-columns: repeat(5, minmax(196px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(168px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
   .board > .state { grid-column: 1 / -1; }
   .lane { min-width: 0; min-height: 140px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--side); scroll-snap-align: start; transition: border-color .12s, background-color .12s; }
   .lane.over { border-color: var(--accent); background: var(--accent-soft); }
@@ -850,6 +850,7 @@
   .lane[data-step="applied"] h2 i { background: var(--accent); }
   .lane[data-step="won"] h2 i { background: var(--ok); }
   .lane[data-step="lost"] h2 i { background: var(--danger); }
+  .lane[data-step="expired"] { background: transparent; border-style: dashed; }
   .kcard { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: 0 1px 2px var(--shadow); cursor: grab; transition: border-color .12s, transform .12s, opacity .12s; }
   .kcard + .kcard { margin-top: 8px; }
   .kcard:hover { border-color: var(--line-strong); transform: translateY(-1px); }
@@ -869,7 +870,7 @@
   .lane-empty { padding: 22px 8px; text-align: center; font-size: 13px; color: var(--faint); }
   .tracker { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
   .tracker label { font-weight: 600; }
-  @media (max-width: 860px) { .board { grid-template-columns: repeat(5, 260px); margin-inline: -14px; padding-inline: 14px; } }
+  @media (max-width: 860px) { .board { grid-template-columns: repeat(6, 260px); margin-inline: -14px; padding-inline: 14px; } }
   /* explore feed */
   .feed-wrap { position: relative; max-width: 560px; margin: 0 auto; padding-inline: var(--space-3); }
   .feed { height: calc(100dvh - var(--bar) - 28px - var(--space-6)); overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; border-radius: 16px; }
@@ -1562,6 +1563,7 @@ const MESSAGES = {
     "step.applied": "Postulé",
     "step.won": "Adjudicada",
     "step.lost": "No ganada",
+    "step.expired": "Vencida",
     "common.undo": "Deshacer",
     "common.remove": "Quitar {label}",
     "common.all_category": "{name} (toda la categoría)",
@@ -2287,6 +2289,7 @@ const MESSAGES = {
     "step.applied": "Applied",
     "step.won": "Awarded",
     "step.lost": "Not won",
+    "step.expired": "Expired",
     "common.undo": "Undo",
     "common.remove": "Remove {label}",
     "common.all_category": "{name} (whole category)",
@@ -6236,6 +6239,10 @@ function moveCard(item, value, previous) {
   }).catch(() => { item.follow = previous; return false; });
 }
 
+const EXPIRED = { key: "expired", get label() { return t("step.expired"); } };
+const isExpired = (item) => (item.follow === "saved" || item.follow === "pending") && item.closes_at && new Date(item.closes_at) < new Date();
+const laneOf = (item) => (isExpired(item) ? EXPIRED.key : item.follow);
+
 function renderBoard() {
   const board = $("board");
   const kept = boardItems.filter((item) => item.follow && item.follow !== "discarded");
@@ -6244,7 +6251,7 @@ function renderBoard() {
     $("boardAlert").hidden = true;
     return;
   }
-  const soon = kept.filter((item) => item.follow === "pending" && item.closes_at
+  const soon = kept.filter((item) => item.follow === "pending" && !isExpired(item) && item.closes_at
     && new Date(item.closes_at) > new Date() && new Date(item.closes_at) - new Date() < 7 * 86400000);
   if (soon.length) {
     $("boardAlert").textContent = t("board.alert", { count: tn("board.alert.count", soon.length), next: closingInfo(soon[0]).text.toLowerCase() });
@@ -6252,8 +6259,8 @@ function renderBoard() {
   } else {
     $("boardAlert").hidden = true;
   }
-  board.replaceChildren(...STEPS.map((step) => {
-    const cards = kept.filter((item) => item.follow === step.key);
+  board.replaceChildren(...[...STEPS, EXPIRED].map((step) => {
+    const cards = kept.filter((item) => laneOf(item) === step.key);
     const lane = el("section", "lane");
     lane.dataset.step = step.key;
     const heading = el("h2");
@@ -6261,13 +6268,13 @@ function renderBoard() {
     lane.append(heading);
     if (!cards.length) lane.append(el("p", "lane-empty", t("board.lane.empty")));
     cards.forEach((item) => lane.append(renderBoardCard(item)));
-    lane.addEventListener("dragover", (event) => { event.preventDefault(); lane.classList.add("over"); });
+    lane.addEventListener("dragover", (event) => { if (step.key === EXPIRED.key) return; event.preventDefault(); lane.classList.add("over"); });
     lane.addEventListener("dragleave", (event) => { if (!lane.contains(event.relatedTarget)) lane.classList.remove("over"); });
     lane.addEventListener("drop", (event) => {
       event.preventDefault();
       lane.classList.remove("over");
       const item = boardItems.find((entry) => entry.code === event.dataTransfer.getData("text/plain"));
-      if (item && item.follow !== step.key) moveCard(item, step.key, item.follow);
+      if (item && step.key !== EXPIRED.key && item.follow !== step.key) moveCard(item, step.key, item.follow);
     });
     return lane;
   }));
@@ -6291,7 +6298,7 @@ function renderBoardCard(item) {
   card.append(org, title);
   const meta = el("div", "meta");
   const closing = closingInfo(item);
-  const level = item.follow === "pending" && closing.level ? closing.level : "";
+  const level = item.follow === "pending" && closing.level && !isExpired(item) ? closing.level : "";
   const when = el("span", `when ${level}`.trim());
   when.append(el("i"), closing.text);
   meta.append(when);
@@ -6314,10 +6321,16 @@ function renderBoardCard(item) {
   const drop = el("option", "", t("board.remove"));
   drop.value = "";
   select.append(drop);
-  select.value = item.follow;
+  if (isExpired(item)) {
+    const expired = el("option", "", EXPIRED.label);
+    expired.value = "expired";
+    expired.disabled = true;
+    select.prepend(expired);
+  }
+  select.value = isExpired(item) ? "expired" : item.follow;
   select.addEventListener("change", async () => {
     const previous = item.follow;
-    if (!(await moveCard(item, select.value, previous))) select.value = previous;
+    if (!(await moveCard(item, select.value, previous))) select.value = isExpired(item) ? "expired" : previous;
   });
   card.append(select);
   return card;
