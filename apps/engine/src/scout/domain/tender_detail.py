@@ -26,6 +26,10 @@ class TenderItem:
     quantity: float
 
 
+TENDER = "tender"
+QUICK_BUY = "quick_buy"
+
+
 @dataclass(frozen=True)
 class TenderDetail:
     code: str
@@ -38,3 +42,8 @@ class TenderDetail:
     published_at: datetime | None = None
     closes_at: datetime | None = None
     items: tuple[TenderItem, ...] = ()
+    kind: str = TENDER
+
+    @property
+    def is_quick_buy(self) -> bool:
+        return self.kind == QUICK_BUY

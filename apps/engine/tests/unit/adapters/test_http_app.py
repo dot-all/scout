@@ -510,3 +510,27 @@ def test_agency_profile_filters_by_rubro_and_rejects_invalid_codes() -> None:
 
     assert client.get("/agencies/77/profile", params={"rubro": "42"}).status_code == 404
     assert client.get("/agencies/77/profile", params={"rubro": "bad"}).status_code == 422
+
+
+def test_quick_buys_are_marked_in_the_list_and_the_detail() -> None:
+    repository = FakeRepository()
+    repository.save(
+        replace(
+            make_tender("9-1-COT26", "Compra rápida", "Región Metropolitana", 1), kind="quick_buy"
+        )
+    )
+    repository.save(make_tender("9-1-LE26", "Licitación", "Región Metropolitana", 1))
+    client = TestClient(
+        create_app(
+            repository,
+            FakeAwardRepository(),
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+        )
+    )
+
+    kinds = {i["code"]: i["kind"] for i in client.get("/tenders").json()["items"]}
+
+    assert kinds == {"9-1-COT26": "quick_buy", "9-1-LE26": "tender"}
+    assert client.get("/tenders/9-1-COT26").json()["kind"] == "quick_buy"

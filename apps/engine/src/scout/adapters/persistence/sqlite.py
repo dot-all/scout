@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS tenders (
     agency_name TEXT NOT NULL,
     unit_name TEXT NOT NULL,
     region TEXT NOT NULL,
-    commune TEXT NOT NULL DEFAULT ''
+    commune TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'tender'
 );
 CREATE TABLE IF NOT EXISTS tender_items (
     tender_code TEXT NOT NULL REFERENCES tenders(code) ON DELETE CASCADE,
@@ -58,6 +59,10 @@ class SqliteTenderRepository:
             self._connection.execute(
                 "ALTER TABLE tenders ADD COLUMN commune TEXT NOT NULL DEFAULT ''"
             )
+        if "kind" not in columns:
+            self._connection.execute(
+                "ALTER TABLE tenders ADD COLUMN kind TEXT NOT NULL DEFAULT 'tender'"
+            )
 
     def known_codes(self) -> frozenset[str]:
         with self._lock:
@@ -68,7 +73,7 @@ class SqliteTenderRepository:
         with self._lock, self._connection:
             self._connection.execute("DELETE FROM tenders WHERE code = ?", (detail.code,))
             self._connection.execute(
-                "INSERT INTO tenders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO tenders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     detail.code,
                     detail.name,
@@ -83,6 +88,7 @@ class SqliteTenderRepository:
                     detail.buyer.unit_name,
                     detail.buyer.region,
                     detail.buyer.commune,
+                    detail.kind,
                 ),
             )
             self._connection.executemany(
@@ -141,7 +147,7 @@ class SqliteTenderRepository:
             ).fetchall()
             rows = self._connection.execute(
                 "SELECT code, name, description, status, currency, estimated_amount, published_at,"
-                " closes_at, agency_code, agency_name, unit_name, region, commune"
+                " closes_at, agency_code, agency_name, unit_name, region, commune, kind"
                 f" FROM tenders {where} ORDER BY closes_at, code",
                 params,
             ).fetchall()
@@ -160,6 +166,7 @@ class SqliteTenderRepository:
                 closes_at=from_text(closes_at),
                 buyer=Buyer(agency_code, agency_name, unit_name, region, commune),
                 items=tuple(items[code]),
+                kind=kind,
             )
             for (
                 code,
@@ -175,5 +182,6 @@ class SqliteTenderRepository:
                 unit_name,
                 region,
                 commune,
+                kind,
             ) in rows
         ]
