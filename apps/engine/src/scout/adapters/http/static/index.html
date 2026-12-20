@@ -655,20 +655,45 @@
   .ob footer button { padding: 0; border: 0; background: none; color: var(--mute); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .ob-show { margin-bottom: 16px; padding: 0; border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   @media (max-width: 700px) { .ob li { grid-template-columns: 24px minmax(0, 1fr); } .ob li .btn { grid-column: 2; justify-self: start; } .ob .bar { width: 72px; } }
-  .tour-shade { position: fixed; inset: 0; z-index: 60; }
-  .tour-spot { position: fixed; z-index: 61; border-radius: 8px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(8, 8, 12, .55); pointer-events: none; transition: all .2s ease; }
-  .tour-spot.none { box-shadow: 0 0 0 9999px rgba(8, 8, 12, .55); }
-  .tour-pop { position: fixed; z-index: 62; width: min(340px, calc(100vw - 24px)); padding: 18px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); box-shadow: var(--pop); }
-  .tour-pop .step { color: var(--faint); font-size: 12px; font-weight: 600; }
-  .tour-pop h3 { margin: 4px 0 6px; font-size: 16px; font-weight: 650; }
-  .tour-pop p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
-  .tour-pop .dots { display: flex; gap: 6px; margin-top: 14px; }
-  .tour-pop .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
-  .tour-pop .dots i.on { width: 18px; border-radius: 99px; background: var(--accent); }
-  .tour-pop .acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
-  .tour-pop .acts > div { display: flex; gap: 8px; }
-  .tour-pop .tour-skip { padding: 0; border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) { .tour-spot, .ob .bar i { transition: none; } }
+  .tour-shade { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 16, .6); backdrop-filter: blur(3px); animation: tvfade .25s ease-out; }
+  .tour-card { position: fixed; z-index: 62; left: 50%; top: 50%; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; transform: translate(-50%, -50%); border: 1px solid var(--line-strong); border-radius: 20px; background: var(--surface); box-shadow: var(--pop); animation: tvcard .4s cubic-bezier(.2, .8, .2, 1); }
+  .tour-hero { position: relative; height: 230px; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 16%, var(--side)), var(--side) 70%); }
+  .tour-hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); opacity: .6; }
+  .tour-hero svg { position: relative; width: 340px; max-width: 92%; height: 190px; overflow: visible; animation: tvin .45s cubic-bezier(.2, .8, .2, 1); }
+  .tour-body { padding: 22px 28px 6px; }
+  .tour-body .step { color: var(--accent-text); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+  .tour-body h3 { margin: 4px 0 8px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+  .tour-body p { margin: 0; color: var(--mute); font-size: 15px; line-height: 1.5; }
+  .tour-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .tour-chips li { padding: 3px 11px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-size: 12.5px; font-weight: 600; }
+  .tour-card .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 28px 22px; }
+  .tour-card .dots { display: flex; gap: 6px; }
+  .tour-card .dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--line-strong); transition: width .3s ease, background-color .3s ease; }
+  .tour-card .dots i.on { width: 22px; background: var(--accent); }
+  .tour-card .foot > div { display: flex; align-items: center; gap: 8px; }
+  .tour-card .tour-skip { margin-right: 6px; padding: 0; border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  @keyframes tvfade { from { opacity: 0; } }
+  @keyframes tvcard { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } }
+  @keyframes tvin { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .tv-s { transform-origin: 170px 95px; animation: tvspin 3.6s linear infinite; }
+  @keyframes tvspin { to { transform: rotate(360deg); } }
+  .tv-bl { animation: tvbl 3.6s infinite; } .tv-b2 { animation-delay: 1.1s; } .tv-b3 { animation-delay: 2.2s; }
+  @keyframes tvbl { 0%, 100% { opacity: .2; } 10% { opacity: 1; } 45% { opacity: .2; } }
+  .tv-rw { animation: tvrw .5s both; } .tv-r2 { animation-delay: .12s; } .tv-r3 { animation-delay: .24s; } .tv-r4 { animation-delay: .36s; }
+  @keyframes tvrw { from { opacity: 0; transform: translateX(-14px); } }
+  .tv-fade { animation: tvfd 4s infinite; }
+  @keyframes tvfd { 0%, 35% { opacity: 1; } 55%, 90% { opacity: .12; } 100% { opacity: 1; } }
+  .tv-pop { animation: tvpp .5s both; } .tv-p2 { animation-delay: .5s; } .tv-p3 { animation-delay: 1s; }
+  @keyframes tvpp { from { opacity: 0; transform: scale(.7); } }
+  .tv-mv { animation: tvmv 4.5s ease-in-out infinite; }
+  @keyframes tvmv { 0%, 15% { transform: translateX(0); } 45%, 85% { transform: translateX(96px); } 100% { transform: translateX(0); } }
+  .tv-tk { stroke-dasharray: 20; stroke-dashoffset: 20; animation: tvtk .5s forwards; } .tv-t3 { animation-delay: 1.2s; }
+  @keyframes tvtk { to { stroke-dashoffset: 0; } }
+  .tv-pulse { transform-box: fill-box; transform-origin: center; animation: tvpu 1.8s infinite; }
+  @keyframes tvpu { 0% { opacity: .5; transform: scale(.8); } 100% { opacity: 0; transform: scale(2); } }
+  .tv-fly { animation: tvfl 3s ease-in-out infinite; }
+  @keyframes tvfl { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 70% { transform: translate(120px, -20px); opacity: 1; } 100% { transform: translate(150px, -30px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tour-shade, .tour-card, .tour-hero svg, .tour-hero svg *, .tour-card .dots i { animation: none !important; transition: none; } .tv-tk { stroke-dashoffset: 0; } }
   .save-flash { position: fixed; top: 11px; left: 440px; z-index: 20; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 10px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); color: var(--ok); box-shadow: var(--pop); font-size: 13px; font-weight: 580; opacity: 0; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
   .save-flash.on { opacity: 1; transform: none; }
   .save-flash .ic { width: 14px; height: 14px; }
@@ -2296,19 +2321,33 @@ const MESSAGES = {
     "tour.step": "{n} de {total}",
     "tour.next": "Siguiente",
     "tour.back": "Atrás",
-    "tour.done": "Listo",
+    "tour.done": "Empezar",
     "tour.skip": "Saltar recorrido",
     "tour.label": "Recorrido de Scout",
-    "tour.s1.title": "Bienvenido a Scout",
-    "tour.s1.text": "Scout vigila Mercado Público y te muestra las licitaciones que calzan con tu negocio. Te mostramos lo básico en un minuto.",
-    "tour.s2.title": "El radar, tu lista de oportunidades",
-    "tour.s2.text": "Aquí aparecen las licitaciones abiertas que calzan con tu perfil. Marca con el marcador las que te interesan.",
-    "tour.s3.title": "Mi lista, lo que sigues",
-    "tour.s3.text": "Lo que guardas vive aquí, con su estado, notas y la lista de documentos que te piden.",
-    "tour.s4.title": "Mi perfil, qué buscas",
-    "tour.s4.text": "Cuéntanos qué haces, dónde y con qué montos. Se guarda solo y el radar se ajusta al instante.",
-    "tour.s5.title": "Ajustes, tus conexiones",
-    "tour.s5.text": "Conecta tu ticket, activa el resumen semanal por correo y suscribe tu calendario. Puedes repetir este recorrido cuando quieras.",
+    "tour.s1.title": "Encuentra tu próximo contrato",
+    "tour.s1.text": "Scout vigila Mercado Público todos los días y te muestra las oportunidades que calzan con tu negocio, antes de que se te pasen.",
+    "tour.s1.chips": "Miles de oportunidades abiertas|Se actualiza solo",
+    "tour.s2.title": "Solo lo que te sirve",
+    "tour.s2.text": "Cuéntanos qué vendes y dónde. Scout oculta el ruido y ordena primero lo que más calza contigo.",
+    "tour.s2.chips": "Por rubro|Por región|Por monto",
+    "tour.s3.title": "Licitaciones y Compra Ágil, juntas",
+    "tour.s3.text": "Las dos vías de compra del Estado en un solo lugar, cada una con su etiqueta y cómo participar.",
+    "tour.s3.chips": "Licitaciones|Compra Ágil",
+    "tour.s4.title": "Nunca se te pasa un plazo",
+    "tour.s4.text": "Cierres, consultas y visitas a terreno en tu calendario. Suscríbelo a Google o Apple Calendar y recibe avisos.",
+    "tour.s4.chips": "Calendario|Avisos por correo",
+    "tour.s5.title": "Ordena tu postulación",
+    "tour.s5.text": "Mueve cada oportunidad entre etapas, anota tus criterios y marca los documentos que ya tienes listos.",
+    "tour.s5.chips": "Tablero|Notas|Checklist",
+    "tour.s6.title": "Todo tu historial, en un lugar",
+    "tour.s6.text": "Qué postulaste, qué ganaste y por qué perdiste. Aprende de cada proceso y postula mejor.",
+    "tour.s6.chips": "Ganadas|No ganadas|Buscar y filtrar",
+    "tour.s7.title": "Tus documentos, siempre vigentes",
+    "tour.s7.text": "Guarda certificados y declaraciones, y Scout te avisa antes de que venzan.",
+    "tour.s7.chips": "Vencimientos|Todo en tu computador",
+    "tour.s8.title": "Siempre al día, sin comandos",
+    "tour.s8.text": "Actualiza con un clic y recibe cada semana un resumen por correo. Tus datos viven en tu computador.",
+    "tour.s8.chips": "Un clic|Resumen semanal|Privado",
     "set.about.tour": "Recorrido guiado",
     "set.about.tour.help": "Un repaso rápido de las secciones principales.",
     "board.title": "Mi lista",
@@ -3107,19 +3146,33 @@ const MESSAGES = {
     "tour.step": "{n} of {total}",
     "tour.next": "Next",
     "tour.back": "Back",
-    "tour.done": "Done",
+    "tour.done": "Start",
     "tour.skip": "Skip tour",
     "tour.label": "Scout tour",
-    "tour.s1.title": "Welcome to Scout",
-    "tour.s1.text": "Scout watches Mercado Público and shows the tenders that fit your business. Here is the basics in a minute.",
-    "tour.s2.title": "The radar, your list of opportunities",
-    "tour.s2.text": "Open tenders that match your profile show up here. Use the bookmark on the ones you like.",
-    "tour.s3.title": "My list, what you follow",
-    "tour.s3.text": "What you save lives here, with its status, notes and the checklist of documents they ask for.",
-    "tour.s4.title": "My profile, what you look for",
-    "tour.s4.text": "Tell us what you do, where and in what amounts. It saves itself and the radar adjusts instantly.",
-    "tour.s5.title": "Settings, your connections",
-    "tour.s5.text": "Connect your ticket, turn on the weekly email and subscribe your calendar. You can repeat this tour any time.",
+    "tour.s1.title": "Find your next contract",
+    "tour.s1.text": "Scout watches Mercado Público every day and shows the opportunities that fit your business, before they slip by.",
+    "tour.s1.chips": "Thousands of open tenders|Updates itself",
+    "tour.s2.title": "Only what is useful to you",
+    "tour.s2.text": "Tell us what you sell and where. Scout hides the noise and ranks what fits you first.",
+    "tour.s2.chips": "By category|By region|By amount",
+    "tour.s3.title": "Tenders and Compra Ágil, together",
+    "tour.s3.text": "Both ways the State buys, in one place, each with its tag and how to take part.",
+    "tour.s3.chips": "Tenders|Compra Ágil",
+    "tour.s4.title": "Never miss a deadline",
+    "tour.s4.text": "Closings, questions and site visits in your calendar. Subscribe from Google or Apple Calendar and get reminders.",
+    "tour.s4.chips": "Calendar|Email reminders",
+    "tour.s5.title": "Organize your bid",
+    "tour.s5.text": "Move each opportunity between stages, write down your criteria and tick the documents you already have.",
+    "tour.s5.chips": "Board|Notes|Checklist",
+    "tour.s6.title": "Your whole history, in one place",
+    "tour.s6.text": "What you applied to, what you won and why you lost. Learn from every process and bid better.",
+    "tour.s6.chips": "Won|Not won|Search and filter",
+    "tour.s7.title": "Your documents, always valid",
+    "tour.s7.text": "Keep certificates and statements, and Scout warns you before they expire.",
+    "tour.s7.chips": "Expiry dates|All on your computer",
+    "tour.s8.title": "Always up to date, no commands",
+    "tour.s8.text": "Refresh with one click and get a weekly summary by email. Your data lives on your computer.",
+    "tour.s8.chips": "One click|Weekly summary|Private",
     "set.about.tour": "Guided tour",
     "set.about.tour.help": "A quick look at the main sections.",
     "board.title": "My list",
@@ -5730,26 +5783,14 @@ async function renderOnboarding() {
   box.replaceChildren(section);
 }
 
-const TOUR_STEPS = [
-  { target: () => document.querySelector(".side .ws"), key: "s1" },
-  { target: () => $("tab-radar"), key: "s2" },
-  { target: () => $("tab-seguimiento"), key: "s3" },
-  { target: () => $("tab-perfil"), key: "s4" },
-  { target: () => $("tab-ajustes"), key: "s5" },
-];
+const TOUR_VISUALS = ["<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g fill=\"none\" stroke=\"var(--accent)\" stroke-opacity=\".25\" stroke-width=\"1.5\"><circle cx=\"170\" cy=\"95\" r=\"34\"/><circle cx=\"170\" cy=\"95\" r=\"62\"/><circle cx=\"170\" cy=\"95\" r=\"90\"/></g><g class=\"tv-s\"><path d=\"M170 95L170 5A90 90 0 0 1 233 31Z\" fill=\"var(--accent)\" opacity=\".16\"/><line x1=\"170\" y1=\"95\" x2=\"170\" y2=\"5\" stroke=\"var(--accent)\" stroke-width=\"2\"/></g><g fill=\"var(--accent)\"><circle class=\"tv-bl\" cx=\"215\" cy=\"55\" r=\"6\"/><circle class=\"tv-bl tv-b2\" cx=\"125\" cy=\"135\" r=\"6\"/><circle class=\"tv-bl tv-b3\" cx=\"130\" cy=\"50\" r=\"6\"/><circle cx=\"170\" cy=\"95\" r=\"6\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><rect x=\"40\" y=\"10\" width=\"260\" height=\"30\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><g><rect class=\"tv-pop\" x=\"48\" y=\"17\" width=\"58\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/><rect class=\"tv-pop tv-p2\" x=\"112\" y=\"17\" width=\"70\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/><rect class=\"tv-pop tv-p3\" x=\"188\" y=\"17\" width=\"54\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/></g>\n<g class=\"tv-rw\"><rect x=\"40\" y=\"52\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"61\" width=\"120\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"73\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-fade\"><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"92\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"101\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"113\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"132\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"141\" width=\"100\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"153\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"40\" y=\"14\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"23\" width=\"130\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"35\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"23\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"58\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"67\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"79\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"67\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"102\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"111\" width=\"110\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"123\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"111\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r4\"><rect x=\"40\" y=\"146\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"155\" width=\"140\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"167\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"155\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g font-size=\"9\" font-weight=\"700\" fill=\"var(--accent)\" text-anchor=\"middle\"><text x=\"262\" y=\"31\">Compra Ágil</text><text x=\"262\" y=\"75\">Licitación</text><text x=\"262\" y=\"119\">Compra Ágil</text><text x=\"262\" y=\"163\">Licitación</text></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><rect x=\"50\" y=\"8\" width=\"240\" height=\"174\" rx=\"14\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"50\" y=\"8\" width=\"240\" height=\"34\" rx=\"14\" fill=\"var(--accent-soft)\"/><rect x=\"66\" y=\"21\" width=\"70\" height=\"8\" rx=\"4\" fill=\"var(--accent)\"/>\n<g fill=\"var(--mute)\" opacity=\".35\"><circle cx=\"76\" cy=\"68\" r=\"3\"/><circle cx=\"76\" cy=\"96\" r=\"3\"/><circle cx=\"76\" cy=\"124\" r=\"3\"/><circle cx=\"76\" cy=\"152\" r=\"3\"/><circle cx=\"107\" cy=\"68\" r=\"3\"/><circle cx=\"107\" cy=\"96\" r=\"3\"/><circle cx=\"107\" cy=\"124\" r=\"3\"/><circle cx=\"107\" cy=\"152\" r=\"3\"/><circle cx=\"138\" cy=\"68\" r=\"3\"/><circle cx=\"138\" cy=\"96\" r=\"3\"/><circle cx=\"138\" cy=\"124\" r=\"3\"/><circle cx=\"138\" cy=\"152\" r=\"3\"/><circle cx=\"169\" cy=\"68\" r=\"3\"/><circle cx=\"169\" cy=\"96\" r=\"3\"/><circle cx=\"169\" cy=\"124\" r=\"3\"/><circle cx=\"169\" cy=\"152\" r=\"3\"/><circle cx=\"200\" cy=\"68\" r=\"3\"/><circle cx=\"200\" cy=\"96\" r=\"3\"/><circle cx=\"200\" cy=\"124\" r=\"3\"/><circle cx=\"200\" cy=\"152\" r=\"3\"/><circle cx=\"231\" cy=\"68\" r=\"3\"/><circle cx=\"231\" cy=\"96\" r=\"3\"/><circle cx=\"231\" cy=\"124\" r=\"3\"/><circle cx=\"231\" cy=\"152\" r=\"3\"/><circle cx=\"262\" cy=\"68\" r=\"3\"/><circle cx=\"262\" cy=\"96\" r=\"3\"/><circle cx=\"262\" cy=\"124\" r=\"3\"/><circle cx=\"262\" cy=\"152\" r=\"3\"/></g>\n<circle class=\"tv-pulse\" cx=\"169\" cy=\"96\" r=\"9\" fill=\"var(--accent)\"/><circle cx=\"169\" cy=\"96\" r=\"9\" fill=\"var(--accent)\"/><text x=\"169\" y=\"99.5\" font-size=\"9\" font-weight=\"700\" fill=\"var(--accent-ink)\" text-anchor=\"middle\">!</text>\n<rect x=\"200\" y=\"124\" width=\"64\" height=\"18\" rx=\"9\" fill=\"var(--warn-soft)\"/><rect x=\"208\" y=\"131\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--warn)\"/></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g fill=\"var(--surface)\" stroke=\"var(--line)\"><rect x=\"30\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/><rect x=\"127\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/><rect x=\"224\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/></g>\n<g fill=\"var(--mute)\" opacity=\".5\"><rect x=\"42\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/><rect x=\"139\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/><rect x=\"236\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/></g>\n<rect x=\"40\" y=\"96\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--accent-soft)\"/><rect x=\"234\" y=\"44\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--ok-soft)\"/>\n<g class=\"tv-mv\"><rect x=\"40\" y=\"44\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--accent)\"/><rect x=\"48\" y=\"53\" width=\"38\" height=\"5\" rx=\"2\" fill=\"var(--accent-ink)\"/><rect x=\"48\" y=\"64\" width=\"24\" height=\"4\" rx=\"2\" fill=\"var(--accent-ink)\" opacity=\".6\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"40\" y=\"12\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"21\" width=\"120\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"33\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"54\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"63\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"75\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"96\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"105\" width=\"100\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"117\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r4\"><rect x=\"40\" y=\"138\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"147\" width=\"130\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"159\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g>\n<g><rect class=\"tv-pop\" x=\"250\" y=\"21\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/><rect class=\"tv-pop tv-p2\" x=\"250\" y=\"63\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/><rect class=\"tv-pop tv-p3\" x=\"250\" y=\"105\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--warn-soft)\"/><rect class=\"tv-pop tv-p3\" x=\"250\" y=\"147\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"36\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"48\" y=\"36\" width=\"40\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"48\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"48\" y=\"62\" width=\"50\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"48\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g>\n<g class=\"tv-rw tv-r2\"><rect x=\"128\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"140\" y=\"36\" width=\"44\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"140\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"140\" y=\"62\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"140\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--warn-soft)\"/></g>\n<g class=\"tv-rw tv-r3\"><rect x=\"220\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"232\" y=\"36\" width=\"36\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"232\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"232\" y=\"62\" width=\"46\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"232\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g>\n<g fill=\"none\" stroke=\"var(--ok)\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"tv-tk\" d=\"M58 148l4 4 8-8\"/><path class=\"tv-tk tv-t3\" d=\"M242 148l4 4 8-8\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-s\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"5\" stroke-linecap=\"round\" style=\"animation-duration:2.4s\"><path d=\"M120 95a38 38 0 0 1 66-26\"/><path d=\"M220 95a38 38 0 0 1-66 26\"/><path d=\"M186 60v12h-12M154 130v-12h12\" stroke-linejoin=\"round\"/></g>\n<g class=\"tv-fly\"><rect x=\"196\" y=\"80\" width=\"30\" height=\"22\" rx=\"4\" fill=\"var(--surface)\" stroke=\"var(--accent)\" stroke-width=\"2\"/><path d=\"M198 84l13 10 13-10\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\"/></g></svg>"];
+const TOUR_STEPS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
 let tourIndex = -1;
 let tourOpener = null;
 
-function visibleRect(node) {
-  if (!node) return null;
-  const rect = node.getBoundingClientRect();
-  return rect.width && rect.height ? rect : null;
-}
-
 function stopTour(markSeen = true) {
-  document.querySelectorAll(".tour-shade, .tour-spot, .tour-pop").forEach((node) => node.remove());
+  document.querySelectorAll(".tour-shade, .tour-card").forEach((node) => node.remove());
   document.removeEventListener("keydown", tourKeys, true);
-  window.removeEventListener("resize", drawTour);
   tourIndex = -1;
   if (markSeen) writeOnboarding({ tourSeen: true });
   if (tourOpener && document.contains(tourOpener)) tourOpener.focus();
@@ -5761,7 +5802,7 @@ function tourKeys(event) {
   else if (event.key === "ArrowRight") { event.preventDefault(); stepTour(1); }
   else if (event.key === "ArrowLeft") { event.preventDefault(); stepTour(-1); }
   else if (event.key === "Tab") {
-    const buttons = [...document.querySelectorAll(".tour-pop button")];
+    const buttons = [...document.querySelectorAll(".tour-card button:not([hidden])")];
     const first = buttons[0];
     const last = buttons[buttons.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -5779,26 +5820,25 @@ function stepTour(delta) {
 
 function drawTour() {
   if (tourIndex < 0) return;
-  const step = TOUR_STEPS[tourIndex];
-  const rect = visibleRect(step.target());
-  let spot = document.querySelector(".tour-spot");
-  if (!spot) { spot = el("div", "tour-spot"); document.body.append(spot); }
-  if (rect) {
-    Object.assign(spot.style, { left: rect.left - 4 + "px", top: rect.top - 3 + "px", width: rect.width + 8 + "px", height: rect.height + 6 + "px" });
-    spot.classList.remove("none");
-  } else {
-    Object.assign(spot.style, { left: "50%", top: "50%", width: "0", height: "0" });
-    spot.classList.add("none");
-  }
-  document.querySelector(".tour-pop")?.remove();
-  const pop = el("div", "tour-pop");
-  pop.setAttribute("role", "dialog");
-  pop.setAttribute("aria-modal", "true");
-  pop.setAttribute("aria-label", t("tour.label"));
+  const key = TOUR_STEPS[tourIndex];
+  const previous = document.querySelector(".tour-card");
+  previous?.remove();
+  const card = el("div", "tour-card");
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-modal", "true");
+  card.setAttribute("aria-label", t("tour.label"));
+  if (previous) card.style.animation = "none";
+  const hero = el("div", "tour-hero");
+  hero.innerHTML = TOUR_VISUALS[tourIndex];
+  const chips = el("ul", "tour-chips");
+  t(`tour.${key}.chips`).split("|").forEach((chip) => chips.append(el("li", "", chip)));
+  const body = el("div", "tour-body");
+  body.append(el("span", "step", t("tour.step", { n: tourIndex + 1, total: TOUR_STEPS.length })), el("h3", "", t(`tour.${key}.title`)), el("p", "", t(`tour.${key}.text`)), chips);
   const dots = el("div", "dots");
   TOUR_STEPS.forEach((_, index) => dots.append(el("i", index === tourIndex ? "on" : "")));
   const skip = el("button", "tour-skip", t("tour.skip"));
   skip.type = "button";
+  skip.hidden = tourIndex === TOUR_STEPS.length - 1;
   skip.addEventListener("click", () => stopTour());
   const back = el("button", "btn", t("tour.back"));
   back.type = "button";
@@ -5808,20 +5848,11 @@ function drawTour() {
   forward.type = "button";
   forward.addEventListener("click", () => stepTour(1));
   const buttons = el("div");
-  buttons.append(back, forward);
-  const actions = el("div", "acts");
-  actions.append(skip, buttons);
-  pop.append(el("span", "step", t("tour.step", { n: tourIndex + 1, total: TOUR_STEPS.length })), el("h3", "", t(`tour.${step.key}.title`)), el("p", "", t(`tour.${step.key}.text`)), dots, actions);
-  document.body.append(pop);
-  const width = pop.offsetWidth;
-  const height = pop.offsetHeight;
-  const wide = innerWidth > 860;
-  let left;
-  let top;
-  if (!rect) { left = (innerWidth - width) / 2; top = (innerHeight - height) / 2; }
-  else if (wide) { left = rect.right + 16; top = Math.min(Math.max(12, rect.top - 18), innerHeight - height - 12); }
-  else { left = Math.min(Math.max(12, rect.left + rect.width / 2 - width / 2), innerWidth - width - 12); top = rect.top - height - 14; }
-  Object.assign(pop.style, { left: left + "px", top: Math.max(12, top) + "px" });
+  buttons.append(skip, back, forward);
+  const foot = el("div", "foot");
+  foot.append(dots, buttons);
+  card.append(hero, body, foot);
+  document.body.append(card);
   forward.focus();
 }
 
@@ -5831,7 +5862,6 @@ function startTour() {
   if (!$("inicio").classList.contains("on")) goTo("inicio");
   document.body.append(el("div", "tour-shade"));
   document.addEventListener("keydown", tourKeys, true);
-  window.addEventListener("resize", drawTour);
   tourIndex = 0;
   drawTour();
 }
