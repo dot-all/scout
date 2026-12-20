@@ -870,6 +870,37 @@
   .prog i { width: 36px; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
   .prog u { display: block; height: 100%; background: var(--ok); }
   .kcard .amount { font-size: 13px; }
+  #listView { margin: 4px 0 14px; }
+  .hist-sum { display: flex; gap: 28px; flex-wrap: wrap; margin: 0 0 14px; color: var(--mute); font-size: 14px; }
+  .hist-sum b { display: block; color: var(--ink); font-size: 20px; letter-spacing: -.01em; }
+  .hist-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hist-tools input { flex: 1 1 240px; }
+  .hist-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 16px; }
+  .hist-chip { padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--mute); font-size: 13.5px; font-weight: 550; cursor: pointer; }
+  .hist-chip b { margin-left: 4px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .hist-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
+  .hist-list { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .hist-year { padding: 8px 16px; font-size: 12.5px; font-weight: 600; color: var(--faint); background: var(--side); border-top: 1px solid var(--line); }
+  .hist-year:first-child { border-top: 0; }
+  .hist-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .hist-year + .hist-row { border-top: 0; }
+  .hist-row:hover { background: var(--hover); }
+  .hist-row b { display: block; font-weight: 600; }
+  .hist-row small { display: block; margin-top: 2px; color: var(--mute); }
+  .hist-tag { min-width: 150px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; white-space: nowrap; }
+  .hist-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .hist-tag.applied i { background: var(--accent); }
+  .hist-tag.won i { background: var(--ok); }
+  .hist-tag.lost i { background: var(--danger); }
+  .hist-tag.exp i { background: var(--dot-amber); }
+  .hist-amt { min-width: 96px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hist-amt.unknown { color: var(--faint); font-weight: 400; }
+  .hist-note { margin-top: 14px; color: var(--faint); font-size: 13px; }
+  @media (max-width: 640px) { .hist-row { grid-template-columns: minmax(0, 1fr) auto; } .hist-row .hist-amt { grid-column: 1 / -1; text-align: left; } }
+  .kcard.faded { opacity: .62; }
+  .kcard .arch { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--mute); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .kcard .arch:hover { color: var(--ink); }
+  .board-more { margin: 12px 0 0; color: var(--mute); font-size: 13.5px; }
   .kcard select { width: 100%; min-height: 32px; margin-top: 10px; padding-block: 3px; font-size: 13px; }
   .lane-empty { padding: 22px 8px; text-align: center; font-size: 13px; color: var(--faint); }
   .tracker { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
@@ -1112,8 +1143,14 @@
       </div>
       <button class="btn" id="boardExport" type="button" aria-haspopup="menu" data-i18n="board.export">Exportar</button>
     </header>
+    <div class="seg" id="listView" role="group" data-i18n-aria="hist.view" aria-label="Vista">
+      <button type="button" data-view="board" aria-pressed="true" data-i18n="hist.board">Tablero</button>
+      <button type="button" data-view="history" aria-pressed="false" data-i18n="hist.history">Historial</button>
+    </div>
     <p class="board-alert" id="boardAlert" hidden></p>
     <div class="board" id="board"></div>
+    <p class="board-more" id="boardMore" hidden></p>
+    <div id="history" hidden></div>
   </section>
 
   <section id="calendario" role="tabpanel" aria-labelledby="tab-calendario">
@@ -1334,6 +1371,17 @@
         <div class="set-row">
           <div><b data-i18n="prefs.language"></b><small data-i18n="prefs.language.help"></small></div>
           <div class="ctl"><select class="lang-select" data-i18n-aria="prefs.language" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
+        </div>
+      </section>
+      <section class="set-card">
+        <header><h2 data-i18n="prefs.board.title"></h2><p data-i18n="prefs.board.help"></p></header>
+        <div class="set-row">
+          <div><b data-i18n="prefs.board.expired"></b></div>
+          <div class="ctl"><select id="ruleExpired" data-i18n-aria="prefs.board.expired" aria-label="Vencidas"></select></div>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="prefs.board.done"></b></div>
+          <div class="ctl"><select id="ruleDone" data-i18n-aria="prefs.board.done" aria-label="Cerradas"></select></div>
         </div>
       </section>
       <section class="set-card">
@@ -1602,6 +1650,49 @@ const MESSAGES = {
     "detail.items": "Qué piden ({count})",
     "detail.awards": "A quién se adjudicó",
     "kind.quick": "Compra Ágil",
+    "hist.view": "Vista",
+    "hist.board": "Tablero",
+    "hist.history": "Historial",
+    "hist.total": "en total",
+    "hist.applied": "postuladas",
+    "hist.won": "ganadas",
+    "hist.rate": "de las postuladas ganadas",
+    "hist.search": "Busca por nombre, organismo o código…",
+    "hist.years.all": "Todos los años",
+    "hist.sort.recent": "Más recientes primero",
+    "hist.sort.amount": "Monto: mayor primero",
+    "hist.filter.all": "Todas",
+    "hist.filter.open": "En curso",
+    "hist.filter.applied": "Postuladas",
+    "hist.filter.won": "Ganadas",
+    "hist.filter.lost": "No ganadas",
+    "hist.filter.exp": "Vencidas",
+    "hist.filter.disc": "Descartadas",
+    "hist.tag.open": "En curso",
+    "hist.tag.applied": "Postulé",
+    "hist.tag.won": "Adjudicada",
+    "hist.tag.lost": "No ganada",
+    "hist.tag.exp": "Vencida sin postular",
+    "hist.tag.disc": "Descartada",
+    "hist.fact.open": "Cierra el {date}",
+    "hist.fact.applied": "Postulaste el {date}",
+    "hist.fact.won": "Adjudicada, marcada el {date}",
+    "hist.fact.lost": "No ganada, marcada el {date}",
+    "hist.fact.exp": "Cerró el {date}",
+    "hist.fact.disc": "Descartaste el {date}",
+    "hist.empty": "Nada por aquí.",
+    "hist.note": "Aquí está todo lo que alguna vez guardaste, incluso lo descartado y lo vencido. Para trabajar lo vigente, usa el Tablero.",
+    "prefs.board.title": "Mi lista",
+    "prefs.board.help": "Lo que pasó hace mucho sale del tablero para que no se ensucie. Sigue en tu historial y puedes archivar o devolver cada licitación a mano.",
+    "prefs.board.expired": "Ocultar las vencidas después de",
+    "prefs.board.done": "Ocultar las adjudicadas y no ganadas después de",
+    "prefs.board.days": "{n} días",
+    "prefs.board.never": "Nunca",
+    "board.archive": "Archivar",
+    "board.unarchive": "Volver al tablero",
+    "board.hidden": "{count} fuera del tablero por antigüedad o archivadas.",
+    "board.hidden.show": "Mostrar",
+    "board.hidden.hide": "Ocultar",
     "refresh.label": "Actualizar datos",
     "refresh.never": "Sin actualizar aún",
     "refresh.updated": "Actualizado {when}",
@@ -2343,6 +2434,49 @@ const MESSAGES = {
     "detail.items": "Requested ({count})",
     "detail.awards": "Who it was awarded to",
     "kind.quick": "Compra Ágil",
+    "hist.view": "View",
+    "hist.board": "Board",
+    "hist.history": "History",
+    "hist.total": "in total",
+    "hist.applied": "applied",
+    "hist.won": "won",
+    "hist.rate": "of the applied ones won",
+    "hist.search": "Search by name, agency or code…",
+    "hist.years.all": "All years",
+    "hist.sort.recent": "Most recent first",
+    "hist.sort.amount": "Amount: highest first",
+    "hist.filter.all": "All",
+    "hist.filter.open": "In progress",
+    "hist.filter.applied": "Applied",
+    "hist.filter.won": "Won",
+    "hist.filter.lost": "Not won",
+    "hist.filter.exp": "Expired",
+    "hist.filter.disc": "Discarded",
+    "hist.tag.open": "In progress",
+    "hist.tag.applied": "Applied",
+    "hist.tag.won": "Awarded",
+    "hist.tag.lost": "Not won",
+    "hist.tag.exp": "Expired, not applied",
+    "hist.tag.disc": "Discarded",
+    "hist.fact.open": "Closes on {date}",
+    "hist.fact.applied": "You applied on {date}",
+    "hist.fact.won": "Awarded, marked on {date}",
+    "hist.fact.lost": "Not won, marked on {date}",
+    "hist.fact.exp": "Closed on {date}",
+    "hist.fact.disc": "You discarded it on {date}",
+    "hist.empty": "Nothing here.",
+    "hist.note": "Everything you ever saved is here, including what you discarded and what expired. To work on what is current, use the Board.",
+    "prefs.board.title": "My list",
+    "prefs.board.help": "What happened long ago leaves the board so it stays tidy. It stays in your history and you can archive or bring back each tender by hand.",
+    "prefs.board.expired": "Hide expired ones after",
+    "prefs.board.done": "Hide awarded and not won ones after",
+    "prefs.board.days": "{n} days",
+    "prefs.board.never": "Never",
+    "board.archive": "Archive",
+    "board.unarchive": "Back to the board",
+    "board.hidden": "{count} off the board because they are old or archived.",
+    "board.hidden.show": "Show",
+    "board.hidden.hide": "Hide",
     "refresh.label": "Refresh data",
     "refresh.never": "Not updated yet",
     "refresh.updated": "Updated {when}",
@@ -3107,6 +3241,16 @@ function setupPreferences() {
   $("themeToggle").addEventListener("click", toggleTheme);
   $("sideToggle").addEventListener("click", toggleSide);
   syncSide();
+  [["ruleExpired", BOARD_RULES.expired], ["ruleDone", BOARD_RULES.done]].forEach(([id, rule]) => {
+    const select = $(id);
+    rule.options.forEach((days) => {
+      const option = el("option", "", days ? t("prefs.board.days", { n: days }) : t("prefs.board.never"));
+      option.value = String(days);
+      select.append(option);
+    });
+    select.value = String(boardDays(rule));
+    select.addEventListener("change", () => { localStorage.setItem(rule.key, select.value); if (boardItems.length) renderBoard(); });
+  });
   document.querySelectorAll(".lang-select").forEach((select) => {
     select.value = lang;
     select.addEventListener("change", () => {
@@ -6280,9 +6424,46 @@ const EXPIRED = { key: "expired", get label() { return t("step.expired"); } };
 const isExpired = (item) => (item.follow === "saved" || item.follow === "pending") && item.closes_at && new Date(item.closes_at) < new Date();
 const laneOf = (item) => (isExpired(item) ? EXPIRED.key : item.follow);
 
+const BOARD_RULES = { expired: { key: "scout.board.expired", fallback: 30, options: [7, 15, 30, 60, 90, 0] }, done: { key: "scout.board.done", fallback: 90, options: [30, 60, 90, 180, 365, 0] } };
+let showHiddenCards = false;
+
+function boardDays(rule) {
+  const stored = Number(localStorage.getItem(rule.key));
+  return localStorage.getItem(rule.key) !== null && rule.options.includes(stored) ? stored : rule.fallback;
+}
+
+function daysSince(value) {
+  return value ? (Date.now() - new Date(value)) / 86400000 : 0;
+}
+
+function offBoard(item) {
+  if (item.archived === true) return true;
+  if (item.archived === false) return false;
+  if (isExpired(item)) { const limit = boardDays(BOARD_RULES.expired); return limit > 0 && daysSince(item.closes_at) > limit; }
+  if (item.follow === "won" || item.follow === "lost") { const limit = boardDays(BOARD_RULES.done); return limit > 0 && daysSince(item.updated_at || item.closes_at) > limit; }
+  return false;
+}
+
+async function setArchived(item, value) {
+  const response = await fetch(`/follows/${encodeURIComponent(item.code)}/archive`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived: value }) });
+  if (!response.ok) { toast(t("board.error.action")); return; }
+  item.archived = value;
+  renderBoard();
+}
+
 function renderBoard() {
   const board = $("board");
-  const kept = boardItems.filter((item) => item.follow && item.follow !== "discarded");
+  const followed = boardItems.filter((item) => item.follow && item.follow !== "discarded");
+  const hidden = followed.filter(offBoard);
+  const kept = showHiddenCards ? followed : followed.filter((item) => !offBoard(item));
+  const more = $("boardMore");
+  more.hidden = !hidden.length;
+  if (hidden.length) {
+    const toggle = el("button", "link-btn", t(showHiddenCards ? "board.hidden.hide" : "board.hidden.show"));
+    toggle.type = "button";
+    toggle.addEventListener("click", () => { showHiddenCards = !showHiddenCards; renderBoard(); });
+    more.replaceChildren(t("board.hidden", { count: hidden.length }) + " ", toggle);
+  }
   if (!kept.length) {
     board.replaceChildren(stateBox(t("board.empty.title"), t("board.empty.text"), t("board.empty.action"), () => goTo("explorar")));
     $("boardAlert").hidden = true;
@@ -6318,7 +6499,7 @@ function renderBoard() {
 }
 
 function renderBoardCard(item) {
-  const card = el("article", "kcard");
+  const card = el("article", "kcard" + (offBoard(item) ? " faded" : ""));
   card.draggable = true;
   card.addEventListener("dragstart", (event) => {
     event.dataTransfer.setData("text/plain", item.code);
@@ -6370,18 +6551,29 @@ function renderBoardCard(item) {
     if (!(await moveCard(item, select.value, previous))) select.value = isExpired(item) ? "expired" : previous;
   });
   card.append(select);
+  const arch = el("button", "arch", t(offBoard(item) ? "board.unarchive" : "board.archive"));
+  arch.type = "button";
+  arch.addEventListener("click", () => setArchived(item, offBoard(item) ? false : true));
+  card.append(arch);
   return card;
 }
 
 async function loadBoard() {
   $("board").replaceChildren(...skeletons().slice(0, 2));
   try {
-    const [page, summaries] = await Promise.all([
+    const [page, summaries, followed] = await Promise.all([
       getJson("/tenders?view=saved&sort=closing&limit=200"),
       getJson("/tracking").catch(() => []),
+      getJson("/follows").catch(() => []),
     ]);
     boardTracking = new Map(summaries.map((entry) => [entry.tender_code, entry]));
+    const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
     boardItems = page.items;
+    boardItems.forEach((item) => {
+      const decision = decisions.get(item.code);
+      item.archived = decision ? decision.archived : null;
+      item.updated_at = decision ? decision.updated_at : null;
+    });
     boardItems.forEach((item) => follows.set(item.code, item.follow));
     renderBoard();
   } catch {
@@ -6895,7 +7087,7 @@ function show(tab) {
   $("licitacion").classList.remove("on");
   if (tab === "explorar") enterFeed();
   if (tab === "inicio") loadHome();
-  if (tab === "seguimiento") loadBoard();
+  if (tab === "seguimiento") setListView($("history").hidden ? "board" : "history");
   if (tab === "calendario") loadCalendar();
   if (tab === "documentos") loadDocuments();
   if (tab === "ajustes") loadSettings();
@@ -7078,6 +7270,134 @@ function setupPalette() {
     }
   });
 }
+
+/* ---------- history ---------- */
+const HISTORY_FILTERS = ["all", "open", "applied", "won", "lost", "exp", "disc"];
+const history = { items: [], filter: "all", query: "", year: "", sort: "recent" };
+
+function outcomeOf(item) {
+  if (item.follow === "discarded") return "disc";
+  if (isExpired(item)) return "exp";
+  if (item.follow === "applied") return "applied";
+  if (item.follow === "won" || item.follow === "lost") return item.follow;
+  return "open";
+}
+
+const eventMoment = (item) => (outcomeOf(item) === "exp" || outcomeOf(item) === "open" ? item.closes_at : item.updated_at || item.closes_at);
+const historyDate = (value) => new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short" });
+
+function renderHistory() {
+  const box = $("history");
+  const rows = history.items.map((item) => ({ item, outcome: outcomeOf(item), moment: eventMoment(item) }));
+  const count = (key) => (key === "all" ? rows.length : rows.filter((row) => row.outcome === key).length);
+  const applied = rows.filter((row) => ["applied", "won", "lost"].includes(row.outcome)).length;
+  const won = count("won");
+  const summary = el("div", "hist-sum");
+  [[rows.length, "hist.total"], [applied, "hist.applied"], [won, "hist.won"]].forEach(([number, key]) => {
+    const part = el("span");
+    part.append(el("b", "", String(number)), t(key));
+    summary.append(part);
+  });
+  if (applied) {
+    const part = el("span");
+    part.append(el("b", "", Math.round((won / applied) * 100) + " %"), t("hist.rate"));
+    summary.append(part);
+  }
+  const years = [...new Set(rows.map((row) => (row.moment ? new Date(row.moment).getFullYear() : null)).filter(Boolean))].sort((a, b) => b - a);
+  const tools = el("div", "hist-tools");
+  const search = el("input");
+  search.type = "search";
+  search.placeholder = t("hist.search");
+  search.setAttribute("aria-label", t("hist.search"));
+  search.value = history.query;
+  search.addEventListener("input", () => { history.query = search.value; renderHistoryList(); });
+  const year = el("select");
+  year.setAttribute("aria-label", t("hist.years.all"));
+  year.append(Object.assign(el("option", "", t("hist.years.all")), { value: "" }));
+  years.forEach((value) => year.append(Object.assign(el("option", "", String(value)), { value: String(value) })));
+  year.value = history.year;
+  year.addEventListener("change", () => { history.year = year.value; renderHistoryList(); });
+  const order = el("select");
+  order.setAttribute("aria-label", t("hist.sort.recent"));
+  order.append(Object.assign(el("option", "", t("hist.sort.recent")), { value: "recent" }), Object.assign(el("option", "", t("hist.sort.amount")), { value: "amount" }));
+  order.value = history.sort;
+  order.addEventListener("change", () => { history.sort = order.value; renderHistoryList(); });
+  tools.append(search, year, order);
+  const chips = el("div", "hist-chips");
+  chips.id = "histChips";
+  HISTORY_FILTERS.forEach((key) => {
+    const chip = el("button", "hist-chip", t("hist.filter." + key));
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(history.filter === key));
+    chip.append(el("b", "", String(count(key))));
+    chip.addEventListener("click", () => { history.filter = key; renderHistory(); });
+    chips.append(chip);
+  });
+  const list = el("div", "hist-list");
+  list.id = "histList";
+  box.replaceChildren(summary, tools, chips, list, el("p", "hist-note", t("hist.note")));
+  renderHistoryList();
+}
+
+function renderHistoryList() {
+  const words = fold(history.query).split(" ").filter(Boolean);
+  let rows = history.items
+    .map((item) => ({ item, outcome: outcomeOf(item), moment: eventMoment(item) }))
+    .filter((row) => history.filter === "all" || row.outcome === history.filter)
+    .filter((row) => !history.year || (row.moment && String(new Date(row.moment).getFullYear()) === history.year))
+    .filter((row) => {
+      const haystack = fold(`${row.item.name} ${row.item.agency} ${row.item.code}`);
+      return words.every((word) => haystack.includes(word));
+    });
+  rows = rows.sort((a, b) => (history.sort === "amount" ? (b.item.estimated_amount || 0) - (a.item.estimated_amount || 0) : new Date(b.moment || 0) - new Date(a.moment || 0)));
+  const nodes = [];
+  let currentYear = null;
+  rows.forEach(({ item, outcome, moment }) => {
+    const rowYear = moment ? new Date(moment).getFullYear() : "";
+    if (history.sort === "recent" && rowYear !== currentYear) { currentYear = rowYear; nodes.push(el("div", "hist-year", String(rowYear))); }
+    const link = el("a", "hist-row");
+    link.href = "#licitacion/" + encodeURIComponent(item.code);
+    const text = el("div");
+    const meta = el("small");
+    if (isQuickBuy(item.code)) meta.append(quickBuyTag(), " ");
+    meta.append(`${titleCase(item.agency)}${moment ? " · " + t("hist.fact." + outcome, { date: historyDate(moment) }) : ""}`);
+    text.append(el("b", "", sentenceCase(item.name)), meta);
+    const tag = el("span", `hist-tag ${outcome}`);
+    tag.append(el("i"), t("hist.tag." + outcome));
+    link.append(text, tag, el("span", "hist-amt" + (item.estimated_amount === null ? " unknown" : ""), amountText(item)));
+    nodes.push(link);
+  });
+  $("histList").replaceChildren(...(nodes.length ? nodes : [el("p", "hist-empty", t("hist.empty"))]));
+}
+
+async function loadHistory() {
+  const box = $("history");
+  box.replaceChildren(...skeletons().slice(0, 2));
+  try {
+    const [kept, dropped, followed] = await Promise.all([
+      getJson("/tenders?view=saved&sort=closing&limit=200"),
+      getJson("/tenders?view=discarded&sort=closing&limit=200"),
+      getJson("/follows").catch(() => []),
+    ]);
+    const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
+    history.items = [...kept.items, ...dropped.items].map((item) => {
+      const decision = decisions.get(item.code);
+      return { ...item, updated_at: decision ? decision.updated_at : null };
+    });
+    renderHistory();
+  } catch {
+    box.replaceChildren(stateBox(t("board.error.title"), t("board.error.text"), t("board.error.action"), loadHistory));
+  }
+}
+
+function setListView(view) {
+  const isHistory = view === "history";
+  document.querySelectorAll("#listView button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
+  $("board").hidden = isHistory;
+  $("history").hidden = !isHistory;
+  if (isHistory) { $("boardAlert").hidden = true; $("boardMore").hidden = true; loadHistory(); } else loadBoard();
+}
+document.querySelectorAll("#listView button").forEach((button) => button.addEventListener("click", () => setListView(button.dataset.view)));
 
 /* ---------- refresh ---------- */
 let refreshTimer = 0;
