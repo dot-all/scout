@@ -415,15 +415,17 @@ def test_notes_and_checklist_are_stored_per_tender_and_summarised() -> None:
         **body,
         "my_offer": None,
         "loss_reason": "",
+        "criteria": [],
     }
     assert client.get("/tenders/2/tracking").json() == {
         "note": "",
         "checklist": [],
         "my_offer": None,
         "loss_reason": "",
+        "criteria": [],
     }
     assert client.get("/tracking").json() == [
-        {"tender_code": "1", "done": 1, "total": 2, "has_note": True}
+        {"tender_code": "1", "done": 1, "total": 2, "has_note": True, "criteria": []}
     ]
 
 
@@ -579,3 +581,27 @@ def test_a_followed_tender_can_be_archived_and_brought_back() -> None:
     client.put("/follows/7/archive", json={"archived": None})
     assert client.get("/follows").json()[0]["archived"] is None
     assert client.put("/follows/zzz/archive", json={"archived": True}).status_code == 404
+
+
+def test_criteria_are_saved_with_the_tracking_and_summarised() -> None:
+    repository = FakeRepository()
+    repository.save(make_tender("8", "Algo", "Región Metropolitana", 1))
+    client = TestClient(
+        create_app(
+            repository,
+            FakeAwardRepository(),
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+        )
+    )
+    body = {"criteria": [{"name": "Precio", "weight": 40}, {"name": "Técnico", "weight": 70}]}
+
+    assert client.put("/tenders/8/tracking", json=body).json()["criteria"][0]["name"] == "Precio"
+    assert client.get("/tracking").json()[0]["criteria"][1] == {"name": "Técnico", "weight": 70}
+    assert (
+        client.put(
+            "/tenders/8/tracking", json={"criteria": [{"name": "x", "weight": 101}]}
+        ).status_code
+        == 422
+    )

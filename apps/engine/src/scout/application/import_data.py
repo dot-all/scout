@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
 
 from scout.domain.follow import FollowStatus
@@ -9,7 +10,6 @@ from scout.domain.tabular import (
     WatchlistImportRow,
     parse_follow_status,
 )
-from scout.domain.tracking import Tracking
 from scout.domain.watchlist import MAX_WATCHED_SUPPLIERS
 from scout.ports.award_repository import AwardRepository
 from scout.ports.follow_repository import FollowRepository
@@ -71,13 +71,7 @@ class ImportFollows:
                 note = (item.notes or "").strip()
                 if note:
                     current = self._tracking.get(code)
-                    updated = Tracking(
-                        tender_code=code,
-                        note=note,
-                        checklist=current.checklist,
-                        my_offer=current.my_offer,
-                        loss_reason=current.loss_reason,
-                    )
+                    updated = replace(current, note=note)
                     self._tracking.save(updated, at)
 
         return ImportReport(

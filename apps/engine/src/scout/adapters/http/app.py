@@ -62,7 +62,7 @@ from scout.domain.tabular import (
     follows_template_table,
     watchlist_template_table,
 )
-from scout.domain.tracking import ChecklistItem, Tracking
+from scout.domain.tracking import ChecklistItem, Criterion, Tracking
 from scout.ports.award_repository import AwardRepository
 from scout.ports.document_repository import DocumentRepository
 from scout.ports.file_store import FileStore
@@ -152,11 +152,17 @@ class ChecklistItemModel(BaseModel):
     done: bool = False
 
 
+class CriterionModel(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    weight: int = Field(ge=0, le=100)
+
+
 class TrackingModel(BaseModel):
     note: str = Field(default="", max_length=5000)
     my_offer: float | None = Field(default=None, ge=0)
     loss_reason: Literal["", "document", "price", "deadline", "technical", "unknown"] = ""
     checklist: list[ChecklistItemModel] = Field(default_factory=list, max_length=50)
+    criteria: list[CriterionModel] = Field(default_factory=list, max_length=10)
 
 
 class TrackingSummaryOut(BaseModel):
@@ -164,6 +170,7 @@ class TrackingSummaryOut(BaseModel):
     done: int
     total: int
     has_note: bool
+    criteria: list[CriterionModel]
 
 
 class DocumentIn(BaseModel):
@@ -812,6 +819,7 @@ def create_app(
             my_offer=value.my_offer,
             loss_reason=value.loss_reason,  # type: ignore[arg-type]
             checklist=[ChecklistItemModel(label=i.label, done=i.done) for i in value.checklist],
+            criteria=[CriterionModel(name=c.name, weight=c.weight) for c in value.criteria],
         )
 
     @app.get("/tenders/{code}/tracking")
@@ -830,6 +838,7 @@ def create_app(
             checklist=tuple(ChecklistItem(i.label.strip(), i.done) for i in body.checklist),
             my_offer=body.my_offer,
             loss_reason=body.loss_reason,
+            criteria=tuple(Criterion(c.name.strip(), c.weight) for c in body.criteria),
         )
         tracking.save(value, now())
         return tracking_out(value)
@@ -842,6 +851,7 @@ def create_app(
                 done=t.done_count,
                 total=len(t.checklist),
                 has_note=bool(t.note.strip()),
+                criteria=[CriterionModel(name=c.name, weight=c.weight) for c in t.criteria],
             )
             for t in tracking.all()
         ]

@@ -10,6 +10,14 @@ class ChecklistItem:
 
 
 @dataclass(frozen=True)
+class Criterion:
+    """One evaluation criterion the user copied from the tender terms."""
+
+    name: str
+    weight: int
+
+
+@dataclass(frozen=True)
 class Tracking:
     """The user's own notes and document checklist for one tender."""
 
@@ -18,6 +26,7 @@ class Tracking:
     checklist: tuple[ChecklistItem, ...] = ()
     my_offer: float | None = None
     loss_reason: str = ""
+    criteria: tuple[Criterion, ...] = ()
 
     @property
     def is_empty(self) -> bool:
@@ -26,6 +35,7 @@ class Tracking:
             and not self.checklist
             and self.my_offer is None
             and not self.loss_reason
+            and not self.criteria
         )
 
     @property
