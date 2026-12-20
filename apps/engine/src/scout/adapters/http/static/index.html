@@ -1051,6 +1051,65 @@
     .two { grid-template-columns: 1fr; }
     .tender-head { flex-direction: column; gap: var(--space-2); }
   }
+  .auth-screen { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--space-5) var(--space-4); background: var(--bg); }
+  .auth-card { width: min(390px, 100%); padding: var(--space-5); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--pop); }
+  .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-4); }
+  .auth-brand b { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  .auth-card h1 { font-size: 20px; line-height: 1.25; margin: 0; }
+  .auth-sub { margin: 4px 0 var(--space-4); color: var(--mute); font-size: 14px; }
+  .auth-form { display: grid; gap: var(--space-3); }
+  .auth-field { display: grid; }
+  .auth-field .field-help { margin: 4px 0 0; }
+  .auth-err { margin: 0; color: var(--danger); font-size: 13.5px; min-height: 0; }
+  .auth-err:empty { display: none; }
+  .auth-submit { width: 100%; margin-top: var(--space-1); }
+
+  .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .side-user-info { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-width: 0; }
+  .side-user-badge { width: 24px; height: 24px; flex: none; border-radius: 6px; display: grid; place-items: center; background: var(--fill); color: var(--ink-soft); font-size: 11px; font-weight: 650; text-transform: uppercase; }
+  .side-user-text { min-width: 0; max-width: 180px; overflow: hidden; white-space: nowrap; transition: max-width .3s cubic-bezier(.32, .72, 0, 1), margin-left .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
+  .side-user-text b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .side-user-text small { display: block; margin-top: -1px; font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
+  .side-logout { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--mute); font-weight: 500; text-align: left; white-space: nowrap; transition: background-color .12s ease-out, color .12s ease-out, padding .3s cubic-bezier(.32, .72, 0, 1); }
+  .side-logout:hover { background: var(--hover); color: var(--ink); }
+  .side-logout svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .side-logout > span { max-width: 180px; overflow: hidden; white-space: nowrap; transition: max-width .3s cubic-bezier(.32, .72, 0, 1), margin-left .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
+  :root[data-side="mini"] .side-user-info { padding: 4px 10px; }
+  :root[data-side="mini"] .side-user-text, :root[data-side="mini"] .side-logout > span { max-width: 0; margin-left: -10px; opacity: 0; }
+  :root[data-side="mini"] .side-logout { padding: 0 14px; }
+  @media (max-width: 860px) { .side-user { display: none; } }
+
+  .modal-scrim { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: var(--space-4); background: rgba(8, 9, 13, .5); backdrop-filter: blur(3px); }
+  .modal-card { width: min(420px, 100%); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); box-shadow: var(--pop); animation: pop .16s cubic-bezier(.2, .8, .2, 1); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .modal-head h2 { font-size: 16px; font-weight: 650; margin: 0; }
+  .modal-body { padding: 16px 18px 18px; }
+  .modal-form { display: grid; gap: var(--space-3); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-2); }
+
+  .users-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+  .users-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .users-table th { text-align: left; padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--faint); background: var(--side); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .users-table td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .users-table tr:first-child td { border-top: 0; }
+  .users-table select { min-height: 34px; padding: 4px 28px 4px 10px; font-size: 13.5px; }
+  .users-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--mute); font-size: 11.5px; font-weight: 550; }
+  .users-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .users-acts .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  .users-add { padding: 16px 20px 18px; border-top: 1px solid var(--line); }
+  .users-add h3 { font-size: 14px; font-weight: 650; margin: 0 0 12px; }
+  .users-add-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .users-add-grid select { width: 100%; }
+  .users-add-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .users-add-foot .field-help { margin: 0; }
+  #usersMsg, #addUserMsg { margin: 10px 20px 0; min-height: 0; }
+  #addUserMsg { margin: 10px 0 0; }
+  #usersMsg:empty, #addUserMsg:empty { display: none; }
+  @media (max-width: 700px) { .users-add-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .kcard.readonly { cursor: default; }
+  .kcard.readonly:hover { transform: none; }
+
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
@@ -1073,9 +1132,47 @@
     <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
     <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="ic-gear" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
+    <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
   </defs>
 </svg>
-<div class="shell">
+<section class="auth-screen" id="authScreen" hidden>
+  <div class="auth-card" aria-labelledby="authTitle">
+    <div class="auth-brand">
+      <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
+<rect width="1024" height="1024" rx="228" fill="#17191B"/>
+<g transform="translate(80 84) scale(4.1)">
+<path fill="#F5F2EA" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
+<path fill="#F5F2EA" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0ZM112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
+<path fill="#C4212B" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/>
+<path fill="#F5F2EA" d="M184.7 101.1L204 118L182.7 132.2Z"/>
+<circle fill="#C4212B" cx="112" cy="112" r="14"/>
+</g>
+</svg></span>
+      <b>Scout</b>
+    </div>
+    <h1 id="authTitle"></h1>
+    <p class="auth-sub" id="authSub"></p>
+    <form class="auth-form" id="authForm" novalidate>
+      <div class="auth-field">
+        <label class="field-label" for="authUser" data-i18n="auth.username"></label>
+        <input id="authUser" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+        <p class="field-help" id="authUserHelp" data-i18n="auth.username.help" hidden></p>
+      </div>
+      <div class="auth-field">
+        <label class="field-label" for="authPass" data-i18n="auth.password"></label>
+        <input id="authPass" name="password" type="password" autocomplete="current-password" required>
+        <p class="field-help" id="authPassHelp" data-i18n="auth.password.help" hidden></p>
+      </div>
+      <div class="auth-field" id="authConfirmWrap" hidden>
+        <label class="field-label" for="authConfirm" data-i18n="auth.confirm"></label>
+        <input id="authConfirm" name="confirm" type="password" autocomplete="new-password">
+      </div>
+      <p class="auth-err" id="authErr" role="alert" aria-live="polite"></p>
+      <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
+    </form>
+  </div>
+</section>
+<div class="shell" id="appShell" hidden>
   <aside class="side" id="sideNav">
     <div class="ws"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
 <rect width="1024" height="1024" rx="228" fill="#17191B"/>
@@ -1111,6 +1208,16 @@
       <button role="tab" id="tab-ajustes" data-tab="ajustes" aria-controls="ajustes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gear"/></svg><span data-i18n="nav.settings">Ajustes</span></button>
       </nav>
     </div>
+    <footer class="side-user" id="sideUser" hidden>
+      <div class="side-user-info" id="sideUserInfo">
+        <span class="side-user-badge" id="sideUserBadge" aria-hidden="true"></span>
+        <span class="side-user-text"><b id="sideUserName"></b><small id="sideUserRole"></small></span>
+      </div>
+      <button type="button" class="side-logout" id="logoutBtn" data-i18n-aria="auth.logout" aria-label="Cerrar sesión">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-logout"/></svg>
+        <span data-i18n="auth.logout">Cerrar sesión</span>
+      </button>
+    </footer>
   </aside>
 
   <div class="column">
@@ -1227,7 +1334,7 @@
             <b data-i18n="cal.sync.lead"></b>
             <p data-i18n="cal.sync.text"></p>
             <a class="btn primary" href="/calendar.ics" download data-i18n="cal.sync.button"></a>
-            <a class="btn" href="#ajustes" data-i18n="cal.sync.subscribe"></a>
+            <a class="btn" id="calSubscribeLink" href="#ajustes" data-i18n="cal.sync.subscribe"></a>
             <small data-i18n="cal.sync.note"></small>
           </div>
         </section>
@@ -1380,11 +1487,22 @@
         <button type="button" id="sp-conexiones" data-pane="conexiones" aria-controls="pane-conexiones"><span data-i18n="set.nav.connections"></span><i class="pane-dot" id="dotConexiones" hidden></i></button>
         <button type="button" id="sp-avisos" data-pane="avisos" aria-controls="pane-avisos" data-i18n="set.nav.alerts"></button>
         <button type="button" id="sp-datos" data-pane="datos" aria-controls="pane-datos" data-i18n="set.nav.data"></button>
+        <button type="button" id="sp-usuarios" data-pane="usuarios" aria-controls="pane-usuarios" data-i18n="users.nav" hidden></button>
         <hr>
         <button type="button" id="sp-acerca" data-pane="acerca" aria-controls="pane-acerca" data-i18n="set.nav.about"></button>
       </nav>
       <div class="set-panes">
       <div class="set-pane" id="pane-general" data-pane="general">
+      <section class="set-card" id="accountCard" hidden>
+        <header><h2 data-i18n="auth.account.title"></h2><p data-i18n="auth.account.help"></p></header>
+        <div class="set-row">
+          <div><b id="accountUser"></b><small id="accountRole"></small></div>
+          <div class="ctl">
+            <button type="button" class="btn" id="myPasswordBtn" data-i18n="auth.password.change"></button>
+            <button type="button" class="btn" id="accountLogoutBtn" data-i18n="auth.logout"></button>
+          </div>
+        </div>
+      </section>
       <section class="set-card">
         <header><h2 data-i18n="prefs.title"></h2></header>
         <div class="set-row">
@@ -1520,7 +1638,7 @@
             <button class="btn primary" id="exportAll" type="button" data-i18n="set.export.button"></button>
           </div>
         </div>
-        <div class="set-row">
+        <div class="set-row" id="importRow">
           <div><b data-i18n="set.import.title"></b><small data-i18n="set.import.help"></small></div>
           <div class="ctl">
             <input type="file" id="importFile" accept=".xlsx,.csv,text/csv" hidden>
@@ -1540,6 +1658,40 @@
           <div><b data-i18n="set.docs.title"></b><small data-i18n="set.docs.help"></small></div>
           <div class="ctl"><span class="mono" id="docCount"></span><a class="btn" href="#documentos" data-i18n="set.docs.open"></a></div>
         </div>
+      </section>
+      </div>
+      <div class="set-pane" id="pane-usuarios" data-pane="usuarios" hidden>
+      <section class="set-card" id="usersCard">
+        <header><h2 data-i18n="users.title"></h2><p data-i18n="users.help"></p></header>
+        <p class="ticket-msg" id="usersMsg" role="alert" aria-live="polite"></p>
+        <div class="users-wrap" id="usersWrap"></div>
+        <form class="users-add" id="addUserForm" autocomplete="off" novalidate>
+          <h3 data-i18n="users.add.title"></h3>
+          <div class="users-add-grid">
+            <div>
+              <label class="field-label" for="newUsername" data-i18n="auth.username"></label>
+              <input id="newUsername" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            </div>
+            <div>
+              <label class="field-label" for="newPassword" data-i18n="auth.password"></label>
+              <input id="newPassword" type="password" autocomplete="new-password" required>
+            </div>
+            <div>
+              <label class="field-label" for="newRole" data-i18n="users.col.role"></label>
+              <select id="newRole">
+                <option value="owner" data-i18n="role.owner"></option>
+                <option value="manager" data-i18n="role.manager"></option>
+                <option value="analyst" selected data-i18n="role.analyst"></option>
+                <option value="viewer" data-i18n="role.viewer"></option>
+              </select>
+            </div>
+          </div>
+          <div class="users-add-foot">
+            <p class="field-help"><span data-i18n="auth.username.help"></span> · <span data-i18n="auth.password.help"></span></p>
+            <button type="submit" class="btn primary" data-i18n="users.add.submit"></button>
+          </div>
+          <p class="ticket-msg" id="addUserMsg" role="alert" aria-live="polite"></p>
+        </form>
       </section>
       </div>
       <div class="set-pane" id="pane-acerca" data-pane="acerca" hidden>
@@ -1598,10 +1750,69 @@
   </div>
 </div>
 
+<div class="modal-scrim" id="dialogScrim" hidden>
+  <div class="modal-card" id="dialogCard" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <header class="modal-head">
+      <h2 id="dialogTitle"></h2>
+      <button type="button" class="icon-btn" id="dialogClose" data-i18n-aria="preview.close" aria-label="Cerrar"></button>
+    </header>
+    <div class="modal-body" id="dialogBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
 const PAGE = 20;
 const STORAGE_KEY = "scout.profile";
+const USERNAME_RE = /^[A-Za-z0-9._-]{3,40}$/;
+const PASSWORD_MIN = 10;
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const ROLES = ["owner", "manager", "analyst", "viewer"];
+
+const authState = { mode: "local", needsSetup: false, user: null, initialized: false };
+
+function can(permission) {
+  if (authState.mode !== "team") return true;
+  return Boolean(authState.user && Array.isArray(authState.user.permissions) && authState.user.permissions.includes(permission));
+}
+
+function sameOriginUrl(input) {
+  try {
+    const raw = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const url = new URL(raw, location.href);
+    return url.origin === location.origin ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+const nativeFetch = window.fetch.bind(window);
+window.fetch = async function wrappedFetch(input, init) {
+  const url = sameOriginUrl(input);
+  const method = String((init && init.method) || (input && typeof input === "object" && "method" in input ? input.method : "GET")).toUpperCase();
+  let nextInit = init;
+  if (url && !SAFE_METHODS.has(method)) {
+    const headers = new Headers((init && init.headers) || (input && typeof input === "object" && input.headers ? input.headers : undefined));
+    if (!headers.has("X-Scout-Request")) headers.set("X-Scout-Request", "1");
+    nextInit = { ...(init || {}), headers };
+  }
+  const response = await nativeFetch(input, nextInit);
+  if (url) {
+    const path = url.pathname;
+    if (response.status === 401 && path !== "/auth/login" && path !== "/auth/setup" && path !== "/auth/state") {
+      let detail = "";
+      try { detail = (await response.clone().json()).detail || ""; } catch { /* non-json body */ }
+      if (detail === "setup_required" || detail === "sign_in_required" || authState.mode === "team") {
+        handleAuthRequired(detail === "setup_required");
+      }
+    } else if (response.status === 403) {
+      let detail = "";
+      try { detail = (await response.clone().json()).detail || ""; } catch { /* non-json body */ }
+      if (detail === "forbidden" && typeof toast === "function") toast(t("auth.forbidden"));
+    }
+  }
+  return response;
+};
 
 /* ---------- language and theme ---------- */
 const LANGS = ["es", "en"];
@@ -2438,6 +2649,69 @@ const MESSAGES = {
     "tender.toast.discarded": "Descartada. No volverá a aparecer.",
     "tender.toast.failed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
     "tender.confirm.unsave": "Esta licitación está en tu lista como «{step}». ¿Quitarla de la lista?",
+    "role.owner": "Dueño",
+    "role.manager": "Administrador",
+    "role.analyst": "Analista",
+    "role.viewer": "Solo lectura",
+    "auth.setup.title": "Crear cuenta de dueño",
+    "auth.setup.sub": "Configura el primer usuario para empezar a usar Scout en modo equipo.",
+    "auth.setup.submit": "Crear cuenta",
+    "auth.login.title": "Iniciar sesión",
+    "auth.login.sub": "Ingresa con tu cuenta para acceder al espacio de tu equipo.",
+    "auth.login.submit": "Entrar",
+    "auth.username": "Usuario",
+    "auth.username.help": "3 a 40 caracteres: letras, números, punto, guion o guion bajo.",
+    "auth.password": "Contraseña",
+    "auth.password.help": "Mínimo 10 caracteres.",
+    "auth.confirm": "Confirmar contraseña",
+    "auth.logout": "Cerrar sesión",
+    "auth.forbidden": "No tienes permiso para hacer esto",
+    "auth.session.expired": "Tu sesión expiró. Vuelve a iniciar sesión.",
+    "auth.account.title": "Mi cuenta",
+    "auth.account.help": "Tu sesión activa en este equipo.",
+    "auth.password.change": "Mi contraseña",
+    "auth.password.change.help": "Al cambiarla se cerrarán tus sesiones activas y deberás iniciar sesión de nuevo.",
+    "auth.password.new": "Nueva contraseña",
+    "auth.password.save": "Guardar contraseña",
+    "auth.password.updated": "Contraseña actualizada. Inicia sesión de nuevo.",
+    "auth.err.required": "Completa usuario y contraseña.",
+    "auth.err.invalid_username": "Usuario inválido: usa 3 a 40 caracteres (letras, números, . _ -).",
+    "auth.err.short_password": "La contraseña debe tener al menos 10 caracteres.",
+    "auth.err.password_mismatch": "Las contraseñas no coinciden.",
+    "auth.err.invalid_credentials": "Usuario o contraseña incorrectos.",
+    "auth.err.too_many_attempts": "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.",
+    "auth.err.setup_done": "La cuenta de dueño ya existe. Inicia sesión.",
+    "auth.err.invalid_user": "No se pudo crear la cuenta. Revisa el usuario y la contraseña.",
+    "auth.err.invalid_password": "La contraseña debe tener al menos 10 caracteres.",
+    "auth.err.generic": "No pudimos completar la solicitud. Inténtalo de nuevo.",
+    "users.nav": "Usuarios",
+    "users.title": "Usuarios",
+    "users.help": "Administra quién puede entrar y qué permisos tiene cada persona.",
+    "users.col.user": "Usuario",
+    "users.col.role": "Rol",
+    "users.col.created": "Creado",
+    "users.col.actions": "Acciones",
+    "users.you": "Tú",
+    "users.role.aria": "Rol de {user}",
+    "users.role.updated": "Rol actualizado.",
+    "users.reset.btn": "Restablecer contraseña",
+    "users.reset.title": "Restablecer contraseña de {user}",
+    "users.reset.help": "Se cerrarán las sesiones activas de {user}.",
+    "users.reset.done": "Contraseña de {user} actualizada.",
+    "users.remove.btn": "Quitar",
+    "users.remove.title": "Quitar usuario",
+    "users.remove.confirm": "¿Quitar a {user}? Perderá acceso de inmediato.",
+    "users.removed": "Usuario {user} quitado.",
+    "users.add.title": "Agregar usuario",
+    "users.add.submit": "Agregar",
+    "users.added": "Usuario {user} agregado.",
+    "users.err.last_owner": "Debe quedar al menos un dueño en el equipo.",
+    "users.err.invalid_user": "Usuario duplicado o datos inválidos. Revisa las reglas de usuario y contraseña.",
+    "users.err.unknown_user": "No encontramos ese usuario.",
+    "users.err.load": "No pudimos cargar la lista de usuarios.",
+    "users.cancel": "Cancelar",
+    "docs.empty.readonly": "Todavía no hay documentos cargados en la bóveda.",
+    "explore.hint.readonly": "Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte",
   },
   en: {
     "title": "Scout · Public tenders for your business",
@@ -3270,6 +3544,69 @@ const MESSAGES = {
     "tender.toast.discarded": "Dismissed. It will not show up again.",
     "tender.toast.failed": "We could not save the change. Try again.",
     "tender.confirm.unsave": "This tender is in your list as “{step}”. Remove it from the list?",
+    "role.owner": "Owner",
+    "role.manager": "Manager",
+    "role.analyst": "Analyst",
+    "role.viewer": "Viewer",
+    "auth.setup.title": "Create owner account",
+    "auth.setup.sub": "Set up the first user to start using Scout in team mode.",
+    "auth.setup.submit": "Create account",
+    "auth.login.title": "Sign in",
+    "auth.login.sub": "Sign in with your account to access your team workspace.",
+    "auth.login.submit": "Sign in",
+    "auth.username": "Username",
+    "auth.username.help": "3 to 40 characters: letters, numbers, dot, hyphen or underscore.",
+    "auth.password": "Password",
+    "auth.password.help": "At least 10 characters.",
+    "auth.confirm": "Confirm password",
+    "auth.logout": "Sign out",
+    "auth.forbidden": "You don't have permission to do this",
+    "auth.session.expired": "Your session expired. Please sign in again.",
+    "auth.account.title": "My account",
+    "auth.account.help": "Your active session on this team.",
+    "auth.password.change": "My password",
+    "auth.password.change.help": "Changing it signs out your active sessions so you will need to sign in again.",
+    "auth.password.new": "New password",
+    "auth.password.save": "Save password",
+    "auth.password.updated": "Password updated. Please sign in again.",
+    "auth.err.required": "Enter your username and password.",
+    "auth.err.invalid_username": "Invalid username: use 3 to 40 characters (letters, numbers, . _ -).",
+    "auth.err.short_password": "Password must be at least 10 characters.",
+    "auth.err.password_mismatch": "Passwords do not match.",
+    "auth.err.invalid_credentials": "Incorrect username or password.",
+    "auth.err.too_many_attempts": "Too many failed attempts. Wait a few minutes and try again.",
+    "auth.err.setup_done": "The owner account already exists. Please sign in.",
+    "auth.err.invalid_user": "Could not create the account. Check the username and password.",
+    "auth.err.invalid_password": "Password must be at least 10 characters.",
+    "auth.err.generic": "We could not complete the request. Try again.",
+    "users.nav": "Users",
+    "users.title": "Users",
+    "users.help": "Manage who can sign in and what each person is allowed to do.",
+    "users.col.user": "User",
+    "users.col.role": "Role",
+    "users.col.created": "Created",
+    "users.col.actions": "Actions",
+    "users.you": "You",
+    "users.role.aria": "Role for {user}",
+    "users.role.updated": "Role updated.",
+    "users.reset.btn": "Reset password",
+    "users.reset.title": "Reset password for {user}",
+    "users.reset.help": "Active sessions for {user} will be signed out.",
+    "users.reset.done": "Password updated for {user}.",
+    "users.remove.btn": "Remove",
+    "users.remove.title": "Remove user",
+    "users.remove.confirm": "Remove {user}? They will lose access immediately.",
+    "users.removed": "Removed {user}.",
+    "users.add.title": "Add user",
+    "users.add.submit": "Add",
+    "users.added": "Added {user}.",
+    "users.err.last_owner": "The team must have at least one owner.",
+    "users.err.invalid_user": "Duplicate username or invalid input. Check the username and password rules.",
+    "users.err.unknown_user": "That user was not found.",
+    "users.err.load": "Could not load the user list.",
+    "users.cancel": "Cancel",
+    "docs.empty.readonly": "There are no documents in the vault yet.",
+    "explore.hint.readonly": "Scroll up for the next tender · ↑ ↓ to move",
   },
 };
 
@@ -3325,6 +3662,15 @@ function syncSide() {
     const label = tab.querySelector("span")?.textContent || "";
     if (mini) tab.title = label; else tab.removeAttribute("title");
   });
+  const logoutBtn = $("logoutBtn");
+  const userInfo = $("sideUserInfo");
+  if (mini && authState.mode === "team" && authState.user) {
+    logoutBtn.title = t("auth.logout");
+    userInfo.title = `${authState.user.username} · ${t("role." + authState.user.role)}`;
+  } else {
+    logoutBtn.removeAttribute("title");
+    userInfo.removeAttribute("title");
+  }
 }
 
 function toggleSide() {
@@ -3664,9 +4010,12 @@ function belongsToView(code) {
 }
 
 function rowActions(tender, card) {
+  const canEdit = can("edit_list");
   const save = el("button", "icon-btn");
   const discard = el("button", "icon-btn");
   save.type = discard.type = "button";
+  save.hidden = !canEdit;
+  discard.hidden = !canEdit;
   const paint = () => {
     const status = follows.get(tender.code) || null;
     const kept = isKept(tender.code);
@@ -3877,11 +4226,12 @@ function codeOf(target) {
 }
 
 function tenderEntries({ code, row, card }) {
+  const canEdit = can("edit_list");
   if (card) {
     const item = boardItems.find((entry) => entry.code === code);
     return [
       [t("ctx.open"), () => { location.hash = "licitacion/" + encodeURIComponent(code); }],
-      ...(item ? [[t(offBoard(item) ? "board.unarchive" : "board.archive"), () => setArchived(item, !offBoard(item))]] : []),
+      ...(item && canEdit ? [[t(offBoard(item) ? "board.unarchive" : "board.archive"), () => setArchived(item, !offBoard(item))]] : []),
       "-",
       [t("ctx.calendar"), () => { location.href = `/tenders/${encodeURIComponent(code)}/calendar.ics`; }],
       [t("ctx.copy"), () => copyText(code, t("ctx.copied"))],
@@ -3897,9 +4247,11 @@ function tenderEntries({ code, row, card }) {
   };
   return [
     [t("ctx.open"), () => { location.hash = "licitacion/" + encodeURIComponent(code); }],
-    "-",
-    [t(kept ? "ctx.unsave" : "ctx.save"), press(".c-bm button", () => toggleSaved(code))],
-    [t(status === "discarded" ? "ctx.restore" : "ctx.discard"), press(".c-acts button:first-child", () => setFollow(code, status === "discarded" ? null : "discarded"))],
+    ...(canEdit ? [
+      "-",
+      [t(kept ? "ctx.unsave" : "ctx.save"), press(".c-bm button", () => toggleSaved(code))],
+      [t(status === "discarded" ? "ctx.restore" : "ctx.discard"), press(".c-acts button:first-child", () => setFollow(code, status === "discarded" ? null : "discarded"))],
+    ] : []),
     "-",
     [t("ctx.calendar"), () => { location.href = `/tenders/${encodeURIComponent(code)}/calendar.ics`; }],
     [t("ctx.copy"), () => copyText(code, t("ctx.copied"))],
@@ -3924,13 +4276,14 @@ function pageEntries(general) {
   const go = (tab, key) => [t("ctx.go", { name: t(key) }), () => $("tab-" + tab).click()];
   return [
     ...(general ? [go("inicio", "nav.home"), go("radar", "nav.radar"), go("seguimiento", "nav.list"), go("calendario", "nav.calendar"), go("documentos", "nav.documents"), "-"] : []),
-    [t("ctx.refresh"), () => $("refreshBtn").click()],
+    ...(can("manage_settings") ? [[t("ctx.refresh"), () => $("refreshBtn").click()]] : []),
     [t("ctx.theme"), () => toggleTheme()],
     [t("ctx.side"), () => $("sideToggle").click()],
   ];
 }
 
 function contextEntries(target) {
+  if (!$("authScreen").hidden || !$("dialogScrim").hidden) return null;
   if (target.closest("input, textarea, select, [contenteditable]")) return null;
   const tender = codeOf(target);
   const cell = target.closest(".day[data-day]");
@@ -4090,15 +4443,16 @@ function stepSelection(delta) {
 }
 
 function setupRadarKeys() {
-  $("keyHints").replaceChildren(...["J", "K"].map((k) => el("kbd", "", k)), document.createTextNode(" " + t("keys.move") + " · "), el("kbd", "", "S"), document.createTextNode(" " + t("keys.save") + " · "), el("kbd", "", "X"), document.createTextNode(" " + t("keys.discard") + " · "), el("kbd", "", "Esc"), document.createTextNode(" " + t("keys.close")));
+  renderKeyHints();
   document.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest("input, select, textarea, [contenteditable]")) return;
+    if (!$("authScreen").hidden || !$("dialogScrim").hidden) return;
     if (!$("radar").classList.contains("on") || $("scrim").classList.contains("on")) return;
     const key = event.key.toLowerCase();
     if (key === "j") stepSelection(1);
     else if (key === "k") stepSelection(-1);
     else if (key === "escape") closePreview();
-    else if ((key === "s" || key === "x") && selected) {
+    else if ((key === "s" || key === "x") && selected && can("edit_list")) {
       const row = document.querySelector(`#list .tr[data-code="${CSS.escape(selected)}"]`);
       if (!row) return;
       const buttons = row.querySelectorAll("button.icon-btn");
@@ -4579,13 +4933,16 @@ function showSettingsPane(name) {
   document.querySelectorAll(".set-pane").forEach((pane) => { pane.hidden = pane.dataset.pane !== name; });
   try { sessionStorage.setItem("scout.settingsPane", name); } catch { /* private mode */ }
 }
-document.querySelectorAll(".set-nav button").forEach((button, index, all) => {
+document.querySelectorAll(".set-nav button").forEach((button) => {
   button.addEventListener("click", () => showSettingsPane(button.dataset.pane));
   button.addEventListener("keydown", (event) => {
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const next = all[(index + step + all.length) % all.length];
+    const visible = [...document.querySelectorAll(".set-nav button")].filter((node) => !node.hidden);
+    const index = visible.indexOf(button);
+    if (index < 0) return;
+    const next = visible[(index + step + visible.length) % visible.length];
     showSettingsPane(next.dataset.pane);
     next.focus();
   });
@@ -4745,15 +5102,18 @@ function setupCalendarFeed() {
 }
 
 async function loadSettings() {
-  try {
-    renderTicketState(await getJson("/settings"));
-  } catch {
-    $("ticketState").textContent = t("set.state.error");
-    $("ticketState").className = "chipstate warn";
-    $("ticketDetail").textContent = t("set.state.error.text");
+  if (can("manage_settings")) {
+    try {
+      renderTicketState(await getJson("/settings"));
+    } catch {
+      $("ticketState").textContent = t("set.state.error");
+      $("ticketState").className = "chipstate warn";
+      $("ticketDetail").textContent = t("set.state.error.text");
+    }
+    loadDigest();
+    loadCalendarFeed();
   }
-  loadDigest();
-  loadCalendarFeed();
+  if (authState.mode === "team" && can("manage_users")) loadUsers();
   getJson("/documents").then((docs) => { $("docCount").textContent = tn("set.docs.count", docs.length); }).catch(() => { $("docCount").textContent = ""; });
 }
 
@@ -5441,17 +5801,21 @@ async function loadWatchlist() {
 
 function renderWatchlist(suppliers, awards) {
   $("watchBox").hidden = false;
+  const canEdit = can("edit_list");
   $("watchList").replaceChildren(...suppliers.map((entry) => {
     const chipNode = el("span", "chip");
     const open = el("button", "chip-text", titleCase(entry.supplier_name));
     open.type = "button";
     open.addEventListener("click", () => { showMap("supplier", entry.supplier_code, entry.supplier_name); $("mapView").scrollIntoView({ behavior: "smooth" }); });
-    const drop = el("button", "chip-x");
-    drop.type = "button";
-    drop.setAttribute("aria-label", t("common.remove", { label: titleCase(entry.supplier_name) }));
-    drop.append(icon("x"));
-    drop.addEventListener("click", async () => { await unwatch(entry.supplier_code); loadWatchlist(); });
-    chipNode.append(open, drop);
+    chipNode.append(open);
+    if (canEdit) {
+      const drop = el("button", "chip-x");
+      drop.type = "button";
+      drop.setAttribute("aria-label", t("common.remove", { label: titleCase(entry.supplier_name) }));
+      drop.append(icon("x"));
+      drop.addEventListener("click", async () => { await unwatch(entry.supplier_code); loadWatchlist(); });
+      chipNode.append(drop);
+    }
     return chipNode;
   }));
   const holder = $("watchAwards");
@@ -5480,6 +5844,7 @@ async function unwatch(code) {
 function watchButton(code, name, refresh) {
   const button = el("button", "btn");
   button.type = "button";
+  if (!can("edit_list")) { button.hidden = true; return button; }
   const paint = () => {
     const on = watched.has(String(code));
     button.setAttribute("aria-pressed", String(on));
@@ -5732,13 +6097,16 @@ function checkIcon() {
 }
 
 async function onboardingSteps() {
-  const [settings, digest] = await Promise.all([getJson("/settings").catch(() => null), getJson("/settings/digest").catch(() => null)]);
+  const canSettings = can("manage_settings");
+  const [settings, digest] = canSettings
+    ? await Promise.all([getJson("/settings").catch(() => null), getJson("/settings/digest").catch(() => null)])
+    : [null, null];
   const saved = [...follows.values()].some((status) => status && status !== "discarded");
   const ticket = settings && settings.ticket;
   return [
     { key: "ticket", done: Boolean(ticket && ticket.configured), detail: ticket && ticket.configured ? t("ob.ticket.done", { hint: ticket.hint }) : t("ob.ticket.todo"), tab: "ajustes", pane: "conexiones", action: "ob.ticket.go", hidden: !settings },
     { key: "profile", done: hasFilters(profile), tab: "perfil", action: "ob.profile.go" },
-    { key: "save", done: saved, tab: "radar", action: "ob.save.go" },
+    { key: "save", done: saved, tab: "radar", action: "ob.save.go", hidden: !can("edit_list") },
     { key: "digest", done: Boolean(digest && digest.subscribed), detail: digest && digest.subscribed ? t("ob.digest.done", { email: digest.email }) : null, tab: "ajustes", pane: "avisos", action: "ob.digest.go", optional: true, hidden: !digest },
   ].filter((step) => !step.hidden);
 }
@@ -6206,29 +6574,32 @@ function docRow(doc) {
     text.append(tags);
   }
   const [stateClass, stateText] = docState(doc);
+  const canDocs = can("manage_documents");
   const actions = el("div", "doc-actions");
   if (doc.filename) {
     const download = el("a", "btn", t("docs.download"));
     download.href = `/documents/${encodeURIComponent(doc.id)}/file`;
     download.download = doc.filename;
     actions.append(download);
-  } else {
+  } else if (canDocs) {
     const upload = el("button", "btn", t("docs.upload"));
     upload.type = "button";
     upload.addEventListener("click", () => openDocForm(doc));
     actions.append(upload);
   }
-  const edit = el("button", "btn quiet", t("docs.edit"));
-  edit.type = "button";
-  edit.addEventListener("click", () => openDocForm(doc));
-  const drop = el("button", "btn quiet", t("docs.delete"));
-  drop.type = "button";
-  drop.addEventListener("click", async () => {
-    if (!confirm(t("docs.delete.confirm", { name: doc.name }))) return;
-    await fetch(`/documents/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
-    loadDocuments();
-  });
-  actions.append(edit, drop);
+  if (canDocs) {
+    const edit = el("button", "btn quiet", t("docs.edit"));
+    edit.type = "button";
+    edit.addEventListener("click", () => openDocForm(doc));
+    const drop = el("button", "btn quiet", t("docs.delete"));
+    drop.type = "button";
+    drop.addEventListener("click", async () => {
+      if (!confirm(t("docs.delete.confirm", { name: doc.name }))) return;
+      await fetch(`/documents/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
+      loadDocuments();
+    });
+    actions.append(edit, drop);
+  }
   row.append(text, el("span", `st ${stateClass}`, stateText), actions);
   return row;
 }
@@ -6456,6 +6827,7 @@ function docForm(doc) {
 }
 
 function openDocForm(doc, seed) {
+  if (!can("manage_documents")) return;
   vaultEditing = doc || "new";
   vaultSeed = seed || null;
   loadDocuments();
@@ -6497,6 +6869,10 @@ function emptyVault() {
   const box = el("section", "drop-empty");
   const big = el("div", "big");
   big.append(icon("file"));
+  if (!can("manage_documents")) {
+    box.append(big, el("h2", "", t("docs.empty.title")), el("p", "", t("docs.empty.readonly")));
+    return box;
+  }
   const upload = el("button", "btn primary", t("docs.add"));
   upload.type = "button";
   upload.addEventListener("click", () => openDocForm(null));
@@ -6544,11 +6920,12 @@ async function loadDocuments() {
       return banner;
     })()] : []));
     const nodes = [];
-    if (vaultEditing) nodes.push(docForm(vaultEditing === "new" ? null : vaultEditing));
+    const canDocs = can("manage_documents");
+    if (vaultEditing && canDocs) nodes.push(docForm(vaultEditing === "new" ? null : vaultEditing));
     const hasDocs = docs.length > 0;
     $("vault").classList.toggle("solo", !hasDocs);
     $("docSide").hidden = !hasDocs;
-    $("docAdd").hidden = !hasDocs;
+    $("docAdd").hidden = !hasDocs || !canDocs;
     if (!docs.length && !vaultEditing) nodes.push(emptyVault());
     DOC_CATEGORIES.forEach((category) => {
       const list = docs.filter((doc) => doc.category === category);
@@ -6650,11 +7027,12 @@ function renderBoard() {
     lane.append(heading);
     if (!cards.length) lane.append(el("p", "lane-empty", t("board.lane.empty")));
     cards.forEach((item) => lane.append(renderBoardCard(item)));
-    lane.addEventListener("dragover", (event) => { if (step.key === EXPIRED.key) return; event.preventDefault(); lane.classList.add("over"); });
+    lane.addEventListener("dragover", (event) => { if (!can("edit_list") || step.key === EXPIRED.key) return; event.preventDefault(); lane.classList.add("over"); });
     lane.addEventListener("dragleave", (event) => { if (!lane.contains(event.relatedTarget)) lane.classList.remove("over"); });
     lane.addEventListener("drop", (event) => {
       event.preventDefault();
       lane.classList.remove("over");
+      if (!can("edit_list")) return;
       const item = boardItems.find((entry) => entry.code === event.dataTransfer.getData("text/plain"));
       if (item && step.key !== EXPIRED.key && item.follow !== step.key) moveCard(item, step.key, item.follow);
     });
@@ -6663,15 +7041,18 @@ function renderBoard() {
 }
 
 function renderBoardCard(item) {
-  const card = el("article", "kcard" + (offBoard(item) ? " faded" : ""));
+  const canEdit = can("edit_list");
+  const card = el("article", "kcard" + (offBoard(item) ? " faded" : "") + (canEdit ? "" : " readonly"));
   card.dataset.code = item.code;
-  card.draggable = true;
-  card.addEventListener("dragstart", (event) => {
-    event.dataTransfer.setData("text/plain", item.code);
-    event.dataTransfer.effectAllowed = "move";
-    card.classList.add("dragging");
-  });
-  card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  card.draggable = canEdit;
+  if (canEdit) {
+    card.addEventListener("dragstart", (event) => {
+      event.dataTransfer.setData("text/plain", item.code);
+      event.dataTransfer.effectAllowed = "move";
+      card.classList.add("dragging");
+    });
+    card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  }
   const org = el("div", "org");
   org.append(avatar(item.agency), el("small", "", titleCase(item.agency)));
   const title = el("h3");
@@ -6699,28 +7080,30 @@ function renderBoardCard(item) {
   if (item.estimated_amount !== null) meta.append(el("span", "amount", boardAmount(item)));
   card.append(meta);
   if (prep && prep.criteria && prep.criteria.length) card.append(el("p", "crit-line", prep.criteria.map((c) => `${c.name} ${c.weight} %`).join(" · ")));
-  const select = el("select");
-  select.setAttribute("aria-label", t("board.status_of", { name: sentenceCase(item.name) }));
-  STEPS.forEach((step) => { const option = el("option", "", stepLabel(step.key, item.code)); option.value = step.key; select.append(option); });
-  const drop = el("option", "", t("board.remove"));
-  drop.value = "";
-  select.append(drop);
-  if (isExpired(item)) {
-    const expired = el("option", "", EXPIRED.label);
-    expired.value = "expired";
-    expired.disabled = true;
-    select.prepend(expired);
+  if (canEdit) {
+    const select = el("select");
+    select.setAttribute("aria-label", t("board.status_of", { name: sentenceCase(item.name) }));
+    STEPS.forEach((step) => { const option = el("option", "", stepLabel(step.key, item.code)); option.value = step.key; select.append(option); });
+    const drop = el("option", "", t("board.remove"));
+    drop.value = "";
+    select.append(drop);
+    if (isExpired(item)) {
+      const expired = el("option", "", EXPIRED.label);
+      expired.value = "expired";
+      expired.disabled = true;
+      select.prepend(expired);
+    }
+    select.value = isExpired(item) ? "expired" : item.follow;
+    select.addEventListener("change", async () => {
+      const previous = item.follow;
+      if (!(await moveCard(item, select.value, previous))) select.value = isExpired(item) ? "expired" : previous;
+    });
+    card.append(select);
+    const arch = el("button", "arch", t(offBoard(item) ? "board.unarchive" : "board.archive"));
+    arch.type = "button";
+    arch.addEventListener("click", () => setArchived(item, offBoard(item) ? false : true));
+    card.append(arch);
   }
-  select.value = isExpired(item) ? "expired" : item.follow;
-  select.addEventListener("change", async () => {
-    const previous = item.follow;
-    if (!(await moveCard(item, select.value, previous))) select.value = isExpired(item) ? "expired" : previous;
-  });
-  card.append(select);
-  const arch = el("button", "arch", t(offBoard(item) ? "board.unarchive" : "board.archive"));
-  arch.type = "button";
-  arch.addEventListener("click", () => setArchived(item, offBoard(item) ? false : true));
-  card.append(arch);
   return card;
 }
 
@@ -6753,6 +7136,12 @@ let feedObserver = null;
 
 function slideActions(tender) {
   const row = el("div", "slide-actions");
+  if (!can("edit_list")) {
+    row.hidden = true;
+    row.dataset.code = tender.code;
+    row.paint = () => {};
+    return row;
+  }
   const save = el("button", "btn primary");
   const discard = el("button", "btn");
   save.type = discard.type = "button";
@@ -6916,6 +7305,7 @@ function setupFeed() {
     });
   }, { root: $("feed"), threshold: 0.6 });
   document.addEventListener("keydown", (event) => {
+    if (!$("authScreen").hidden || !$("dialogScrim").hidden) return;
     if (!$("explorar").classList.contains("on") || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.target.closest("input, textarea, select, [contenteditable]")) return;
     const feed = $("feed");
@@ -6924,8 +7314,8 @@ function setupFeed() {
     const key = event.key.toLowerCase();
     if (key === "arrowdown" || key === "j") { feed.scrollBy({ top: feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
     else if (key === "arrowup" || key === "k") { feed.scrollBy({ top: -feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
-    else if (key === "g" && code) { current.querySelector(".slide-actions .btn:first-child")?.click(); }
-    else if (key === "x" && code) { current.querySelector(".slide-actions .btn:last-child")?.click(); }
+    else if (key === "g" && code && can("edit_list")) { current.querySelector(".slide-actions .btn:first-child")?.click(); }
+    else if (key === "x" && code && can("edit_list")) { current.querySelector(".slide-actions .btn:last-child")?.click(); }
     else if (key === "enter" && code && event.target === feed) { location.hash = "licitacion/" + encodeURIComponent(code); }
   });
 }
@@ -6936,6 +7326,7 @@ const QUICK_TYPICAL_KEYS = ["company", "quote", "tax", "delivery"];
 const typicalDocs = (code) => (isQuickBuy(code) ? QUICK_TYPICAL_KEYS : TYPICAL_KEYS).map((key) => t("prep.doc." + key));
 
 function trackingPanel(code, tender) {
+  const canEdit = can("edit_list");
   const state = { note: "", checklist: [], myOffer: null, lossReason: "", criteria: [] };
   let timer = 0;
   const root = el("section", "prep");
@@ -6944,6 +7335,7 @@ function trackingPanel(code, tender) {
   const note = el("textarea");
   note.setAttribute("aria-label", t("prep.notes"));
   note.placeholder = t("prep.notes.placeholder");
+  note.readOnly = !canEdit;
   const status = el("p", "save-state");
   status.setAttribute("aria-live", "polite");
   const progress = el("p", "progress-line");
@@ -6957,6 +7349,7 @@ function trackingPanel(code, tender) {
   typical.type = "button";
 
   async function persist() {
+    if (!canEdit) return;
     status.textContent = t("prep.saving");
     try {
       const response = await fetch(`/tenders/${encodeURIComponent(code)}/tracking`, {
@@ -6967,7 +7360,7 @@ function trackingPanel(code, tender) {
       status.textContent = t("prep.saved");
     } catch { status.textContent = t("prep.save_error"); }
   }
-  const queueSave = () => { status.textContent = t("prep.saving"); clearTimeout(timer); timer = setTimeout(persist, 600); };
+  const queueSave = () => { if (!canEdit) return; status.textContent = t("prep.saving"); clearTimeout(timer); timer = setTimeout(persist, 600); };
 
   function paint() {
     const done = state.checklist.filter((item) => item.done).length;
@@ -6976,18 +7369,21 @@ function trackingPanel(code, tender) {
       const row = el("li", item.done ? "done" : "");
       const label = el("label");
       const box = el("input");
-      box.type = "checkbox"; box.checked = item.done;
+      box.type = "checkbox"; box.checked = item.done; box.disabled = !canEdit;
       box.addEventListener("change", () => { item.done = box.checked; paint(); queueSave(); });
       label.append(box, el("span", "", item.label));
-      const drop = el("button", "drop");
-      drop.type = "button";
-      drop.setAttribute("aria-label", t("common.remove", { label: item.label }));
-      drop.append(icon("x"));
-      drop.addEventListener("click", () => { state.checklist.splice(index, 1); paint(); queueSave(); });
-      row.append(label, drop);
+      row.append(label);
+      if (canEdit) {
+        const drop = el("button", "drop");
+        drop.type = "button";
+        drop.setAttribute("aria-label", t("common.remove", { label: item.label }));
+        drop.append(icon("x"));
+        drop.addEventListener("click", () => { state.checklist.splice(index, 1); paint(); queueSave(); });
+        row.append(drop);
+      }
       return row;
     }));
-    typical.hidden = typicalDocs(code).every((doc) => state.checklist.some((item) => fold(item.label) === fold(doc)));
+    typical.hidden = !canEdit || typicalDocs(code).every((doc) => state.checklist.some((item) => fold(item.label) === fold(doc)));
   }
   const addItem = (label) => {
     const text = label.trim();
@@ -7003,10 +7399,13 @@ function trackingPanel(code, tender) {
 
   const addRow = el("div", "add-row");
   addRow.append(input, add);
+  addRow.hidden = !canEdit;
   const vaultBox = el("div", "vault-link");
   const vaultButton = el("button", "btn", t("prep.vault.add"));
   vaultButton.type = "button";
+  vaultButton.hidden = !canEdit;
   const vaultNote = el("p", "field-help", t("prep.vault.help"));
+  vaultNote.hidden = !canEdit;
   const vaultClash = el("p", "review-pattern");
   vaultBox.append(vaultButton, vaultNote, vaultClash);
   vaultBox.hidden = true;
@@ -7016,8 +7415,9 @@ function trackingPanel(code, tender) {
   getJson("/documents").then((docs) => {
     vaultDocs = docs;
     if (!docs.length) return;
-    vaultBox.hidden = false;
     const clashing = docs.filter(expiresBefore).map((doc) => doc.name);
+    if (!canEdit && !clashing.length) return;
+    vaultBox.hidden = false;
     vaultClash.textContent = clashing.length ? t("prep.vault.clash", { list: clashing.join(", ") }) : "";
   }).catch(() => {});
   vaultButton.addEventListener("click", () => {
@@ -7048,12 +7448,14 @@ function trackingPanel(code, tender) {
     critList.replaceChildren(...state.criteria.map((item, index) => {
       const row = el("li");
       row.append(el("span", "", `${item.name} · ${item.weight} %`));
-      const drop = el("button", "drop");
-      drop.type = "button";
-      drop.setAttribute("aria-label", t("common.remove", { label: item.name }));
-      drop.append(icon("x"));
-      drop.addEventListener("click", () => { state.criteria.splice(index, 1); paintCriteria(); queueSave(); });
-      row.append(drop);
+      if (canEdit) {
+        const drop = el("button", "drop");
+        drop.type = "button";
+        drop.setAttribute("aria-label", t("common.remove", { label: item.name }));
+        drop.append(icon("x"));
+        drop.addEventListener("click", () => { state.criteria.splice(index, 1); paintCriteria(); queueSave(); });
+        row.append(drop);
+      }
       return row;
     }));
     const total = state.criteria.reduce((sum, item) => sum + item.weight, 0);
@@ -7071,6 +7473,7 @@ function trackingPanel(code, tender) {
   [critName, critWeight].forEach((field) => field.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submitCriterion(); } }));
   const critRow = el("div", "add-row");
   critRow.append(critName, critWeight, critAdd);
+  critRow.hidden = !canEdit;
   criteria.append(el("h3", "", t("crit.title")), el("p", "field-help", t("crit.help")), critList, critSum, critRow);
   root.append(criteria);
 
@@ -7078,9 +7481,9 @@ function trackingPanel(code, tender) {
   review.hidden = true;
   const winner = el("p", "review-winner");
   const offer = el("input");
-  offer.type = "number"; offer.min = "0"; offer.inputMode = "numeric"; offer.id = "pmOffer";
+  offer.type = "number"; offer.min = "0"; offer.inputMode = "numeric"; offer.id = "pmOffer"; offer.disabled = !canEdit;
   const reason = el("select");
-  reason.id = "pmReason";
+  reason.id = "pmReason"; reason.disabled = !canEdit;
   [["", "pm.reason.none"], ...["document", "price", "deadline", "technical", "unknown"].map((key) => [key, "pm.reason." + key])].forEach(([value, key]) => {
     const option = el("option", "", t(key)); option.value = value; reason.append(option);
   });
@@ -7232,11 +7635,13 @@ async function showDetail(code) {
 
     const star = el("button", "btn primary");
     star.type = "button";
+    star.hidden = !can("edit_list");
     const tracker = el("div", "tracker");
     const trackerLabel = el("label", "", t(isQuickBuy(tender.code) ? "detail.tracker.quick" : "detail.tracker"));
     trackerLabel.htmlFor = "trackerSelect";
     const select = el("select");
     select.id = "trackerSelect";
+    select.disabled = !can("edit_list");
     STEPS.forEach((step) => { const option = el("option", "", stepLabel(step.key, tender.code)); option.value = step.key; select.append(option); });
     tracker.append(trackerLabel, select);
     const out = el("a", "btn", t("tender.external"));
@@ -7304,6 +7709,7 @@ function show(tab) {
 }
 
 function route() {
+  if (authState.mode === "team" && !authState.user) return;
   const hash = location.hash.slice(1);
   if (hash.startsWith("licitacion/")) {
     TABS.forEach((name) => $(name).classList.remove("on"));
@@ -7352,6 +7758,7 @@ function paletteGroups(query) {
     { label: t("palette.theme"), icon: currentTheme() === "dark" ? "sun" : "moon", run: toggleTheme },
     { label: t("palette.language", { lang: lang === "es" ? "English" : "Español" }), icon: "arrow", run: switchLanguage },
     { label: t("ob.tour"), icon: "arrow", run: () => setTimeout(startTour, 50) },
+    ...(authState.mode === "team" && authState.user ? [{ label: t("auth.logout"), icon: "logout", run: signOut }] : []),
   ].filter((entry) => match(entry.label));
   const tenders = palette.tenders.map((tender) => ({
     label: sentenceCase(tender.name),
@@ -7448,6 +7855,7 @@ function setupPalette() {
   $("openPalette").addEventListener("click", openPalette);
   $("scrim").addEventListener("mousedown", (event) => { if (event.target === $("scrim")) closePalette(); });
   document.addEventListener("keydown", (event) => {
+    if (!$("authScreen").hidden || !$("dialogScrim").hidden) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       if ($("scrim").classList.contains("on")) closePalette(); else openPalette();
@@ -7673,11 +8081,477 @@ $("refreshBtn").addEventListener("click", async () => {
   }
   pollRefresh();
 });
-pollRefresh();
+let activeDialog = null;
 
-/* ---------- start ---------- */
-(async function start() {
+function focusableInside(container) {
+  return [...container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((node) => !node.hidden && node.offsetParent !== null);
+}
+
+function closeDialog() {
+  if (!activeDialog) return;
+  const { opener } = activeDialog;
+  activeDialog = null;
+  $("dialogScrim").hidden = true;
+  $("dialogBody").replaceChildren();
+  if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+}
+
+function openDialog({ title, buildBody, opener }) {
+  closeContextMenu();
+  if (activeDialog) closeDialog();
+  $("dialogTitle").textContent = title;
+  const body = $("dialogBody");
+  body.replaceChildren();
+  buildBody(body, closeDialog);
+  $("dialogScrim").hidden = false;
+  activeDialog = { opener: opener || document.activeElement };
+  requestAnimationFrame(() => {
+    const items = focusableInside($("dialogCard"));
+    if (items.length) items[0].focus();
+  });
+}
+
+function setupDialog() {
+  $("dialogClose").replaceChildren(icon("x"));
+  $("dialogClose").addEventListener("click", closeDialog);
+  $("dialogScrim").addEventListener("mousedown", (event) => { if (event.target === $("dialogScrim")) closeDialog(); });
+  document.addEventListener("keydown", (event) => {
+    if (!activeDialog) return;
+    if (event.key === "Escape") { event.preventDefault(); closeDialog(); return; }
+    if (event.key === "Tab") {
+      const items = focusableInside($("dialogCard"));
+      if (!items.length) { event.preventDefault(); return; }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+}
+
+function modalErrorMessage(detail) {
+  return ({
+    invalid_credentials: t("auth.err.invalid_credentials"),
+    too_many_attempts: t("auth.err.too_many_attempts"),
+    setup_done: t("auth.err.setup_done"),
+    invalid_user: t("auth.err.invalid_user"),
+    invalid_password: t("auth.err.invalid_password"),
+    last_owner: t("users.err.last_owner"),
+    unknown_user: t("users.err.unknown_user"),
+  })[detail] || t("auth.err.generic");
+}
+
+async function responseDetail(response) {
+  try {
+    const payload = await response.json();
+    return payload && typeof payload.detail === "string" ? payload.detail : "";
+  } catch {
+    return "";
+  }
+}
+
+function handleAuthRequired(needsSetup) {
+  if (authState.mode !== "team" && !authState.initialized) return;
+  authState.mode = "team";
+  showAuthScreen(Boolean(needsSetup), needsSetup ? "" : t("auth.session.expired"));
+}
+
+function showAuthScreen(isSetup, notice) {
+  authState.needsSetup = Boolean(isSetup);
+  authState.user = null;
+  clearTimeout(refreshTimer);
+  refreshWatching = false;
+  closeContextMenu();
+  if (activeDialog) closeDialog();
+  if ($("scrim").classList.contains("on")) closePalette();
+  $("appShell").hidden = true;
+  $("authScreen").hidden = false;
+  $("authTitle").textContent = t(isSetup ? "auth.setup.title" : "auth.login.title");
+  $("authSub").textContent = t(isSetup ? "auth.setup.sub" : "auth.login.sub");
+  $("authSubmit").textContent = t(isSetup ? "auth.setup.submit" : "auth.login.submit");
+  $("authUserHelp").hidden = !isSetup;
+  $("authPassHelp").hidden = !isSetup;
+  $("authConfirmWrap").hidden = !isSetup;
+  $("authPass").autocomplete = isSetup ? "new-password" : "current-password";
+  $("authPass").value = "";
+  $("authConfirm").value = "";
+  $("authErr").textContent = notice || "";
+  document.title = `${t(isSetup ? "auth.setup.title" : "auth.login.title")} · Scout`;
+  requestAnimationFrame(() => $("authUser").focus());
+}
+
+async function signOut() {
+  try { await fetch("/auth/logout", { method: "POST" }); } catch { /* clear local state anyway */ }
+  showAuthScreen(false);
+}
+
+function setupAuth() {
+  $("authForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const isSetup = authState.needsSetup;
+    const username = $("authUser").value.trim();
+    const password = $("authPass").value;
+    const confirm = $("authConfirm").value;
+    const err = $("authErr");
+    err.textContent = "";
+    if (!username || !password) { err.textContent = t("auth.err.required"); (!username ? $("authUser") : $("authPass")).focus(); return; }
+    if (isSetup) {
+      if (!USERNAME_RE.test(username)) { err.textContent = t("auth.err.invalid_username"); $("authUser").focus(); return; }
+      if (password.length < PASSWORD_MIN) { err.textContent = t("auth.err.short_password"); $("authPass").focus(); return; }
+      if (password !== confirm) { err.textContent = t("auth.err.password_mismatch"); $("authConfirm").focus(); return; }
+    }
+    const submit = $("authSubmit");
+    submit.disabled = true;
+    try {
+      const response = await fetch(isSetup ? "/auth/setup" : "/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!response.ok) {
+        const detail = await responseDetail(response);
+        if (response.status === 409 && detail === "setup_done") {
+          showAuthScreen(false, t("auth.err.setup_done"));
+          return;
+        }
+        err.textContent = modalErrorMessage(detail);
+        return;
+      }
+      authState.mode = "team";
+      authState.needsSetup = false;
+      authState.user = await response.json();
+      $("authPass").value = "";
+      $("authConfirm").value = "";
+      enterApp();
+    } catch {
+      err.textContent = t("auth.err.generic");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  $("logoutBtn").addEventListener("click", signOut);
+  $("accountLogoutBtn").addEventListener("click", signOut);
+  $("myPasswordBtn").addEventListener("click", () => openPasswordDialog({
+    title: t("auth.password.change"),
+    help: t("auth.password.change.help"),
+    endpoint: "/auth/password",
+    opener: $("myPasswordBtn"),
+    onDone: () => {
+      showAuthScreen(false);
+      toast(t("auth.password.updated"));
+    },
+  }));
+}
+
+function openPasswordDialog({ title, help, endpoint, opener, onDone }) {
+  openDialog({
+    title,
+    opener,
+    buildBody: (body, close) => {
+      const form = el("form", "modal-form");
+      form.noValidate = true;
+      const helpNode = el("p", "field-help", `${help} ${t("auth.password.help")}`);
+      const pwWrap = el("div", "auth-field");
+      const pwLabel = el("label", "field-label", t("auth.password.new"));
+      pwLabel.htmlFor = "dlgPass";
+      const pw = el("input");
+      pw.id = "dlgPass"; pw.type = "password"; pw.autocomplete = "new-password"; pw.required = true;
+      pwWrap.append(pwLabel, pw);
+
+      const cfWrap = el("div", "auth-field");
+      const cfLabel = el("label", "field-label", t("auth.confirm"));
+      cfLabel.htmlFor = "dlgPassConfirm";
+      const cf = el("input");
+      cf.id = "dlgPassConfirm"; cf.type = "password"; cf.autocomplete = "new-password"; cf.required = true;
+      cfWrap.append(cfLabel, cf);
+
+      const err = el("p", "auth-err");
+      err.setAttribute("role", "alert");
+      err.setAttribute("aria-live", "polite");
+
+      const actions = el("div", "modal-actions");
+      const cancel = el("button", "btn", t("users.cancel"));
+      cancel.type = "button";
+      cancel.addEventListener("click", close);
+      const save = el("button", "btn primary", t("auth.password.save"));
+      save.type = "submit";
+      actions.append(cancel, save);
+
+      form.append(helpNode, pwWrap, cfWrap, err, actions);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        err.textContent = "";
+        if (pw.value.length < PASSWORD_MIN) { err.textContent = t("auth.err.short_password"); pw.focus(); return; }
+        if (pw.value !== cf.value) { err.textContent = t("auth.err.password_mismatch"); cf.focus(); return; }
+        save.disabled = true;
+        try {
+          const response = await fetch(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: pw.value }),
+          });
+          if (!response.ok) {
+            const detail = await responseDetail(response);
+            err.textContent = modalErrorMessage(detail);
+            return;
+          }
+          close();
+          onDone();
+        } catch {
+          err.textContent = t("auth.err.generic");
+        } finally {
+          save.disabled = false;
+        }
+      });
+      body.append(form);
+    },
+  });
+}
+
+function openRemoveUserDialog(user, opener) {
+  openDialog({
+    title: t("users.remove.title"),
+    opener,
+    buildBody: (body, close) => {
+      const form = el("form", "modal-form");
+      const text = el("p", "", t("users.remove.confirm", { user: user.username }));
+      const err = el("p", "auth-err");
+      err.setAttribute("role", "alert");
+      err.setAttribute("aria-live", "polite");
+      const actions = el("div", "modal-actions");
+      const cancel = el("button", "btn", t("users.cancel"));
+      cancel.type = "button";
+      cancel.addEventListener("click", close);
+      const remove = el("button", "btn danger-btn", t("users.remove.btn"));
+      remove.type = "submit";
+      actions.append(cancel, remove);
+      form.append(text, err, actions);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        err.textContent = "";
+        remove.disabled = true;
+        try {
+          const response = await fetch(`/users/${encodeURIComponent(user.id)}`, { method: "DELETE" });
+          if (!response.ok) {
+            const detail = await responseDetail(response);
+            err.textContent = modalErrorMessage(detail);
+            if (detail === "last_owner") digestMessage("usersMsg", t("users.err.last_owner"), "error");
+            return;
+          }
+          close();
+          if (authState.user && user.id === authState.user.id) {
+            showAuthScreen(false);
+          } else {
+            toast(t("users.removed", { user: user.username }));
+            loadUsers();
+          }
+        } catch {
+          err.textContent = t("auth.err.generic");
+        } finally {
+          remove.disabled = false;
+        }
+      });
+      body.append(form);
+    },
+  });
+}
+
+function renderUsers(list) {
+  const wrap = $("usersWrap");
+  const table = el("table", "users-table");
+  const thead = el("thead");
+  const headRow = el("tr");
+  ["users.col.user", "users.col.role", "users.col.created", "users.col.actions"].forEach((key) => headRow.append(el("th", "", t(key))));
+  thead.append(headRow);
+  const tbody = el("tbody");
+  list.forEach((user) => {
+    const tr = el("tr");
+    const nameCell = el("td");
+    nameCell.append(el("b", "", user.username));
+    if (authState.user && user.id === authState.user.id) nameCell.append(el("span", "users-tag", t("users.you")));
+
+    const roleCell = el("td");
+    const select = el("select");
+    select.setAttribute("aria-label", t("users.role.aria", { user: user.username }));
+    ROLES.forEach((role) => {
+      const option = el("option", "", t("role." + role));
+      option.value = role;
+      select.append(option);
+    });
+    select.value = user.role;
+    select.addEventListener("change", async () => {
+      const previous = user.role;
+      const next = select.value;
+      digestMessage("usersMsg", "");
+      select.disabled = true;
+      try {
+        const response = await fetch(`/users/${encodeURIComponent(user.id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role: next }),
+        });
+        if (!response.ok) {
+          select.value = previous;
+          const detail = await responseDetail(response);
+          digestMessage("usersMsg", modalErrorMessage(detail), "error");
+          return;
+        }
+        user.role = next;
+        toast(t("users.role.updated"));
+        if (authState.user && user.id === authState.user.id) {
+          try {
+            const state = await getJson("/auth/state");
+            if (state && state.user) authState.user = state.user;
+            applyTeamUi();
+            if (!can("manage_users")) return;
+          } catch { /* ignore */ }
+        }
+      } catch {
+        select.value = previous;
+        digestMessage("usersMsg", t("auth.err.generic"), "error");
+      } finally {
+        select.disabled = false;
+      }
+    });
+    roleCell.append(select);
+
+    const created = user.created_at ? new Date(user.created_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "";
+    const createdCell = el("td", "", created);
+
+    const actsCell = el("td");
+    const acts = el("div", "users-acts");
+    const resetBtn = el("button", "btn", t("users.reset.btn"));
+    resetBtn.type = "button";
+    resetBtn.addEventListener("click", () => openPasswordDialog({
+      title: t("users.reset.title", { user: user.username }),
+      help: t("users.reset.help", { user: user.username }),
+      endpoint: `/users/${encodeURIComponent(user.id)}/password`,
+      opener: resetBtn,
+      onDone: () => {
+        if (authState.user && user.id === authState.user.id) {
+          showAuthScreen(false);
+          toast(t("auth.password.updated"));
+        } else {
+          toast(t("users.reset.done", { user: user.username }));
+        }
+      },
+    }));
+    const removeBtn = el("button", "btn danger-btn", t("users.remove.btn"));
+    removeBtn.type = "button";
+    removeBtn.addEventListener("click", () => openRemoveUserDialog(user, removeBtn));
+    acts.append(resetBtn, removeBtn);
+    actsCell.append(acts);
+
+    tr.append(nameCell, roleCell, createdCell, actsCell);
+    tbody.append(tr);
+  });
+  table.append(thead, tbody);
+  wrap.replaceChildren(table);
+}
+
+async function loadUsers() {
+  if (authState.mode !== "team" || !can("manage_users")) return;
+  digestMessage("usersMsg", "");
+  try {
+    renderUsers(await getJson("/users"));
+  } catch {
+    digestMessage("usersMsg", t("users.err.load"), "error");
+  }
+}
+
+function setupUsersAdmin() {
+  $("addUserForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const username = $("newUsername").value.trim();
+    const password = $("newPassword").value;
+    const role = $("newRole").value;
+    digestMessage("addUserMsg", "");
+    if (!USERNAME_RE.test(username)) { digestMessage("addUserMsg", t("auth.err.invalid_username"), "error"); $("newUsername").focus(); return; }
+    if (password.length < PASSWORD_MIN) { digestMessage("addUserMsg", t("auth.err.short_password"), "error"); $("newPassword").focus(); return; }
+    const submit = event.currentTarget.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      const response = await fetch("/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, role }),
+      });
+      if (!response.ok) {
+        const detail = await responseDetail(response);
+        digestMessage("addUserMsg", detail === "invalid_user" ? t("users.err.invalid_user") : modalErrorMessage(detail), "error");
+        return;
+      }
+      const created = await response.json();
+      $("newUsername").value = "";
+      $("newPassword").value = "";
+      $("newRole").value = "analyst";
+      toast(t("users.added", { user: created.username }));
+      await loadUsers();
+    } catch {
+      digestMessage("addUserMsg", t("auth.err.generic"), "error");
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+}
+
+function renderKeyHints() {
+  const nodes = [...["J", "K"].map((k) => el("kbd", "", k)), document.createTextNode(" " + t("keys.move"))];
+  if (can("edit_list")) {
+    nodes.push(document.createTextNode(" · "), el("kbd", "", "S"), document.createTextNode(" " + t("keys.save")), document.createTextNode(" · "), el("kbd", "", "X"), document.createTextNode(" " + t("keys.discard")));
+  }
+  nodes.push(document.createTextNode(" · "), el("kbd", "", "Esc"), document.createTextNode(" " + t("keys.close")));
+  $("keyHints").replaceChildren(...nodes);
+}
+
+function applyTeamUi() {
+  const isTeam = authState.mode === "team" && Boolean(authState.user);
+  $("sideUser").hidden = !isTeam;
+  $("accountCard").hidden = !isTeam;
+  if (isTeam) {
+    const roleLabel = t("role." + authState.user.role);
+    $("sideUserName").textContent = authState.user.username;
+    $("sideUserRole").textContent = roleLabel;
+    $("sideUserBadge").textContent = initials(authState.user.username);
+    $("accountUser").textContent = authState.user.username;
+    $("accountRole").textContent = roleLabel;
+  }
+  syncSide();
+
+  const canSettings = can("manage_settings");
+  const canUsers = isTeam && can("manage_users");
+  const canEdit = can("edit_list");
+  const canDocs = can("manage_documents");
+
+  $("refreshBtn").hidden = !canSettings;
+  $("refreshNote").hidden = !canSettings;
+  $("calSubscribeLink").hidden = !canSettings;
+  $("sp-conexiones").hidden = !canSettings;
+  $("sp-avisos").hidden = !canSettings;
+  $("sp-usuarios").hidden = !canUsers;
+  const activePane = document.querySelector(".set-nav button[aria-current='page']");
+  if (!activePane || activePane.hidden) showSettingsPane("general");
+
+  $("importRow").hidden = !canEdit;
+  $("importDrop").hidden = !canEdit;
+  if (!canEdit) {
+    $("importPreview").hidden = true;
+    $("importMsg").textContent = "";
+  }
+  if (!canDocs) {
+    $("docAdd").hidden = true;
+    vaultEditing = null;
+    vaultSeed = null;
+  }
+  renderKeyHints();
+  $("feedHint").textContent = t(canEdit ? "explore.hint" : "explore.hint.readonly");
+}
+
+function initUiOnce() {
+  if (authState.initialized) return;
+  authState.initialized = true;
   applyI18n();
+  setupDialog();
   setupPreferences();
   setupPalette();
   setupRadarKeys();
@@ -7685,14 +8559,63 @@ pollRefresh();
   setupSettings();
   setupMap();
   setupFeed();
+  setupAuth();
+  setupUsersAdmin();
+}
+
+function enterApp() {
+  $("authScreen").hidden = true;
+  $("appShell").hidden = false;
+  document.title = t("title");
+  follows.clear();
+  watched.clear();
+  boardItems = [];
+  boardTracking = new Map();
+  feedState.dirty = true;
+  rowHints.clear();
+  closePreview();
+  applyTeamUi();
   renderFilters();
+  placePill(false);
   load(true);
   route();
-  try {
-    (await getJson("/follows")).forEach((item) => follows.set(item.tender_code, item.status));
+  pollRefresh();
+  getJson("/follows").then((items) => {
+    items.forEach((item) => follows.set(item.tender_code, item.status));
     updateSavedCount();
-  } catch { /* the radar still works without the saved count */ }
-  try { regions = await getJson("/regions"); } catch { regions = []; }
+  }).catch(() => {});
+  getJson("/regions").then((items) => { regions = items; }).catch(() => { regions = []; });
+}
+
+/* ---------- start ---------- */
+(async function start() {
+  initUiOnce();
+  try {
+    const response = await fetch("/auth/state");
+    if (response.status === 404 || !response.ok) {
+      authState.mode = "local";
+      authState.user = null;
+      enterApp();
+      return;
+    }
+    const state = await response.json();
+    if (state && state.mode === "team") {
+      authState.mode = "team";
+      authState.needsSetup = Boolean(state.needs_setup);
+      authState.user = state.user || null;
+      if (authState.needsSetup) showAuthScreen(true);
+      else if (!authState.user) showAuthScreen(false);
+      else enterApp();
+      return;
+    }
+    authState.mode = "local";
+    authState.user = null;
+    enterApp();
+  } catch {
+    authState.mode = "local";
+    authState.user = null;
+    enterApp();
+  }
 })();
 </script>
 </body>
