@@ -124,7 +124,7 @@
 
   /* shell */
   .shell { min-height: 100vh; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); }
-  .side { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 18px; padding: 12px 10px; background: var(--side); border-right: 1px solid var(--line); overflow: auto; z-index: 10; }
+  .side { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 18px; padding: 12px 10px; background: var(--side); border-right: 1px solid var(--line); overflow-x: hidden; overflow-y: auto; z-index: 10; }
   .ws { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
   .logo { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
   .logo svg { width: 26px; height: 26px; display: block; }
@@ -138,11 +138,20 @@
   :root[data-theme="dark"] [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--surface) 92%, #fff); box-shadow: 0 0 0 1px var(--line-strong); }
   [role="tab"] svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .side-grow { flex: 1; }
+  /* Sidebar collapse: width, padding and labels animate together; labels fade and fold to zero width. */
+  .shell { transition: grid-template-columns .3s cubic-bezier(.32, .72, 0, 1); }
+  .side { transition: padding .3s cubic-bezier(.32, .72, 0, 1); }
+  .ws > span:last-child, [role="tab"] > span { max-width: 180px; overflow: hidden; white-space: nowrap; transition: max-width .3s cubic-bezier(.32, .72, 0, 1), margin-left .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
+  .group-title { max-height: 24px; overflow: hidden; white-space: nowrap; transition: max-height .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out, padding .3s cubic-bezier(.32, .72, 0, 1); }
+  [role="tab"] { transition: background-color .12s ease-out, color .12s ease-out, padding .3s cubic-bezier(.32, .72, 0, 1); }
   :root[data-side="mini"] { --side-w: 60px; }
   :root[data-side="mini"] .side { padding: 12px 8px; }
-  :root[data-side="mini"] .ws > span:last-child, :root[data-side="mini"] .group-title, :root[data-side="mini"] [role="tab"] > span { display: none; }
-  :root[data-side="mini"] .ws { justify-content: center; padding: 6px 0; }
-  :root[data-side="mini"] [role="tab"] { justify-content: center; padding: 0; }
+  :root[data-side="mini"] .ws > span:last-child, :root[data-side="mini"] [role="tab"] > span { max-width: 0; margin-left: -10px; opacity: 0; }
+  :root[data-side="mini"] .group-title { max-height: 0; padding-bottom: 0; opacity: 0; }
+  :root[data-side="mini"] [role="tab"] { padding: 0 14px; }
+  :root[data-side="mini"] .ws { padding-left: 9px; }
+  .ws { transition: padding .3s cubic-bezier(.32, .72, 0, 1); }
+  @media (prefers-reduced-motion: reduce) { .shell, .side, .ws, .ws > span:last-child, [role="tab"], [role="tab"] > span, .group-title { transition: none; } }
   .sidetoggle svg { transition: transform .15s ease-out; }
   :root[data-side="mini"] .sidetoggle svg { transform: scaleX(-1); }
   .column { min-width: 0; display: flex; flex-direction: column; }
