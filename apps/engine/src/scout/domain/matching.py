@@ -44,7 +44,8 @@ def score_keywords(profile: Profile, tender: TenderDetail) -> tuple[tuple[str, .
 
 
 def region_matches(profile: Profile, tender: TenderDetail) -> bool:
-    if not profile.regions:
+    """A quick buy with no region cannot be judged on it, so it is kept."""
+    if not profile.regions or (tender.is_quick_buy and not tender.buyer.region):
         return True
     region = normalize(tender.buyer.region)
     return any(normalize(wanted) in region for wanted in profile.regions)
