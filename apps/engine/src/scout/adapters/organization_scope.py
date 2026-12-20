@@ -16,11 +16,10 @@ class _OrganizationProxy[T]:
         self._scope = scope
         self._factory = factory
         self._instances: dict[int, T] = {}
-        self._lock = threading.Lock()
 
     def _current(self) -> T:
         organization_id = self._scope.current()
-        with self._lock:
+        with self._scope.creation_lock:
             instance = self._instances.get(organization_id)
             if instance is None:
                 instance = self._factory(organization_id)
@@ -33,6 +32,7 @@ class _OrganizationProxy[T]:
 
 class OrganizationScope:
     def __init__(self) -> None:
+        self.creation_lock = threading.Lock()
         self._current_id: ContextVar[int | None] = ContextVar("scout_organization_id", default=None)
 
     def current(self) -> int:
