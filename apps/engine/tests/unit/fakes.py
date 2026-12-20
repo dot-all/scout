@@ -2,7 +2,9 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
 from datetime import datetime
+from typing import Any
 
+from scout.domain.activity import ActivityAction, ActivityEntry
 from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
 from scout.domain.award import AgencyTotal, Award, SupplierTotal
 from scout.domain.digest import Digest
@@ -10,6 +12,7 @@ from scout.domain.document import Document
 from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
 from scout.domain.outcome import is_void
+from scout.domain.proposal import Proposal, ProposalState
 from scout.domain.subscription import DigestSubscription
 from scout.domain.tender import Tender
 from scout.domain.tender_detail import Buyer, TenderDetail
@@ -379,3 +382,56 @@ class FakeDigestNotifier:
 
     def send(self, recipient: str, digest: Digest) -> None:
         self.sent.append((recipient, digest))
+
+
+class FakeProfileRepository:
+    def __init__(self) -> None:
+        self.data: dict[str, Any] = {}
+
+    def get(self) -> dict[str, Any]:
+        return dict(self.data)
+
+    def save(self, data: dict[str, Any], at: datetime) -> None:
+        self.data = dict(data)
+
+
+class FakeActivityLog:
+    def __init__(self) -> None:
+        self.entries: list[ActivityEntry] = []
+
+    def record(
+        self,
+        at: datetime,
+        username: str,
+        action: ActivityAction,
+        tender_code: str = "",
+        detail: str = "",
+    ) -> ActivityEntry:
+        entry = ActivityEntry(len(self.entries) + 1, at, username, action, tender_code, detail)
+        self.entries.append(entry)
+        return entry
+
+    def recent(self, limit: int = 50) -> Sequence[ActivityEntry]:
+        return sorted(self.entries, key=lambda e: (e.at, e.id), reverse=True)[:limit]
+
+    def for_tender(self, tender_code: str, limit: int = 50) -> Sequence[ActivityEntry]:
+        return sorted(
+            (e for e in self.entries if e.tender_code == tender_code),
+            key=lambda e: (e.at, e.id),
+            reverse=True,
+        )[:limit]
+
+
+class FakeProposalRepository:
+    def __init__(self) -> None:
+        self.stored: dict[str, Proposal] = {}
+
+    def get(self, tender_code: str) -> Proposal | None:
+        return self.stored.get(tender_code)
+
+    def save(self, proposal: Proposal) -> None:
+        self.stored[proposal.tender_code] = proposal
+
+    def list(self, state: ProposalState | None = None) -> Sequence[Proposal]:
+        items = [p for p in self.stored.values() if state is None or p.state == state]
+        return sorted(items, key=lambda p: p.proposed_at, reverse=True)

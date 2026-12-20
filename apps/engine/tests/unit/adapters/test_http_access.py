@@ -71,6 +71,17 @@ def test_permission_map() -> None:
     assert required_permission("POST", "/auth/organization") is Permission.VIEW
     assert required_permission("POST", "/organizations") is Permission.VIEW
     assert required_permission("PUT", "/organizations/1") is Permission.MANAGE_USERS
+    assert required_permission("GET", "/profile") is Permission.VIEW
+    assert required_permission("PUT", "/profile") is Permission.MANAGE_SETTINGS
+    assert required_permission("GET", "/activity") is Permission.VIEW
+    assert required_permission("GET", "/tenders/1-2-LE26/activity") is Permission.VIEW
+    assert required_permission("GET", "/proposals") is Permission.VIEW
+    assert required_permission("GET", "/tenders/1-2-LE26/proposal") is Permission.VIEW
+    assert required_permission("PUT", "/tenders/1-2-LE26/proposal") is Permission.PROPOSE_BID
+    assert (
+        required_permission("POST", "/tenders/1-2-LE26/proposal/approve") is Permission.DECIDE_BID
+    )
+    assert required_permission("POST", "/tenders/1-2-LE26/proposal/reject") is Permission.DECIDE_BID
 
 
 def test_before_setup_the_api_asks_for_setup_and_the_page_is_open(tmp_path: Path) -> None:

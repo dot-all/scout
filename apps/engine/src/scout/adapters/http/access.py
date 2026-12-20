@@ -30,6 +30,7 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 OPEN_PATHS = {"/health", "/auth/state", "/auth/setup", "/auth/login"}
 API_PREFIXES = (
     "/auth", "/auth/organization", "/organizations", "/users", "/settings", "/refresh",
+    "/profile", "/activity", "/proposals",
     "/regions", "/segments", "/rubros", "/communes", "/agencies", "/suppliers", "/tenders",
     "/tracking", "/losses", "/calendar", "/follows", "/documents", "/documents-pack",
     "/documents-alerts", "/watchlist", "/export", "/import", "/health",
@@ -44,6 +45,14 @@ def required_permission(method: str, path: str) -> Permission:
         return Permission.VIEW
     if path.startswith("/organizations/"):
         return Permission.MANAGE_USERS if write else Permission.VIEW
+    if path == "/profile":
+        return Permission.MANAGE_SETTINGS if write else Permission.VIEW
+    if path.startswith("/tenders/") and (
+        path.endswith("/proposal/approve") or path.endswith("/proposal/reject")
+    ):
+        return Permission.DECIDE_BID if write else Permission.VIEW
+    if path.startswith("/tenders/") and path.endswith("/proposal"):
+        return Permission.PROPOSE_BID if write else Permission.VIEW
     if path.startswith("/settings") or (path == "/refresh" and write):
         return Permission.MANAGE_SETTINGS
     if path.startswith("/documents"):
