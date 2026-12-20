@@ -3722,6 +3722,8 @@ window.addEventListener("resize", closeContextMenu);
 window.addEventListener("scroll", closeContextMenu, true);
 
 function codeOf(target) {
+  const card = target.closest("article.kcard");
+  if (card && card.dataset.code) return { code: card.dataset.code, row: null, card };
   const row = target.closest("article.tr");
   if (row && row.dataset.code) return { code: row.dataset.code, row };
   const link = target.closest('a[href^="#licitacion/"]');
@@ -3729,7 +3731,18 @@ function codeOf(target) {
   return null;
 }
 
-function tenderEntries({ code, row }) {
+function tenderEntries({ code, row, card }) {
+  if (card) {
+    const item = boardItems.find((entry) => entry.code === code);
+    return [
+      [t("ctx.open"), () => { location.hash = "licitacion/" + encodeURIComponent(code); }],
+      ...(item ? [[t(offBoard(item) ? "board.unarchive" : "board.archive"), () => setArchived(item, !offBoard(item))]] : []),
+      "-",
+      [t("ctx.calendar"), () => { location.href = `/tenders/${encodeURIComponent(code)}/calendar.ics`; }],
+      [t("ctx.copy"), () => { navigator.clipboard.writeText(code).then(() => toast(t("ctx.copied")), () => {}); }],
+      [t("ctx.market"), null, tenderUrl(code)],
+    ];
+  }
   const status = follows.get(code) || null;
   const kept = isKept(code);
   const press = (selector, fallback) => () => {
@@ -6500,6 +6513,7 @@ function renderBoard() {
 
 function renderBoardCard(item) {
   const card = el("article", "kcard" + (offBoard(item) ? " faded" : ""));
+  card.dataset.code = item.code;
   card.draggable = true;
   card.addEventListener("dragstart", (event) => {
     event.dataTransfer.setData("text/plain", item.code);
