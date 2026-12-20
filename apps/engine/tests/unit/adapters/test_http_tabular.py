@@ -150,12 +150,12 @@ def test_import_watchlist_preview_and_apply() -> None:
     assert watchlist.suppliers["77888999-1"].supplier_name == "Competidor Dos"
 
 
-def test_import_templates_return_header_and_two_rows() -> None:
+def test_import_templates_return_header_and_examples() -> None:
     client, _, _, _ = build_client()
 
     follows_tpl = client.get("/import/template/follows.csv")
     assert follows_tpl.status_code == 200
-    assert len(follows_tpl.content.decode("utf-8-sig").splitlines()) == 3
+    assert len(follows_tpl.content.decode("utf-8-sig").splitlines()) == 7
 
     wl_tpl = client.get("/import/template/watchlist.csv")
     assert wl_tpl.status_code == 200

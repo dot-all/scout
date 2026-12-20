@@ -114,7 +114,7 @@ class ManageDigest:
         if settings is None:
             return SendOutcome.NO_SMTP
         digest = self._builder.run(subscription.profile, at)
-        if digest.is_empty:
+        if digest.is_empty and not force:
             return SendOutcome.EMPTY
         self._notifier_for(settings).send(subscription.email, digest)
         self._subscriptions.mark_sent(at)
