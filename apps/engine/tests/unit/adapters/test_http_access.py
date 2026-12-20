@@ -190,3 +190,10 @@ def test_user_admin_protects_the_last_owner(tmp_path: Path) -> None:
     assert (
         client.put(f"/users/{owner_id}", json={"role": "viewer"}, headers=WRITE).status_code == 409
     )
+
+
+def test_index_html_includes_team_auth_hooks(tmp_path: Path) -> None:
+    html = build_client(tmp_path / "t.db").get("/").text
+
+    for hook in ("/auth/state", "/auth/login", "/auth/setup", "/users", "X-Scout-Request"):
+        assert hook in html
