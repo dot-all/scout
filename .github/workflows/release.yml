@@ -100,6 +100,10 @@ jobs:
           if [ -z "$MACOS_CERTIFICATE_P12_BASE64" ]; then
             unset MACOS_SIGNING_IDENTITY
           fi
+          if [ "$(uname -m)" = "x86_64" ]; then
+            # no prebuilt cryptography wheel for Intel: link OpenSSL statically so the app does not depend on the runner's copy
+            export OPENSSL_STATIC=1 OPENSSL_DIR="$(brew --prefix openssl@3)"
+          fi
           sh packaging/build_macos.sh
 
       - name: Notarize
