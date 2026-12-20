@@ -1633,6 +1633,8 @@ const MESSAGES = {
     "step.saved": "Por revisar",
     "step.pending": "Pendiente de postular",
     "step.applied": "Postulé",
+    "step.applied.quick": "Coticé",
+    "step.applied.mixed": "Postulé / Coticé",
     "step.won": "Adjudicada",
     "step.lost": "No ganada",
     "step.expired": "Vencida",
@@ -1688,18 +1690,21 @@ const MESSAGES = {
     "hist.filter.all": "Todas",
     "hist.filter.open": "En curso",
     "hist.filter.applied": "Postuladas",
+    "hist.filter.applied.quick": "Cotizadas",
     "hist.filter.won": "Ganadas",
     "hist.filter.lost": "No ganadas",
     "hist.filter.exp": "Vencidas",
     "hist.filter.disc": "Descartadas",
     "hist.tag.open": "En curso",
     "hist.tag.applied": "Postulé",
+    "hist.tag.applied.quick": "Coticé",
     "hist.tag.won": "Adjudicada",
     "hist.tag.lost": "No ganada",
     "hist.tag.exp": "Vencida sin postular",
     "hist.tag.disc": "Descartada",
     "hist.fact.open": "Cierra el {date}",
     "hist.fact.applied": "Postulaste el {date}",
+    "hist.fact.applied.quick": "Cotizaste el {date}",
     "hist.fact.won": "Adjudicada, marcada el {date}",
     "hist.fact.lost": "No ganada, marcada el {date}",
     "hist.fact.exp": "Cerró el {date}",
@@ -1748,9 +1753,11 @@ const MESSAGES = {
     "detail.not_reported": "No informada",
     "detail.no_date": "Sin fecha",
     "detail.tracker": "Cómo va tu postulación",
+    "detail.tracker.quick": "Cómo va tu cotización",
     "detail.agency": "Qué le compra este organismo",
     "prep.title": "Mis notas y documentos",
     "prep.help": "Anota lo que piden las bases y marca lo que ya tienes listo. Revisa siempre las bases: cada licitación pide lo suyo.",
+    "prep.help.quick": "Anota lo que pide la solicitud y marca lo que ya tienes listo. Revisa siempre la solicitud: cada Compra Ágil pide lo suyo.",
     "prep.notes": "Notas",
     "prep.notes.placeholder": "Ej.: pedir certificado a la mutual, consultar plazo de preguntas…",
     "prep.add": "Agregar",
@@ -1769,6 +1776,10 @@ const MESSAGES = {
     "prep.doc.guarantee": "Garantía de seriedad de la oferta",
     "prep.doc.technical": "Oferta técnica",
     "prep.doc.economic": "Oferta económica",
+    "prep.doc.company": "Datos de la empresa y RUT",
+    "prep.doc.quote": "Cotización con precio",
+    "prep.doc.tax": "Documento tributario (factura o boleta)",
+    "prep.doc.delivery": "Plazo y condiciones de entrega",
     "prof.title": "Mi perfil",
     "prof.keywords": "Palabras clave",
     "prof.keywords.placeholder": "panadería, colaciones, aseo",
@@ -2433,6 +2444,8 @@ const MESSAGES = {
     "step.saved": "To review",
     "step.pending": "Ready to apply",
     "step.applied": "Applied",
+    "step.applied.quick": "Quoted",
+    "step.applied.mixed": "Applied / Quoted",
     "step.won": "Awarded",
     "step.lost": "Not won",
     "step.expired": "Expired",
@@ -2488,18 +2501,21 @@ const MESSAGES = {
     "hist.filter.all": "All",
     "hist.filter.open": "In progress",
     "hist.filter.applied": "Applied",
+    "hist.filter.applied.quick": "Quoted",
     "hist.filter.won": "Won",
     "hist.filter.lost": "Not won",
     "hist.filter.exp": "Expired",
     "hist.filter.disc": "Discarded",
     "hist.tag.open": "In progress",
     "hist.tag.applied": "Applied",
+    "hist.tag.applied.quick": "Quoted",
     "hist.tag.won": "Awarded",
     "hist.tag.lost": "Not won",
     "hist.tag.exp": "Expired, not applied",
     "hist.tag.disc": "Discarded",
     "hist.fact.open": "Closes on {date}",
     "hist.fact.applied": "You applied on {date}",
+    "hist.fact.applied.quick": "You quoted on {date}",
     "hist.fact.won": "Awarded, marked on {date}",
     "hist.fact.lost": "Not won, marked on {date}",
     "hist.fact.exp": "Closed on {date}",
@@ -2548,9 +2564,11 @@ const MESSAGES = {
     "detail.not_reported": "Not reported",
     "detail.no_date": "No date",
     "detail.tracker": "How your bid is going",
+    "detail.tracker.quick": "How your quote is going",
     "detail.agency": "What this agency buys",
     "prep.title": "My notes and documents",
     "prep.help": "Write down what the terms ask for and tick what you already have. Always read the terms: every tender asks for its own.",
+    "prep.help.quick": "Write down what the request asks for and tick what you already have. Always read the request: every Compra Ágil asks for its own.",
     "prep.notes": "Notes",
     "prep.notes.placeholder": "E.g.: ask the mutual for a certificate, check the questions deadline…",
     "prep.add": "Add",
@@ -2569,6 +2587,10 @@ const MESSAGES = {
     "prep.doc.guarantee": "Bid bond",
     "prep.doc.technical": "Technical offer",
     "prep.doc.economic": "Economic offer",
+    "prep.doc.company": "Company details and tax ID (RUT)",
+    "prep.doc.quote": "Price quote",
+    "prep.doc.tax": "Tax document (invoice or receipt)",
+    "prep.doc.delivery": "Delivery time and terms",
     "prof.title": "My profile",
     "prof.keywords": "Keywords",
     "prof.keywords.placeholder": "bakery, catering, cleaning",
@@ -3401,13 +3423,13 @@ let profile = loadProfile();
 const view = { offset: 0, total: 0, mode: "radar", sort: localStorage.getItem("scout.sort") || "relevance" };
 const follows = new Map();
 const STEPS = ["saved", "pending", "applied", "won", "lost"].map((key) => ({ key, get label() { return t("step." + key); } }));
-const stepLabel = (key) => (STEPS.find((step) => step.key === key) || {}).label || "";
+const stepLabel = (key, ...codes) => (key === "applied" ? appliedText("step.applied", codes, "step.applied.mixed") : (STEPS.find((step) => step.key === key) || {}).label || "");
 const isKept = (code) => { const status = follows.get(code); return Boolean(status) && status !== "discarded"; };
 
 async function toggleSaved(code) {
   const status = follows.get(code) || null;
   if (status && status !== "saved" && status !== "discarded"
-      && !confirm(t("tender.confirm.unsave", { step: stepLabel(status) }))) return false;
+      && !confirm(t("tender.confirm.unsave", { step: stepLabel(status, code) }))) return false;
   return setFollow(code, isKept(code) ? null : "saved");
 }
 
@@ -3515,6 +3537,13 @@ function closingInfo(tender) {
 const QUICK_BUY_CODE = /-COT\d{2}$/;
 const isQuickBuy = (code) => QUICK_BUY_CODE.test(code);
 const quickBuyTag = () => el("span", "kind-tag", t("kind.quick"));
+
+/* Quick buys are quoted, not applied to. A group holding both kinds gets the mixed text, if there is one. */
+function appliedText(key, codes, mixed = key) {
+  const quick = codes.filter(isQuickBuy).length;
+  if (!quick) return t(key);
+  return t(quick === codes.length ? key + ".quick" : mixed);
+}
 
 function tenderUrl(code) {
   if (isQuickBuy(code)) return "https://compra-agil.mercadopublico.cl/";
@@ -6567,7 +6596,7 @@ function renderBoard() {
     const lane = el("section", "lane");
     lane.dataset.step = step.key;
     const heading = el("h2");
-    heading.append(el("i"), step.label, el("span", "n", String(cards.length)));
+    heading.append(el("i"), stepLabel(step.key, ...cards.map((item) => item.code)) || step.label, el("span", "n", String(cards.length)));
     lane.append(heading);
     if (!cards.length) lane.append(el("p", "lane-empty", t("board.lane.empty")));
     cards.forEach((item) => lane.append(renderBoardCard(item)));
@@ -6622,7 +6651,7 @@ function renderBoardCard(item) {
   if (prep && prep.criteria && prep.criteria.length) card.append(el("p", "crit-line", prep.criteria.map((c) => `${c.name} ${c.weight} %`).join(" · ")));
   const select = el("select");
   select.setAttribute("aria-label", t("board.status_of", { name: sentenceCase(item.name) }));
-  STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
+  STEPS.forEach((step) => { const option = el("option", "", stepLabel(step.key, item.code)); option.value = step.key; select.append(option); });
   const drop = el("option", "", t("board.remove"));
   drop.value = "";
   select.append(drop);
@@ -6853,14 +6882,15 @@ function setupFeed() {
 
 /* ---------- notes and document checklist ---------- */
 const TYPICAL_KEYS = ["read", "register", "affidavit", "f30", "guarantee", "technical", "economic"];
-const typicalDocs = () => TYPICAL_KEYS.map((key) => t("prep.doc." + key));
+const QUICK_TYPICAL_KEYS = ["company", "quote", "tax", "delivery"];
+const typicalDocs = (code) => (isQuickBuy(code) ? QUICK_TYPICAL_KEYS : TYPICAL_KEYS).map((key) => t("prep.doc." + key));
 
 function trackingPanel(code, tender) {
   const state = { note: "", checklist: [], myOffer: null, lossReason: "", criteria: [] };
   let timer = 0;
   const root = el("section", "prep");
   root.append(el("h3", "", t("prep.title")));
-  root.append(el("p", "field-help", t("prep.help")));
+  root.append(el("p", "field-help", t(isQuickBuy(code) ? "prep.help.quick" : "prep.help")));
   const note = el("textarea");
   note.setAttribute("aria-label", t("prep.notes"));
   note.placeholder = t("prep.notes.placeholder");
@@ -6907,7 +6937,7 @@ function trackingPanel(code, tender) {
       row.append(label, drop);
       return row;
     }));
-    typical.hidden = typicalDocs().every((doc) => state.checklist.some((item) => fold(item.label) === fold(doc)));
+    typical.hidden = typicalDocs(code).every((doc) => state.checklist.some((item) => fold(item.label) === fold(doc)));
   }
   const addItem = (label) => {
     const text = label.trim();
@@ -6918,7 +6948,7 @@ function trackingPanel(code, tender) {
   const submit = () => { addItem(input.value); input.value = ""; paint(); queueSave(); input.focus(); };
   add.addEventListener("click", submit);
   input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } });
-  typical.addEventListener("click", () => { typicalDocs().forEach(addItem); paint(); queueSave(); });
+  typical.addEventListener("click", () => { typicalDocs(code).forEach(addItem); paint(); queueSave(); });
   note.addEventListener("input", () => { state.note = note.value; queueSave(); });
 
   const addRow = el("div", "add-row");
@@ -7153,11 +7183,11 @@ async function showDetail(code) {
     const star = el("button", "btn primary");
     star.type = "button";
     const tracker = el("div", "tracker");
-    const trackerLabel = el("label", "", t("detail.tracker"));
+    const trackerLabel = el("label", "", t(isQuickBuy(tender.code) ? "detail.tracker.quick" : "detail.tracker"));
     trackerLabel.htmlFor = "trackerSelect";
     const select = el("select");
     select.id = "trackerSelect";
-    STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
+    STEPS.forEach((step) => { const option = el("option", "", stepLabel(step.key, tender.code)); option.value = step.key; select.append(option); });
     tracker.append(trackerLabel, select);
     const out = el("a", "btn", t("tender.external"));
     out.href = tenderUrl(tender.code);
@@ -7455,7 +7485,8 @@ function renderHistory() {
   const chips = el("div", "hist-chips");
   chips.id = "histChips";
   HISTORY_FILTERS.forEach((key) => {
-    const chip = el("button", "hist-chip", t("hist.filter." + key));
+    const codes = rows.filter((row) => row.outcome === key).map((row) => row.item.code);
+    const chip = el("button", "hist-chip", key === "applied" ? appliedText("hist.filter.applied", codes) : t("hist.filter." + key));
     chip.type = "button";
     chip.setAttribute("aria-pressed", String(historyView.filter === key));
     chip.append(el("b", "", String(count(key))));
@@ -7489,10 +7520,10 @@ function renderHistoryList() {
     const text = el("div");
     const meta = el("small");
     if (isQuickBuy(item.code)) meta.append(quickBuyTag(), " ");
-    meta.append(`${titleCase(item.agency)}${moment ? " · " + t("hist.fact." + outcome, { date: historyDate(moment) }) : ""}`);
+    meta.append(`${titleCase(item.agency)}${moment ? " · " + (outcome === "applied" && isQuickBuy(item.code) ? t("hist.fact.applied.quick", { date: historyDate(moment) }) : t("hist.fact." + outcome, { date: historyDate(moment) })) : ""}`);
     text.append(el("b", "", sentenceCase(item.name)), meta);
     const tag = el("span", `hist-tag ${outcome}`);
-    tag.append(el("i"), t("hist.tag." + outcome));
+    tag.append(el("i"), outcome === "applied" ? appliedText("hist.tag.applied", [item.code]) : t("hist.tag." + outcome));
     link.append(text, tag, el("span", "hist-amt" + (item.estimated_amount === null ? " unknown" : ""), amountText(item)));
     nodes.push(link);
   });
