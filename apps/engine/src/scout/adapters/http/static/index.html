@@ -735,6 +735,17 @@
   .g-node.dragging { cursor: grabbing; }
   .g-node.pinned .g-dot { stroke-dasharray: 3 2.5; }
   .g-center { cursor: grab; }
+  .g-expand { opacity: 0; cursor: pointer; transition: opacity .12s; }
+  .g-expand circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+  .g-expand path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
+  .g-node:hover .g-expand, .g-node:focus-visible .g-expand, .g-node.on .g-expand, .g-expand.open { opacity: 1; }
+  .g-expand:hover circle { fill: var(--accent); }
+  .g-expand:hover path { stroke: var(--accent-ink); }
+  @media (hover: none) { .g-expand { opacity: 1; } }
+  .g-node.loading { opacity: .6; }
+  .g-node.loading .g-dot { stroke-dasharray: 3 3; }
+  .g-edge.sub { stroke-width: 1.2; opacity: .8; }
+  .g-label.sub { font-size: 11px; }
   .g-edge { stroke: var(--line-strong); stroke-linecap: round; transition: stroke .15s, opacity .15s; }
   .g-edge.on { stroke: var(--accent); }
   .graph.focus .g-edge:not(.on) { opacity: .35; }
@@ -1674,8 +1685,11 @@ const MESSAGES = {
     "graph.reset": "Restablecer vista y nodos",
     "graph.reset.short": "Restablecer",
     "graph.tools": "Controles del mapa",
-    "graph.hint": "Arrastra los nodos o el fondo · rueda o pellizco para el zoom · clic en un nodo para abrirlo",
-    "graph.node.hint": "Enter lo abre, las flechas lo mueven",
+    "graph.hint": "Arrastra los nodos o el fondo · rueda o pellizco para el zoom · clic abre un nodo · + junto a un nodo muestra sus relaciones",
+    "graph.node.hint": "Enter lo abre, E muestra o oculta sus relaciones, las flechas lo mueven",
+    "graph.expand.none": "Este nodo no tiene más relaciones en los datos cargados.",
+    "graph.expand.error": "No se pudieron cargar sus relaciones. Intenta de nuevo.",
+    "graph.expand.limit": "El grafo ya tiene muchos nodos. Contrae alguno o restablece la vista.",
     "map.title": "Mapa de compradores",
     "map.subtitle": "Mira a quién le compra un organismo y a quién le vende un proveedor. Se basa en las adjudicaciones de los datos abiertos que hayas cargado y suma solo montos en pesos.",
     "map.label": "Organismo o proveedor",
@@ -2391,8 +2405,11 @@ const MESSAGES = {
     "graph.reset": "Reset view and nodes",
     "graph.reset.short": "Reset",
     "graph.tools": "Map controls",
-    "graph.hint": "Drag nodes or the background · wheel or pinch to zoom · click a node to open it",
-    "graph.node.hint": "Enter opens it, arrow keys move it",
+    "graph.hint": "Drag nodes or the background · wheel or pinch to zoom · click opens a node · + beside a node shows its relationships",
+    "graph.node.hint": "Enter opens it, E shows or hides its relationships, arrow keys move it",
+    "graph.expand.none": "This node has no more relationships in the loaded data.",
+    "graph.expand.error": "Its relationships could not be loaded. Try again.",
+    "graph.expand.limit": "The graph already has many nodes. Collapse one or reset the view.",
     "map.title": "Buyer map",
     "map.subtitle": "See who an agency buys from and who a supplier sells to. It is based on the awards in the open data you loaded and only adds amounts in pesos.",
     "map.label": "Agency or supplier",
@@ -4614,7 +4631,17 @@ function capturePointer(node, id) {
 const GRAPH_MIN_ZOOM = 0.4;
 const GRAPH_MAX_ZOOM = 4;
 
-function buildGraph(center, nodes, onPick, width) {
+const GRAPH_MAX_NODES = 60;
+const GRAPH_CHILDREN = 6;
+
+async function neighborsOf(node) {
+  const supplier = node.kind === "supplier";
+  const path = supplier ? `/suppliers/${encodeURIComponent(node.code)}/agencies` : `/agencies/${encodeURIComponent(node.code)}/suppliers`;
+  const rows = await getJson(`${path}?limit=${GRAPH_CHILDREN}`);
+  return rows.map((row) => ({ ...row, kind: supplier ? "agency" : "supplier" }));
+}
+
+function buildGraph(center, nodes, onPick, width, expand) {
   const narrow = width < 520;
   const W = Math.max(300, Math.min(width, 760));
   const H = narrow ? Math.round(W * 0.95) : 420;
@@ -4631,14 +4658,11 @@ function buildGraph(center, nodes, onPick, width) {
   const dots = svgNode("g");
   const view = { k: 1, x: 0, y: 0 };
   const hub = { x: cx, y: cy };
+  const items = [];
+  const links = [];
   const paintView = () => {
     world.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
     svg.classList.toggle("zoomed", view.k >= 1.7);
-  };
-  const toWorld = (clientX, clientY) => {
-    const box = svg.getBoundingClientRect();
-    const scale = W / box.width;
-    return { x: ((clientX - box.left) * scale - view.x) / view.k, y: ((clientY - box.top) * scale - view.y) / view.k, scale };
   };
   const zoomAt = (factor, px, py) => {
     const next = Math.min(GRAPH_MAX_ZOOM, Math.max(GRAPH_MIN_ZOOM, view.k * factor));
@@ -4649,41 +4673,21 @@ function buildGraph(center, nodes, onPick, width) {
     paintView();
   };
 
-  const items = nodes.map((node, index) => {
-    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / nodes.length;
-    const x = cx + rx * Math.cos(angle);
-    const y = cy + ry * Math.sin(angle);
-    return { node, index, home: { x, y }, x, y, r: 6 + 14 * Math.sqrt(node.amount / biggest), pinned: false };
-  });
-
-  items.forEach((item) => {
-    item.edge = svgNode("line", { class: "g-edge", "stroke-width": (1 + 4 * (item.node.amount / biggest)).toFixed(2) });
-    edges.append(item.edge);
-    const group = svgNode("g", { class: "g-node", tabindex: "0", role: "button", style: `--i:${item.index}` });
-    const money = item.node.amount > 0 ? formatPesos(item.node.amount) : t("map.unknown_amount");
-    group.setAttribute("aria-label", `${titleCase(item.node.name)}: ${money}, ${tn("unit.tender", item.node.tenders)}. ${t("graph.node.hint")}`);
-    group.append(svgNode("title", {}, `${titleCase(item.node.name)} · ${money} · ${tn("unit.tender", item.node.tenders)}`));
-    item.dot = svgNode("circle", { r: item.r, class: "g-dot" });
-    item.label = svgNode("text", { class: "g-label" }, shorten(titleCase(item.node.name), maxLabel));
-    group.append(item.dot, item.label);
-    item.group = group;
-    dots.append(group);
-  });
-
-  const hubGroup = svgNode("g", { class: "g-center" });
-  const hubDot = svgNode("circle", { r: narrow ? 20 : 26 });
-  const hubTitle = svgNode("text", { "text-anchor": "middle", class: "g-title" }, shorten(titleCase(center.name), 40));
-  hubGroup.append(hubDot, hubTitle);
-
+  const paintLink = (link) => {
+    link.line.setAttribute("x1", link.a.x.toFixed(1));
+    link.line.setAttribute("y1", link.a.y.toFixed(1));
+    link.line.setAttribute("x2", link.b.x.toFixed(1));
+    link.line.setAttribute("y2", link.b.y.toFixed(1));
+  };
   const place = (item) => {
     item.dot.setAttribute("cx", item.x.toFixed(1));
     item.dot.setAttribute("cy", item.y.toFixed(1));
-    item.edge.setAttribute("x1", hub.x.toFixed(1));
-    item.edge.setAttribute("y1", hub.y.toFixed(1));
-    item.edge.setAttribute("x2", item.x.toFixed(1));
-    item.edge.setAttribute("y2", item.y.toFixed(1));
-    const dx = item.x - hub.x;
-    const dy = item.y - hub.y;
+    paintLink(item.link);
+    links.forEach((link) => { if (link.a === item || link.b === item) paintLink(link); });
+    item.badge.setAttribute("transform", `translate(${(item.x + item.r * 0.75).toFixed(1)} ${(item.y - item.r * 0.75).toFixed(1)})`);
+    const ref = item.parent;
+    const dx = item.x - ref.x;
+    const dy = item.y - ref.y;
     const angle = Math.atan2(dy, dx);
     const right = dx >= -1;
     const side = Math.abs(Math.cos(angle)) < 0.2;
@@ -4691,20 +4695,123 @@ function buildGraph(center, nodes, onPick, width) {
     item.label.setAttribute("y", (item.y + (side ? (dy > 0 ? item.r + 14 : -item.r - 6) : 4)).toFixed(1));
     item.label.setAttribute("text-anchor", side ? "middle" : right ? "start" : "end");
   };
-  const placeHub = () => {
-    hubDot.setAttribute("cx", hub.x.toFixed(1));
-    hubDot.setAttribute("cy", hub.y.toFixed(1));
-    hubTitle.setAttribute("x", hub.x.toFixed(1));
-    hubTitle.setAttribute("y", (hub.y + (narrow ? 38 : 44)).toFixed(1));
-    items.forEach(place);
+  const descendants = (item) => items.filter((other) => other.parent === item).flatMap((child) => [child, ...descendants(child)]);
+  const shift = (item, dx, dy) => {
+    [item, ...descendants(item)].forEach((moved) => { moved.x += dx; moved.y += dy; });
+    [item, ...descendants(item)].forEach(place);
   };
 
   const track = new Map();
   let gesture = null;
   let pinch = null;
-  const light = (item, on) => { item.edge.classList.toggle("on", on); svg.classList.toggle("focus", on); item.group.classList.toggle("on", on); };
+  const light = (item, on) => { item.link.line.classList.toggle("on", on); svg.classList.toggle("focus", on); item.group.classList.toggle("on", on); };
 
-  items.forEach((item) => {
+  const paintBadge = (item) => {
+    item.badgeMark.setAttribute("d", item.expanded ? "M-3 0H3" : "M-3 0H3M0 -3V3");
+    item.badge.classList.toggle("open", item.expanded);
+    item.group.setAttribute("aria-expanded", String(item.expanded));
+  };
+
+  const removeItem = (item) => {
+    item.group.remove();
+    item.link.line.remove();
+    items.splice(items.indexOf(item), 1);
+    for (let index = links.length - 1; index >= 0; index -= 1) {
+      if (links[index].a === item || links[index].b === item) { links[index].line.remove(); links.splice(index, 1); }
+    }
+  };
+  const collapse = (item) => {
+    descendants(item).reverse().forEach(removeItem);
+    item.expanded = false;
+    paintBadge(item);
+  };
+
+  const makeItem = (node, x, y, radius, parent, weight, index) => {
+    const item = { node, x, y, home: { x, y }, r: radius, parent, pinned: false, expanded: false, loading: false };
+    const sub = parent !== hub;
+    item.link = { a: parent, b: item, line: svgNode("line", { class: "g-edge" + (sub ? " sub" : ""), "stroke-width": weight.toFixed(2) }) };
+    edges.append(item.link.line);
+    const group = svgNode("g", { class: "g-node" + (sub ? " sub" : ""), tabindex: "0", role: "button", style: `--i:${index}`, "aria-expanded": "false" });
+    const money = node.amount > 0 ? formatPesos(node.amount) : t("map.unknown_amount");
+    group.setAttribute("aria-label", `${titleCase(node.name)}: ${money}, ${tn("unit.tender", node.tenders)}. ${t("graph.node.hint")}`);
+    group.append(svgNode("title", {}, `${titleCase(node.name)} · ${money} · ${tn("unit.tender", node.tenders)}`));
+    item.dot = svgNode("circle", { r: radius, class: "g-dot" });
+    item.label = svgNode("text", { class: "g-label" + (sub ? " sub" : "") }, shorten(titleCase(node.name), sub ? 18 : maxLabel));
+    item.badge = svgNode("g", { class: "g-expand", "aria-hidden": "true" });
+    item.badge.append(svgNode("circle", { r: 8 }));
+    item.badgeMark = svgNode("path", { d: "M-3 0H3M0 -3V3" });
+    item.badge.append(item.badgeMark);
+    group.append(item.dot, item.label, item.badge);
+    item.group = group;
+    dots.append(group);
+    items.push(item);
+    wireItem(item);
+    place(item);
+    return item;
+  };
+
+  const fitView = () => {
+    const pad = narrow ? 24 : 70;
+    const box = items.reduce((acc, item) => ({
+      minX: Math.min(acc.minX, item.x - item.r), maxX: Math.max(acc.maxX, item.x + item.r),
+      minY: Math.min(acc.minY, item.y - item.r), maxY: Math.max(acc.maxY, item.y + item.r),
+    }), { minX: hub.x - 30, maxX: hub.x + 30, minY: hub.y - 30, maxY: hub.y + 30 });
+    const seen = { left: -view.x / view.k, right: (W - view.x) / view.k, top: -view.y / view.k, bottom: (H - view.y) / view.k };
+    const inside = box.minX - pad >= seen.left && box.maxX + pad <= seen.right && box.minY - pad >= seen.top && box.maxY + pad <= seen.bottom;
+    if (inside) return;
+    const width = box.maxX - box.minX + pad * 2;
+    const height = box.maxY - box.minY + pad * 2;
+    view.k = Math.max(0.5, Math.min(view.k, W / width, H / height));
+    view.x = W / 2 - ((box.minX + box.maxX) / 2) * view.k;
+    view.y = H / 2 - ((box.minY + box.maxY) / 2) * view.k;
+    paintView();
+  };
+  const notify = (message) => toast(message);
+  const toggle = async (item) => {
+    if (item.loading || !expand) return;
+    if (item.expanded) { collapse(item); return; }
+    if (items.length >= GRAPH_MAX_NODES) { notify(t("graph.expand.limit")); return; }
+    item.loading = true;
+    item.group.classList.add("loading");
+    let rows = null;
+    try { rows = await expand(item.node); } catch { rows = null; }
+    item.loading = false;
+    item.group.classList.remove("loading");
+    if (!rows) { notify(t("graph.expand.error")); return; }
+    const matches = (row, other) => other.node.kind === row.kind && String(other.node.code) === String(row.code);
+    const fresh = [];
+    rows.forEach((row) => {
+      if (String(row.code) === String(center.code) && row.kind === center.kind) {
+        if (item.parent === hub) return;
+        const link = { a: item, b: hub, line: svgNode("line", { class: "g-edge sub" }) };
+        edges.append(link.line); links.push(link); paintLink(link);
+        return;
+      }
+      const existing = items.find((other) => matches(row, other));
+      if (existing && existing !== item) {
+        const link = { a: item, b: existing, line: svgNode("line", { class: "g-edge sub" }) };
+        edges.append(link.line); links.push(link); paintLink(link);
+      } else if (!existing) {
+        fresh.push(row);
+      }
+    });
+    const room = Math.max(0, GRAPH_MAX_NODES - items.length);
+    const batch = fresh.slice(0, room);
+    const top = Math.max(...batch.map((row) => row.amount), 1);
+    const base = Math.atan2(item.y - item.parent.y, item.x - item.parent.x);
+    const step = Math.min(0.62, 2.4 / Math.max(batch.length, 1));
+    batch.forEach((row, index) => {
+      const angle = base + (index - (batch.length - 1) / 2) * step;
+      const distance = 78 + item.r + (index % 2) * 14;
+      makeItem(row, item.x + Math.cos(angle) * distance, item.y + Math.sin(angle) * distance, 5 + 8 * Math.sqrt(row.amount / top), item, 1 + 2 * (row.amount / top), index);
+    });
+    item.expanded = batch.length > 0 || links.some((link) => link.a === item);
+    paintBadge(item);
+    fitView();
+    if (!item.expanded) notify(t("graph.expand.none"));
+  };
+
+  function wireItem(item) {
     const group = item.group;
     group.addEventListener("pointerdown", (event) => {
       if (event.pointerType === "touch" && track.size > 0) return;
@@ -4721,11 +4828,9 @@ function buildGraph(center, nodes, onPick, width) {
       if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
       gesture.moved = true;
       const scale = W / svg.getBoundingClientRect().width;
-      item.x = gesture.ox + (dx * scale) / view.k;
-      item.y = gesture.oy + (dy * scale) / view.k;
+      shift(item, gesture.ox + (dx * scale) / view.k - item.x, gesture.oy + (dy * scale) / view.k - item.y);
       item.pinned = true;
       group.classList.add("pinned", "dragging");
-      place(item);
     });
     const finish = (event) => {
       track.delete(event.pointerId);
@@ -4741,12 +4846,34 @@ function buildGraph(center, nodes, onPick, width) {
     group.addEventListener("mouseleave", () => light(item, false));
     group.addEventListener("focus", () => light(item, true));
     group.addEventListener("blur", () => light(item, false));
+    item.badge.addEventListener("pointerdown", (event) => event.stopPropagation());
+    item.badge.addEventListener("pointerup", (event) => event.stopPropagation());
+    item.badge.addEventListener("click", (event) => { event.stopPropagation(); toggle(item); });
     group.addEventListener("keydown", (event) => {
+      if (event.target !== group) return;
       const step = event.shiftKey ? 30 : 10;
       const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onPick(item.node); }
-      else if (move) { event.preventDefault(); event.stopPropagation(); item.x += move[0]; item.y += move[1]; item.pinned = true; item.group.classList.add("pinned"); place(item); }
+      else if ((event.key === "e" || event.key === "E") && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); toggle(item); }
+      else if (move) { event.preventDefault(); event.stopPropagation(); shift(item, move[0], move[1]); item.pinned = true; group.classList.add("pinned"); }
     });
+  }
+
+  const hubGroup = svgNode("g", { class: "g-center" });
+  const hubDot = svgNode("circle", { r: narrow ? 20 : 26 });
+  const hubTitle = svgNode("text", { "text-anchor": "middle", class: "g-title" }, shorten(titleCase(center.name), 40));
+  hubGroup.append(hubDot, hubTitle);
+  const placeHub = () => {
+    hubDot.setAttribute("cx", hub.x.toFixed(1));
+    hubDot.setAttribute("cy", hub.y.toFixed(1));
+    hubTitle.setAttribute("x", hub.x.toFixed(1));
+    hubTitle.setAttribute("y", (hub.y + (narrow ? 38 : 44)).toFixed(1));
+    items.forEach(place);
+  };
+
+  nodes.forEach((node, index) => {
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / nodes.length;
+    makeItem(node, cx + rx * Math.cos(angle), cy + ry * Math.sin(angle), 6 + 14 * Math.sqrt(node.amount / biggest), hub, 1 + 4 * (node.amount / biggest), index);
   });
 
   hubGroup.addEventListener("pointerdown", (event) => {
@@ -4820,9 +4947,10 @@ function buildGraph(center, nodes, onPick, width) {
   svg.api = {
     zoom: (factor) => zoomAt(factor, W / 2, H / 2),
     reset: () => {
+      items.filter((item) => item.parent !== hub).reverse().forEach(removeItem);
       view.k = 1; view.x = 0; view.y = 0;
       hub.x = cx; hub.y = cy;
-      items.forEach((item) => { item.x = item.home.x; item.y = item.home.y; item.pinned = false; item.group.classList.remove("pinned"); });
+      items.forEach((item) => { item.x = item.home.x; item.y = item.home.y; item.pinned = false; item.expanded = false; item.group.classList.remove("pinned"); paintBadge(item); });
       paintView();
       placeHub();
     },
@@ -4834,7 +4962,7 @@ function buildGraph(center, nodes, onPick, width) {
   return svg;
 }
 
-function graphBox(center, nodes, onPick) {
+function graphBox(center, nodes, onPick, expand) {
   const holder = el("div", "graph-wrap");
   if (!nodes.length) return holder;
   const toolbar = (api) => {
@@ -4857,7 +4985,7 @@ function graphBox(center, nodes, onPick) {
     return bar;
   };
   const draw = () => {
-    const svg = buildGraph(center, nodes, onPick, holder.clientWidth || 700);
+    const svg = buildGraph(center, nodes, onPick, holder.clientWidth || 700, expand);
     const hint = el("p", "graph-hint", t("graph.hint"));
     holder.replaceChildren(svg, toolbar(svg.api), hint);
   };
@@ -5004,7 +5132,7 @@ async function showAgencyProfile(code, name, onlyMine) {
     }
     if (mine.length) panel.append(rubroToggle(code, name, onlyMine));
 
-    panel.append(graphBox({ name: data.agency_name || name }, data.top_suppliers.map((row) => ({ code: row.supplier_code, name: row.supplier_name, amount: row.amount, tenders: row.tenders })), (node) => { showMap("supplier", node.code, node.name); window.scrollTo({ top: 0 }); }));
+    panel.append(graphBox({ name: data.agency_name || name, code, kind: "agency" }, data.top_suppliers.map((row) => ({ code: row.supplier_code, name: row.supplier_name, amount: row.amount, tenders: row.tenders, kind: "supplier" })), (node) => { showMap(node.kind, node.code, node.name); window.scrollTo({ top: 0 }); }, neighborsOf));
     const biggest = Math.max(...data.top_suppliers.map((row) => row.tenders), 1);
     const ranking = el("ol", "rank");
     data.top_suppliers.forEach((row) => {
@@ -5055,7 +5183,7 @@ async function showMap(kind, code, name) {
     if (backSupplier) panel.append(backSupplier);
     panel.append(head);
     if (!rows.length) panel.append(el("p", "tender-meta", t("map.none")));
-    panel.append(graphBox({ name }, rows, (node) => { showMap("agency", node.code, node.name); window.scrollTo({ top: 0 }); }));
+    panel.append(graphBox({ name, code, kind: isAgency ? "agency" : "supplier" }, rows.map((row) => ({ ...row, kind: isAgency ? "supplier" : "agency" })), (node) => { showMap(node.kind, node.code, node.name); window.scrollTo({ top: 0 }); }, neighborsOf));
     const biggest = Math.max(...rows.map((row) => row.amount), 1);
     const ranking = el("ol", "rank");
     rows.forEach((row) => {
