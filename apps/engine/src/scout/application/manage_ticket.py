@@ -38,6 +38,9 @@ class ManageTicket:
             return TicketState(True, "stored", hint_of(stored))
         return TicketState(False, None, None)
 
+    def current(self) -> str | None:
+        return self._environment_ticket or self._store.get(TICKET_SECRET)
+
     def save(self, ticket: str) -> TicketCheck:
         result = self._verifier.verify(ticket)
         if result is not TicketCheck.INVALID:

@@ -35,6 +35,7 @@ from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import ManageTicket
 from scout.application.ordering import Order, sort_matches
+from scout.application.refresh_data import RefreshData, RefreshStatus
 from scout.application.search_filters import SearchFilters
 from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, WatchlistFullError
 from scout.config import SmtpSettings
@@ -268,6 +269,32 @@ class TicketOut(BaseModel):
     hint: str | None
 
 
+class RefreshOut(BaseModel):
+    state: str
+    step: str | None
+    done: int
+    total: int
+    saved_tenders: int
+    pending_tenders: int
+    open_quick_buys: int
+    problem: str | None
+    finished_at: datetime | None
+
+
+def refresh_out(status: RefreshStatus) -> RefreshOut:
+    return RefreshOut(
+        state=status.state.value,
+        step=status.step.value if status.step else None,
+        done=status.done,
+        total=status.total,
+        saved_tenders=status.saved_tenders,
+        pending_tenders=status.pending_tenders,
+        open_quick_buys=status.open_quick_buys,
+        problem=status.problem.value if status.problem else None,
+        finished_at=status.finished_at,
+    )
+
+
 class SettingsOut(BaseModel):
     storage: str
     ticket: TicketOut
@@ -499,6 +526,7 @@ def create_app(
     files: FileStore | None = None,
     digest: ManageDigest | None = None,
     calendar_feed: ManageCalendarFeed | None = None,
+    refresh: RefreshData | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -511,6 +539,17 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    if refresh is not None:
+        updater = refresh
+
+        @app.get("/refresh")
+        def refresh_status() -> RefreshOut:
+            return refresh_out(updater.status())
+
+        @app.post("/refresh", status_code=202, dependencies=[Depends(require_local)])
+        def refresh_start() -> RefreshOut:
+            return refresh_out(updater.start())
 
     if ticket is not None:
         manage = ticket

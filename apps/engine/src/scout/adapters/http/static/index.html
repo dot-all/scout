@@ -152,6 +152,10 @@
   .cmdk span { flex: 1; text-align: left; }
   .iconbtn { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--mute); }
   .iconbtn:hover { background: var(--hover); color: var(--ink); }
+  .refresh-note { color: var(--faint); font-size: 13px; white-space: nowrap; }
+  #refreshBtn[aria-busy="true"] svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #refreshBtn[aria-busy="true"] svg { animation: none; opacity: .5; } }
   .iconbtn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .ic-sun { display: none; }
   :root[data-theme="dark"] .ic-sun { display: block; }
@@ -959,6 +963,7 @@
     .topbar { padding: 0 12px; }
     .cmdk { width: 34px; padding: 0; justify-content: center; }
     .cmdk span, .cmdk kbd { display: none; }
+    .refresh-note { display: none; }
     main { padding: var(--space-4) 14px 96px; }
     .toast { bottom: 84px; }
   }
@@ -1041,6 +1046,8 @@
       <button class="iconbtn sidetoggle" id="sideToggle" type="button" aria-controls="sideNav" aria-expanded="true" data-i18n-aria="topbar.side" aria-label="Contraer menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/></svg></button>
       <div class="crumb"><span>Scout</span><span aria-hidden="true">/</span><b id="crumb"></b></div>
       <button class="cmdk" id="openPalette" type="button" data-i18n-aria="palette.label" aria-label="Buscador y comandos"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="width:16px;height:16px"><use href="#ic-search"/></svg><span data-i18n="palette.open">Buscar o ir a…</span><kbd id="kbdHint">Ctrl K</kbd></button>
+      <span class="refresh-note" id="refreshNote" role="status" aria-live="polite"></span>
+      <button class="iconbtn" id="refreshBtn" type="button" data-i18n-aria="refresh.label" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/></svg></button>
       <button class="iconbtn" id="themeToggle" type="button" data-i18n-aria="topbar.theme" aria-label="Cambiar tema"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-moon"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sun"/></svg></button>
     </header>
 <main id="main">
@@ -1595,6 +1602,21 @@ const MESSAGES = {
     "detail.items": "Qué piden ({count})",
     "detail.awards": "A quién se adjudicó",
     "kind.quick": "Compra Ágil",
+    "refresh.label": "Actualizar datos",
+    "refresh.never": "Sin actualizar aún",
+    "refresh.updated": "Actualizado {when}",
+    "refresh.starting": "Actualizando…",
+    "refresh.step.tenders": "Buscando licitaciones nuevas {progress}",
+    "refresh.step.quick_buys": "Leyendo Compras Ágiles {progress}",
+    "refresh.done": "Listo: {tenders} nuevas y {quick} Compras Ágiles abiertas.",
+    "refresh.more": "Quedan {n} por traer; vuelve a actualizar.",
+    "refresh.err.no_ticket": "Falta tu ticket de Mercado Público. Agrégalo en Ajustes.",
+    "refresh.err.daily_limit": "Se alcanzó el límite diario de Mercado Público. Intenta mañana.",
+    "refresh.err.source": "Mercado Público no respondió. Intenta de nuevo en unos minutos.",
+    "ago.now": "hace un momento",
+    "ago.min": "hace {n} min",
+    "ago.hour": "hace {n} h",
+    "ago.day": "hace {n} d",
     "detail.quick": "Cómo participar",
     "detail.quick.text": "Es una Compra Ágil: el organismo pide cotizaciones por pocos días y elige la mejor oferta. Los términos de referencia y el formulario de cotización están en Mercado Público.",
     "detail.quick.link": "Abrir Compra Ágil en Mercado Público",
@@ -2321,6 +2343,21 @@ const MESSAGES = {
     "detail.items": "Requested ({count})",
     "detail.awards": "Who it was awarded to",
     "kind.quick": "Compra Ágil",
+    "refresh.label": "Refresh data",
+    "refresh.never": "Not updated yet",
+    "refresh.updated": "Updated {when}",
+    "refresh.starting": "Updating…",
+    "refresh.step.tenders": "Looking for new tenders {progress}",
+    "refresh.step.quick_buys": "Reading Compras Ágiles {progress}",
+    "refresh.done": "Done: {tenders} new tenders and {quick} open Compras Ágiles.",
+    "refresh.more": "{n} are still to be fetched; refresh again.",
+    "refresh.err.no_ticket": "Your Mercado Público ticket is missing. Add it in Settings.",
+    "refresh.err.daily_limit": "Mercado Público's daily limit was reached. Try again tomorrow.",
+    "refresh.err.source": "Mercado Público did not answer. Try again in a few minutes.",
+    "ago.now": "just now",
+    "ago.min": "{n} min ago",
+    "ago.hour": "{n} h ago",
+    "ago.day": "{n} d ago",
     "detail.quick": "How to take part",
     "detail.quick.text": "This is a Compra Ágil: the agency collects quotes for a few days and picks the best offer. The terms of reference and the quote form are on Mercado Público.",
     "detail.quick.link": "Open the Compra Ágil on Mercado Público",
@@ -7041,6 +7078,72 @@ function setupPalette() {
     }
   });
 }
+
+/* ---------- refresh ---------- */
+let refreshTimer = 0;
+let refreshWatching = false;
+
+function agoText(value) {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(value)) / 60000));
+  if (minutes < 1) return t("ago.now");
+  if (minutes < 60) return t("ago.min", { n: minutes });
+  if (minutes < 1440) return t("ago.hour", { n: Math.round(minutes / 60) });
+  return t("ago.day", { n: Math.round(minutes / 1440) });
+}
+
+function showRefresh(status) {
+  const running = status.state === "running";
+  $("refreshBtn").setAttribute("aria-busy", String(running));
+  $("refreshBtn").disabled = running;
+  const note = $("refreshNote");
+  if (running) {
+    const progress = status.total ? `${status.done}/${status.total}` : "";
+    note.textContent = status.step ? t("refresh.step." + status.step, { progress }).trim() : t("refresh.starting");
+  } else if (status.finished_at) {
+    note.textContent = t("refresh.updated", { when: agoText(status.finished_at) });
+  } else {
+    note.textContent = t("refresh.never");
+  }
+}
+
+function finishRefresh(status) {
+  if (status.state === "failed") {
+    toast(t("refresh.err." + (status.problem || "source")));
+    return;
+  }
+  let message = t("refresh.done", { tenders: status.saved_tenders, quick: PESOS.format(status.open_quick_buys) });
+  if (status.pending_tenders) message += " " + t("refresh.more", { n: PESOS.format(status.pending_tenders) });
+  toast(message);
+  route();
+}
+
+async function pollRefresh() {
+  clearTimeout(refreshTimer);
+  try {
+    const status = await getJson("/refresh");
+    showRefresh(status);
+    if (status.state === "running") { refreshWatching = true; refreshTimer = setTimeout(pollRefresh, 2000); return; }
+    if (refreshWatching) { refreshWatching = false; finishRefresh(status); }
+  } catch {
+    refreshWatching = false;
+  }
+}
+
+$("refreshBtn").addEventListener("click", async () => {
+  refreshWatching = true;
+  showRefresh({ state: "running" });
+  try {
+    const response = await fetch("/refresh", { method: "POST" });
+    if (!response.ok) throw new Error(String(response.status));
+  } catch {
+    refreshWatching = false;
+    showRefresh({ state: "idle" });
+    toast(t("refresh.err.source"));
+    return;
+  }
+  pollRefresh();
+});
+pollRefresh();
 
 /* ---------- start ---------- */
 (async function start() {
