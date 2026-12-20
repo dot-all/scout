@@ -18,6 +18,7 @@ from scout.adapters.notifiers.digest_email import (
     render_digest_text,
 )
 from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_for
+from scout.adapters.organization_scope import OrganizationScope
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
@@ -29,6 +30,7 @@ from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
 from scout.adapters.persistence.sqlite_users import SqliteSessionStore, SqliteUserRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
 from scout.adapters.secrets import open_secret_store
+from scout.adapters.secrets.file_store import EncryptedFileStore
 from scout.adapters.security.scrypt_hasher import ScryptHasher
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.compra_agil.client import CompraAgilSource
@@ -52,12 +54,16 @@ from scout.domain.profile import Profile
 from scout.ports.alert_log import AlertLog
 from scout.ports.award_repository import AwardRepository
 from scout.ports.digest_notifier import DigestNotifier
+from scout.ports.document_repository import DocumentRepository
+from scout.ports.file_store import FileStore
 from scout.ports.follow_repository import FollowRepository
 from scout.ports.notifier import NotificationError, Notifier
 from scout.ports.quick_buy_source import QuickBuySource
 from scout.ports.secret_store import SecretStore, SecretStoreError
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import TenderSource, TenderSourceError
+from scout.ports.tracking_repository import TrackingRepository
+from scout.ports.watchlist_repository import WatchlistRepository
 
 
 def resolve_ticket(configured: str | None, store: SecretStore) -> str:
@@ -185,6 +191,26 @@ def build_manage_digest(
     )
 
 
+def _org_database(database_path: Path, organization_id: int) -> Path:
+    if organization_id == 1:
+        return database_path
+    directory = database_path.parent / "orgs" / str(organization_id)
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory / "scout.db"
+
+
+def _org_documents(database_path: Path, organization_id: int) -> Path:
+    if organization_id == 1:
+        return database_path.parent / "documents"
+    return database_path.parent / "orgs" / str(organization_id) / "documents"
+
+
+def _org_secrets(database_path: Path, organization_id: int) -> SecretStore:
+    if organization_id == 1:
+        return open_secret_store(database_path.parent)
+    return EncryptedFileStore(database_path.parent / "orgs" / str(organization_id))
+
+
 def build_access(database_path: Path) -> ManageAccess:
     return ManageAccess(
         SqliteUserRepository(database_path), SqliteSessionStore(database_path), ScryptHasher()
@@ -194,40 +220,117 @@ def build_access(database_path: Path) -> ManageAccess:
 def build_app(
     repository: TenderRepository, database_path: Path, settings: Settings, team: bool = False
 ) -> FastAPI:
-    manage_digest = build_manage_digest(repository, database_path, settings)
-    threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
     manage_ticket = ManageTicket(
         open_secret_store(database_path.parent),
         MercadoPublicoTicketVerifier(),
         settings.ticket,
     )
+    refresh = RefreshData(
+        repository,
+        SqliteRefreshLog(database_path),
+        manage_ticket.current,
+        MercadoPublicoSource,
+        CompraAgilSource,
+    )
+    if not team:
+        manage_digest = build_manage_digest(repository, database_path, settings)
+        threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
+        return create_app(
+            repository,
+            SqliteAwardRepository(database_path),
+            SqliteFollowRepository(database_path),
+            SqliteTrackingRepository(database_path),
+            ticket=manage_ticket,
+            refresh=refresh,
+            watchlist=SqliteWatchlistRepository(database_path),
+            documents=SqliteDocumentRepository(database_path),
+            files=LocalFileStore(database_path.parent / "documents"),
+            digest=manage_digest,
+            calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),
+        )
+
+    access = build_access(database_path)
+    scope = OrganizationScope()
+    follows: FollowRepository = scope.bind(
+        lambda org_id: SqliteFollowRepository(_org_database(database_path, org_id))
+    )
+    tracking: TrackingRepository = scope.bind(
+        lambda org_id: SqliteTrackingRepository(_org_database(database_path, org_id))
+    )
+    watchlist: WatchlistRepository = scope.bind(
+        lambda org_id: SqliteWatchlistRepository(_org_database(database_path, org_id))
+    )
+    documents: DocumentRepository = scope.bind(
+        lambda org_id: SqliteDocumentRepository(_org_database(database_path, org_id))
+    )
+    files: FileStore = scope.bind(
+        lambda org_id: LocalFileStore(_org_documents(database_path, org_id))
+    )
+    manage_digest = scope.bind(
+        lambda org_id: ManageDigest(
+            SqliteSubscriptionRepository(_org_database(database_path, org_id)),
+            _org_secrets(database_path, org_id),
+            BuildDigest(
+                FindMatchingTenders(repository),
+                repository,
+                SqliteFollowRepository(_org_database(database_path, org_id)),
+            ),
+            EmailDigestNotifier,
+            settings.smtp,
+        )
+    )
+    calendar_feed = scope.bind(
+        lambda org_id: ManageCalendarFeed(_org_secrets(database_path, org_id))
+    )
+    threading.Thread(
+        target=send_digest_weekly,
+        args=(manage_digest, CHECK_EVERY_SECONDS, access, scope),
+        daemon=True,
+    ).start()
     return create_app(
         repository,
         SqliteAwardRepository(database_path),
-        SqliteFollowRepository(database_path),
-        SqliteTrackingRepository(database_path),
+        follows,
+        tracking,
         ticket=manage_ticket,
-        access=build_access(database_path) if team else None,
-        refresh=RefreshData(
-            repository,
-            SqliteRefreshLog(database_path),
-            manage_ticket.current,
-            MercadoPublicoSource,
-            CompraAgilSource,
-        ),
-        watchlist=SqliteWatchlistRepository(database_path),
-        documents=SqliteDocumentRepository(database_path),
-        files=LocalFileStore(database_path.parent / "documents"),
+        access=access,
+        scope=scope,
+        refresh=refresh,
+        watchlist=watchlist,
+        documents=documents,
+        files=files,
         digest=manage_digest,
-        calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),
+        calendar_feed=calendar_feed,
     )
 
 
-def send_digest_weekly(manage: ManageDigest, check_every: float = CHECK_EVERY_SECONDS) -> None:
+def run_digest_cycle(
+    manage: ManageDigest,
+    at: datetime,
+    access: ManageAccess | None = None,
+    scope: OrganizationScope | None = None,
+) -> None:
+    if access is None or scope is None:
+        manage.send(at)
+        return
+    for organization in access.organizations():
+        try:
+            with scope.use(organization.id):
+                manage.send(at)
+        except Exception as error:  # a failed org send must not stop the others
+            print(f"weekly digest (org {organization.id}): {type(error).__name__}", file=sys.stderr)
+
+
+def send_digest_weekly(
+    manage: ManageDigest,
+    check_every: float = CHECK_EVERY_SECONDS,
+    access: ManageAccess | None = None,
+    scope: OrganizationScope | None = None,
+) -> None:
     """Runs next to the server: once an hour, sends the digest if the subscription is due."""
     while True:
         try:
-            manage.send(datetime.now())
+            run_digest_cycle(manage, datetime.now(), access=access, scope=scope)
         except Exception as error:  # a failed send must not stop the loop
             print(f"weekly digest: {type(error).__name__}", file=sys.stderr)
         time.sleep(check_every)

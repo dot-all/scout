@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import datetime
 from urllib.parse import urlsplit
 
@@ -6,27 +7,32 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from scout.adapters.organization_scope import OrganizationScope
 from scout.application.manage_access import (
     SESSION_DAYS,
     InvalidCredentialsError,
+    InvalidOrganizationError,
     InvalidUserError,
     LastOwnerError,
     ManageAccess,
+    NoOrganizationError,
+    NotMemberError,
     SetupAlreadyDoneError,
     TooManyAttemptsError,
+    UnknownOrganizationError,
     UnknownUserError,
 )
-from scout.domain.access import Permission, Role, User, can
+from scout.domain.access import ROLE_PERMISSIONS, ActiveUser, Permission, Role, User, can
 
 COOKIE = "scout_session"
 CSRF_HEADER = "x-scout-request"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 OPEN_PATHS = {"/health", "/auth/state", "/auth/setup", "/auth/login"}
 API_PREFIXES = (
-    "/auth", "/users", "/settings", "/refresh", "/regions", "/segments", "/rubros", "/communes",
-    "/agencies", "/suppliers", "/tenders", "/tracking", "/losses", "/calendar", "/follows",
-    "/documents", "/documents-pack", "/documents-alerts", "/watchlist", "/export", "/import",
-    "/health",
+    "/auth", "/auth/organization", "/organizations", "/users", "/settings", "/refresh",
+    "/regions", "/segments", "/rubros", "/communes", "/agencies", "/suppliers", "/tenders",
+    "/tracking", "/losses", "/calendar", "/follows", "/documents", "/documents-pack",
+    "/documents-alerts", "/watchlist", "/export", "/import", "/health",
 )  # fmt: skip
 
 
@@ -34,6 +40,10 @@ def required_permission(method: str, path: str) -> Permission:
     write = method not in SAFE_METHODS
     if path.startswith("/users"):
         return Permission.MANAGE_USERS
+    if path == "/organizations":
+        return Permission.VIEW
+    if path.startswith("/organizations/"):
+        return Permission.MANAGE_USERS if write else Permission.VIEW
     if path.startswith("/settings") or (path == "/refresh" and write):
         return Permission.MANAGE_SETTINGS
     if path.startswith("/documents"):
@@ -58,7 +68,13 @@ class Credentials(BaseModel):
     password: str
 
 
-class NewUser(Credentials):
+class SetupIn(Credentials):
+    organization: str | None = None
+
+
+class NewUser(BaseModel):
+    username: str
+    password: str | None = None
     role: Role = Role.ANALYST
 
 
@@ -70,7 +86,26 @@ class PasswordIn(BaseModel):
     password: str
 
 
-class UserOut(BaseModel):
+class OrganizationSwitchIn(BaseModel):
+    organization_id: int
+
+
+class OrganizationIn(BaseModel):
+    name: str
+
+
+class OrganizationOut(BaseModel):
+    id: int
+    name: str
+
+
+class MembershipOut(BaseModel):
+    id: int
+    name: str
+    role: Role
+
+
+class MemberOut(BaseModel):
     id: int
     username: str
     role: Role
@@ -78,15 +113,38 @@ class UserOut(BaseModel):
     permissions: list[Permission] = []
 
 
-def user_out(user: User) -> UserOut:
-    from scout.domain.access import ROLE_PERMISSIONS
+class UserOut(BaseModel):
+    id: int
+    username: str
+    role: Role
+    created_at: datetime
+    permissions: list[Permission] = []
+    organization: OrganizationOut
+    organizations: list[MembershipOut]
 
+
+def member_out(user: User) -> MemberOut:
+    return MemberOut(
+        id=user.id,
+        username=user.username,
+        role=user.role,
+        created_at=user.created_at,
+        permissions=sorted(ROLE_PERMISSIONS[user.role]),
+    )
+
+
+def user_out(user: ActiveUser) -> UserOut:
     return UserOut(
         id=user.id,
         username=user.username,
         role=user.role,
         created_at=user.created_at,
         permissions=sorted(ROLE_PERMISSIONS[user.role]),
+        organization=OrganizationOut(id=user.organization.id, name=user.organization.name),
+        organizations=[
+            MembershipOut(id=m.organization.id, name=m.organization.name, role=m.role)
+            for m in user.memberships
+        ],
     )
 
 
@@ -103,7 +161,12 @@ def same_origin(request: Request) -> bool:
     return urlsplit(origin).netloc == request.headers.get("host", "")
 
 
-def install_access(app: FastAPI, access: ManageAccess, now: Callable[[], datetime]) -> None:
+def install_access(
+    app: FastAPI,
+    access: ManageAccess,
+    now: Callable[[], datetime],
+    scope: OrganizationScope | None = None,
+) -> None:
     @app.middleware("http")
     async def guard(request: Request, call_next):  # type: ignore[no-untyped-def]
         path = request.url.path
@@ -115,8 +178,15 @@ def install_access(app: FastAPI, access: ManageAccess, now: Callable[[], datetim
         ):
             return JSONResponse({"detail": "csrf"}, status_code=403)
         if is_public(path):
-            request.state.user = access.user_for(request.cookies.get(COOKIE), now())
-            return await call_next(request)
+            user = access.user_for(request.cookies.get(COOKIE), now())
+            request.state.user = user
+            context = (
+                scope.use(user.organization.id)
+                if scope is not None and user is not None
+                else nullcontext()
+            )
+            with context:
+                return await call_next(request)
         if access.needs_setup():
             return JSONResponse({"detail": "setup_required"}, status_code=401)
         user = access.user_for(request.cookies.get(COOKIE), now())
@@ -125,13 +195,19 @@ def install_access(app: FastAPI, access: ManageAccess, now: Callable[[], datetim
         if not can(user.role, required_permission(request.method, path)):
             return JSONResponse({"detail": "forbidden"}, status_code=403)
         request.state.user = user
-        return await call_next(request)
+        context = scope.use(user.organization.id) if scope is not None else nullcontext()
+        with context:
+            return await call_next(request)
 
-    def start_session(request: Request, response: Response, username: str, password: str) -> User:
+    def start_session(
+        request: Request, response: Response, username: str, password: str
+    ) -> ActiveUser:
         try:
             token, user = access.login(username, password, now())
         except TooManyAttemptsError as error:
             raise HTTPException(429, "too_many_attempts") from error
+        except NoOrganizationError as error:
+            raise HTTPException(403, "no_organization") from error
         except InvalidCredentialsError as error:
             raise HTTPException(401, "invalid_credentials") from error
         secure = (
@@ -150,17 +226,19 @@ def install_access(app: FastAPI, access: ManageAccess, now: Callable[[], datetim
 
     @app.get("/auth/state")
     def auth_state(request: Request) -> AuthState:
-        user = request.state.user
+        user: ActiveUser | None = request.state.user
         return AuthState(
             mode="team", needs_setup=access.needs_setup(), user=user_out(user) if user else None
         )
 
     @app.post("/auth/setup")
-    def auth_setup(body: Credentials, request: Request, response: Response) -> UserOut:
+    def auth_setup(body: SetupIn, request: Request, response: Response) -> UserOut:
         try:
-            access.setup_owner(body.username, body.password, now())
+            access.setup_owner(body.username, body.password, now(), body.organization)
         except SetupAlreadyDoneError as error:
             raise HTTPException(409, "setup_done") from error
+        except InvalidOrganizationError as error:
+            raise HTTPException(422, "invalid_organization") from error
         except InvalidUserError as error:
             raise HTTPException(422, "invalid_user") from error
         return user_out(start_session(request, response, body.username, body.password))
@@ -168,6 +246,41 @@ def install_access(app: FastAPI, access: ManageAccess, now: Callable[[], datetim
     @app.post("/auth/login")
     def auth_login(body: Credentials, request: Request, response: Response) -> UserOut:
         return user_out(start_session(request, response, body.username, body.password))
+
+    @app.post("/auth/organization")
+    def switch_organization(body: OrganizationSwitchIn, request: Request) -> UserOut:
+        token = request.cookies.get(COOKIE) or ""
+        try:
+            return user_out(access.switch_organization(token, body.organization_id, now()))
+        except NotMemberError as error:
+            raise HTTPException(403, "forbidden") from error
+        except InvalidCredentialsError as error:
+            raise HTTPException(401, "sign_in_required") from error
+
+    @app.post("/organizations", status_code=201)
+    def create_organization(body: OrganizationIn, request: Request) -> UserOut:
+        token = request.cookies.get(COOKIE) or ""
+        try:
+            return user_out(access.create_organization(token, body.name, now()))
+        except InvalidOrganizationError as error:
+            raise HTTPException(422, "invalid_organization") from error
+        except InvalidCredentialsError as error:
+            raise HTTPException(401, "sign_in_required") from error
+
+    @app.put("/organizations/{organization_id}")
+    def rename_organization(
+        organization_id: int, body: OrganizationIn, request: Request
+    ) -> OrganizationOut:
+        active: ActiveUser = request.state.user
+        if organization_id != active.organization.id:
+            raise HTTPException(403, "forbidden")
+        try:
+            renamed = access.rename_organization(organization_id, body.name)
+        except InvalidOrganizationError as error:
+            raise HTTPException(422, "invalid_organization") from error
+        except UnknownOrganizationError as error:
+            raise HTTPException(404, "unknown_organization") from error
+        return OrganizationOut(id=renamed.id, name=renamed.name)
 
     @app.post("/auth/logout", status_code=204)
     def auth_logout(request: Request, response: Response) -> None:
@@ -185,38 +298,47 @@ def install_access(app: FastAPI, access: ManageAccess, now: Callable[[], datetim
         response.delete_cookie(COOKIE, path="/")
 
     @app.get("/users")
-    def list_users() -> list[UserOut]:
-        return [user_out(user) for user in access.users()]
+    def list_users(request: Request) -> list[MemberOut]:
+        active: ActiveUser = request.state.user
+        return [member_out(user) for user in access.users(active.organization.id)]
 
     @app.post("/users", status_code=201)
-    def add_user(body: NewUser) -> UserOut:
+    def add_user(body: NewUser, request: Request) -> MemberOut:
+        active: ActiveUser = request.state.user
         try:
-            return user_out(access.create_user(body.username, body.password, body.role, now()))
+            return member_out(
+                access.add_member(
+                    active.organization.id, body.username, body.password, body.role, now()
+                )
+            )
         except InvalidUserError as error:
             raise HTTPException(422, "invalid_user") from error
 
     @app.put("/users/{user_id}", status_code=204)
-    def change_role(user_id: int, body: RoleIn) -> None:
+    def change_role(user_id: int, body: RoleIn, request: Request) -> None:
+        active: ActiveUser = request.state.user
         try:
-            access.change_role(user_id, body.role)
+            access.change_role(active.organization.id, user_id, body.role)
         except UnknownUserError as error:
             raise HTTPException(404, "unknown_user") from error
         except LastOwnerError as error:
             raise HTTPException(409, "last_owner") from error
 
     @app.put("/users/{user_id}/password", status_code=204)
-    def reset_password(user_id: int, body: PasswordIn) -> None:
+    def reset_password(user_id: int, body: PasswordIn, request: Request) -> None:
+        active: ActiveUser = request.state.user
         try:
-            access.set_password(user_id, body.password)
+            access.set_password(user_id, body.password, organization_id=active.organization.id)
         except InvalidUserError as error:
             raise HTTPException(422, "invalid_password") from error
         except UnknownUserError as error:
             raise HTTPException(404, "unknown_user") from error
 
     @app.delete("/users/{user_id}", status_code=204)
-    def remove_user(user_id: int) -> None:
+    def remove_user(user_id: int, request: Request) -> None:
+        active: ActiveUser = request.state.user
         try:
-            access.remove_user(user_id)
+            access.remove_member(active.organization.id, user_id)
         except UnknownUserError as error:
             raise HTTPException(404, "unknown_user") from error
         except LastOwnerError as error:
