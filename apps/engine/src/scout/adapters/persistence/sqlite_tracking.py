@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
-from scout.domain.tracking import ChecklistItem, Tracking
+from scout.domain.tracking import ChecklistItem, Criterion, Tracking
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tracking (
@@ -21,16 +21,25 @@ CREATE TABLE IF NOT EXISTS tracking (
 NEW_COLUMNS = (
     ("my_offer", "REAL"),
     ("loss_reason", "TEXT NOT NULL DEFAULT ''"),
+    ("criteria", "TEXT NOT NULL DEFAULT '[]'"),
 )
 
 
 def _decode(
-    code: str, note: str, checklist: str, my_offer: float | None, loss_reason: str
+    code: str,
+    note: str,
+    checklist: str,
+    my_offer: float | None,
+    loss_reason: str,
+    criteria: str,
 ) -> Tracking:
     items = tuple(
         ChecklistItem(entry["label"], bool(entry["done"])) for entry in json.loads(checklist)
     )
-    return Tracking(code, note, items, my_offer, loss_reason)
+    weighed = tuple(
+        Criterion(entry["name"], int(entry["weight"])) for entry in json.loads(criteria)
+    )
+    return Tracking(code, note, items, my_offer, loss_reason, weighed)
 
 
 class SqliteTrackingRepository:
@@ -47,7 +56,8 @@ class SqliteTrackingRepository:
     def get(self, tender_code: str) -> Tracking:
         with self._lock:
             row = self._connection.execute(
-                "SELECT note, checklist, my_offer, loss_reason FROM tracking WHERE tender_code = ?",
+                "SELECT note, checklist, my_offer, loss_reason, criteria FROM tracking"
+                " WHERE tender_code = ?",
                 (tender_code,),
             ).fetchone()
         return Tracking(tender_code) if row is None else _decode(tender_code, *row)
@@ -63,13 +73,17 @@ class SqliteTrackingRepository:
                 [{"label": i.label, "done": i.done} for i in tracking.checklist],
                 ensure_ascii=False,
             )
+            criteria = json.dumps(
+                [{"name": c.name, "weight": c.weight} for c in tracking.criteria],
+                ensure_ascii=False,
+            )
             self._connection.execute(
                 "INSERT INTO tracking"
-                " (tender_code, note, checklist, updated_at, my_offer, loss_reason)"
-                " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(tender_code) DO UPDATE SET"
+                " (tender_code, note, checklist, updated_at, my_offer, loss_reason, criteria)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(tender_code) DO UPDATE SET"
                 " note = excluded.note, checklist = excluded.checklist,"
                 " updated_at = excluded.updated_at, my_offer = excluded.my_offer,"
-                " loss_reason = excluded.loss_reason",
+                " loss_reason = excluded.loss_reason, criteria = excluded.criteria",
                 (
                     tracking.tender_code,
                     tracking.note,
@@ -77,12 +91,13 @@ class SqliteTrackingRepository:
                     at.isoformat(),
                     tracking.my_offer,
                     tracking.loss_reason,
+                    criteria,
                 ),
             )
 
     def all(self) -> Sequence[Tracking]:
         with self._lock:
             rows = self._connection.execute(
-                "SELECT tender_code, note, checklist, my_offer, loss_reason FROM tracking"
+                "SELECT tender_code, note, checklist, my_offer, loss_reason, criteria FROM tracking"
             ).fetchall()
         return [_decode(*row) for row in rows]

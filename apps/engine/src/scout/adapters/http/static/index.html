@@ -897,6 +897,10 @@
   .hist-amt.unknown { color: var(--faint); font-weight: 400; }
   .hist-note { margin-top: 14px; color: var(--faint); font-size: 13px; }
   @media (max-width: 640px) { .hist-row { grid-template-columns: minmax(0, 1fr) auto; } .hist-row .hist-amt { grid-column: 1 / -1; text-align: left; } }
+  .crit-weight { flex: 0 0 76px; }
+  .crit-list { margin: 8px 0; }
+  .criteria { margin-top: 18px; }
+  .kcard .crit-line { margin: 8px 0 0; font-size: 12.5px; color: var(--mute); }
   .kcard.faded { opacity: .62; }
   .kcard .arch { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--mute); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .kcard .arch:hover { color: var(--ink); }
@@ -1650,6 +1654,13 @@ const MESSAGES = {
     "detail.items": "Qué piden ({count})",
     "detail.awards": "A quién se adjudicó",
     "kind.quick": "Compra Ágil",
+    "crit.title": "Criterios de evaluación",
+    "crit.help": "Cópialos de las bases para saber qué priorizar al armar tu oferta. Mercado Público no los entrega en sus datos.",
+    "crit.name": "Nombre del criterio",
+    "crit.name.placeholder": "Ej.: Precio",
+    "crit.weight": "Ponderación en porcentaje",
+    "crit.add": "Agregar",
+    "crit.sum": "Los pesos suman {n} %.",
     "hist.view": "Vista",
     "hist.board": "Tablero",
     "hist.history": "Historial",
@@ -2434,6 +2445,13 @@ const MESSAGES = {
     "detail.items": "Requested ({count})",
     "detail.awards": "Who it was awarded to",
     "kind.quick": "Compra Ágil",
+    "crit.title": "Evaluation criteria",
+    "crit.help": "Copy them from the terms to know what to prioritise when you build your offer. Mercado Público does not include them in its data.",
+    "crit.name": "Criterion name",
+    "crit.name.placeholder": "E.g.: Price",
+    "crit.weight": "Weight in percent",
+    "crit.add": "Add",
+    "crit.sum": "The weights add up to {n} %.",
     "hist.view": "View",
     "hist.board": "Board",
     "hist.history": "History",
@@ -6547,6 +6565,7 @@ function renderBoardCard(item) {
   }
   if (item.estimated_amount !== null) meta.append(el("span", "amount", boardAmount(item)));
   card.append(meta);
+  if (prep && prep.criteria && prep.criteria.length) card.append(el("p", "crit-line", prep.criteria.map((c) => `${c.name} ${c.weight} %`).join(" · ")));
   const select = el("select");
   select.setAttribute("aria-label", t("board.status_of", { name: sentenceCase(item.name) }));
   STEPS.forEach((step) => { const option = el("option", "", step.label); option.value = step.key; select.append(option); });
@@ -6783,7 +6802,7 @@ const TYPICAL_KEYS = ["read", "register", "affidavit", "f30", "guarantee", "tech
 const typicalDocs = () => TYPICAL_KEYS.map((key) => t("prep.doc." + key));
 
 function trackingPanel(code, tender) {
-  const state = { note: "", checklist: [], myOffer: null, lossReason: "" };
+  const state = { note: "", checklist: [], myOffer: null, lossReason: "", criteria: [] };
   let timer = 0;
   const root = el("section", "prep");
   root.append(el("h3", "", t("prep.title")));
@@ -6808,7 +6827,7 @@ function trackingPanel(code, tender) {
     try {
       const response = await fetch(`/tenders/${encodeURIComponent(code)}/tracking`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note: state.note, checklist: state.checklist, my_offer: state.myOffer, loss_reason: state.lossReason }),
+        body: JSON.stringify({ note: state.note, checklist: state.checklist, my_offer: state.myOffer, loss_reason: state.lossReason, criteria: state.criteria }),
       });
       if (!response.ok) throw new Error(response.status);
       status.textContent = t("prep.saved");
@@ -6879,6 +6898,48 @@ function trackingPanel(code, tender) {
   });
   root.append(note, status, progress, list, addRow, typical, vaultBox);
 
+  const criteria = el("section", "criteria");
+  const critList = el("ul", "checks crit-list");
+  const critSum = el("p", "field-help");
+  const critName = el("input");
+  critName.type = "text"; critName.maxLength = 80; critName.placeholder = t("crit.name.placeholder");
+  critName.setAttribute("aria-label", t("crit.name"));
+  const critWeight = el("input");
+  critWeight.type = "number"; critWeight.min = "0"; critWeight.max = "100"; critWeight.inputMode = "numeric";
+  critWeight.placeholder = "%"; critWeight.className = "crit-weight";
+  critWeight.setAttribute("aria-label", t("crit.weight"));
+  const critAdd = el("button", "btn", t("crit.add"));
+  critAdd.type = "button";
+  function paintCriteria() {
+    critList.replaceChildren(...state.criteria.map((item, index) => {
+      const row = el("li");
+      row.append(el("span", "", `${item.name} · ${item.weight} %`));
+      const drop = el("button", "drop");
+      drop.type = "button";
+      drop.setAttribute("aria-label", t("common.remove", { label: item.name }));
+      drop.append(icon("x"));
+      drop.addEventListener("click", () => { state.criteria.splice(index, 1); paintCriteria(); queueSave(); });
+      row.append(drop);
+      return row;
+    }));
+    const total = state.criteria.reduce((sum, item) => sum + item.weight, 0);
+    critSum.textContent = state.criteria.length && total !== 100 ? t("crit.sum", { n: total }) : "";
+  }
+  const submitCriterion = () => {
+    const name = critName.value.trim();
+    const weight = Math.round(Number(critWeight.value));
+    if (!name || critWeight.value === "" || !(weight >= 0 && weight <= 100) || state.criteria.length >= 10) return;
+    state.criteria.push({ name, weight });
+    critName.value = ""; critWeight.value = "";
+    paintCriteria(); queueSave(); critName.focus();
+  };
+  critAdd.addEventListener("click", submitCriterion);
+  [critName, critWeight].forEach((field) => field.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); submitCriterion(); } }));
+  const critRow = el("div", "add-row");
+  critRow.append(critName, critWeight, critAdd);
+  criteria.append(el("h3", "", t("crit.title")), el("p", "field-help", t("crit.help")), critList, critSum, critRow);
+  root.append(criteria);
+
   const review = el("section", "review");
   review.hidden = true;
   const winner = el("p", "review-winner");
@@ -6928,7 +6989,7 @@ function trackingPanel(code, tender) {
   root.showReview = (lost) => { review.hidden = !lost; if (lost) { paintReview(); paintPattern(); } };
 
   getJson(`/tenders/${encodeURIComponent(code)}/tracking`).then((stored) => {
-    state.note = stored.note; state.checklist = stored.checklist; state.myOffer = stored.my_offer; state.lossReason = stored.loss_reason;
+    state.note = stored.note; state.checklist = stored.checklist; state.criteria = stored.criteria || []; paintCriteria(); state.myOffer = stored.my_offer; state.lossReason = stored.loss_reason;
     note.value = stored.note; offer.value = stored.my_offer === null ? "" : stored.my_offer; reason.value = stored.loss_reason; status.textContent = ""; paint(); paintReview();
   }).catch(() => { status.textContent = t("prep.load_error"); });
   return root;
