@@ -51,3 +51,13 @@ def test_agencies_without_query_list_the_biggest_first() -> None:
 
     assert options[0].code == "10"
     assert len(options) == 2
+
+
+def test_the_same_commune_reported_under_several_regions_is_listed_once() -> None:
+    repository = make_repository()
+    for code, region in (("6", "Región del Biobío"), ("7", "Región de Los Lagos")):
+        repository.save(located(code, "14", "Unidad", region, "Talca"))
+
+    options = SearchFilters(repository).communes("talca")
+
+    assert [(o.name, o.tenders, o.region_code) for o in options] == [("Talca", 4, "07")]
