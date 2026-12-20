@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from scout.adapters.http.access import install_access
+from scout.adapters.organization_scope import OrganizationScope
 from scout.adapters.tabular.csv_codec import (
     CsvFormatError,
     DelimiterName,
@@ -542,6 +543,7 @@ def create_app(
     calendar_feed: ManageCalendarFeed | None = None,
     refresh: RefreshData | None = None,
     access: ManageAccess | None = None,
+    scope: OrganizationScope | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -934,6 +936,16 @@ def create_app(
 
         @app.get("/calendar/{token}.ics")
         def subscribed_calendar(token: str) -> Response:
+            if access is not None and scope is not None:
+                matched_organization_id: int | None = None
+                for organization in access.organizations():
+                    with scope.use(organization.id):
+                        if feed.accepts(token):
+                            matched_organization_id = organization.id
+                if matched_organization_id is None:
+                    raise HTTPException(status_code=404, detail="Not found")
+                with scope.use(matched_organization_id):
+                    return deadlines_response()
             if not feed.accepts(token):
                 raise HTTPException(status_code=404, detail="Not found")
             return deadlines_response()
@@ -1308,6 +1320,6 @@ def create_app(
 
     if access is not None:
         app.dependency_overrides[require_local] = lambda: None
-        install_access(app, access, now)
+        install_access(app, access, now, scope=scope)
     app.mount("/", StaticFiles(directory=STATIC_DIRECTORY, html=True), name="radar")
     return app

@@ -37,6 +37,9 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
 USERNAME_MIN = 3
 USERNAME_MAX = 40
 PASSWORD_MIN = 10
+DEFAULT_ORGANIZATION_NAME = "Mi organización"
+ORGANIZATION_NAME_MIN = 2
+ORGANIZATION_NAME_MAX = 60
 
 
 def can(role: Role, permission: Permission) -> bool:
@@ -58,9 +61,40 @@ def is_valid_password(password: str) -> bool:
     return len(password) >= PASSWORD_MIN
 
 
+def normalize_organization_name(raw: str) -> str:
+    return raw.strip()
+
+
+def is_valid_organization_name(name: str) -> bool:
+    return ORGANIZATION_NAME_MIN <= len(name) <= ORGANIZATION_NAME_MAX
+
+
+@dataclass(frozen=True)
+class Organization:
+    id: int
+    name: str
+    created_at: datetime
+
+
+@dataclass(frozen=True)
+class Membership:
+    organization: Organization
+    role: Role
+
+
 @dataclass(frozen=True)
 class User:
     id: int
     username: str
     role: Role
     created_at: datetime
+
+
+@dataclass(frozen=True)
+class ActiveUser:
+    id: int
+    username: str
+    role: Role
+    created_at: datetime
+    organization: Organization
+    memberships: tuple[Membership, ...]
