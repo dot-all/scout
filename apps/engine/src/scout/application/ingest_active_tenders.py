@@ -32,6 +32,7 @@ class IngestActiveTenders:
         limit: int | None = None,
         on_progress: ProgressCallback | None = None,
         fill_communes: bool = False,
+        max_consecutive_failures: int = MAX_CONSECUTIVE_FAILURES,
     ) -> IngestResult:
         active = self._source.list_active()
         known = self._repository.known_codes()
@@ -50,7 +51,7 @@ class IngestActiveTenders:
             except TenderRecordError:
                 failed += 1
                 consecutive_failures += 1
-                if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                if consecutive_failures >= max_consecutive_failures:
                     raise TenderSourceError(
                         f"{consecutive_failures} consecutive records were rejected"
                     ) from None

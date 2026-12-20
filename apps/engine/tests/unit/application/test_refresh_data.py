@@ -95,3 +95,13 @@ def test_the_last_update_is_remembered_when_idle() -> None:
     log.moment = MOMENT
 
     assert build(FakeRepository(), log).status().finished_at == MOMENT
+
+
+def test_a_few_rejected_records_do_not_fail_the_refresh() -> None:
+    codes = [f"{n}-1-LE26" for n in range(8)]
+    source = FakeSource(codes, rejected=codes[:6])
+
+    status = build(FakeRepository(), FakeLog(), source=source).run()
+
+    assert status.state is RefreshState.DONE
+    assert status.saved_tenders == 2
