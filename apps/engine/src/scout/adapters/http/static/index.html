@@ -2358,6 +2358,13 @@ const MESSAGES = {
     "set.import.kind.follows": "Mi lista",
     "set.import.kind.watchlist": "Competidores",
     "set.import.skip_row": "Fila {row}: {reason}",
+    "set.import.reason.missing code": "falta el código",
+    "set.import.reason.duplicate code": "código repetido en el archivo",
+    "set.import.reason.unknown tender": "ese código no está en tus datos locales (revisa el código o actualiza los datos)",
+    "set.import.reason.invalid status": "estado no válido",
+    "set.import.reason.missing supplier_code": "falta el código de proveedor",
+    "set.import.reason.duplicate supplier_code": "proveedor repetido en el archivo",
+    "set.import.reason.watchlist limit reached": "llegaste al límite de la lista de competidores",
     "set.import.skip_more": "… y {n} omitidas más.",
     "set.import.applied": "Listo: {added} nuevas y {updated} actualizadas.",
     "set.import.error": "No se pudo leer el archivo.",
@@ -3246,6 +3253,13 @@ const MESSAGES = {
     "set.import.kind.follows": "My list",
     "set.import.kind.watchlist": "Competitors",
     "set.import.skip_row": "Row {row}: {reason}",
+    "set.import.reason.missing code": "missing code",
+    "set.import.reason.duplicate code": "code repeated in the file",
+    "set.import.reason.unknown tender": "that code is not in your local data (check the code or refresh data)",
+    "set.import.reason.invalid status": "invalid status",
+    "set.import.reason.missing supplier_code": "missing supplier code",
+    "set.import.reason.duplicate supplier_code": "supplier repeated in the file",
+    "set.import.reason.watchlist limit reached": "watchlist limit reached",
     "set.import.skip_more": "… and {n} more skipped.",
     "set.import.applied": "Done: {added} new and {updated} updated.",
     "set.import.error": "Could not read the file.",
@@ -5171,6 +5185,12 @@ function downloadFile(url) {
   link.remove();
 }
 
+function skipReason(reason) {
+  const key = "set.import.reason." + reason;
+  const text = t(key);
+  return text === key ? reason : text;
+}
+
 function importMessage(text, tone) {
   const node = $("importMsg");
   node.textContent = text;
@@ -5217,7 +5237,7 @@ function setupDataTransfer() {
     const nodes = [head, nums];
     if (sum.skipped.length) {
       const list = el("ul", "io-skips");
-      sum.skipped.slice(0, 5).forEach((entry) => list.append(el("li", "", t("set.import.skip_row", { row: entry.row, reason: entry.reason }))));
+      sum.skipped.slice(0, 5).forEach((entry) => list.append(el("li", "", t("set.import.skip_row", { row: entry.row, reason: skipReason(entry.reason) }))));
       if (sum.skipped.length > 5) list.append(el("li", "", t("set.import.skip_more", { n: sum.skipped.length - 5 })));
       nodes.push(list);
     }
