@@ -186,3 +186,8 @@ def test_follows_template_covers_every_status(lang: str) -> None:
     parsed = {parse_follow_status(row[1]) for row in table.rows}
 
     assert parsed == set(FollowStatus)
+
+
+@pytest.mark.parametrize("word", ["Coticé", "cotizada", "Quoted"])
+def test_quote_words_read_as_applied(word: str) -> None:
+    assert parse_follow_status(word) is FollowStatus.APPLIED

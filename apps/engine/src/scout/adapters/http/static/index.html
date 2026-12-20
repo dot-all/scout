@@ -1957,6 +1957,8 @@ const MESSAGES = {
     "closing.date": "Cierra el {date}",
     "step.saved": "Por revisar",
     "step.pending": "Pendiente de postular",
+    "step.pending.quick": "Pendiente de cotizar",
+    "step.pending.mixed": "Pendiente de postular / cotizar",
     "step.applied": "Postulé",
     "step.applied.quick": "Coticé",
     "step.applied.mixed": "Postulé / Coticé",
@@ -2026,6 +2028,7 @@ const MESSAGES = {
     "hist.tag.won": "Adjudicada",
     "hist.tag.lost": "No ganada",
     "hist.tag.exp": "Vencida sin postular",
+    "hist.tag.exp.quick": "Vencida sin cotizar",
     "hist.tag.disc": "Descartada",
     "hist.fact.open": "Cierra el {date}",
     "hist.fact.applied": "Postulaste el {date}",
@@ -2928,6 +2931,8 @@ const MESSAGES = {
     "closing.date": "Closes {date}",
     "step.saved": "To review",
     "step.pending": "Ready to apply",
+    "step.pending.quick": "Ready to quote",
+    "step.pending.mixed": "Ready to apply / quote",
     "step.applied": "Applied",
     "step.applied.quick": "Quoted",
     "step.applied.mixed": "Applied / Quoted",
@@ -2997,6 +3002,7 @@ const MESSAGES = {
     "hist.tag.won": "Awarded",
     "hist.tag.lost": "Not won",
     "hist.tag.exp": "Expired, not applied",
+    "hist.tag.exp.quick": "Expired, not quoted",
     "hist.tag.disc": "Discarded",
     "hist.fact.open": "Closes on {date}",
     "hist.fact.applied": "You applied on {date}",
@@ -4113,7 +4119,7 @@ let profile = loadProfile();
 const view = { offset: 0, total: 0, mode: "radar", sort: localStorage.getItem("scout.sort") || "relevance" };
 const follows = new Map();
 const STEPS = ["saved", "pending", "applied", "won", "lost"].map((key) => ({ key, get label() { return t("step." + key); } }));
-const stepLabel = (key, ...codes) => (key === "applied" ? appliedText("step.applied", codes, "step.applied.mixed") : (STEPS.find((step) => step.key === key) || {}).label || "");
+const stepLabel = (key, ...codes) => (key === "applied" || key === "pending" ? appliedText("step." + key, codes, "step." + key + ".mixed") : (STEPS.find((step) => step.key === key) || {}).label || "");
 const isKept = (code) => { const status = follows.get(code); return Boolean(status) && status !== "discarded"; };
 
 async function toggleSaved(code) {
@@ -8611,7 +8617,7 @@ function renderHistoryList() {
     meta.append(`${titleCase(item.agency)}${moment ? " · " + (outcome === "applied" && isQuickBuy(item.code) ? t("hist.fact.applied.quick", { date: historyDate(moment) }) : t("hist.fact." + outcome, { date: historyDate(moment) })) : ""}`);
     text.append(el("b", "", sentenceCase(item.name)), meta);
     const tag = el("span", `hist-tag ${outcome}`);
-    tag.append(el("i"), outcome === "applied" ? appliedText("hist.tag.applied", [item.code]) : t("hist.tag." + outcome));
+    tag.append(el("i"), outcome === "applied" || outcome === "exp" ? appliedText("hist.tag." + outcome, [item.code]) : t("hist.tag." + outcome));
     if (isTeamMode() && boardProposals.has(item.code)) text.append(" ", el("span", "prop-badge", t("prop.badge")));
     link.append(text, tag, el("span", "hist-amt" + (item.estimated_amount === null ? " unknown" : ""), amountText(item)));
     nodes.push(link);
