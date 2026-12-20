@@ -1026,7 +1026,7 @@
     .shell { display: block; }
     .side { position: fixed; inset: auto 0 0 0; z-index: 15; height: auto; flex-direction: row; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--line); background: var(--bar-bg); backdrop-filter: blur(12px); overflow: visible; }
     .sidetoggle { display: none; }
-    .side > .ws, .group-title, .side > .side-grow { display: none; }
+    .side > .ws, .side > .ws-btn, .group-title, .side > .side-grow { display: none; }
     .side > div { display: contents; }
     .side nav[role="tablist"] { display: contents; }
     [role="tab"] { flex: 1; flex-direction: column; justify-content: center; gap: 3px; height: auto; min-height: 50px; padding: 0 2px; font-size: 11px; text-align: center; box-shadow: none !important; background: none !important; }
@@ -1087,6 +1087,37 @@
   .modal-form { display: grid; gap: var(--space-3); }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-2); }
 
+  .ws-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; min-width: 0; transition: background-color .12s ease-out, padding .3s cubic-bezier(.32, .72, 0, 1); }
+  .ws-btn:hover, .ws-btn[aria-expanded="true"] { background: var(--hover); }
+  .org-badge { width: 26px; height: 26px; flex: none; border-radius: 7px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; }
+  .ws-org-text { flex: 1; min-width: 0; max-width: 160px; overflow: hidden; white-space: nowrap; transition: max-width .3s cubic-bezier(.32, .72, 0, 1), margin-left .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
+  .ws-org-text b { display: block; font-weight: 650; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; }
+  .ws-org-text small { display: block; margin-top: -2px; font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
+  .org-chev { width: 15px; height: 15px; flex: none; color: var(--faint); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; max-width: 16px; overflow: hidden; transition: max-width .3s cubic-bezier(.32, .72, 0, 1), margin-left .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
+  :root[data-side="mini"] .ws-btn { padding-left: 9px; padding-right: 9px; }
+  :root[data-side="mini"] .ws-org-text, :root[data-side="mini"] .org-chev { max-width: 0; margin-left: -10px; opacity: 0; }
+
+  .org-menu { position: fixed; z-index: 60; min-width: 236px; max-width: min(300px, calc(100vw - 16px)); max-height: min(360px, calc(100dvh - 24px)); overflow-y: auto; padding: 6px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--pop); animation: pop .14s cubic-bezier(.2, .8, .2, 1); }
+  .org-menu-item { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .org-menu-item:hover, .org-menu-item:focus-visible { background: var(--hover); outline: none; }
+  .org-menu-item[aria-checked="true"] { background: var(--sel); }
+  .org-menu-text { flex: 1; min-width: 0; }
+  .org-menu-text b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .org-menu-text small { display: block; font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .org-menu-check { width: 16px; height: 16px; flex: none; color: var(--accent-text); stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .org-menu hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--line); }
+  .org-menu-create { color: var(--ink-soft); font-weight: 500; }
+  .org-menu-create svg { width: 16px; height: 16px; flex: none; color: var(--mute); stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  .org-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .org-head-row h2 { margin: 0; overflow-wrap: anywhere; }
+  .org-head-row .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  .org-rename-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .org-rename-form input { flex: 1 1 200px; min-height: 34px; padding: 5px 10px; font-size: 14px; }
+  .org-rename-form .btn { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
+  #renameOrgMsg { margin: 8px 0 0; min-height: 0; }
+  #renameOrgMsg:empty { display: none; }
+
   .users-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
   .users-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .users-table th { text-align: left; padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--faint); background: var(--side); border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -1098,7 +1129,8 @@
   .users-acts .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
   .users-add { padding: 16px 20px 18px; border-top: 1px solid var(--line); }
   .users-add h3 { font-size: 14px; font-weight: 650; margin: 0 0 12px; }
-  .users-add-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .users-add-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .users-pw-help { margin: 6px 0 0; }
   .users-add-grid select { width: 100%; }
   .users-add-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
   .users-add-foot .field-help { margin: 0; }
@@ -1111,6 +1143,7 @@
   .kcard.readonly:hover { transform: none; }
 
   @media (prefers-reduced-motion: reduce) {
+    .ws-btn, .ws-org-text, .org-chev { transition: none; }
     * { animation: none !important; transition: none !important; }
   }
 </style>
@@ -1133,6 +1166,7 @@
     <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="ic-gear" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
     <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="ic-org" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10 20v-3h4v3"/></symbol>
   </defs>
 </svg>
 <section class="auth-screen" id="authScreen" hidden>
@@ -1167,6 +1201,11 @@
         <label class="field-label" for="authConfirm" data-i18n="auth.confirm"></label>
         <input id="authConfirm" name="confirm" type="password" autocomplete="new-password">
       </div>
+      <div class="auth-field" id="authOrgWrap" hidden>
+        <label class="field-label" for="authOrg" data-i18n="org.setup.label"></label>
+        <input id="authOrg" name="organization" type="text" maxlength="60" autocomplete="organization" data-i18n-placeholder="org.setup.placeholder" placeholder="Mi organización">
+        <p class="field-help" data-i18n="org.setup.help"></p>
+      </div>
       <p class="auth-err" id="authErr" role="alert" aria-live="polite"></p>
       <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
     </form>
@@ -1174,7 +1213,7 @@
 </section>
 <div class="shell" id="appShell" hidden>
   <aside class="side" id="sideNav">
-    <div class="ws"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
+    <div class="ws" id="wsBrand"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
 <rect width="1024" height="1024" rx="228" fill="#17191B"/>
 <g transform="translate(80 84) scale(4.1)">
 <path fill="#F5F2EA" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
@@ -1184,6 +1223,11 @@
 <circle fill="#C4212B" cx="112" cy="112" r="14"/>
 </g>
 </svg></span><span><b>Scout</b><small data-i18n="ws.tagline">Radar de licitaciones</small></span></div>
+    <button type="button" class="ws-btn" id="orgSwitcher" aria-haspopup="menu" aria-expanded="false" aria-controls="orgMenu" hidden>
+      <span class="org-badge" id="orgBadge" aria-hidden="true"></span>
+      <span class="ws-org-text"><b id="orgName"></b><small>Scout</small></span>
+      <svg class="org-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
+    </button>
     <div>
       <div class="group-title" data-i18n="nav.group.work">Trabajo</div>
       <nav role="tablist" aria-orientation="vertical" data-i18n-aria="nav.group.work" aria-label="Trabajo">
@@ -1662,7 +1706,20 @@
       </div>
       <div class="set-pane" id="pane-usuarios" data-pane="usuarios" hidden>
       <section class="set-card" id="usersCard">
-        <header><h2 data-i18n="users.title"></h2><p data-i18n="users.help"></p></header>
+        <header>
+          <div class="org-head-row" id="orgHeadView">
+            <h2 id="usersOrgHeading" data-i18n="users.title"></h2>
+            <button type="button" class="btn" id="renameOrgBtn" data-i18n="org.rename.btn" hidden></button>
+          </div>
+          <form class="org-rename-form" id="renameOrgForm" novalidate hidden>
+            <label class="sr-only" for="renameOrgInput" data-i18n="org.name.label"></label>
+            <input id="renameOrgInput" type="text" maxlength="60" autocomplete="organization" required>
+            <button type="submit" class="btn primary" id="renameOrgSave" data-i18n="org.rename.save"></button>
+            <button type="button" class="btn" id="renameOrgCancel" data-i18n="users.cancel"></button>
+          </form>
+          <p class="ticket-msg" id="renameOrgMsg" role="alert" aria-live="polite"></p>
+          <p data-i18n="users.help"></p>
+        </header>
         <p class="ticket-msg" id="usersMsg" role="alert" aria-live="polite"></p>
         <div class="users-wrap" id="usersWrap"></div>
         <form class="users-add" id="addUserForm" autocomplete="off" novalidate>
@@ -1674,7 +1731,8 @@
             </div>
             <div>
               <label class="field-label" for="newPassword" data-i18n="auth.password"></label>
-              <input id="newPassword" type="password" autocomplete="new-password" required>
+              <input id="newPassword" type="password" autocomplete="new-password">
+              <p class="field-help users-pw-help" data-i18n="org.users.password.optional"></p>
             </div>
             <div>
               <label class="field-label" for="newRole" data-i18n="users.col.role"></label>
@@ -1766,6 +1824,9 @@ const PAGE = 20;
 const STORAGE_KEY = "scout.profile";
 const USERNAME_RE = /^[A-Za-z0-9._-]{3,40}$/;
 const PASSWORD_MIN = 10;
+const ORG_NAME_MIN = 2;
+const ORG_NAME_MAX = 60;
+const ORG_TOAST_KEY = "scout.org.toast";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const ROLES = ["owner", "manager", "analyst", "viewer"];
 
@@ -2710,6 +2771,29 @@ const MESSAGES = {
     "users.err.unknown_user": "No encontramos ese usuario.",
     "users.err.load": "No pudimos cargar la lista de usuarios.",
     "users.cancel": "Cancelar",
+    "org.switcher.aria": "Organización activa: {org}. Cambiar de organización",
+    "org.menu.label": "Organizaciones",
+    "org.create.action": "Crear organización…",
+    "org.create.title": "Crear organización",
+    "org.create.help": "Cada organización tiene su propia lista, notas, documentos y configuración.",
+    "org.create.submit": "Crear",
+    "org.create.placeholder": "Ej.: Constructora Norte",
+    "org.name.label": "Nombre de la organización",
+    "org.name.help": "Entre 2 y 60 caracteres.",
+    "org.switch.to": "Cambiar a {name}",
+    "org.switched": "Ahora estás en {name}",
+    "org.ctx.switch": "Cambiar de organización",
+    "org.rename.btn": "Renombrar",
+    "org.rename.save": "Guardar",
+    "org.renamed": "Organización renombrada a {name}",
+    "org.setup.label": "Nombre de la organización",
+    "org.setup.placeholder": "Mi organización",
+    "org.setup.help": "Opcional. Puedes cambiarlo después en Ajustes.",
+    "org.users.password.optional": "Déjala vacía si la persona ya tiene cuenta en Scout",
+    "org.err.invalid_name": "El nombre debe tener entre 2 y 60 caracteres.",
+    "org.err.switch": "No pudimos cambiar de organización. Inténtalo de nuevo.",
+    "org.err.no_organization": "Tu cuenta no pertenece a ninguna organización.",
+    "org.err.add_existing": "No encontramos esa cuenta o ya está en esta organización. Para crear una cuenta nueva, ingresa una contraseña de al menos 10 caracteres.",
     "docs.empty.readonly": "Todavía no hay documentos cargados en la bóveda.",
     "explore.hint.readonly": "Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte",
   },
@@ -3605,6 +3689,29 @@ const MESSAGES = {
     "users.err.unknown_user": "That user was not found.",
     "users.err.load": "Could not load the user list.",
     "users.cancel": "Cancel",
+    "org.switcher.aria": "Active organization: {org}. Switch organization",
+    "org.menu.label": "Organizations",
+    "org.create.action": "Create organization…",
+    "org.create.title": "Create organization",
+    "org.create.help": "Each organization has its own list, notes, documents and settings.",
+    "org.create.submit": "Create",
+    "org.create.placeholder": "E.g.: North Builders",
+    "org.name.label": "Organization name",
+    "org.name.help": "Between 2 and 60 characters.",
+    "org.switch.to": "Switch to {name}",
+    "org.switched": "Now in {name}",
+    "org.ctx.switch": "Switch organization",
+    "org.rename.btn": "Rename",
+    "org.rename.save": "Save",
+    "org.renamed": "Organization renamed to {name}",
+    "org.setup.label": "Organization name",
+    "org.setup.placeholder": "My organization",
+    "org.setup.help": "Optional. You can change it later in Settings.",
+    "org.users.password.optional": "Leave blank if this person already has a Scout account",
+    "org.err.invalid_name": "Name must be between 2 and 60 characters.",
+    "org.err.switch": "Could not switch organization. Try again.",
+    "org.err.no_organization": "Your account does not belong to any organization.",
+    "org.err.add_existing": "Account not found or already in this organization. To create a new account, enter a password of at least 10 characters.",
     "docs.empty.readonly": "There are no documents in the vault yet.",
     "explore.hint.readonly": "Scroll up for the next tender · ↑ ↓ to move",
   },
@@ -3664,12 +3771,16 @@ function syncSide() {
   });
   const logoutBtn = $("logoutBtn");
   const userInfo = $("sideUserInfo");
+  const orgBtn = $("orgSwitcher");
   if (mini && authState.mode === "team" && authState.user) {
     logoutBtn.title = t("auth.logout");
     userInfo.title = `${authState.user.username} · ${t("role." + authState.user.role)}`;
+    if (authState.user.organization) orgBtn.title = authState.user.organization.name;
+    else orgBtn.removeAttribute("title");
   } else {
     logoutBtn.removeAttribute("title");
     userInfo.removeAttribute("title");
+    orgBtn.removeAttribute("title");
   }
 }
 
@@ -4180,6 +4291,8 @@ function closeContextMenu() {
 
 function openContextMenu(x, y, entries, opener) {
   closeContextMenu();
+  closeOrgMenu(false);
+  lastCtxPos = { x, y };
   const node = el("div", "ctx");
   node.setAttribute("role", "menu");
   node.setAttribute("aria-label", t("ctx.label"));
@@ -4274,8 +4387,10 @@ function copyText(text, message) {
 
 function pageEntries(general) {
   const go = (tab, key) => [t("ctx.go", { name: t(key) }), () => $("tab-" + tab).click()];
+  const isTeam = authState.mode === "team" && Boolean(authState.user);
   return [
     ...(general ? [go("inicio", "nav.home"), go("radar", "nav.radar"), go("seguimiento", "nav.list"), go("calendario", "nav.calendar"), go("documentos", "nav.documents"), "-"] : []),
+    ...(isTeam ? [[t("org.ctx.switch"), () => openOrgMenuFromContext()]] : []),
     ...(can("manage_settings") ? [[t("ctx.refresh"), () => $("refreshBtn").click()]] : []),
     [t("ctx.theme"), () => toggleTheme()],
     [t("ctx.side"), () => $("sideToggle").click()],
@@ -7753,11 +7868,17 @@ const palette = { index: 0, entries: [], tenders: [], timer: 0, seq: 0, opener: 
 function paletteGroups(query) {
   const needle = fold(query.trim());
   const match = (text) => !needle || fold(text).includes(needle);
+  const orgCommands = (authState.mode === "team" && authState.user && Array.isArray(authState.user.organizations))
+    ? authState.user.organizations
+      .filter((org) => !authState.user.organization || org.id !== authState.user.organization.id)
+      .map((org) => ({ label: t("org.switch.to", { name: org.name }), hint: t("role." + org.role), icon: "org", run: () => switchOrganization(org) }))
+    : [];
   const commands = [
     ...TABS.map((tab) => ({ label: t("palette.go", { to: t(NAV_KEYS[tab]) }), icon: NAV_ICONS[tab], run: () => goTo(tab) })),
     { label: t("palette.theme"), icon: currentTheme() === "dark" ? "sun" : "moon", run: toggleTheme },
     { label: t("palette.language", { lang: lang === "es" ? "English" : "Español" }), icon: "arrow", run: switchLanguage },
     { label: t("ob.tour"), icon: "arrow", run: () => setTimeout(startTour, 50) },
+    ...orgCommands,
     ...(authState.mode === "team" && authState.user ? [{ label: t("auth.logout"), icon: "logout", run: signOut }] : []),
   ].filter((entry) => match(entry.label));
   const tenders = palette.tenders.map((tender) => ({
@@ -7815,6 +7936,8 @@ function markPalette() {
 }
 
 function openPalette() {
+  closeContextMenu();
+  closeOrgMenu(false);
   palette.opener = document.activeElement;
   palette.index = 0;
   palette.tenders = [];
@@ -8098,6 +8221,7 @@ function closeDialog() {
 
 function openDialog({ title, buildBody, opener }) {
   closeContextMenu();
+  closeOrgMenu(false);
   if (activeDialog) closeDialog();
   $("dialogTitle").textContent = title;
   const body = $("dialogBody");
@@ -8138,6 +8262,8 @@ function modalErrorMessage(detail) {
     invalid_password: t("auth.err.invalid_password"),
     last_owner: t("users.err.last_owner"),
     unknown_user: t("users.err.unknown_user"),
+    invalid_organization: t("org.err.invalid_name"),
+    no_organization: t("org.err.no_organization"),
   })[detail] || t("auth.err.generic");
 }
 
@@ -8162,6 +8288,7 @@ function showAuthScreen(isSetup, notice) {
   clearTimeout(refreshTimer);
   refreshWatching = false;
   closeContextMenu();
+  closeOrgMenu(false);
   if (activeDialog) closeDialog();
   if ($("scrim").classList.contains("on")) closePalette();
   $("appShell").hidden = true;
@@ -8172,6 +8299,8 @@ function showAuthScreen(isSetup, notice) {
   $("authUserHelp").hidden = !isSetup;
   $("authPassHelp").hidden = !isSetup;
   $("authConfirmWrap").hidden = !isSetup;
+  $("authOrgWrap").hidden = !isSetup;
+  $("authOrg").value = "";
   $("authPass").autocomplete = isSetup ? "new-password" : "current-password";
   $("authPass").value = "";
   $("authConfirm").value = "";
@@ -8200,13 +8329,20 @@ function setupAuth() {
       if (password.length < PASSWORD_MIN) { err.textContent = t("auth.err.short_password"); $("authPass").focus(); return; }
       if (password !== confirm) { err.textContent = t("auth.err.password_mismatch"); $("authConfirm").focus(); return; }
     }
+    const organization = isSetup ? $("authOrg").value.trim() : "";
+    if (isSetup && organization && (organization.length < ORG_NAME_MIN || organization.length > ORG_NAME_MAX)) {
+      err.textContent = t("org.err.invalid_name");
+      $("authOrg").focus();
+      return;
+    }
     const submit = $("authSubmit");
     submit.disabled = true;
     try {
+      const payload = isSetup && organization ? { username, password, organization } : { username, password };
       const response = await fetch(isSetup ? "/auth/setup" : "/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify(payload),
       });
       if (!response.ok) {
         const detail = await responseDetail(response);
@@ -8222,6 +8358,7 @@ function setupAuth() {
       authState.user = await response.json();
       $("authPass").value = "";
       $("authConfirm").value = "";
+      $("authOrg").value = "";
       enterApp();
     } catch {
       err.textContent = t("auth.err.generic");
@@ -8459,7 +8596,291 @@ async function loadUsers() {
   }
 }
 
+let orgMenu = null;
+let orgSwitching = false;
+let lastCtxPos = null;
+
+function svgPath(className, pathData) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  if (className) svg.setAttribute("class", className);
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", pathData);
+  svg.append(path);
+  return svg;
+}
+
+function closeOrgMenu(restoreFocus = false) {
+  if (!orgMenu) return;
+  const { node, opener } = orgMenu;
+  orgMenu = null;
+  node.remove();
+  $("orgSwitcher").setAttribute("aria-expanded", "false");
+  if (restoreFocus && opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+}
+
+async function switchOrganization(org) {
+  if (orgSwitching || !authState.user || !org) return;
+  if (authState.user.organization && authState.user.organization.id === org.id) return;
+  orgSwitching = true;
+  try {
+    const response = await fetch("/auth/organization", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ organization_id: org.id }),
+    });
+    if (!response.ok) {
+      orgSwitching = false;
+      if (response.status !== 401 && response.status !== 403) toast(t("org.err.switch"));
+      return;
+    }
+    const user = await response.json();
+    const name = (user && user.organization && user.organization.name) || org.name;
+    try { sessionStorage.setItem(ORG_TOAST_KEY, name); } catch { /* private mode */ }
+    location.reload();
+  } catch {
+    orgSwitching = false;
+    toast(t("org.err.switch"));
+  }
+}
+
+function openCreateOrgDialog(opener) {
+  openDialog({
+    title: t("org.create.title"),
+    opener,
+    buildBody: (body, close) => {
+      const form = el("form", "modal-form");
+      form.noValidate = true;
+      const helpNode = el("p", "field-help", t("org.create.help"));
+      const wrap = el("div", "auth-field");
+      const label = el("label", "field-label", t("org.name.label"));
+      label.htmlFor = "dlgOrgName";
+      const input = el("input");
+      input.id = "dlgOrgName";
+      input.type = "text";
+      input.maxLength = ORG_NAME_MAX;
+      input.autocomplete = "organization";
+      input.placeholder = t("org.create.placeholder");
+      input.required = true;
+      const nameHelp = el("p", "field-help", t("org.name.help"));
+      wrap.append(label, input, nameHelp);
+
+      const err = el("p", "auth-err");
+      err.setAttribute("role", "alert");
+      err.setAttribute("aria-live", "polite");
+
+      const actions = el("div", "modal-actions");
+      const cancel = el("button", "btn", t("users.cancel"));
+      cancel.type = "button";
+      cancel.addEventListener("click", close);
+      const create = el("button", "btn primary", t("org.create.submit"));
+      create.type = "submit";
+      actions.append(cancel, create);
+
+      form.append(helpNode, wrap, err, actions);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const name = input.value.trim();
+        err.textContent = "";
+        if (name.length < ORG_NAME_MIN || name.length > ORG_NAME_MAX) {
+          err.textContent = t("org.err.invalid_name");
+          input.focus();
+          return;
+        }
+        create.disabled = true;
+        try {
+          const response = await fetch("/organizations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name }),
+          });
+          if (!response.ok) {
+            err.textContent = modalErrorMessage(await responseDetail(response));
+            return;
+          }
+          const user = await response.json();
+          const orgName = (user && user.organization && user.organization.name) || name;
+          try { sessionStorage.setItem(ORG_TOAST_KEY, orgName); } catch { /* private mode */ }
+          close();
+          location.reload();
+        } catch {
+          err.textContent = t("auth.err.generic");
+        } finally {
+          create.disabled = false;
+        }
+      });
+      body.append(form);
+    },
+  });
+}
+
+function openOrgMenu({ anchor, x, y, opener }) {
+  if (authState.mode !== "team" || !authState.user) return;
+  closeContextMenu();
+  closeOrgMenu(false);
+  const trigger = $("orgSwitcher");
+  const returnOpener = opener || trigger;
+  const activeOrg = authState.user.organization;
+  const list = Array.isArray(authState.user.organizations) ? authState.user.organizations : [];
+
+  const menu = el("div", "org-menu");
+  menu.id = "orgMenu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", t("org.menu.label"));
+
+  let focusItem = null;
+  list.forEach((org) => {
+    const active = Boolean(activeOrg && org.id === activeOrg.id);
+    const item = el("button", "org-menu-item");
+    item.type = "button";
+    item.setAttribute("role", "menuitemradio");
+    item.setAttribute("aria-checked", String(active));
+    const text = el("span", "org-menu-text");
+    text.append(el("b", "", org.name), el("small", "", t("role." + org.role)));
+    item.append(text);
+    if (active) item.append(svgPath("org-menu-check", "M5 13l4 4L19 7"));
+    item.addEventListener("click", () => {
+      if (active) closeOrgMenu(true);
+      else { closeOrgMenu(false); switchOrganization(org); }
+    });
+    if (active) focusItem = item;
+    menu.append(item);
+  });
+
+  menu.append(el("hr"));
+  const createItem = el("button", "org-menu-item org-menu-create");
+  createItem.type = "button";
+  createItem.setAttribute("role", "menuitem");
+  createItem.append(svgPath("", "M12 5v14M5 12h14"), el("span", "", t("org.create.action")));
+  createItem.addEventListener("click", () => {
+    closeOrgMenu(false);
+    openCreateOrgDialog(returnOpener);
+  });
+  menu.append(createItem);
+
+  document.body.append(menu);
+  const box = menu.getBoundingClientRect();
+  let left = x !== undefined ? x : 12;
+  let top = y !== undefined ? y : 56;
+  if (anchor && anchor.offsetParent !== null) {
+    const rect = anchor.getBoundingClientRect();
+    left = rect.left;
+    top = rect.bottom + 6;
+    trigger.setAttribute("aria-expanded", "true");
+  }
+  menu.style.left = Math.max(8, Math.min(left, window.innerWidth - box.width - 8)) + "px";
+  menu.style.top = Math.max(8, Math.min(top, window.innerHeight - box.height - 8)) + "px";
+  orgMenu = { node: menu, opener: returnOpener };
+  const initial = focusItem || menu.querySelector('button[role^="menuitem"]');
+  if (initial) initial.focus({ preventScroll: true });
+}
+
+function openOrgMenuFromContext() {
+  const trigger = $("orgSwitcher");
+  if (trigger.offsetParent !== null) {
+    openOrgMenu({ anchor: trigger, opener: trigger });
+  } else {
+    const pos = lastCtxPos || { x: 12, y: 56 };
+    openOrgMenu({ x: pos.x, y: pos.y, opener: document.activeElement });
+  }
+}
+
+function setupOrgSwitcher() {
+  const trigger = $("orgSwitcher");
+  trigger.addEventListener("click", () => {
+    if (orgMenu) closeOrgMenu(true);
+    else openOrgMenu({ anchor: trigger, opener: trigger });
+  });
+  trigger.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      openOrgMenu({ anchor: trigger, opener: trigger });
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!orgMenu) return;
+    const items = [...orgMenu.node.querySelectorAll('button[role^="menuitem"]')];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement);
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeOrgMenu(true); }
+    else if (event.key === "ArrowDown") { event.preventDefault(); items[(at + 1) % items.length].focus(); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); items[(at - 1 + items.length) % items.length].focus(); }
+    else if (event.key === "Home") { event.preventDefault(); items[0].focus(); }
+    else if (event.key === "End") { event.preventDefault(); items[items.length - 1].focus(); }
+    else if (event.key === "Tab") closeOrgMenu(false);
+  });
+  document.addEventListener("mousedown", (event) => {
+    if (orgMenu && !orgMenu.node.contains(event.target) && !trigger.contains(event.target)) closeOrgMenu(false);
+  });
+  window.addEventListener("blur", () => closeOrgMenu(false));
+  window.addEventListener("resize", () => closeOrgMenu(false));
+  window.addEventListener("scroll", (event) => {
+    if (orgMenu && !orgMenu.node.contains(event.target)) closeOrgMenu(false);
+  }, true);
+}
+
+function closeRenameOrgForm(restoreFocus = false) {
+  $("renameOrgForm").hidden = true;
+  $("orgHeadView").hidden = false;
+  digestMessage("renameOrgMsg", "");
+  if (restoreFocus && !$("renameOrgBtn").hidden) $("renameOrgBtn").focus();
+}
+
+function openRenameOrgForm() {
+  if (!authState.user || !authState.user.organization) return;
+  $("renameOrgInput").value = authState.user.organization.name;
+  digestMessage("renameOrgMsg", "");
+  $("orgHeadView").hidden = true;
+  $("renameOrgForm").hidden = false;
+  $("renameOrgInput").focus();
+  $("renameOrgInput").select();
+}
+
 function setupUsersAdmin() {
+  $("renameOrgBtn").addEventListener("click", openRenameOrgForm);
+  $("renameOrgCancel").addEventListener("click", () => closeRenameOrgForm(true));
+  $("renameOrgInput").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeRenameOrgForm(true); }
+  });
+  $("renameOrgForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!authState.user || !authState.user.organization) return;
+    const org = authState.user.organization;
+    const name = $("renameOrgInput").value.trim();
+    digestMessage("renameOrgMsg", "");
+    if (name.length < ORG_NAME_MIN || name.length > ORG_NAME_MAX) {
+      digestMessage("renameOrgMsg", t("org.err.invalid_name"), "error");
+      $("renameOrgInput").focus();
+      return;
+    }
+    if (name === org.name) { closeRenameOrgForm(true); return; }
+    const save = $("renameOrgSave");
+    save.disabled = true;
+    try {
+      const response = await fetch(`/organizations/${encodeURIComponent(org.id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      if (!response.ok) {
+        digestMessage("renameOrgMsg", modalErrorMessage(await responseDetail(response)), "error");
+        return;
+      }
+      const updated = await response.json();
+      authState.user.organization = { ...authState.user.organization, name: updated.name };
+      if (Array.isArray(authState.user.organizations)) {
+        authState.user.organizations = authState.user.organizations.map((item) => (item.id === updated.id ? { ...item, name: updated.name } : item));
+      }
+      applyTeamUi();
+      closeRenameOrgForm(true);
+      toast(t("org.renamed", { name: updated.name }));
+    } catch {
+      digestMessage("renameOrgMsg", t("auth.err.generic"), "error");
+    } finally {
+      save.disabled = false;
+    }
+  });
   $("addUserForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const username = $("newUsername").value.trim();
@@ -8467,18 +8888,22 @@ function setupUsersAdmin() {
     const role = $("newRole").value;
     digestMessage("addUserMsg", "");
     if (!USERNAME_RE.test(username)) { digestMessage("addUserMsg", t("auth.err.invalid_username"), "error"); $("newUsername").focus(); return; }
-    if (password.length < PASSWORD_MIN) { digestMessage("addUserMsg", t("auth.err.short_password"), "error"); $("newPassword").focus(); return; }
+    if (password.length > 0 && password.length < PASSWORD_MIN) { digestMessage("addUserMsg", t("auth.err.short_password"), "error"); $("newPassword").focus(); return; }
     const submit = event.currentTarget.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
     try {
+      const payload = password ? { username, password, role } : { username, role };
       const response = await fetch("/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, role }),
+        body: JSON.stringify(payload),
       });
       if (!response.ok) {
         const detail = await responseDetail(response);
-        digestMessage("addUserMsg", detail === "invalid_user" ? t("users.err.invalid_user") : modalErrorMessage(detail), "error");
+        const msg = detail === "invalid_user"
+          ? t(password ? "users.err.invalid_user" : "org.err.add_existing")
+          : modalErrorMessage(detail);
+        digestMessage("addUserMsg", msg, "error");
         return;
       }
       const created = await response.json();
@@ -8508,6 +8933,8 @@ function applyTeamUi() {
   const isTeam = authState.mode === "team" && Boolean(authState.user);
   $("sideUser").hidden = !isTeam;
   $("accountCard").hidden = !isTeam;
+  $("wsBrand").hidden = isTeam;
+  $("orgSwitcher").hidden = !isTeam;
   if (isTeam) {
     const roleLabel = t("role." + authState.user.role);
     $("sideUserName").textContent = authState.user.username;
@@ -8515,11 +8942,25 @@ function applyTeamUi() {
     $("sideUserBadge").textContent = initials(authState.user.username);
     $("accountUser").textContent = authState.user.username;
     $("accountRole").textContent = roleLabel;
+    if (authState.user.organization) {
+      const orgName = authState.user.organization.name;
+      $("orgName").textContent = orgName;
+      $("orgBadge").textContent = initials(orgName);
+      $("orgSwitcher").setAttribute("aria-label", t("org.switcher.aria", { org: orgName }));
+      $("usersOrgHeading").textContent = orgName;
+    }
+  } else {
+    closeOrgMenu(false);
+    closeRenameOrgForm(false);
+    $("usersOrgHeading").textContent = t("users.title");
   }
   syncSide();
 
   const canSettings = can("manage_settings");
   const canUsers = isTeam && can("manage_users");
+  const canRenameOrg = canUsers && authState.user.role === "owner" && Boolean(authState.user.organization);
+  $("renameOrgBtn").hidden = !canRenameOrg;
+  if (!canRenameOrg && !$("renameOrgForm").hidden) closeRenameOrgForm(false);
   const canEdit = can("edit_list");
   const canDocs = can("manage_documents");
 
@@ -8560,6 +9001,7 @@ function initUiOnce() {
   setupMap();
   setupFeed();
   setupAuth();
+  setupOrgSwitcher();
   setupUsersAdmin();
 }
 
@@ -8580,6 +9022,13 @@ function enterApp() {
   load(true);
   route();
   pollRefresh();
+  try {
+    const switchedOrg = sessionStorage.getItem(ORG_TOAST_KEY);
+    if (switchedOrg) {
+      sessionStorage.removeItem(ORG_TOAST_KEY);
+      if (authState.mode === "team" && authState.user) toast(t("org.switched", { name: switchedOrg }));
+    }
+  } catch { /* private mode */ }
   getJson("/follows").then((items) => {
     items.forEach((item) => follows.set(item.tender_code, item.status));
     updateSavedCount();
