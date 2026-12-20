@@ -13,6 +13,7 @@
     var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     var accent = localStorage.getItem("scout.accent");
+    if (localStorage.getItem("scout.side") === "mini") document.documentElement.dataset.side = "mini";
     document.documentElement.dataset.accent = ["queltehue", "indigo", "ocean", "violet", "teal"].indexOf(accent) >= 0 ? accent : "queltehue";
   } catch (error) { /* default light theme */ }
 })();
@@ -135,6 +136,13 @@
   :root[data-theme="dark"] [role="tab"][aria-selected="true"] { background: #17181d; box-shadow: 0 0 0 1px var(--line-strong); }
   [role="tab"] svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .side-grow { flex: 1; }
+  :root[data-side="mini"] { --side-w: 60px; }
+  :root[data-side="mini"] .side { padding: 12px 8px; }
+  :root[data-side="mini"] .ws > span:last-child, :root[data-side="mini"] .group-title, :root[data-side="mini"] [role="tab"] > span { display: none; }
+  :root[data-side="mini"] .ws { justify-content: center; padding: 6px 0; }
+  :root[data-side="mini"] [role="tab"] { justify-content: center; padding: 0; }
+  .sidetoggle svg { transition: transform .15s ease-out; }
+  :root[data-side="mini"] .sidetoggle svg { transform: scaleX(-1); }
   .column { min-width: 0; display: flex; flex-direction: column; }
   .topbar { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 12px; height: var(--top); padding: 0 20px; background: var(--bar-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .crumb { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--faint); white-space: nowrap; }
@@ -936,6 +944,7 @@
     :root { --bar: 116px; }
     .shell { display: block; }
     .side { position: fixed; inset: auto 0 0 0; z-index: 15; height: auto; flex-direction: row; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--line); background: var(--bar-bg); backdrop-filter: blur(12px); overflow: visible; }
+    .sidetoggle { display: none; }
     .side > .ws, .group-title, .side > .side-grow { display: none; }
     .side > div { display: contents; }
     .side nav[role="tablist"] { display: contents; }
@@ -985,7 +994,7 @@
   </defs>
 </svg>
 <div class="shell">
-  <aside class="side">
+  <aside class="side" id="sideNav">
     <div class="ws"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
 <rect width="1024" height="1024" rx="228" fill="#17191B"/>
 <g transform="translate(80 84) scale(4.1)">
@@ -1024,6 +1033,7 @@
 
   <div class="column">
     <header class="topbar">
+      <button class="iconbtn sidetoggle" id="sideToggle" type="button" aria-controls="sideNav" aria-expanded="true" data-i18n-aria="topbar.side" aria-label="Contraer menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/></svg></button>
       <div class="crumb"><span>Scout</span><span aria-hidden="true">/</span><b id="crumb"></b></div>
       <button class="cmdk" id="openPalette" type="button" data-i18n-aria="palette.label" aria-label="Buscador y comandos"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="width:16px;height:16px"><use href="#ic-search"/></svg><span data-i18n="palette.open">Buscar o ir a…</span><kbd id="kbdHint">Ctrl K</kbd></button>
       <button class="iconbtn" id="themeToggle" type="button" data-i18n-aria="topbar.theme" aria-label="Cambiar tema"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-moon"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sun"/></svg></button>
@@ -1515,6 +1525,7 @@ const MESSAGES = {
     "nav.group.work": "Trabajo",
     "nav.group.discover": "Descubrir",
     "topbar.theme": "Cambiar tema",
+    "topbar.side": "Contraer o expandir el menú",
     "palette.open": "Buscar o ir a…",
     "palette.label": "Buscador y comandos",
     "palette.placeholder": "Busca una licitación o un comando…",
@@ -2235,6 +2246,7 @@ const MESSAGES = {
     "nav.group.work": "Work",
     "nav.group.discover": "Discover",
     "topbar.theme": "Change theme",
+    "topbar.side": "Collapse or expand the menu",
     "palette.open": "Search or jump to…",
     "palette.label": "Search and commands",
     "palette.placeholder": "Search for a tender or a command…",
@@ -2982,6 +2994,22 @@ function toggleTheme() {
   setTheme(currentTheme() === "dark" ? "light" : "dark");
 }
 
+function syncSide() {
+  const mini = document.documentElement.dataset.side === "mini";
+  $("sideToggle").setAttribute("aria-expanded", String(!mini));
+  document.querySelectorAll(".side [role='tab']").forEach((tab) => {
+    const label = tab.querySelector("span")?.textContent || "";
+    if (mini) tab.title = label; else tab.removeAttribute("title");
+  });
+}
+
+function toggleSide() {
+  const mini = document.documentElement.dataset.side !== "mini";
+  if (mini) document.documentElement.dataset.side = "mini"; else delete document.documentElement.dataset.side;
+  try { localStorage.setItem("scout.side", mini ? "mini" : "full"); } catch { /* private mode */ }
+  syncSide();
+}
+
 function switchLanguage() {
   localStorage.setItem("scout.lang", lang === "es" ? "en" : "es");
   location.reload();
@@ -3025,6 +3053,8 @@ function setupPreferences() {
   document.querySelectorAll("[data-theme-set]").forEach((button) => button.addEventListener("click", () => setTheme(button.dataset.themeSet)));
   setupAccent();
   $("themeToggle").addEventListener("click", toggleTheme);
+  $("sideToggle").addEventListener("click", toggleSide);
+  syncSide();
   document.querySelectorAll(".lang-select").forEach((select) => {
     select.value = lang;
     select.addEventListener("change", () => {
