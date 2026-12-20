@@ -12,6 +12,7 @@ from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import DailyLimitError, TenderSource, TenderSourceError
 
 MAX_NEW_TENDERS = 500
+TOLERATED_REJECTIONS = 40
 
 
 class RefreshState(StrEnum):
@@ -89,7 +90,9 @@ class RefreshData:
         self._update(state=RefreshState.RUNNING, step=RefreshStep.TENDERS, done=0, total=0)
         try:
             tenders = IngestActiveTenders(self._tender_source(ticket), self._repository).run(
-                MAX_NEW_TENDERS, self._progress
+                MAX_NEW_TENDERS,
+                self._progress,
+                max_consecutive_failures=TOLERATED_REJECTIONS,
             )
             self._update(
                 saved_tenders=tenders.saved,
