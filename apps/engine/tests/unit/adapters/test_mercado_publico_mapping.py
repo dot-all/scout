@@ -75,3 +75,33 @@ def test_parse_detail_tolerates_a_missing_commune() -> None:
     raw = {**RAW_DETAIL, "Comprador": {**RAW_DETAIL["Comprador"], "ComunaUnidad": None}}
 
     assert parse_detail(raw).buyer.commune == ""
+
+
+def test_schedule_reads_dates_and_flags_and_ignores_placeholders() -> None:
+    raw = {
+        **RAW_DETAIL,
+        "Fechas": {
+            **RAW_DETAIL["Fechas"],
+            "FechaFinal": "2026-12-10T17:00:00",
+            "FechaPubRespuestas": "2026-12-15T12:00:00",
+            "FechaVisitaTerreno": "1900-01-01T00:00:00",
+            "FechaActoAperturaTecnica": "2026-12-21T16:05:00",
+            "FechaEstimadaAdjudicacion": "2027-01-20T16:00:00",
+        },
+        "DireccionVisita": " Av. Argentina 266 ",
+        "EsRenovable": 1,
+        "SubContratacion": "0",
+    }
+
+    schedule = parse_detail(raw).schedule
+
+    assert schedule is not None
+    assert schedule.visit_at is None
+    assert schedule.visit_address == "Av. Argentina 266"
+    assert schedule.questions_until == datetime(2026, 12, 10, 17, 0)
+    assert schedule.answers_at == datetime(2026, 12, 15, 12, 0)
+    assert schedule.technical_opening_at == datetime(2026, 12, 21, 16, 5)
+    assert schedule.economic_opening_at is None
+    assert schedule.estimated_award_at == datetime(2027, 1, 20, 16, 0)
+    assert schedule.renewable is True
+    assert schedule.subcontracting is False

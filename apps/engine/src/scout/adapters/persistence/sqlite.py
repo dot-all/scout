@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import threading
 from collections import defaultdict
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from scout.adapters.persistence.sqlite_changes import SCHEMA as CHANGES_SCHEMA
 from scout.domain.tender_change import detect_changes
-from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
+from scout.domain.tender_detail import Buyer, Schedule, TenderDetail, TenderItem
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tenders (
@@ -47,6 +48,40 @@ def from_text(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value) if value else None
 
 
+SCHEDULE_DATES = (
+    "visit_at",
+    "questions_until",
+    "answers_at",
+    "technical_opening_at",
+    "economic_opening_at",
+    "estimated_award_at",
+)
+
+
+def schedule_to_text(schedule: Schedule | None) -> str | None:
+    if schedule is None:
+        return None
+    data: dict[str, object] = {name: to_text(getattr(schedule, name)) for name in SCHEDULE_DATES}
+    data |= {
+        "visit_address": schedule.visit_address,
+        "renewable": schedule.renewable,
+        "subcontracting": schedule.subcontracting,
+    }
+    return json.dumps(data)
+
+
+def schedule_from_text(value: str | None) -> Schedule | None:
+    if not value:
+        return None
+    data = json.loads(value)
+    return Schedule(
+        **{name: from_text(data.get(name)) for name in SCHEDULE_DATES},
+        visit_address=data.get("visit_address", ""),
+        renewable=data.get("renewable"),
+        subcontracting=data.get("subcontracting"),
+    )
+
+
 class SqliteTenderRepository:
     def __init__(self, path: str | Path = ":memory:") -> None:
         self._connection = sqlite3.connect(str(path), check_same_thread=False)
@@ -63,6 +98,8 @@ class SqliteTenderRepository:
             self._connection.execute(
                 "ALTER TABLE tenders ADD COLUMN commune TEXT NOT NULL DEFAULT ''"
             )
+        if "schedule" not in columns:
+            self._connection.execute("ALTER TABLE tenders ADD COLUMN schedule TEXT")
         if "kind" not in columns:
             self._connection.execute(
                 "ALTER TABLE tenders ADD COLUMN kind TEXT NOT NULL DEFAULT 'tender'"
@@ -78,7 +115,9 @@ class SqliteTenderRepository:
             self._record_changes(detail)
             self._connection.execute("DELETE FROM tenders WHERE code = ?", (detail.code,))
             self._connection.execute(
-                "INSERT INTO tenders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO tenders (code, name, description, status, currency, estimated_amount,"
+                " published_at, closes_at, agency_code, agency_name, unit_name, region, commune,"
+                " kind, schedule) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     detail.code,
                     detail.name,
@@ -94,6 +133,7 @@ class SqliteTenderRepository:
                     detail.buyer.region,
                     detail.buyer.commune,
                     detail.kind,
+                    schedule_to_text(detail.schedule),
                 ),
             )
             self._connection.executemany(
@@ -126,6 +166,15 @@ class SqliteTenderRepository:
                     change.seen_at.isoformat(),
                 ),
             )
+
+    def codes_missing_schedule(self, at: datetime) -> frozenset[str]:
+        with self._lock:
+            rows = self._connection.execute(
+                "SELECT code FROM tenders WHERE kind = 'tender' AND schedule IS NULL"
+                " AND (closes_at IS NULL OR closes_at >= ?)",
+                (at.isoformat(),),
+            ).fetchall()
+        return frozenset(code for (code,) in rows)
 
     def codes_missing_commune(self) -> frozenset[str]:
         with self._lock:
@@ -175,7 +224,7 @@ class SqliteTenderRepository:
             ).fetchall()
             rows = self._connection.execute(
                 "SELECT code, name, description, status, currency, estimated_amount, published_at,"
-                " closes_at, agency_code, agency_name, unit_name, region, commune, kind"
+                " closes_at, agency_code, agency_name, unit_name, region, commune, kind, schedule"
                 f" FROM tenders {where} ORDER BY closes_at, code",
                 params,
             ).fetchall()
@@ -195,6 +244,7 @@ class SqliteTenderRepository:
                 buyer=Buyer(agency_code, agency_name, unit_name, region, commune),
                 items=tuple(items[code]),
                 kind=kind,
+                schedule=schedule_from_text(schedule),
             )
             for (
                 code,
@@ -211,5 +261,6 @@ class SqliteTenderRepository:
                 region,
                 commune,
                 kind,
+                schedule,
             ) in rows
         ]

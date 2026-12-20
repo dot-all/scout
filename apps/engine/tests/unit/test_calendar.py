@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from scout.domain.calendar import Deadline, escape, fold, render_calendar
+from scout.domain.calendar import Deadline, Milestone, escape, fold, render_calendar
 
 STAMP = datetime(2026, 12, 18, 9, 0)
 
@@ -45,3 +45,16 @@ def test_names_in_capitals_are_shown_as_sentences() -> None:
     text = render_calendar([deadline("SERVICIO DE BUSES")], STAMP)
 
     assert "SUMMARY:Cierra: Servicio de buses\r\n" in text
+
+
+def test_milestones_become_events_without_an_alarm() -> None:
+    milestone = Milestone(
+        "1-2-LE26", "Servicio de buses", "Municipalidad", "visit", "Visita a terreno",
+        datetime(2026, 12, 23, 10, 0),
+    )  # fmt: skip
+
+    text = render_calendar([], STAMP, [milestone])
+
+    assert "UID:1-2-LE26-visit@scout" in text
+    assert "SUMMARY:Visita a terreno: Servicio de buses" in text
+    assert "VALARM" not in text

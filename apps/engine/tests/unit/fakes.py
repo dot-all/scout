@@ -98,6 +98,13 @@ class FakeRepository:
             if is_void(tender.status) and tender.closes_at and since <= tender.closes_at < until
         ]
 
+    def codes_missing_schedule(self, at: datetime) -> frozenset[str]:
+        return frozenset(
+            code
+            for code, tender in self.saved.items()
+            if tender.schedule is None and (tender.closes_at is None or tender.closes_at >= at)
+        )
+
     def codes_missing_commune(self) -> frozenset[str]:
         return frozenset(code for code, tender in self.saved.items() if not tender.buyer.commune)
 

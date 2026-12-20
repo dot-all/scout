@@ -92,6 +92,7 @@ class RefreshData:
             tenders = IngestActiveTenders(self._tender_source(ticket), self._repository).run(
                 MAX_NEW_TENDERS,
                 self._progress,
+                fill_schedule=True,
                 max_consecutive_failures=TOLERATED_REJECTIONS,
             )
             self._update(

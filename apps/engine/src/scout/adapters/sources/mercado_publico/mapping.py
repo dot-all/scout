@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from scout.domain.tender import Tender
-from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
+from scout.domain.tender_detail import Buyer, Schedule, TenderDetail, TenderItem
 
 RawRecord = Mapping[str, Any]
 
@@ -40,6 +40,31 @@ def parse_item(raw: RawRecord) -> TenderItem:
     )
 
 
+def parse_flag(value: object) -> bool | None:
+    return {"0": False, "1": True}.get(str(value).strip()) if value is not None else None
+
+
+def real_datetime(value: str | None) -> datetime | None:
+    """The source fills unused dates with 1900-01-01 placeholders."""
+    parsed = parse_datetime(value)
+    return parsed if parsed and parsed.year > 2000 else None
+
+
+def parse_schedule(raw: RawRecord) -> Schedule:
+    dates = raw.get("Fechas") or {}
+    return Schedule(
+        visit_at=real_datetime(dates.get("FechaVisitaTerreno")),
+        visit_address=(raw.get("DireccionVisita") or "").strip(),
+        questions_until=real_datetime(dates.get("FechaFinal")),
+        answers_at=real_datetime(dates.get("FechaPubRespuestas")),
+        technical_opening_at=real_datetime(dates.get("FechaActoAperturaTecnica")),
+        economic_opening_at=real_datetime(dates.get("FechaActoAperturaEconomica")),
+        estimated_award_at=real_datetime(dates.get("FechaEstimadaAdjudicacion")),
+        renewable=parse_flag(raw.get("EsRenovable")),
+        subcontracting=parse_flag(raw.get("SubContratacion")),
+    )
+
+
 def parse_detail(raw: RawRecord) -> TenderDetail:
     dates = raw.get("Fechas") or {}
     return TenderDetail(
@@ -53,4 +78,5 @@ def parse_detail(raw: RawRecord) -> TenderDetail:
         published_at=parse_datetime(dates.get("FechaPublicacion")),
         closes_at=parse_datetime(dates.get("FechaCierre")),
         items=tuple(parse_item(item) for item in raw["Items"]["Listado"]),
+        schedule=parse_schedule(raw),
     )
