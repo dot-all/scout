@@ -425,7 +425,15 @@ def build_parser() -> argparse.ArgumentParser:
     add_profile_options(digest)
     digest.add_argument("--dry-run", action="store_true", help="print the email, send nothing")
     digest.add_argument("--db", type=Path, help="path of the SQLite database")
-    commands.add_parser("desktop", help="open Scout in its own window")
+    desktop = commands.add_parser("desktop", help="open Scout in its own window")
+    where = desktop.add_mutually_exclusive_group()
+    where.add_argument("--server", metavar="URL", help="open a team server (https) from now on")
+    where.add_argument("--local", action="store_true", help="use only this computer from now on")
+    where.add_argument(
+        "--self-test",
+        action="store_true",
+        help="start the bundled server, check /health and exit without opening a window",
+    )
     return parser
 
 
@@ -434,9 +442,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         settings = load_settings()
         if args.command == "desktop":
-            from scout.desktop import run_desktop
+            from scout.desktop import run_desktop, run_self_test
 
-            return run_desktop(settings)
+            if args.self_test:
+                return run_self_test(settings)
+            return run_desktop(settings, server=args.server, local=args.local)
         database_path = args.db or settings.database_path
         database_path.parent.mkdir(parents=True, exist_ok=True)
         repository = SqliteTenderRepository(database_path)

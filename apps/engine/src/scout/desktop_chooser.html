@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout</title>
+<style>
+  :root { --bg: #F5F2EA; --surface: #FFFFFF; --line: #D9D4C7; --ink: #17191B; --muted: #5B5F64; --accent: #17191B; --on-accent: #F5F2EA; --danger: #A8114A; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17191B; --surface: #1F2225; --line: #33373C; --ink: #F5F2EA; --muted: #A6AAB0; --accent: #ECECF1; --on-accent: #17191B; --danger: #FF86B0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  main { width: min(560px, calc(100% - 48px)); }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p.lead { margin: 0 0 24px; color: var(--muted); }
+  .option { display: block; width: 100%; text-align: left; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 0 0 12px; font: inherit; cursor: pointer; }
+  .option:hover, .option:focus-visible { border-color: var(--ink); outline: none; }
+  .option b { display: block; font-size: 16px; margin-bottom: 2px; }
+  .option span { color: var(--muted); }
+  form { display: none; background: var(--surface); border: 1px solid var(--ink); border-radius: 12px; padding: 16px 18px; margin: 0 0 12px; }
+  form.open { display: block; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+  button.go { padding: 9px 16px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+  button.go[disabled] { opacity: .6; cursor: progress; }
+  small { display: block; color: var(--muted); margin-top: 8px; }
+  .error { color: var(--danger); min-height: 1.5em; margin-top: 8px; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>¿Cómo quieres usar Scout?</h1>
+  <p class="lead">Puedes cambiarlo cuando quieras desde el menú <b>Servidor</b> o en <b>Ajustes → Acerca de Scout</b>.</p>
+
+  <button class="option" id="local" type="button">
+    <b>Usar solo en este computador</b>
+    <span>Tus licitaciones, documentos y ajustes quedan en este equipo. No necesitas cuenta.</span>
+  </button>
+
+  <button class="option" id="team" type="button">
+    <b>Conectarse a un servidor de equipo</b>
+    <span>Tu organización ya tiene Scout funcionando. Entras con tu cuenta y tu rol; los datos viven en el servidor.</span>
+  </button>
+
+  <form id="connect" autocomplete="off">
+    <label for="address">Dirección del servidor</label>
+    <div class="row">
+      <input id="address" type="text" inputmode="url" spellcheck="false" placeholder="https://scout.miempresa.cl">
+      <button class="go" id="go" type="submit">Conectar</button>
+    </div>
+    <small>Debe empezar con https:// (http solo para localhost). Scout no guarda contraseñas: inicias sesión en la página del servidor.</small>
+    <div class="error" id="error" role="alert"></div>
+  </form>
+
+  <footer id="version"></footer>
+</main>
+<script>
+const MESSAGES = {
+  missing: "Escribe la dirección del servidor, por ejemplo https://scout.miempresa.cl.",
+  scheme: "La dirección debe empezar con https://.",
+  insecure: "Usa https://. Solo se permite http para localhost.",
+  credentials: "La dirección no puede incluir usuario ni contraseña.",
+  unreachable: "No respondió un servidor Scout en esa dirección. Revisa la dirección o tu conexión.",
+  start: "Scout no pudo iniciar en este computador. Cierra la ventana y vuelve a abrirla.",
+};
+const $ = (id) => document.getElementById(id);
+const form = $("connect");
+const error = $("error");
+
+function api() { return window.pywebview && window.pywebview.api; }
+
+async function busy(button, work) {
+  button.disabled = true;
+  error.textContent = "";
+  try {
+    const result = await work();
+    if (result && result.error) error.textContent = MESSAGES[result.error] || MESSAGES.missing;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("local").addEventListener("click", (event) => {
+  if (api()) busy(event.currentTarget, () => api().use_local());
+});
+$("team").addEventListener("click", () => {
+  form.classList.add("open");
+  $("address").focus();
+});
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (api()) busy($("go"), () => api().connect($("address").value));
+});
+
+window.addEventListener("pywebviewready", async () => {
+  const current = await api().current();
+  $("version").textContent = "Scout " + current.version;
+  if (current.server) {
+    $("address").value = current.server;
+    form.classList.add("open");
+  }
+});
+</script>
+</body>
+</html>

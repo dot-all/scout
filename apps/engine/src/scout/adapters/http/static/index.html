@@ -1807,7 +1807,11 @@
         </div>
         <div class="set-row">
           <div><b data-i18n="set.about.version"></b></div>
-          <div class="ctl"><span class="mono">0.1.0 · MIT</span></div>
+          <div class="ctl"><span class="mono" id="appVersion">MIT</span></div>
+        </div>
+        <div class="set-row" id="desktopServerRow" hidden>
+          <div><b data-i18n="set.about.server"></b><small id="desktopServer"></small></div>
+          <div class="ctl"><button class="btn" id="changeServer" type="button" data-i18n="set.about.server.change"></button></div>
         </div>
         <div class="set-row">
           <div><b data-i18n="set.about.open"></b><small data-i18n="set.about.open.help"></small></div>
@@ -2529,6 +2533,10 @@ const MESSAGES = {
     "set.reset.confirm": "¿Restablecer el perfil, los filtros, el tema y el idioma?",
     "set.about.title": "Acerca de Scout",
     "set.about.version": "Versión",
+    "set.about.server": "Dónde se usa Scout",
+    "set.about.server.local": "Solo en este computador.",
+    "set.about.server.team": "Conectado al servidor de equipo {server}.",
+    "set.about.server.change": "Cambiar servidor",
     "set.about.open": "Código abierto",
     "set.about.open.help": "Reporta un problema o propón ideas.",
     "set.msg.empty": "Pega primero tu ticket.",
@@ -3540,6 +3548,10 @@ const MESSAGES = {
     "set.reset.confirm": "Reset the profile, filters, theme and language?",
     "set.about.title": "About Scout",
     "set.about.version": "Version",
+    "set.about.server": "Where Scout runs",
+    "set.about.server.local": "Only on this computer.",
+    "set.about.server.team": "Connected to the team server {server}.",
+    "set.about.server.change": "Change server",
     "set.about.open": "Open source",
     "set.about.open.help": "Report a problem or suggest ideas.",
     "set.msg.empty": "Paste your ticket first.",
@@ -5749,9 +5761,26 @@ $("boardExport").addEventListener("click", () => {
   ], $("boardExport"));
 });
 
+function setupAbout() {
+  fetch("/health").then((response) => response.json()).then((body) => {
+    if (body.version) $("appVersion").textContent = `${body.version} · MIT`;
+  }).catch(() => {});
+  const showDesktop = async () => {
+    const desktop = window.pywebview && window.pywebview.api;
+    if (!desktop || !desktop.current) return;
+    const current = await desktop.current();
+    $("desktopServer").textContent = current.server ? t("set.about.server.team", { server: current.server }) : t("set.about.server.local");
+    $("desktopServerRow").hidden = false;
+  };
+  $("changeServer").addEventListener("click", () => window.pywebview.api.choose());
+  if (window.pywebview && window.pywebview.api) showDesktop();
+  else window.addEventListener("pywebviewready", showDesktop);
+}
+
 function setupSettings() {
   setupDigest();
   $("replayTour").addEventListener("click", () => startTour());
+  setupAbout();
   setupCalendarFeed();
   setupDataTransfer();
   $("resetPrefs").addEventListener("click", () => {

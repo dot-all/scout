@@ -13,6 +13,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from scout import __version__
 from scout.adapters.http.access import install_access
 from scout.adapters.organization_scope import OrganizationScope
 from scout.adapters.tabular.csv_codec import (
@@ -709,7 +710,7 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok"}
+        return {"status": "ok", "version": __version__}
 
     if refresh is not None:
         updater = refresh
