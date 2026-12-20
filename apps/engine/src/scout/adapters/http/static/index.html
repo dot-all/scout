@@ -7273,7 +7273,7 @@ function setupPalette() {
 
 /* ---------- history ---------- */
 const HISTORY_FILTERS = ["all", "open", "applied", "won", "lost", "exp", "disc"];
-const history = { items: [], filter: "all", query: "", year: "", sort: "recent" };
+const historyView = { items: [], filter: "all", query: "", year: "", sort: "recent" };
 
 function outcomeOf(item) {
   if (item.follow === "discarded") return "disc";
@@ -7288,7 +7288,7 @@ const historyDate = (value) => new Date(value).toLocaleDateString(locale, { day:
 
 function renderHistory() {
   const box = $("history");
-  const rows = history.items.map((item) => ({ item, outcome: outcomeOf(item), moment: eventMoment(item) }));
+  const rows = historyView.items.map((item) => ({ item, outcome: outcomeOf(item), moment: eventMoment(item) }));
   const count = (key) => (key === "all" ? rows.length : rows.filter((row) => row.outcome === key).length);
   const applied = rows.filter((row) => ["applied", "won", "lost"].includes(row.outcome)).length;
   const won = count("won");
@@ -7309,28 +7309,28 @@ function renderHistory() {
   search.type = "search";
   search.placeholder = t("hist.search");
   search.setAttribute("aria-label", t("hist.search"));
-  search.value = history.query;
-  search.addEventListener("input", () => { history.query = search.value; renderHistoryList(); });
+  search.value = historyView.query;
+  search.addEventListener("input", () => { historyView.query = search.value; renderHistoryList(); });
   const year = el("select");
   year.setAttribute("aria-label", t("hist.years.all"));
   year.append(Object.assign(el("option", "", t("hist.years.all")), { value: "" }));
   years.forEach((value) => year.append(Object.assign(el("option", "", String(value)), { value: String(value) })));
-  year.value = history.year;
-  year.addEventListener("change", () => { history.year = year.value; renderHistoryList(); });
+  year.value = historyView.year;
+  year.addEventListener("change", () => { historyView.year = year.value; renderHistoryList(); });
   const order = el("select");
   order.setAttribute("aria-label", t("hist.sort.recent"));
   order.append(Object.assign(el("option", "", t("hist.sort.recent")), { value: "recent" }), Object.assign(el("option", "", t("hist.sort.amount")), { value: "amount" }));
-  order.value = history.sort;
-  order.addEventListener("change", () => { history.sort = order.value; renderHistoryList(); });
+  order.value = historyView.sort;
+  order.addEventListener("change", () => { historyView.sort = order.value; renderHistoryList(); });
   tools.append(search, year, order);
   const chips = el("div", "hist-chips");
   chips.id = "histChips";
   HISTORY_FILTERS.forEach((key) => {
     const chip = el("button", "hist-chip", t("hist.filter." + key));
     chip.type = "button";
-    chip.setAttribute("aria-pressed", String(history.filter === key));
+    chip.setAttribute("aria-pressed", String(historyView.filter === key));
     chip.append(el("b", "", String(count(key))));
-    chip.addEventListener("click", () => { history.filter = key; renderHistory(); });
+    chip.addEventListener("click", () => { historyView.filter = key; renderHistory(); });
     chips.append(chip);
   });
   const list = el("div", "hist-list");
@@ -7340,21 +7340,21 @@ function renderHistory() {
 }
 
 function renderHistoryList() {
-  const words = fold(history.query).split(" ").filter(Boolean);
-  let rows = history.items
+  const words = fold(historyView.query).split(" ").filter(Boolean);
+  let rows = historyView.items
     .map((item) => ({ item, outcome: outcomeOf(item), moment: eventMoment(item) }))
-    .filter((row) => history.filter === "all" || row.outcome === history.filter)
-    .filter((row) => !history.year || (row.moment && String(new Date(row.moment).getFullYear()) === history.year))
+    .filter((row) => historyView.filter === "all" || row.outcome === historyView.filter)
+    .filter((row) => !historyView.year || (row.moment && String(new Date(row.moment).getFullYear()) === historyView.year))
     .filter((row) => {
       const haystack = fold(`${row.item.name} ${row.item.agency} ${row.item.code}`);
       return words.every((word) => haystack.includes(word));
     });
-  rows = rows.sort((a, b) => (history.sort === "amount" ? (b.item.estimated_amount || 0) - (a.item.estimated_amount || 0) : new Date(b.moment || 0) - new Date(a.moment || 0)));
+  rows = rows.sort((a, b) => (historyView.sort === "amount" ? (b.item.estimated_amount || 0) - (a.item.estimated_amount || 0) : new Date(b.moment || 0) - new Date(a.moment || 0)));
   const nodes = [];
   let currentYear = null;
   rows.forEach(({ item, outcome, moment }) => {
     const rowYear = moment ? new Date(moment).getFullYear() : "";
-    if (history.sort === "recent" && rowYear !== currentYear) { currentYear = rowYear; nodes.push(el("div", "hist-year", String(rowYear))); }
+    if (historyView.sort === "recent" && rowYear !== currentYear) { currentYear = rowYear; nodes.push(el("div", "hist-year", String(rowYear))); }
     const link = el("a", "hist-row");
     link.href = "#licitacion/" + encodeURIComponent(item.code);
     const text = el("div");
@@ -7380,7 +7380,7 @@ async function loadHistory() {
       getJson("/follows").catch(() => []),
     ]);
     const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
-    history.items = [...kept.items, ...dropped.items].map((item) => {
+    historyView.items = [...kept.items, ...dropped.items].map((item) => {
       const decision = decisions.get(item.code);
       return { ...item, updated_at: decision ? decision.updated_at : null };
     });
