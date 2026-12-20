@@ -378,6 +378,19 @@
   .todo b { display: block; font-weight: 580; letter-spacing: -.005em; }
   .todo small { display: block; margin-top: 2px; color: var(--mute); }
   .todo .btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .sched { margin: 18px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .detail .sched > h3 { margin: 0; padding: 14px 16px 4px; font-size: 15px; color: var(--ink); }
+  .sched p.h { margin: 0; padding: 0 16px 12px; color: var(--mute); font-size: 13.5px; }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 16px; border-top: 1px solid var(--line); }
+  .tl li > i { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; border: 2px solid var(--line-hover, var(--line)); background: var(--surface); }
+  .tl li.done { color: var(--faint); }
+  .tl li.done > i { background: var(--faint); border-color: var(--faint); }
+  .tl li.next > i { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .tl b { display: block; font-weight: 600; }
+  .tl small { display: block; margin-top: 1px; color: var(--mute); }
+  .tl .when { font-variant-numeric: tabular-nums; font-size: 13.5px; text-align: right; white-space: nowrap; }
+  .tl .when em { display: block; font-style: normal; color: var(--mute); font-size: 12.5px; }
   .mini.chg { grid-template-columns: minmax(0, 1fr) auto; }
   .changes-box { margin: 0 0 18px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   .changes-box h3 { margin: 0; padding: 12px 16px 10px; }
@@ -996,7 +1009,7 @@
   .detail .org { display: flex; align-items: center; gap: 12px; color: var(--mute); }
   .detail-side { position: sticky; top: calc(var(--top) + 20px); display: grid; gap: 16px; }
   .side-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--pop); }
-  .side-card .props { grid-template-columns: 96px minmax(0, 1fr); }
+  .side-card .props { grid-template-columns: 112px minmax(0, 1fr); }
   .side-card .props dd.unknown { font-weight: 400; color: var(--faint); }
   .side-card .tracker { margin-top: 16px; flex-direction: column; align-items: stretch; gap: 6px; }
   .side-actions { display: grid; gap: 8px; margin-top: 16px; }
@@ -2260,6 +2273,29 @@ const MESSAGES = {
     "home.subtitle": "{date} · lo que necesita tu atención y cómo va tu radar.",
     "home.attention": "Requiere tu atención",
     "home.changes": "Qué cambió",
+    "sched.title": "Fechas importantes",
+    "sched.help": "Lo que viene, en orden. La visita y el fin de consultas también salen en tu calendario suscrito.",
+    "sched.published": "Publicación",
+    "sched.visit": "Visita a terreno",
+    "sched.visit.note": "Confirma en las bases si es obligatoria",
+    "sched.questions": "Consultas al foro",
+    "sched.questions.note": "Hasta esta fecha puedes preguntar",
+    "sched.closing": "Cierre de ofertas",
+    "sched.answers": "Respuestas del comprador",
+    "sched.opening": "Apertura técnica y económica",
+    "sched.opening.tech": "Apertura técnica",
+    "sched.opening.econ": "Apertura económica",
+    "sched.award": "Adjudicación estimada",
+    "sched.award.note": "Fecha referencial, puede cambiar",
+    "sched.in.days.one": "en {n} día",
+    "sched.in.days.other": "en {n} días",
+    "sched.today": "hoy",
+    "sched.renewable": "Renovable",
+    "sched.renewable.yes": "Sí",
+    "sched.renewable.no": "No",
+    "sched.subcontracting": "Subcontratación",
+    "sched.subcontracting.yes": "Permitida",
+    "sched.subcontracting.no": "No permitida",
     "home.changes.help": "En las licitaciones que sigues, últimos 14 días",
     "change.closing.later": "Plazo extendido: del {from} al {to}",
     "change.closing.sooner": "Plazo adelantado: del {from} al {to}",
@@ -3248,6 +3284,29 @@ const MESSAGES = {
     "home.subtitle": "{date} · what needs your attention and how your radar is doing.",
     "home.attention": "Needs your attention",
     "home.changes": "What changed",
+    "sched.title": "Key dates",
+    "sched.help": "What is coming, in order. The site visit and the end of questions also show in your subscribed calendar.",
+    "sched.published": "Published",
+    "sched.visit": "Site visit",
+    "sched.visit.note": "Check the bases to see if it is mandatory",
+    "sched.questions": "Questions forum",
+    "sched.questions.note": "You can ask until this date",
+    "sched.closing": "Bid deadline",
+    "sched.answers": "Buyer's answers",
+    "sched.opening": "Technical and economic opening",
+    "sched.opening.tech": "Technical opening",
+    "sched.opening.econ": "Economic opening",
+    "sched.award": "Estimated award",
+    "sched.award.note": "Reference date, it may change",
+    "sched.in.days.one": "in {n} day",
+    "sched.in.days.other": "in {n} days",
+    "sched.today": "today",
+    "sched.renewable": "Renewable",
+    "sched.renewable.yes": "Yes",
+    "sched.renewable.no": "No",
+    "sched.subcontracting": "Subcontracting",
+    "sched.subcontracting.yes": "Allowed",
+    "sched.subcontracting.no": "Not allowed",
     "home.changes.help": "On the tenders you follow, last 14 days",
     "change.closing.later": "Deadline extended: from {from} to {to}",
     "change.closing.sooner": "Deadline moved up: from {from} to {to}",
@@ -6408,6 +6467,49 @@ function todoRow(item, prep) {
   return row;
 }
 
+function scheduleEvents(tender) {
+  const plan = tender.schedule;
+  if (!plan) return [];
+  const sameOpening = plan.technical_opening_at && plan.technical_opening_at === plan.economic_opening_at;
+  const rows = [
+    ["published", tender.published_at, ""],
+    ["visit", plan.visit_at, [plan.visit_address, t("sched.visit.note")].filter(Boolean).join(" · ")],
+    ["questions", plan.questions_until, t("sched.questions.note")],
+    ["closing", tender.closes_at, ""],
+    ["answers", plan.answers_at, ""],
+    ...(sameOpening
+      ? [["opening", plan.technical_opening_at, ""]]
+      : [["opening.tech", plan.technical_opening_at, ""], ["opening.econ", plan.economic_opening_at, ""]]),
+    ["award", plan.estimated_award_at, t("sched.award.note")],
+  ];
+  return rows.filter(([, when]) => when).map(([key, when, note]) => ({ key, when: new Date(when), note })).sort((a, b) => a.when - b.when);
+}
+
+function scheduleCard(tender) {
+  const events = scheduleEvents(tender);
+  if (events.length < 2) return null;
+  const card = el("div", "card sched");
+  card.append(el("h3", "", t("sched.title")), el("p", "h", t("sched.help")));
+  const list = el("ul", "tl");
+  const now = new Date();
+  const next = events.find((event) => event.when >= now);
+  events.forEach((event) => {
+    const row = el("li", event.when < now ? "done" : event === next ? "next" : "");
+    const text = el("div");
+    text.append(el("b", "", t("sched." + event.key)));
+    if (event.note) text.append(el("small", "", event.note));
+    const when = el("div", "when", event.when.toLocaleDateString(locale, { day: "numeric", month: "short" }) + (event.when.getHours() || event.when.getMinutes() ? " · " + event.when.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) : ""));
+    if (event.when >= now) {
+      const days = Math.ceil((event.when - now) / 86400000);
+      when.append(el("em", "", days === 0 ? t("sched.today") : tn("sched.in.days", days)));
+    }
+    row.append(el("i"), text, when);
+    list.append(row);
+  });
+  card.append(list);
+  return card;
+}
+
 function changeText(change) {
   const day = (value) => new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   if (change.field === "closing") {
@@ -8077,6 +8179,8 @@ async function showDetail(code) {
 
     const description = sentenceCase((tender.description || "").trim());
     if (description) main.append(el("h3", "", t("detail.description")), el("p", "body", description));
+    const timeline = scheduleCard(tender);
+    if (timeline) main.append(timeline);
     if (tender.items.length) {
       main.append(el("h3", "", t("detail.items", { count: tn("unit.item", tender.items.length) })));
       const list = el("ul", "lines");
@@ -8175,6 +8279,8 @@ async function showDetail(code) {
     addFact(t("preview.amount"), tender.estimated_amount === null ? null : money(tender.estimated_amount, tender.currency), t("detail.unknown"));
     addFact(t("detail.unit"), tender.unit ? titleCase(tender.unit) : null, t("detail.not_reported"));
     addFact(t("preview.published"), formatDate(tender.published_at, false), t("detail.no_date"));
+    if (tender.schedule && tender.schedule.renewable !== null) addFact(t("sched.renewable"), t(tender.schedule.renewable ? "sched.renewable.yes" : "sched.renewable.no"), "");
+    if (tender.schedule && tender.schedule.subcontracting !== null) addFact(t("sched.subcontracting"), t(tender.schedule.subcontracting ? "sched.subcontracting.yes" : "sched.subcontracting.no"), "");
     addFact(t("detail.code"), tender.code, "");
     card.append(facts);
 
