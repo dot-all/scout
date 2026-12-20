@@ -20,10 +20,13 @@ from scout.adapters.notifiers.digest_email import (
 from scout.adapters.notifiers.email import EmailNotifier, render_text, subject_for
 from scout.adapters.organization_scope import OrganizationScope
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
+from scout.adapters.persistence.sqlite_activity import SqliteActivityLog
 from scout.adapters.persistence.sqlite_alert_log import SqliteAlertLog
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
 from scout.adapters.persistence.sqlite_documents import SqliteDocumentRepository
 from scout.adapters.persistence.sqlite_follows import SqliteFollowRepository
+from scout.adapters.persistence.sqlite_profile import SqliteProfileRepository
+from scout.adapters.persistence.sqlite_proposals import SqliteProposalRepository
 from scout.adapters.persistence.sqlite_refresh_log import SqliteRefreshLog
 from scout.adapters.persistence.sqlite_subscription import SqliteSubscriptionRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
@@ -51,6 +54,7 @@ from scout.config import MissingSettingError, Settings, load_settings
 from scout.domain.digest import Digest
 from scout.domain.matching import Match
 from scout.domain.profile import Profile
+from scout.ports.activity_log import ActivityLog
 from scout.ports.alert_log import AlertLog
 from scout.ports.award_repository import AwardRepository
 from scout.ports.digest_notifier import DigestNotifier
@@ -58,6 +62,8 @@ from scout.ports.document_repository import DocumentRepository
 from scout.ports.file_store import FileStore
 from scout.ports.follow_repository import FollowRepository
 from scout.ports.notifier import NotificationError, Notifier
+from scout.ports.profile_repository import ProfileRepository
+from scout.ports.proposal_repository import ProposalRepository
 from scout.ports.quick_buy_source import QuickBuySource
 from scout.ports.secret_store import SecretStore, SecretStoreError
 from scout.ports.tender_repository import TenderRepository
@@ -282,6 +288,15 @@ def build_app(
     calendar_feed = scope.bind(
         lambda org_id: ManageCalendarFeed(_org_secrets(database_path, org_id))
     )
+    profile_store: ProfileRepository = scope.bind(
+        lambda org_id: SqliteProfileRepository(_org_database(database_path, org_id))
+    )
+    activity: ActivityLog = scope.bind(
+        lambda org_id: SqliteActivityLog(_org_database(database_path, org_id))
+    )
+    proposals: ProposalRepository = scope.bind(
+        lambda org_id: SqliteProposalRepository(_org_database(database_path, org_id))
+    )
     threading.Thread(
         target=send_digest_weekly,
         args=(manage_digest, CHECK_EVERY_SECONDS, access, scope),
@@ -301,6 +316,9 @@ def build_app(
         files=files,
         digest=manage_digest,
         calendar_feed=calendar_feed,
+        profile_store=profile_store,
+        activity=activity,
+        proposals=proposals,
     )
 
 

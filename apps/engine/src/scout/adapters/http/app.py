@@ -1,8 +1,9 @@
+import json
 import urllib.parse
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -42,6 +43,8 @@ from scout.application.refresh_data import RefreshData, RefreshStatus
 from scout.application.search_filters import SearchFilters
 from scout.application.watchlist import ManageWatchlist, SupplierNotFoundError, WatchlistFullError
 from scout.config import SmtpSettings
+from scout.domain.access import ActiveUser, Permission, can
+from scout.domain.activity import ActivityAction, ActivityEntry
 from scout.domain.calendar import Deadline, render_calendar
 from scout.domain.catalogs import segments
 from scout.domain.document import (
@@ -55,22 +58,28 @@ from scout.domain.follow import FollowStatus
 from scout.domain.matching import Match, find_matches
 from scout.domain.post_mortem import Loss, review_losses
 from scout.domain.profile import Profile
+from scout.domain.proposal import Proposal, ProposalState
 from scout.domain.regions import REGIONS
 from scout.domain.rubro_search import search_rubros
 from scout.domain.tabular import (
     MAX_IMPORT_BYTES,
+    FollowImportRow,
     ImportReport,
     Language,
     Table,
     follows_template_table,
+    parse_follow_status,
     watchlist_template_table,
 )
 from scout.domain.tracking import ChecklistItem, Criterion, Tracking
+from scout.ports.activity_log import ActivityLog
 from scout.ports.award_repository import AwardRepository
 from scout.ports.document_repository import DocumentRepository
 from scout.ports.file_store import FileStore
 from scout.ports.follow_repository import FollowRepository
 from scout.ports.notifier import NotificationError
+from scout.ports.profile_repository import ProfileRepository
+from scout.ports.proposal_repository import ProposalRepository
 from scout.ports.secret_store import SecretStoreError
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.ticket_verifier import TicketCheck
@@ -144,6 +153,34 @@ class FollowOut(BaseModel):
     status: FollowStatus
     updated_at: datetime
     archived: bool | None = None
+
+
+MAX_PROFILE_BYTES = 20 * 1024
+
+
+class ActivityOut(BaseModel):
+    id: int
+    at: datetime
+    username: str
+    action: str
+    tender_code: str
+    tender_name: str | None = None
+    detail: str
+
+
+class ProposalNoteIn(BaseModel):
+    note: str = Field(default="", max_length=1000)
+
+
+class ProposalOut(BaseModel):
+    tender_code: str
+    proposed_by: str
+    proposed_at: datetime
+    note: str
+    state: ProposalState
+    decided_by: str | None = None
+    decided_at: datetime | None = None
+    decision_note: str = ""
 
 
 class ArchiveIn(BaseModel):
@@ -544,6 +581,9 @@ def create_app(
     refresh: RefreshData | None = None,
     access: ManageAccess | None = None,
     scope: OrganizationScope | None = None,
+    profile_store: ProfileRepository | None = None,
+    activity: ActivityLog | None = None,
+    proposals: ProposalRepository | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
@@ -552,6 +592,67 @@ def create_app(
     exporter = ExportData(repository, follows, tracking, watchlist)
     follows_importer = ImportFollows(repository, follows, tracking)
     watchlist_importer: ImportWatchlist | None = None
+
+    def current_user(request: Request) -> ActiveUser | None:
+        return getattr(request.state, "user", None)
+
+    def record_activity(
+        request: Request,
+        action: ActivityAction,
+        tender_code: str = "",
+        detail: str = "",
+        at: datetime | None = None,
+    ) -> None:
+        if activity is None:
+            return
+        user = current_user(request)
+        if user is None:
+            return
+        activity.record(at or now(), user.username, action, tender_code, detail)
+
+    def ensure_applied_allowed(request: Request, status: FollowStatus) -> None:
+        if status != FollowStatus.APPLIED:
+            return
+        user = current_user(request)
+        if user is not None and not can(user.role, Permission.DECIDE_BID):
+            raise HTTPException(status_code=403, detail="needs_approval")
+
+    def ensure_import_allowed(
+        request: Request, rows: Sequence[FollowImportRow], apply: bool
+    ) -> None:
+        if not apply:
+            return
+        user = current_user(request)
+        if user is None or can(user.role, Permission.DECIDE_BID):
+            return
+        for item in rows:
+            raw_status = (item.status or "").strip()
+            if raw_status and parse_follow_status(raw_status) == FollowStatus.APPLIED:
+                raise HTTPException(status_code=403, detail="needs_approval")
+
+    def activity_out(entry: ActivityEntry) -> ActivityOut:
+        tender = repository.get(entry.tender_code) if entry.tender_code else None
+        return ActivityOut(
+            id=entry.id,
+            at=entry.at,
+            username=entry.username,
+            action=entry.action.value,
+            tender_code=entry.tender_code,
+            tender_name=tender.name if tender is not None else None,
+            detail=entry.detail,
+        )
+
+    def proposal_out(value: Proposal) -> ProposalOut:
+        return ProposalOut(
+            tender_code=value.tender_code,
+            proposed_by=value.proposed_by,
+            proposed_at=value.proposed_at,
+            note=value.note,
+            state=value.state,
+            decided_by=value.decided_by,
+            decided_at=value.decided_at,
+            decision_note=value.decision_note,
+        )
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -834,9 +935,10 @@ def create_app(
         return tracking_out(tracking.get(code))
 
     @app.put("/tenders/{code}/tracking")
-    def put_tracking(code: str, body: TrackingModel) -> TrackingModel:
+    def put_tracking(code: str, body: TrackingModel, request: Request) -> TrackingModel:
         if repository.get(code) is None:
             raise HTTPException(status_code=404, detail="Tender not found")
+        before = tracking.get(code)
         value = Tracking(
             tender_code=code,
             note=body.note,
@@ -845,7 +947,15 @@ def create_app(
             loss_reason=body.loss_reason,
             criteria=tuple(Criterion(c.name.strip(), c.weight) for c in body.criteria),
         )
-        tracking.save(value, now())
+        at = now()
+        tracking.save(value, at)
+        changed = [
+            field
+            for field in ("note", "checklist", "my_offer", "loss_reason", "criteria")
+            if getattr(before, field) != getattr(value, field)
+        ]
+        if changed:
+            record_activity(request, ActivityAction.TRACKING_UPDATED, code, ", ".join(changed), at)
         return tracking_out(value)
 
     @app.get("/tracking")
@@ -963,21 +1073,183 @@ def create_app(
         ]
 
     @app.put("/follows/{code}")
-    def set_follow(code: str, body: FollowIn) -> FollowOut:
+    def set_follow(code: str, body: FollowIn, request: Request) -> FollowOut:
         if repository.get(code) is None:
             raise HTTPException(status_code=404, detail="Tender not found")
+        ensure_applied_allowed(request, body.status)
         at = now()
         follows.set_status(code, body.status, at)
+        record_activity(request, ActivityAction.FOLLOW_SET, code, body.status.value, at)
         return FollowOut(tender_code=code, status=body.status, updated_at=at)
 
     @app.put("/follows/{code}/archive", status_code=204)
-    def archive_follow(code: str, body: ArchiveIn) -> None:
+    def archive_follow(code: str, body: ArchiveIn, request: Request) -> None:
         if not follows.set_archived(code, body.archived):
             raise HTTPException(status_code=404, detail="Tender is not followed")
+        action = (
+            ActivityAction.FOLLOW_ARCHIVED
+            if body.archived is True
+            else ActivityAction.FOLLOW_UNARCHIVED
+        )
+        record_activity(request, action, code)
 
     @app.delete("/follows/{code}", status_code=204)
-    def clear_follow(code: str) -> None:
+    def clear_follow(code: str, request: Request) -> None:
+        existed = any(f.tender_code == code for f in follows.all())
         follows.remove(code)
+        if existed:
+            record_activity(request, ActivityAction.FOLLOW_REMOVED, code)
+
+    if profile_store is not None:
+        shared_profile = profile_store
+
+        @app.get("/profile")
+        def get_profile() -> dict[str, Any]:
+            return shared_profile.get()
+
+        @app.put("/profile")
+        async def put_profile(request: Request) -> dict[str, Any]:
+            header = request.headers.get("content-length") or "0"
+            declared = int(header) if header.isdigit() else 0
+            if declared > MAX_PROFILE_BYTES:
+                raise HTTPException(status_code=413, detail="profile_too_large")
+            raw = await request.body()
+            if len(raw) > MAX_PROFILE_BYTES:
+                raise HTTPException(status_code=413, detail="profile_too_large")
+            try:
+                payload = json.loads(raw)
+            except (json.JSONDecodeError, UnicodeDecodeError) as error:
+                raise HTTPException(status_code=422, detail="invalid_profile") from error
+            if not isinstance(payload, dict):
+                raise HTTPException(status_code=422, detail="invalid_profile")
+            before = shared_profile.get()
+            changed = sorted(
+                key for key in set(before) | set(payload) if before.get(key) != payload.get(key)
+            )
+            at = now()
+            shared_profile.save(payload, at)
+            if changed:
+                record_activity(
+                    request, ActivityAction.PROFILE_UPDATED, detail=", ".join(changed), at=at
+                )
+            return payload
+
+    if activity is not None:
+        events = activity
+
+        @app.get("/activity")
+        def recent_activity(limit: Annotated[int, Query(ge=1, le=200)] = 50) -> list[ActivityOut]:
+            return [activity_out(entry) for entry in events.recent(limit)]
+
+        @app.get("/tenders/{code}/activity")
+        def tender_activity(
+            code: str, limit: Annotated[int, Query(ge=1, le=200)] = 50
+        ) -> list[ActivityOut]:
+            if repository.get(code) is None:
+                raise HTTPException(status_code=404, detail="Tender not found")
+            return [activity_out(entry) for entry in events.for_tender(code, limit)]
+
+    if proposals is not None:
+        proposal_store = proposals
+
+        @app.get("/proposals")
+        def list_proposals(state: ProposalState | None = None) -> list[ProposalOut]:
+            return [proposal_out(item) for item in proposal_store.list(state)]
+
+        @app.get("/tenders/{code}/proposal")
+        def get_proposal(code: str) -> ProposalOut | None:
+            if repository.get(code) is None:
+                raise HTTPException(status_code=404, detail="Tender not found")
+            found = proposal_store.get(code)
+            return proposal_out(found) if found is not None else None
+
+        @app.put("/tenders/{code}/proposal")
+        def propose_bid(code: str, body: ProposalNoteIn, request: Request) -> ProposalOut:
+            if repository.get(code) is None:
+                raise HTTPException(status_code=404, detail="Tender not found")
+            user = current_user(request)
+            if user is None:
+                raise HTTPException(status_code=401, detail="sign_in_required")
+            at = now()
+            current_follow = next((f for f in follows.all() if f.tender_code == code), None)
+            if current_follow is None or current_follow.status == FollowStatus.DISCARDED:
+                follows.set_status(code, FollowStatus.PENDING, at)
+            note = body.note.strip()
+            proposal = Proposal(
+                tender_code=code,
+                proposed_by=user.username,
+                proposed_at=at,
+                note=note,
+                state=ProposalState.PENDING,
+            )
+            proposal_store.save(proposal)
+            record_activity(request, ActivityAction.PROPOSAL_CREATED, code, note[:200], at)
+            return proposal_out(proposal)
+
+        @app.post("/tenders/{code}/proposal/approve")
+        def approve_proposal(
+            code: str, request: Request, body: ProposalNoteIn | None = None
+        ) -> ProposalOut:
+            if repository.get(code) is None:
+                raise HTTPException(status_code=404, detail="Tender not found")
+            existing = proposal_store.get(code)
+            if existing is None:
+                raise HTTPException(status_code=404, detail="Proposal not found")
+            if existing.state != ProposalState.PENDING:
+                raise HTTPException(status_code=409, detail="proposal_not_pending")
+            user = current_user(request)
+            if user is None:
+                raise HTTPException(status_code=401, detail="sign_in_required")
+            at = now()
+            decision_note = body.note.strip() if body is not None else ""
+            updated = Proposal(
+                tender_code=existing.tender_code,
+                proposed_by=existing.proposed_by,
+                proposed_at=existing.proposed_at,
+                note=existing.note,
+                state=ProposalState.APPROVED,
+                decided_by=user.username,
+                decided_at=at,
+                decision_note=decision_note,
+            )
+            proposal_store.save(updated)
+            follows.set_status(code, FollowStatus.APPLIED, at)
+            record_activity(
+                request, ActivityAction.PROPOSAL_APPROVED, code, decision_note[:200], at
+            )
+            return proposal_out(updated)
+
+        @app.post("/tenders/{code}/proposal/reject")
+        def reject_proposal(
+            code: str, request: Request, body: ProposalNoteIn | None = None
+        ) -> ProposalOut:
+            if repository.get(code) is None:
+                raise HTTPException(status_code=404, detail="Tender not found")
+            existing = proposal_store.get(code)
+            if existing is None:
+                raise HTTPException(status_code=404, detail="Proposal not found")
+            if existing.state != ProposalState.PENDING:
+                raise HTTPException(status_code=409, detail="proposal_not_pending")
+            user = current_user(request)
+            if user is None:
+                raise HTTPException(status_code=401, detail="sign_in_required")
+            at = now()
+            decision_note = body.note.strip() if body is not None else ""
+            updated = Proposal(
+                tender_code=existing.tender_code,
+                proposed_by=existing.proposed_by,
+                proposed_at=existing.proposed_at,
+                note=existing.note,
+                state=ProposalState.REJECTED,
+                decided_by=user.username,
+                decided_at=at,
+                decision_note=decision_note,
+            )
+            proposal_store.save(updated)
+            record_activity(
+                request, ActivityAction.PROPOSAL_REJECTED, code, decision_note[:200], at
+            )
+            return proposal_out(updated)
 
     if documents is not None and files is not None:
         local = [Depends(require_local)]
@@ -1230,6 +1502,7 @@ def create_app(
             rows = read_follows_csv(content)
         except CsvFormatError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
+        ensure_import_allowed(request, rows, apply)
         return _report_out(follows_importer.run(rows, now(), apply=apply))
 
     @app.get("/export/all.xlsx", dependencies=[Depends(require_local)])
@@ -1256,7 +1529,9 @@ def create_app(
         for sheet, grid in sheets:
             kind = detect_kind(grid[0])
             if kind == "follows":
-                report = follows_importer.run(follows_from_grid(grid), now(), apply=apply)
+                follow_rows = follows_from_grid(grid)
+                ensure_import_allowed(request, follow_rows, apply)
+                report = follows_importer.run(follow_rows, now(), apply=apply)
             elif kind == "watchlist" and watchlist_importer is not None:
                 report = watchlist_importer.run(watchlist_from_grid(grid), now(), apply=apply)
             else:

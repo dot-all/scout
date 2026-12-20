@@ -1142,6 +1142,32 @@
   .kcard.readonly { cursor: default; }
   .kcard.readonly:hover { transform: none; }
 
+  .profile-note { margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); color: var(--mute); font-size: 13.5px; }
+  .prop-banner { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--fill); display: grid; gap: 6px; }
+  .prop-banner.pending { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+  .prop-banner.rejected { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+  .prop-banner.approved { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
+  .prop-banner-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .prop-banner-head strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .prop-banner-head small { color: var(--mute); font-size: 12.5px; }
+  .prop-note { margin: 0; color: var(--ink-soft); font-size: 13.5px; white-space: pre-wrap; }
+  .prop-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .prop-badge { display: inline-flex; align-items: center; max-width: 100%; padding: 2px 7px; border-radius: 99px; background: var(--fill); border: 1px solid var(--line-strong); color: var(--ink-soft); font-size: 11px; font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
+  .hist-row .prop-badge { margin-bottom: 0; margin-left: 8px; vertical-align: middle; }
+  .board-filter { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--fill); color: var(--ink-soft); font-size: 13.5px; }
+  .act-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  .act-updated { margin: 0 0 10px; font-size: 12.5px; color: var(--mute); }
+  .act-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .act-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 13px; line-height: 1.35; }
+  .act-row .av { width: 24px; height: 24px; border-radius: 6px; font-size: 10px; margin-top: 1px; }
+  .act-row b { font-weight: 600; color: var(--ink); }
+  .act-row .act-time { display: block; color: var(--faint); font-size: 12px; margin-top: 2px; }
+  .act-empty { margin: 0; color: var(--mute); font-size: 13px; }
+  .todo.proposals { border-left: 3px solid var(--dot-amber); background: var(--warn-soft); }
+  .home-act { padding: 4px 0; }
+  .home-act .mini { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .home-act .av { width: 28px; height: 28px; border-radius: 7px; font-size: 10.5px; }
+
   @media (prefers-reduced-motion: reduce) {
     .ws-btn, .ws-org-text, .org-chev { transition: none; }
     * { animation: none !important; transition: none !important; }
@@ -1339,6 +1365,7 @@
       <button type="button" data-view="board" aria-pressed="true" data-i18n="hist.board">Tablero</button>
       <button type="button" data-view="history" aria-pressed="false" data-i18n="hist.history">Historial</button>
     </div>
+    <p class="board-filter" id="boardFilter" hidden></p>
     <p class="board-alert" id="boardAlert" hidden></p>
     <div class="board" id="board"></div>
     <p class="board-more" id="boardMore" hidden></p>
@@ -1422,6 +1449,7 @@
       <h1 data-i18n="prof.title">Mi perfil</h1>
       <p class="page-sub" data-i18n="prof.subtitle"></p>
     </header>
+    <p class="profile-note" id="profileReadonlyNote" hidden data-i18n="prof.readonly.note"></p>
     <div class="pf">
       <div class="pf-main">
         <section class="sect">
@@ -2796,6 +2824,59 @@ const MESSAGES = {
     "org.err.add_existing": "No encontramos esa cuenta o ya está en esta organización. Para crear una cuenta nueva, ingresa una contraseña de al menos 10 caracteres.",
     "docs.empty.readonly": "Todavía no hay documentos cargados en la bóveda.",
     "explore.hint.readonly": "Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte",
+    "prof.readonly.note": "Solo dueños y gerentes pueden cambiar el perfil de la organización.",
+    "prof.save_error": "No pudimos guardar el perfil de la organización.",
+    "act.title": "Actividad",
+    "act.empty": "Sin actividad registrada todavía.",
+    "act.updated_by": "Actualizado por {user} · {when}",
+    "act.follow_set": "cambió el estado a {step}",
+    "act.follow_removed": "quitó de la lista",
+    "act.follow_archived": "archivó la tarjeta",
+    "act.follow_unarchived": "desarchivó la tarjeta",
+    "act.tracking_updated": "actualizó seguimiento ({fields})",
+    "act.proposal_created": "propuso postular",
+    "act.proposal_approved": "aprobó la postulación",
+    "act.proposal_rejected": "rechazó la propuesta",
+    "act.profile_updated": "actualizó el perfil de la organización",
+    "act.field.note": "notas",
+    "act.field.checklist": "checklist",
+    "act.field.my_offer": "oferta",
+    "act.field.loss_reason": "motivo de pérdida",
+    "act.field.criteria": "criterios",
+    "home.activity": "Actividad del equipo",
+    "home.activity.empty": "Aún no hay actividad del equipo.",
+    "home.proposals.pending.one": "{n} propuesta por revisar",
+    "home.proposals.pending.other": "{n} propuestas por revisar",
+    "home.proposals.hint": "Pendientes de aprobación en Mi lista",
+    "home.proposals.review": "Revisar",
+    "prop.action": "Proponer postular",
+    "prop.dialog.title": "Proponer postular",
+    "prop.dialog.help": "Envía esta licitación a revisión de un dueño o gerente.",
+    "prop.dialog.note": "Nota (opcional)",
+    "prop.dialog.placeholder": "Ej.: Buen margen estimado, tenemos los documentos al día.",
+    "prop.dialog.submit": "Enviar propuesta",
+    "prop.sent": "Propuesta enviada para aprobación.",
+    "prop.pending": "Propuesta de {user} pendiente de aprobación",
+    "prop.badge": "Propuesta pendiente",
+    "prop.approve": "Aprobar",
+    "prop.approved.toast": "Postulación aprobada.",
+    "prop.approved": "Propuesta aprobada por {user}",
+    "prop.reject": "Rechazar",
+    "prop.reject.title": "Rechazar propuesta",
+    "prop.reject.help": "La licitación se mantiene en su estado actual. Puedes dejar un motivo para el equipo.",
+    "prop.reject.note": "Motivo (opcional)",
+    "prop.reject.placeholder": "Ej.: No llegamos con los plazos de entrega.",
+    "prop.reject.submit": "Rechazar propuesta",
+    "prop.rejected.toast": "Propuesta rechazada.",
+    "prop.rejected": "Propuesta rechazada",
+    "prop.rejected.note": "Propuesta rechazada: {note}",
+    "prop.decided_by": "Por {user} · {when}",
+    "prop.needs_approval": "Para marcar como Postulé necesitas aprobación. Usa Proponer postular.",
+    "prop.need_approval_title": "Pide aprobación con Proponer postular",
+    "prop.err": "No pudimos completar la acción sobre la propuesta.",
+    "board.filter.proposals.one": "Mostrando {n} licitación con propuesta pendiente",
+    "board.filter.proposals.other": "Mostrando {n} licitaciones con propuesta pendiente",
+    "board.filter.clear": "Ver todas",
   },
   en: {
     "title": "Scout · Public tenders for your business",
@@ -3714,6 +3795,59 @@ const MESSAGES = {
     "org.err.add_existing": "Account not found or already in this organization. To create a new account, enter a password of at least 10 characters.",
     "docs.empty.readonly": "There are no documents in the vault yet.",
     "explore.hint.readonly": "Scroll up for the next tender · ↑ ↓ to move",
+    "prof.readonly.note": "Only owners and managers can change the organization profile.",
+    "prof.save_error": "Could not save the organization profile.",
+    "act.title": "Activity",
+    "act.empty": "No activity recorded yet.",
+    "act.updated_by": "Updated by {user} · {when}",
+    "act.follow_set": "changed status to {step}",
+    "act.follow_removed": "removed from the list",
+    "act.follow_archived": "archived the card",
+    "act.follow_unarchived": "unarchived the card",
+    "act.tracking_updated": "updated tracking ({fields})",
+    "act.proposal_created": "proposed to bid",
+    "act.proposal_approved": "approved the bid",
+    "act.proposal_rejected": "rejected the proposal",
+    "act.profile_updated": "updated the organization profile",
+    "act.field.note": "notes",
+    "act.field.checklist": "checklist",
+    "act.field.my_offer": "offer",
+    "act.field.loss_reason": "loss reason",
+    "act.field.criteria": "criteria",
+    "home.activity": "Team activity",
+    "home.activity.empty": "No team activity yet.",
+    "home.proposals.pending.one": "{n} proposal to review",
+    "home.proposals.pending.other": "{n} proposals to review",
+    "home.proposals.hint": "Waiting for approval in My list",
+    "home.proposals.review": "Review",
+    "prop.action": "Propose bid",
+    "prop.dialog.title": "Propose bid",
+    "prop.dialog.help": "Send this tender to an owner or manager for approval.",
+    "prop.dialog.note": "Note (optional)",
+    "prop.dialog.placeholder": "E.g.: Good expected margin, documents are ready.",
+    "prop.dialog.submit": "Send proposal",
+    "prop.sent": "Proposal sent for approval.",
+    "prop.pending": "Proposal by {user} pending approval",
+    "prop.badge": "Pending proposal",
+    "prop.approve": "Approve",
+    "prop.approved.toast": "Bid approved.",
+    "prop.approved": "Proposal approved by {user}",
+    "prop.reject": "Reject",
+    "prop.reject.title": "Reject proposal",
+    "prop.reject.help": "The tender keeps its current status. You can add a reason for the team.",
+    "prop.reject.note": "Reason (optional)",
+    "prop.reject.placeholder": "E.g.: We cannot meet the delivery deadline.",
+    "prop.reject.submit": "Reject proposal",
+    "prop.rejected.toast": "Proposal rejected.",
+    "prop.rejected": "Proposal rejected",
+    "prop.rejected.note": "Proposal rejected: {note}",
+    "prop.decided_by": "By {user} · {when}",
+    "prop.needs_approval": "Approval is required to mark as Applied. Use Propose bid.",
+    "prop.need_approval_title": "Ask for approval with Propose bid",
+    "prop.err": "Could not update the proposal.",
+    "board.filter.proposals.one": "Showing {n} tender with a pending proposal",
+    "board.filter.proposals.other": "Showing {n} tenders with a pending proposal",
+    "board.filter.clear": "Show all",
   },
 };
 
@@ -3926,21 +4060,53 @@ function formatPesos(amount) {
 function chip(label, onRemove) {
   const node = el("span", "chip");
   node.append(el("span", "", label));
-  const remove = el("button");
-  remove.type = "button";
-  remove.setAttribute("aria-label", t("common.remove", { label }));
-  remove.append(icon("x"));
-  remove.addEventListener("click", onRemove);
-  node.append(remove);
+  if (onRemove) {
+    const remove = el("button");
+    remove.type = "button";
+    remove.setAttribute("aria-label", t("common.remove", { label }));
+    remove.append(icon("x"));
+    remove.addEventListener("click", onRemove);
+    node.append(remove);
+  }
   return node;
 }
 
 /* ---------- profile state ---------- */
 const emptyProfile = () => ({ keywords: "", exclude: "", minAmount: "", maxAmount: "", regions: [], segments: [], rubros: [], communes: [], agencies: [] });
+const isTeamMode = () => authState.mode === "team";
+const isProfileReadonly = () => isTeamMode() && !can("manage_settings");
 
 function loadProfile() {
   try { return { ...emptyProfile(), ...JSON.parse(localStorage.getItem(STORAGE_KEY)) }; }
   catch { return emptyProfile(); }
+}
+
+async function loadServerProfile() {
+  try {
+    const data = await getJson("/profile");
+    profile = { ...emptyProfile(), ...(data && typeof data === "object" ? data : {}) };
+  } catch {
+    profile = emptyProfile();
+  }
+}
+
+let profileSaveTimer = 0;
+function scheduleProfileSave() {
+  clearTimeout(profileSaveTimer);
+  const snapshot = JSON.stringify(profile);
+  profileSaveTimer = setTimeout(async () => {
+    try {
+      const response = await fetch("/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: snapshot,
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      flashSaved();
+    } catch {
+      toast(t("prof.save_error"));
+    }
+  }, 500);
 }
 
 let profile = loadProfile();
@@ -3974,7 +4140,24 @@ function flashSaved() {
   saveFlashTimer = setTimeout(() => { box.classList.remove("on"); setTimeout(() => { box.hidden = true; }, 200); }, 1800);
 }
 
-function change(mutator) {
+function change(mutator, options = {}) {
+  const localOnly = Boolean(options.localOnly);
+  if (isTeamMode()) {
+    if (!can("manage_settings")) {
+      if (!localOnly) return;
+      mutator(profile);
+      feedState.dirty = true;
+      renderFilters();
+      queueLoad();
+      return;
+    }
+    mutator(profile);
+    scheduleProfileSave();
+    feedState.dirty = true;
+    renderFilters();
+    queueLoad();
+    return;
+  }
   mutator(profile);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   flashSaved();
@@ -3998,8 +4181,9 @@ function activeFilterChips() {
 }
 
 function renderFilters() {
+  const readonly = isProfileReadonly();
   const chips = activeFilterChips();
-  $("activeFilters").replaceChildren(...chips.map((item) => chip(item.label, item.remove)));
+  $("activeFilters").replaceChildren(...chips.map((item) => chip(item.label, readonly ? null : item.remove)));
   const groups = {
     rubroChips: [...profile.segments.map((i) => ["segments", i, t("common.all_category", { name: i.name })]), ...profile.rubros.map((i) => ["rubros", i, i.name])],
     regionChips: profile.regions.map((i) => ["regions", i, i.name]),
@@ -4007,12 +4191,12 @@ function renderFilters() {
     agencyChips: profile.agencies.map((i) => ["agencies", i, titleCase(i.name)]),
   };
   const wordChips = (id, key) => $(id).replaceChildren(...wordList(profile[key]).map((word) =>
-    chip(word, () => change((p) => { p[key] = wordList(p[key]).filter((other) => other !== word).join(", "); }))));
+    chip(word, readonly ? null : () => change((p) => { p[key] = wordList(p[key]).filter((other) => other !== word).join(", "); }))));
   wordChips("keywordChips", "keywords");
   wordChips("excludeChips", "exclude");
   for (const [id, entries] of Object.entries(groups)) {
     $(id).replaceChildren(...entries.map(([key, item, label]) =>
-      chip(label, () => change((p) => { p[key] = p[key].filter((other) => other !== item); }))));
+      chip(label, readonly ? null : () => change((p) => { p[key] = p[key].filter((other) => other !== item); }))));
   }
   if (document.activeElement !== $("quick")) $("quick").value = profile.keywords;
   if (document.activeElement !== $("minAmount")) $("minAmount").value = profile.minAmount;
@@ -4103,7 +4287,16 @@ async function setFollow(code, status) {
     const response = status
       ? await fetch("/follows/" + encodeURIComponent(code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })
       : await fetch("/follows/" + encodeURIComponent(code), { method: "DELETE" });
-    if (!response.ok) throw new Error(response.status);
+    if (!response.ok) {
+      const detail = await responseDetail(response);
+      if (response.status === 403 && detail === "needs_approval") {
+        if (before) follows.set(code, before); else follows.delete(code);
+        updateSavedCount();
+        toast(t("prop.needs_approval"));
+        return false;
+      }
+      throw new Error(response.status);
+    }
     return true;
   } catch {
     if (before) follows.set(code, before); else follows.delete(code);
@@ -4777,7 +4970,7 @@ async function getJson(url) {
 let regions = [];
 
 function setupProfileControls() {
-  $("quick").addEventListener("input", (event) => change((p) => { p.keywords = event.target.value; }));
+  $("quick").addEventListener("input", (event) => change((p) => { p.keywords = event.target.value; }, { localOnly: isProfileReadonly() }));
   $("minAmount").addEventListener("input", (event) => change((p) => { p.minAmount = event.target.value; }));
   $("maxAmount").addEventListener("input", (event) => change((p) => { p.maxAmount = event.target.value; }));
   tokenInput($("keywords"), "keywords");
@@ -4882,9 +5075,11 @@ function renderActivity() {
   const typed = $("activity").value.trim();
   if (typed.length < 3) { box.replaceChildren(); return; }
   if (!activityHits.length) { box.replaceChildren(el("p", "note-line", t("prof.activity.none", { typed }))); return; }
+  const readonly = isProfileReadonly();
   const nodes = activityHits.map((hit) => {
     const button = el("button", "opt");
     button.type = "button";
+    button.disabled = readonly;
     button.setAttribute("aria-pressed", String(isRubroPicked(hit)));
     const check = el("span", "ck");
     check.innerHTML = CHECK_SVG;
@@ -6374,21 +6569,51 @@ function offerTour() {
   setTimeout(() => { if (!readOnboarding().tourSeen && $("inicio").classList.contains("on") && !document.querySelector(".palette-open")) startTour(); }, 900);
 }
 
+function activityDescription(entry) {
+  switch (entry.action) {
+    case "follow_set":
+      return t("act.follow_set", { step: stepLabel(entry.detail, entry.tender_code) || entry.detail });
+    case "follow_removed":
+      return t("act.follow_removed");
+    case "follow_archived":
+      return t("act.follow_archived");
+    case "follow_unarchived":
+      return t("act.follow_unarchived");
+    case "tracking_updated": {
+      const fields = (entry.detail || "").split(",").map((f) => f.trim()).filter(Boolean).map((f) => t("act.field." + f));
+      return t("act.tracking_updated", { fields: fields.join(", ") });
+    }
+    case "proposal_created":
+      return t("act.proposal_created");
+    case "proposal_approved":
+      return t("act.proposal_approved");
+    case "proposal_rejected":
+      return t("act.proposal_rejected");
+    case "profile_updated":
+      return t("act.profile_updated");
+    default:
+      return entry.action;
+  }
+}
+
 async function loadHome() {
   renderOnboarding();
   offerTour();
   const body = $("homeBody");
   $("homeSub").textContent = t("home.subtitle", { date: new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) });
   try {
+    const team = isTeamMode();
     const radarQuery = new URLSearchParams(buildQuery(profile, 0));
     radarQuery.set("view", "radar");
     radarQuery.set("limit", 200);
-    const [saved, tracking, radarByClosing, radarByRelevance, rivals] = await Promise.all([
+    const [saved, tracking, radarByClosing, radarByRelevance, rivals, activityItems, pendingProposals] = await Promise.all([
       getJson("/tenders?view=saved&sort=closing&limit=200"),
       getJson("/tracking").catch(() => []),
       getJson("/tenders?" + withSort(radarQuery, "closing")),
       getJson("/tenders?" + withSort(radarQuery, "relevance")),
       getJson("/watchlist/awards?limit=4").catch(() => []),
+      team ? getJson("/activity?limit=8").catch(() => []) : Promise.resolve([]),
+      team && can("decide_bid") ? getJson("/proposals?state=pending").catch(() => []) : Promise.resolve([]),
     ]);
     const prep = new Map(tracking.map((entry) => [entry.tender_code, entry]));
     saved.items.forEach((item) => follows.set(item.code, item.follow));
@@ -6397,8 +6622,22 @@ async function loadHome() {
 
     const attention = saved.items.filter((item) => (item.follow === "saved" || item.follow === "pending") && future(item)).slice(0, 4);
     const attentionBody = el("div", "body");
+    if (pendingProposals.length) {
+      const propRow = el("div", "todo proposals");
+      const text = el("div");
+      text.append(el("b", "", tn("home.proposals.pending", pendingProposals.length)), el("small", "", t("home.proposals.hint")));
+      const reviewBtn = el("button", "btn primary", t("home.proposals.review"));
+      reviewBtn.type = "button";
+      reviewBtn.addEventListener("click", () => {
+        boardFilterProposals = true;
+        setListView("board");
+        goTo("seguimiento");
+      });
+      propRow.append(text, reviewBtn);
+      attentionBody.append(propRow);
+    }
     if (attention.length) attention.forEach((item) => attentionBody.append(todoRow(item, prep.get(item.code))));
-    if (attention.length) { const more = el("div", "pad"); const see = el("a", "btn quiet", t("cal.see")); see.href = "#calendario"; more.append(see); attentionBody.append(more); }
+    if (attention.length || pendingProposals.length) { const more = el("div", "pad"); const see = el("a", "btn quiet", t("cal.see")); see.href = "#calendario"; more.append(see); attentionBody.append(more); }
     else attentionBody.append(stateBox(t("home.attention.empty.title"), t("home.attention.empty.text"), t("board.empty.action"), () => goTo("explorar")));
 
     const sinceText = new Date(homeSince).toLocaleDateString(locale, { day: "numeric", month: "short" });
@@ -6472,6 +6711,28 @@ async function loadHome() {
 
     const right = el("div");
     right.append(homeCard(t("home.radar"), "", "", radarBody), homeCard(t("home.funnel"), t("nav.list"), "seguimiento", funnelBody));
+    if (team) {
+      const actBody = el("div", "body home-act");
+      if (activityItems.length) {
+        activityItems.forEach((entry) => {
+          const href = entry.tender_code ? "#licitacion/" + encodeURIComponent(entry.tender_code) : "#perfil";
+          const link = el("a", "mini");
+          link.href = href;
+          const text = el("div");
+          const headline = `${entry.username} ${activityDescription(entry)}`;
+          const sub = entry.tender_name ? sentenceCase(entry.tender_name) : (entry.tender_code || "");
+          text.append(el("b", "", headline));
+          if (sub) text.append(el("small", "", sub));
+          const when = el("span", "qty", agoText(entry.at));
+          when.title = formatDate(entry.at, true) || "";
+          link.append(avatar(entry.username), text, when);
+          actBody.append(link);
+        });
+      } else {
+        actBody.append(el("p", "hint-empty", t("home.activity.empty")));
+      }
+      right.append(homeCard(t("home.activity"), "", "", actBody));
+    }
     body.replaceChildren(left, right);
   } catch {
     body.replaceChildren(stateBox(t("home.error"), "", t("board.error.action"), loadHome));
@@ -7062,6 +7323,8 @@ $("docAdd").addEventListener("click", () => openDocForm(null));
 /* ---------- tracking board ---------- */
 let boardItems = [];
 let boardTracking = new Map();
+let boardProposals = new Map();
+let boardFilterProposals = false;
 
 function boardAmount(item) {
   return (item.currency === "CLP" ? "$" : item.currency + " ") + PESOS.format(item.estimated_amount);
@@ -7109,9 +7372,18 @@ async function setArchived(item, value) {
 
 function renderBoard() {
   const board = $("board");
+  const filterBar = $("boardFilter");
   const followed = boardItems.filter((item) => item.follow && item.follow !== "discarded");
-  const hidden = followed.filter(offBoard);
-  const kept = showHiddenCards ? followed : followed.filter((item) => !offBoard(item));
+  const filtered = boardFilterProposals ? followed.filter((item) => boardProposals.has(item.code)) : followed;
+  filterBar.hidden = !boardFilterProposals;
+  if (boardFilterProposals) {
+    const clear = el("button", "btn quiet", t("board.filter.clear"));
+    clear.type = "button";
+    clear.addEventListener("click", () => { boardFilterProposals = false; renderBoard(); });
+    filterBar.replaceChildren(el("span", "", tn("board.filter.proposals", filtered.length)), clear);
+  }
+  const hidden = boardFilterProposals ? [] : filtered.filter(offBoard);
+  const kept = boardFilterProposals || showHiddenCards ? filtered : filtered.filter((item) => !offBoard(item));
   const more = $("boardMore");
   more.hidden = !hidden.length;
   if (hidden.length) {
@@ -7142,12 +7414,18 @@ function renderBoard() {
     lane.append(heading);
     if (!cards.length) lane.append(el("p", "lane-empty", t("board.lane.empty")));
     cards.forEach((item) => lane.append(renderBoardCard(item)));
-    lane.addEventListener("dragover", (event) => { if (!can("edit_list") || step.key === EXPIRED.key) return; event.preventDefault(); lane.classList.add("over"); });
+    lane.addEventListener("dragover", (event) => {
+      if (!can("edit_list") || step.key === EXPIRED.key) return;
+      if (isTeamMode() && step.key === "applied" && !can("decide_bid")) return;
+      event.preventDefault();
+      lane.classList.add("over");
+    });
     lane.addEventListener("dragleave", (event) => { if (!lane.contains(event.relatedTarget)) lane.classList.remove("over"); });
     lane.addEventListener("drop", (event) => {
       event.preventDefault();
       lane.classList.remove("over");
       if (!can("edit_list")) return;
+      if (isTeamMode() && step.key === "applied" && !can("decide_bid")) { toast(t("prop.need_approval_title")); return; }
       const item = boardItems.find((entry) => entry.code === event.dataTransfer.getData("text/plain"));
       if (item && step.key !== EXPIRED.key && item.follow !== step.key) moveCard(item, step.key, item.follow);
     });
@@ -7175,6 +7453,7 @@ function renderBoardCard(item) {
   link.href = "#licitacion/" + encodeURIComponent(item.code);
   title.append(link);
   card.append(org, title);
+  if (isTeamMode() && boardProposals.has(item.code)) card.append(el("span", "prop-badge", t("prop.badge")));
   const meta = el("div", "meta");
   const closing = closingInfo(item);
   const level = item.follow === "pending" && closing.level && !isExpired(item) ? closing.level : "";
@@ -7198,7 +7477,15 @@ function renderBoardCard(item) {
   if (canEdit) {
     const select = el("select");
     select.setAttribute("aria-label", t("board.status_of", { name: sentenceCase(item.name) }));
-    STEPS.forEach((step) => { const option = el("option", "", stepLabel(step.key, item.code)); option.value = step.key; select.append(option); });
+    STEPS.forEach((step) => {
+      const option = el("option", "", stepLabel(step.key, item.code));
+      option.value = step.key;
+      if (isTeamMode() && step.key === "applied" && !can("decide_bid")) {
+        option.disabled = true;
+        option.title = t("prop.need_approval_title");
+      }
+      select.append(option);
+    });
     const drop = el("option", "", t("board.remove"));
     drop.value = "";
     select.append(drop);
@@ -7225,12 +7512,14 @@ function renderBoardCard(item) {
 async function loadBoard() {
   $("board").replaceChildren(...skeletons().slice(0, 2));
   try {
-    const [page, summaries, followed] = await Promise.all([
+    const [page, summaries, followed, pendingProposals] = await Promise.all([
       getJson("/tenders?view=saved&sort=closing&limit=200"),
       getJson("/tracking").catch(() => []),
       getJson("/follows").catch(() => []),
+      isTeamMode() ? getJson("/proposals?state=pending").catch(() => []) : Promise.resolve([]),
     ]);
     boardTracking = new Map(summaries.map((entry) => [entry.tender_code, entry]));
+    boardProposals = new Map(pendingProposals.map((entry) => [entry.tender_code, entry]));
     const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
     boardItems = page.items;
     boardItems.forEach((item) => {
@@ -7440,7 +7729,7 @@ const TYPICAL_KEYS = ["read", "register", "affidavit", "f30", "guarantee", "tech
 const QUICK_TYPICAL_KEYS = ["company", "quote", "tax", "delivery"];
 const typicalDocs = (code) => (isQuickBuy(code) ? QUICK_TYPICAL_KEYS : TYPICAL_KEYS).map((key) => t("prep.doc." + key));
 
-function trackingPanel(code, tender) {
+function trackingPanel(code, tender, onSaved) {
   const canEdit = can("edit_list");
   const state = { note: "", checklist: [], myOffer: null, lossReason: "", criteria: [] };
   let timer = 0;
@@ -7473,6 +7762,7 @@ function trackingPanel(code, tender) {
       });
       if (!response.ok) throw new Error(response.status);
       status.textContent = t("prep.saved");
+      if (onSaved) onSaved();
     } catch { status.textContent = t("prep.save_error"); }
   }
   const queueSave = () => { if (!canEdit) return; status.textContent = t("prep.saving"); clearTimeout(timer); timer = setTimeout(persist, 600); };
@@ -7694,6 +7984,10 @@ async function showDetail(code) {
     org.append(avatar(tender.agency), el("span", "", `${titleCase(tender.agency)} · ${place}`));
     head.append(org);
     main.append(head);
+    const team = isTeamMode();
+    const proposalBox = el("div");
+    proposalBox.hidden = true;
+    main.append(proposalBox);
 
     const description = sentenceCase((tender.description || "").trim());
     if (description) main.append(el("h3", "", t("detail.description")), el("p", "body", description));
@@ -7734,7 +8028,43 @@ async function showDetail(code) {
     } else if (tender.closes_at && new Date(tender.closes_at) < new Date()) {
       main.append(el("h3", "", t("detail.awards")), el("p", "tender-meta", t("detail.awards.none")));
     }
-    const prep = trackingPanel(tender.code, tender);
+    const activityCard = el("div", "side-card sec act-card");
+    activityCard.hidden = !team;
+    const activityTitle = el("h3", "", t("act.title"));
+    const activityUpdated = el("p", "act-updated");
+    activityUpdated.hidden = true;
+    const activityList = el("ul", "act-list");
+    activityCard.append(activityTitle, activityUpdated, activityList);
+    let currentProposal = null;
+
+    async function refreshDetailActivity() {
+      if (!team) return;
+      try {
+        const entries = await getJson(`/tenders/${encodeURIComponent(code)}/activity?limit=15`);
+        if (!$("detail").contains(activityCard)) return;
+        if (!entries.length) {
+          activityUpdated.hidden = true;
+          activityList.replaceChildren(el("li", "act-empty", t("act.empty")));
+          return;
+        }
+        activityUpdated.hidden = false;
+        activityUpdated.textContent = t("act.updated_by", { user: entries[0].username, when: agoText(entries[0].at) });
+        activityList.replaceChildren(...entries.map((entry) => {
+          const item = el("li", "act-row");
+          const body = el("div");
+          body.append(el("b", "", entry.username), document.createTextNode(" " + activityDescription(entry)));
+          const stamp = el("span", "act-time", agoText(entry.at));
+          stamp.title = formatDate(entry.at, true) || "";
+          body.append(stamp);
+          item.append(avatar(entry.username), body);
+          return item;
+        }));
+      } catch {
+        activityUpdated.hidden = true;
+      }
+    }
+
+    const prep = trackingPanel(tender.code, tender, refreshDetailActivity);
     main.append(prep);
 
     const side = el("aside", "detail-side");
@@ -7757,8 +8087,20 @@ async function showDetail(code) {
     const select = el("select");
     select.id = "trackerSelect";
     select.disabled = !can("edit_list");
-    STEPS.forEach((step) => { const option = el("option", "", stepLabel(step.key, tender.code)); option.value = step.key; select.append(option); });
+    STEPS.forEach((step) => {
+      const option = el("option", "", stepLabel(step.key, tender.code));
+      option.value = step.key;
+      if (team && step.key === "applied" && !can("decide_bid")) {
+        option.disabled = true;
+        option.title = t("prop.need_approval_title");
+      }
+      select.append(option);
+    });
     tracker.append(trackerLabel, select);
+    const proposeBtn = el("button", "btn");
+    proposeBtn.type = "button";
+    proposeBtn.textContent = t("prop.action");
+    proposeBtn.hidden = true;
     const out = el("a", "btn", t("tender.external"));
     out.href = tenderUrl(tender.code);
     out.target = "_blank";
@@ -7768,31 +8110,193 @@ async function showDetail(code) {
     agency.type = "button";
     agency.addEventListener("click", () => { goTo("mapa"); showMap("agency", tender.agency_code, tender.agency); });
     const buttons = el("div", "side-actions");
-    buttons.append(star, out, agency);
+    buttons.append(star, proposeBtn, out, agency);
     card.append(tracker, buttons);
 
     const winners = el("div", "side-card sec");
     winners.hidden = true;
     const hint = el("div", "side-card sec");
     hint.hidden = true;
-    side.append(card, hint, winners);
+    side.append(card, activityCard, hint, winners);
     fillHint(hint, tender, () => $("detail").contains(hint));
     fillWinners(winners, tender.agency_code, () => $("detail").contains(winners));
 
+    const openProposalNoteDialog = ({ title, help, noteLabel, placeholder, submitLabel, onSubmit, opener }) => {
+      openDialog({
+        title,
+        opener,
+        buildBody: (body, close) => {
+          const form = el("form", "modal-form");
+          form.noValidate = true;
+          const helpNode = el("p", "field-help", help);
+          const wrap = el("div", "auth-field");
+          const label = el("label", "field-label", noteLabel);
+          label.htmlFor = "dlgProposalNote";
+          const textarea = el("textarea");
+          textarea.id = "dlgProposalNote";
+          textarea.maxLength = 1000;
+          textarea.rows = 3;
+          textarea.placeholder = placeholder;
+          wrap.append(label, textarea);
+          const msg = el("p", "field-help err");
+          const actions = el("div", "modal-actions");
+          const cancel = el("button", "btn", t("users.cancel"));
+          cancel.type = "button";
+          cancel.addEventListener("click", close);
+          const submit = el("button", "btn primary", submitLabel);
+          submit.type = "submit";
+          actions.append(cancel, submit);
+          form.append(helpNode, wrap, msg, actions);
+          form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            submit.disabled = true;
+            msg.textContent = "";
+            try {
+              await onSubmit(textarea.value.trim());
+              close();
+            } catch {
+              msg.textContent = t("prop.err");
+              submit.disabled = false;
+            }
+          });
+          body.append(form);
+        },
+      });
+    };
+
     const paintStar = () => {
       const kept = isKept(tender.code);
+      const status = follows.get(tender.code) || null;
       star.setAttribute("aria-pressed", String(kept));
       star.classList.toggle("primary", !kept);
       star.replaceChildren(icon("bookmark", kept), document.createTextNode(t(kept ? "tender.saved" : "tender.save")));
       tracker.hidden = !kept;
       prep.hidden = !kept;
-      if (kept) select.value = follows.get(tender.code);
-      prep.showReview(follows.get(tender.code) === "lost");
+      if (kept) select.value = status;
+      prep.showReview(status === "lost");
+      const closedDecision = status === "applied" || status === "won" || status === "lost";
+      const hasPending = Boolean(currentProposal && currentProposal.state === "pending");
+      proposeBtn.hidden = !(team && can("propose_bid") && !closedDecision && !hasPending);
     };
+
+    function paintProposal() {
+      if (!team || !currentProposal) {
+        proposalBox.hidden = true;
+        proposalBox.replaceChildren();
+        paintStar();
+        return;
+      }
+      const p = currentProposal;
+      const banner = el("div", `prop-banner ${p.state}`);
+      const headRow = el("div", "prop-banner-head");
+      if (p.state === "pending") {
+        headRow.append(el("strong", "", t("prop.pending", { user: p.proposed_by })), el("small", "", agoText(p.proposed_at)));
+        banner.append(headRow);
+        if (p.note) banner.append(el("p", "prop-note", p.note));
+        if (can("decide_bid")) {
+          const actions = el("div", "prop-actions");
+          const approve = el("button", "btn primary", t("prop.approve"));
+          approve.type = "button";
+          approve.addEventListener("click", async () => {
+            approve.disabled = true;
+            try {
+              const response = await fetch(`/tenders/${encodeURIComponent(code)}/proposal/approve`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+              });
+              if (!response.ok) throw new Error(String(response.status));
+              currentProposal = await response.json();
+              follows.set(tender.code, "applied");
+              updateSavedCount();
+              paintProposal();
+              refreshDetailActivity();
+              toast(t("prop.approved.toast"));
+            } catch {
+              approve.disabled = false;
+              toast(t("prop.err"));
+            }
+          });
+          const reject = el("button", "btn", t("prop.reject"));
+          reject.type = "button";
+          reject.addEventListener("click", () => {
+            openProposalNoteDialog({
+              title: t("prop.reject.title"),
+              help: t("prop.reject.help"),
+              noteLabel: t("prop.reject.note"),
+              placeholder: t("prop.reject.placeholder"),
+              submitLabel: t("prop.reject.submit"),
+              opener: reject,
+              onSubmit: async (note) => {
+                const response = await fetch(`/tenders/${encodeURIComponent(code)}/proposal/reject`, {
+                  method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note }),
+                });
+                if (!response.ok) throw new Error(String(response.status));
+                currentProposal = await response.json();
+                paintProposal();
+                refreshDetailActivity();
+                toast(t("prop.rejected.toast"));
+              },
+            });
+          });
+          actions.append(approve, reject);
+          banner.append(actions);
+        }
+      } else if (p.state === "rejected") {
+        const heading = p.decision_note ? t("prop.rejected.note", { note: p.decision_note }) : t("prop.rejected");
+        headRow.append(el("strong", "", heading));
+        if (p.decided_by && p.decided_at) headRow.append(el("small", "", t("prop.decided_by", { user: p.decided_by, when: agoText(p.decided_at) })));
+        banner.append(headRow);
+      } else {
+        headRow.append(el("strong", "", t("prop.approved", { user: p.decided_by || "" })));
+        if (p.decided_at) headRow.append(el("small", "", agoText(p.decided_at)));
+        banner.append(headRow);
+        if (p.decision_note) banner.append(el("p", "prop-note", p.decision_note));
+      }
+      proposalBox.replaceChildren(banner);
+      proposalBox.hidden = false;
+      paintStar();
+    }
+
+    proposeBtn.addEventListener("click", () => {
+      openProposalNoteDialog({
+        title: t("prop.dialog.title"),
+        help: t("prop.dialog.help"),
+        noteLabel: t("prop.dialog.note"),
+        placeholder: t("prop.dialog.placeholder"),
+        submitLabel: t("prop.dialog.submit"),
+        opener: proposeBtn,
+        onSubmit: async (note) => {
+          const response = await fetch(`/tenders/${encodeURIComponent(code)}/proposal`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note }),
+          });
+          if (!response.ok) throw new Error(String(response.status));
+          currentProposal = await response.json();
+          const existing = follows.get(tender.code);
+          if (!existing || existing === "discarded") {
+            follows.set(tender.code, "pending");
+            updateSavedCount();
+          }
+          paintProposal();
+          refreshDetailActivity();
+          toast(t("prop.sent"));
+        },
+      });
+    });
+
     paintStar();
-    star.addEventListener("click", async () => { if (await toggleSaved(tender.code)) paintStar(); });
-    select.addEventListener("change", async () => { if (!(await setFollow(tender.code, select.value))) paintStar(); else prep.showReview(select.value === "lost"); });
+    star.addEventListener("click", async () => { if (await toggleSaved(tender.code)) { paintStar(); refreshDetailActivity(); } });
+    select.addEventListener("change", async () => {
+      if (!(await setFollow(tender.code, select.value))) paintStar();
+      else { prep.showReview(select.value === "lost"); paintStar(); refreshDetailActivity(); }
+    });
     target.replaceChildren(main, side);
+    if (team) {
+      getJson(`/tenders/${encodeURIComponent(code)}/proposal`).then((data) => {
+        if (!$("detail").contains(proposalBox)) return;
+        currentProposal = data || null;
+        paintProposal();
+      }).catch(() => {});
+      refreshDetailActivity();
+    }
   } catch {
     target.replaceChildren(stateBox(t("detail.error.title"), t("detail.error.text"), t("board.error.action"), () => showDetail(code)));
   }
@@ -7848,7 +8352,10 @@ function goTo(tab) {
 }
 
 document.querySelectorAll('[role="tab"]').forEach((button) => {
-  button.addEventListener("click", () => goTo(button.dataset.tab));
+  button.addEventListener("click", () => {
+    if (button.dataset.tab === "seguimiento") boardFilterProposals = false;
+    goTo(button.dataset.tab);
+  });
   button.addEventListener("keydown", (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
@@ -8105,6 +8612,7 @@ function renderHistoryList() {
     text.append(el("b", "", sentenceCase(item.name)), meta);
     const tag = el("span", `hist-tag ${outcome}`);
     tag.append(el("i"), outcome === "applied" ? appliedText("hist.tag.applied", [item.code]) : t("hist.tag." + outcome));
+    if (isTeamMode() && boardProposals.has(item.code)) text.append(" ", el("span", "prop-badge", t("prop.badge")));
     link.append(text, tag, el("span", "hist-amt" + (item.estimated_amount === null ? " unknown" : ""), amountText(item)));
     nodes.push(link);
   });
@@ -8115,11 +8623,13 @@ async function loadHistory() {
   const box = $("history");
   box.replaceChildren(...skeletons().slice(0, 2));
   try {
-    const [kept, dropped, followed] = await Promise.all([
+    const [kept, dropped, followed, pendingProposals] = await Promise.all([
       getJson("/tenders?view=saved&sort=closing&limit=200"),
       getJson("/tenders?view=discarded&sort=closing&limit=200"),
       getJson("/follows").catch(() => []),
+      isTeamMode() ? getJson("/proposals?state=pending").catch(() => []) : Promise.resolve([]),
     ]);
+    boardProposals = new Map(pendingProposals.map((entry) => [entry.tender_code, entry]));
     const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
     historyView.items = [...kept.items, ...dropped.items].map((item) => {
       const decision = decisions.get(item.code);
@@ -8963,6 +9473,14 @@ function applyTeamUi() {
   if (!canRenameOrg && !$("renameOrgForm").hidden) closeRenameOrgForm(false);
   const canEdit = can("edit_list");
   const canDocs = can("manage_documents");
+  const profileReadonly = isProfileReadonly();
+  $("profileReadonlyNote").hidden = !profileReadonly;
+  ["activity", "keywords", "exclude", "regionInput", "communeInput", "minAmount", "maxAmount", "agencyInput", "clear", "learnYes", "learnNo"].forEach((id) => {
+    const node = $(id);
+    if (node) node.disabled = profileReadonly;
+  });
+  const autosaveHint = document.querySelector("#perfil .pf-actions .saved");
+  if (autosaveHint) autosaveHint.hidden = profileReadonly;
 
   $("refreshBtn").hidden = !canSettings;
   $("refreshNote").hidden = !canSettings;
@@ -9005,7 +9523,7 @@ function initUiOnce() {
   setupUsersAdmin();
 }
 
-function enterApp() {
+async function enterApp() {
   $("authScreen").hidden = true;
   $("appShell").hidden = false;
   document.title = t("title");
@@ -9013,9 +9531,12 @@ function enterApp() {
   watched.clear();
   boardItems = [];
   boardTracking = new Map();
+  boardProposals = new Map();
+  boardFilterProposals = false;
   feedState.dirty = true;
   rowHints.clear();
   closePreview();
+  if (isTeamMode()) await loadServerProfile();
   applyTeamUi();
   renderFilters();
   placePill(false);
