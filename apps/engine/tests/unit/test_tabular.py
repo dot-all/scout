@@ -93,7 +93,7 @@ def test_saved_radar_watchlist_and_template_tables() -> None:
     wl = watchlist_table([WatchedSupplier("76123456-7", "ACME", NOW)])
     assert wl.rows == (("76123456-7", "ACME", NOW.isoformat()),)
 
-    assert len(follows_template_table().rows) == 2
+    assert len(follows_template_table().rows) == 6
     assert len(watchlist_template_table().rows) == 2
 
 
@@ -176,3 +176,13 @@ def test_csv_readers_reject_bad_inputs() -> None:
     too_many = "code,status\n" + "".join(f"t{i},saved\n" for i in range(MAX_IMPORT_ROWS + 1))
     with pytest.raises(CsvFormatError):
         read_follows_csv(too_many.encode("utf-8"))
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_follows_template_covers_every_status(lang: str) -> None:
+    from scout.domain.tabular import parse_follow_status
+
+    table = follows_template_table(lang)  # type: ignore[arg-type]
+    parsed = {parse_follow_status(row[1]) for row in table.rows}
+
+    assert parsed == set(FollowStatus)

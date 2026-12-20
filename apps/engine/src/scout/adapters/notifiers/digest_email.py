@@ -14,6 +14,8 @@ FOOTER = "Es tu resumen semanal de Scout."
 
 
 def digest_subject(digest: Digest) -> str:
+    if digest.is_empty:
+        return "Scout: correo de prueba, sin novedades esta semana"
     parts = []
     if digest.total_new:
         parts.append(f"{digest.total_new} nuevas")

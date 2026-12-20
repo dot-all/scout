@@ -219,18 +219,39 @@ def watchlist_table(suppliers: Sequence[WatchedSupplier], lang: Language = "en")
     )
 
 
+FOLLOW_TEMPLATE_NOTES = (
+    ("Revisar bases técnicas", "Review technical terms"),
+    ("Falta la boleta de garantía", "Guarantee bond missing"),
+    ("Oferta enviada", "Offer sent"),
+    ("Ganamos por precio", "Won on price"),
+    ("Perdimos por puntaje técnico", "Lost on technical score"),
+    ("Fuera de nuestro rubro", "Outside our field"),
+)
+FOLLOW_TEMPLATE_STATUSES = (
+    FollowStatus.SAVED,
+    FollowStatus.PENDING,
+    FollowStatus.APPLIED,
+    FollowStatus.WON,
+    FollowStatus.LOST,
+    FollowStatus.DISCARDED,
+)
+
+
 def follows_template_table(lang: Language = "en") -> Table:
-    saved, applied = (
-        (STATUS_LABELS_ES[FollowStatus.SAVED], STATUS_LABELS_ES[FollowStatus.APPLIED])
-        if lang == "es"
-        else ("saved", "applied")
+    es = lang == "es"
+    rows = tuple(
+        (
+            f"1234-{50 + index}-LE26",
+            STATUS_LABELS_ES[status] if es else status.value,
+            notes[0] if es else notes[1],
+        )
+        for index, (status, notes) in enumerate(
+            zip(FOLLOW_TEMPLATE_STATUSES, FOLLOW_TEMPLATE_NOTES, strict=True)
+        )
     )
     return Table(
         headers=_headers(("code", "status", "notes"), lang),
-        rows=(
-            ("1234-56-LE26", saved, "Revisar bases técnicas"),
-            ("1234-78-LP26", applied, "Oferta enviada"),
-        ),
+        rows=rows,
         sheet_name=_sheet("saved", lang),
     )
 

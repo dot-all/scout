@@ -93,6 +93,14 @@ def test_an_empty_week_sends_nothing_and_does_not_count_as_sent() -> None:
     assert subscriptions.get() is not None and subscriptions.get().last_sent_at is None  # type: ignore[union-attr]
 
 
+def test_a_forced_send_goes_out_even_without_news() -> None:
+    manage, _, _, notifier = build(SMTP, with_tender=False)
+    manage.subscribe("yo@example.com", Profile())
+
+    assert manage.send(NOW, force=True) is SendOutcome.SENT
+    assert len(notifier.sent) == 1
+
+
 def test_unsubscribing_removes_it() -> None:
     manage, *_ = build(SMTP)
     manage.subscribe("yo@example.com", Profile())
