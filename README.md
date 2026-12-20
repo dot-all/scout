@@ -138,6 +138,10 @@ To try the emails without sending any, run a local mail catcher such as Mailpit 
 
 The deadlines of the tenders you follow can also be a subscribed calendar: in **Ajustes** create the secret link and add it to your calendar app as a calendar by URL. Apple Calendar and Outlook on the same computer read it as is; Google Calendar can only read it if Scout is reachable from the internet (for example through a tunnel). Generating a new link disables the old one.
 
+### Deploying for a team
+
+`scout serve --team` adds sign-in and roles for shared use. [docs/deploy.md](docs/deploy.md) covers Docker Compose with automatic HTTPS, a systemd alternative, backups, upgrades and a nightly-reset public demo; the example files are in [`deploy/`](deploy).
+
 ### Export and import
 
 From **Ajustes** (under **Tus datos**) or the **Mi lista** toolbar you can export your saved list, current radar results (up to 5,000 rows), or competitor watchlist as UTF-8 CSV (comma or semicolon delimited for Spanish Excel) or Excel (`.xlsx`). Spreadsheet formula prefixes (`=`, `+`, `-`, `@`) are neutralised automatically.

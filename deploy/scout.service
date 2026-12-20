@@ -1,0 +1,23 @@
+[Unit]
+Description=Scout engine (team mode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=scout
+Group=scout
+WorkingDirectory=/var/lib/scout
+Environment=SCOUT_DB_PATH=/var/lib/scout/scout.db
+EnvironmentFile=-/etc/scout/scout.env
+ExecStart=/opt/scout/venv/bin/scout serve --team --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/scout
+
+[Install]
+WantedBy=multi-user.target
