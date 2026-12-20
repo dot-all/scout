@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Scout
+GenericName=Public tenders radar
+Comment=Radar de licitaciones públicas de Chile
+Exec=scout %U
+Icon=scout
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=Scout

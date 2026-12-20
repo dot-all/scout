@@ -1,17 +1,24 @@
 # PyInstaller recipe for the desktop app: `uv run pyinstaller packaging/scout.spec`
+import sys
+import tomllib
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 root = Path(SPECPATH).parent
 source = root / "src" / "scout"
+icons = root / "packaging" / "icons"
+version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
 
 datas = [
     (str(source / "adapters" / "http" / "static"), "scout/adapters/http/static"),
     (str(source / "domain" / "reference"), "scout/domain/reference"),
+    (str(source / "desktop_chooser.html"), "scout"),
 ]
-datas += collect_data_files("webview")
+datas += collect_data_files("webview") + copy_metadata("scout-engine")
 hidden = collect_submodules("uvicorn") + collect_submodules("keyring") + collect_submodules("webview")
+if sys.platform.startswith("linux"):
+    hidden += ["gi", "gi.repository.Gtk", "gi.repository.Gdk", "gi.repository.WebKit2"]
 
 analysis = Analysis(
     [str(root / "packaging" / "desktop_entry.py")],
@@ -28,13 +35,22 @@ executable = EXE(
     exclude_binaries=True,
     name="Scout",
     console=False,
-    icon=str(root / "packaging" / "icons" / "scout.ico"),
+    icon=str(icons / ("scout.icns" if sys.platform == "darwin" else "scout.ico")),
 )
 bundle = COLLECT(executable, analysis.binaries, analysis.datas, name="Scout")
-app = BUNDLE(
-    bundle,
-    name="Scout.app",
-    icon=str(root / "packaging" / "icons" / "scout.icns"),
-    bundle_identifier="cl.scout.desktop",
-    info_plist={"CFBundleName": "Scout", "CFBundleShortVersionString": "0.1.0", "NSHighResolutionCapable": True},
-)
+if sys.platform == "darwin":
+    app = BUNDLE(
+        bundle,
+        name="Scout.app",
+        icon=str(icons / "scout.icns"),
+        bundle_identifier="cl.scout.desktop",
+        version=version,
+        info_plist={
+            "CFBundleName": "Scout",
+            "CFBundleDisplayName": "Scout",
+            "CFBundleShortVersionString": version,
+            "CFBundleVersion": version,
+            "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "11.0",
+        },
+    )

@@ -11,6 +11,43 @@ Open-source radar for Chilean public tenders. Scout watches [Mercado Público](h
 
 > **Status:** usable and moving fast. It runs as a desktop app, on your own server, or for a team with sign-in and roles. See the [roadmap](#roadmap).
 
+## Download
+
+Scout comes three ways, all with sign-in and roles available: a desktop app, a team server you run yourself from the container image, and the same server hosted by us (coming soon).
+
+| System | File |
+|---|---|
+| macOS (Apple silicon) | [Scout-macos-arm64.dmg](https://github.com/dot-all/scout/releases/latest/download/Scout-macos-arm64.dmg) |
+| macOS (Intel) | [Scout-macos-x64.dmg](https://github.com/dot-all/scout/releases/latest/download/Scout-macos-x64.dmg) |
+| Windows 10 and 11 (64-bit) | [Scout-windows-x64-setup.exe](https://github.com/dot-all/scout/releases/latest/download/Scout-windows-x64-setup.exe) |
+| Linux (x86_64), any distribution | [Scout-linux-x86_64.AppImage](https://github.com/dot-all/scout/releases/latest/download/Scout-linux-x86_64.AppImage) |
+| Debian and Ubuntu (amd64) | [scout_amd64.deb](https://github.com/dot-all/scout/releases/latest/download/scout_amd64.deb) |
+
+Each release also has a `SHA256SUMS` file to check the downloads (`shasum -a 256 -c SHA256SUMS`). All [releases](https://github.com/dot-all/scout/releases) are listed on GitHub.
+
+The installers are not signed yet, so the system asks once before the first launch:
+
+- **macOS:** open the disk image, drag Scout to Applications, then right click Scout and choose **Open**, and **Open** again in the dialog. On recent macOS versions, if there is no Open button, go to **System Settings > Privacy & Security** and click **Open Anyway**.
+- **Windows:** if SmartScreen says it protected your PC, click **More info**, then **Run anyway**. The installer needs no administrator rights; it installs for your user and adds Scout to the Start menu. It uses the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include; if it is missing, the installer offers the download page.
+- **Linux:** the AppImage needs GTK 3 and WebKitGTK from the system (`sudo apt install libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1` on Debian and Ubuntu, `webkit2gtk4.1` on Fedora). Make it executable (`chmod +x Scout-linux-x86_64.AppImage`) and run it. The `.deb` declares those packages, so `sudo apt install ./scout_amd64.deb` pulls them in.
+
+On the first launch Scout asks how you want to use it:
+
+- **Use only on this computer** (the default): Scout runs inside the app, with your data in the per-user folder of the system (`~/Library/Application Support/Scout`, `%APPDATA%\Scout`, `~/.local/share/scout`).
+- **Connect to a team server**: enter the address of your organization's Scout server (`https://`, or `http://localhost` for testing). The window opens that server, where you sign in; users, roles and organizations come from the server and nothing runs on your computer. The app stores only the address, never passwords.
+
+Change it later from the **Servidor > Cambiar servidor** menu or **Ajustes > Acerca de Scout**, or from a terminal with `scout desktop --server https://scout.example.com` or `scout desktop --local`.
+
+## Run with Docker
+
+The team server (sign-in, roles and organizations) is published as a container image for `linux/amd64` and `linux/arm64`:
+
+```sh
+docker run -d --name scout -p 8000:8000 -v scout-data:/data ghcr.io/dot-all/scout
+```
+
+Open http://localhost:8000 and create the first administrator account. Everything (database, documents, encrypted settings) lives in the `scout-data` volume. Tags: `latest`, each version (`1.2.3`, `1.2`) and each commit (`sha-…`). To put it on the internet with HTTPS, see the deployment guide in `docs/deploy.md`.
+
 ## Why
 
 Public procurement in Chile is large and open, but small businesses lose tenders simply because they do not see them in time. The official site is built for browsing, not for being told. Scout inverts that: you describe what you sell, and it tells you what is worth bidding on.
@@ -168,6 +205,12 @@ sqlite3 apps/engine/data/scout.db ".backup /path/to/scout-backup.db"
 
 Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. In local mode the radar profile lives in the browser, not in the database, so it does not travel with the file; in team mode it is stored per organization.
 
+## Desktop app from source
+
+`uv run scout desktop` opens Scout in its own window (install the extra first: `uv sync --extra desktop`). `scout desktop --self-test` starts the bundled server on a free port, checks `/health` and exits without opening a window.
+
+To build a self-contained macOS app and disk image, run `apps/engine/packaging/build_macos.sh` from `apps/engine`; the result is `dist/Scout.app` and `dist/Scout.dmg`. The installers for every system are built by CI on each version tag; see [docs/releasing.md](docs/releasing.md).
+
 ## Data sources
 
 - Bulk downloads: https://datos-abiertos.chilecompra.cl/descargas
@@ -209,9 +252,3 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org). Code
 ## License
 
 [MIT](LICENSE)
-
-## Desktop app
-
-`uv run scout desktop` opens Scout in its own window (install the extra first: `uv sync --extra desktop`). Data lives in the per-user folder of the system (`~/Library/Application Support/Scout`, `%APPDATA%\Scout`, `~/.local/share/scout`).
-
-To build a self-contained macOS app and disk image, run `apps/engine/packaging/build_macos.sh` from `apps/engine`; the result is `dist/Scout.app` and `dist/Scout.dmg`. The build is not signed yet, so macOS asks to confirm the first launch (right click, Open).

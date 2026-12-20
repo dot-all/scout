@@ -4,6 +4,7 @@ from datetime import datetime
 import pytest
 from fastapi.testclient import TestClient
 
+from scout import __version__
 from scout.adapters.http.app import create_app
 from scout.domain.award import Award
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
@@ -81,7 +82,7 @@ def test_health_reports_ok() -> None:
     response = build_client().get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "version": __version__}
 
 
 def test_tenders_without_filters_lists_everything() -> None:
@@ -223,7 +224,7 @@ def test_root_serves_the_radar_page() -> None:
 
 
 def test_api_routes_win_over_the_page() -> None:
-    assert build_client().get("/health").json() == {"status": "ok"}
+    assert build_client().get("/health").json()["status"] == "ok"
 
 
 def test_regions_lists_the_sixteen_regions_with_codes() -> None:
