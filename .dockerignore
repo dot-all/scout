@@ -1,0 +1,11 @@
+.git
+**/data
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+.env
+.env.*
+apps/engine/build
+apps/engine/dist

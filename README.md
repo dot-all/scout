@@ -9,22 +9,28 @@
 
 Open-source radar for Chilean public tenders. Scout watches [Mercado Público](https://www.mercadopublico.cl), matches new tenders against a business profile and sends an alert, so small companies stop missing opportunities.
 
-> **Status:** early development. The engine ingests active tenders, matches them against a profile, serves them over HTTP and can email alerts. See the [roadmap](#roadmap).
+> **Status:** usable and moving fast. It runs as a desktop app, on your own server, or for a team with sign-in and roles. See the [roadmap](#roadmap).
 
 ## Why
 
 Public procurement in Chile is large and open, but small businesses lose tenders simply because they do not see them in time. The official site is built for browsing, not for being told. Scout inverts that: you describe what you sell, and it tells you what is worth bidding on.
 
-## What it will do
+<!-- Demo video: drop the file in docs/media (see docs/media/README.md) and link it here. -->
 
-- **Incremental ingestion.** Poll the list of active tenders and fetch the detail only for codes it has not seen, keeping request volume low.
-- **Per-profile matching.** Filter by category, region, amount and keywords.
-- **Daily email alerts.** The email is the main channel; the web app is for tuning the profile and reviewing history.
-- **Buyer and supplier map.** See which agencies buy what, from whom and for how much, built from bulk historical data.
-- **Optional AI summaries.** Summaries of tender documents only for tenders that match a profile. Scout works without them.
-- **Self-hostable.** Run it hosted, as a single container, or locally with SQLite. No IT team required.
+## What it does
 
-A static [product mockup](docs/mockup.html) shows the intended experience with fictional data.
+- **Radar.** Active tenders and Compra Ágil purchases matched against your profile: keywords, rubros, regions, communes, agencies and amounts, with relevance ranking.
+- **Mi lista.** Follow tenders in a board (to review, ready to apply, applied, won, not won), with notes, a document checklist, evaluation criteria and your own offer.
+- **Deadlines.** Calendar, `.ics` export and a subscribable calendar feed, plus a weekly email digest and alerts.
+- **What changed.** Extended deadlines, suspensions and amount changes on the tenders you follow.
+- **History and post-mortems.** Everything you applied to, why you lost and what the data says about each buyer.
+- **Buyer and supplier map.** Who buys what, from whom and for how much, built from bulk historical data, with a competitor watchlist.
+- **Document vault.** Keep the certificates you need to bid, with expiry alerts and packs per tender.
+- **Import and export.** CSV and Excel in both directions, with templates.
+- **Teams.** `scout serve --team` adds sign-in, roles (owner, manager, analyst, viewer), several organizations per account with isolated data, a shared profile, an activity log and a propose-and-approve flow for bids.
+- **Three ways to run it.** A desktop app with nothing to set up, your own machine or server, or a hosted instance. No IT team required.
+
+A static [product mockup](docs/mockup.html) shows the original idea with fictional data.
 
 ## Architecture
 
@@ -35,7 +41,7 @@ flowchart LR
   subgraph adapters
     api[Mercado Publico API]
     bulk[Bulk downloads]
-    db[(SQLite / Postgres)]
+    db[(SQLite)]
     mail[Email]
     http[FastAPI routes]
   end
@@ -61,8 +67,9 @@ Layer dependencies only point inwards. The rule is enforced in the build by [imp
 | Part | Technology |
 |---|---|
 | Engine | Python 3.12, FastAPI |
-| Storage | SQLite by default, PostgreSQL optional |
-| Web | Astro for public pages, React for the signed-in app |
+| Storage | SQLite |
+| Web | One static HTML file served by the engine: no build step, no external requests |
+| Desktop | PyInstaller app with a native window |
 | Quality | pytest, ruff, mypy (strict), import-linter |
 
 ## Repository layout
@@ -70,7 +77,7 @@ Layer dependencies only point inwards. The rule is enforced in the build by [imp
 ```
 apps/
   engine/    Python engine (domain, application, ports, adapters)
-  web/       Astro and React front end (not created yet)
+  web/       Reserved for a future public site
 scripts/     Utilities, such as the API probe
 docs/        Product mockup and technical notes
 ```
@@ -108,7 +115,8 @@ The probe prints the shape of the responses and how the API behaves under sequen
 cd apps/engine
 uv run scout ingest --limit 100     # store the details of new active tenders
 uv run scout import-bulk lic_2025-10.csv   # load a monthly open-data file, no ticket needed
-uv run scout serve                  # API and radar page at http://127.0.0.1:8000
+uv run scout serve                  # API and web app at http://127.0.0.1:8000
+uv run scout serve --team           # same, with sign-in, roles and organizations
 uv run scout alert --to you@example.com --keyword colaciones --dry-run
 ```
 
@@ -138,6 +146,10 @@ To try the emails without sending any, run a local mail catcher such as Mailpit 
 
 The deadlines of the tenders you follow can also be a subscribed calendar: in **Ajustes** create the secret link and add it to your calendar app as a calendar by URL. Apple Calendar and Outlook on the same computer read it as is; Google Calendar can only read it if Scout is reachable from the internet (for example through a tunnel). Generating a new link disables the old one.
 
+### Deploying for a team
+
+`scout serve --team` adds sign-in and roles for shared use. [docs/deploy.md](docs/deploy.md) covers Docker Compose with automatic HTTPS, a systemd alternative, backups, upgrades and a nightly-reset public demo; the example files are in [`deploy/`](deploy).
+
 ### Export and import
 
 From **Ajustes** (under **Tus datos**) or the **Mi lista** toolbar you can export your saved list, current radar results (up to 5,000 rows), or competitor watchlist as UTF-8 CSV (comma or semicolon delimited for Spanish Excel) or Excel (`.xlsx`). Spreadsheet formula prefixes (`=`, `+`, `-`, `@`) are neutralised automatically.
@@ -154,7 +166,7 @@ Do not copy it with `cp` while the server or an ingest is running: SQLite keeps 
 sqlite3 apps/engine/data/scout.db ".backup /path/to/scout-backup.db"
 ```
 
-Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. The radar profile lives in the browser, not in the database, so it does not travel with the file.
+Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. In local mode the radar profile lives in the browser, not in the database, so it does not travel with the file; in team mode it is stored per organization.
 
 ## Data sources
 
@@ -166,21 +178,33 @@ Scout is an independent project and is not affiliated with ChileCompra.
 
 ## Roadmap
 
-- [x] Project skeleton with enforced layer boundaries
-- [x] Measure API limits and response shapes
-- [x] Tender source port and Mercado Público adapter with throttling and retries
-- [x] Incremental ingestion into SQLite
-- [x] Profiles and matching rules
-- [x] HTTP API and an interim radar page
-- [x] Email alerts
-- [ ] Historical bulk files and the buyer-supplier map
-- [ ] Subscriptions stored per user, with unsubscribe links
-- [ ] Web app in Astro and React
-- [ ] Container image and one-command deployment
+Done:
+
+- [x] Project skeleton with enforced layer boundaries, API probe, throttled source adapter
+- [x] Incremental ingestion, profiles and matching, email alerts and weekly digest
+- [x] Web app: Radar, Mi lista board, calendar, documents, history, map, settings, themes, tour
+- [x] Compra Ágil as a second source
+- [x] Open-data bulk files, buyer-supplier map and competitor watchlist
+- [x] CSV and Excel import and export
+- [x] Desktop app (macOS disk image)
+- [x] Team mode: sign-in, roles, organizations, shared profile, activity log, bid approvals
+- [x] Change monitor for followed tenders
+
+Next:
+
+- [ ] Deployment guide and container image for hosting
+- [ ] Desktop installers for Windows and Linux, signing and auto-update
+- [ ] Unit price benchmark per item
+- [ ] Competitor tracking: "lost to X", price reference, new-award alerts
+- [ ] Cash flow and guarantees, partners for joint bids, subcontracting opportunities
+- [ ] Custom roles
+- [ ] Public site and demo video
+
+Details and discussion live in the [issues](https://github.com/dot-all/scout/issues).
 
 ## Contributing
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org). Code, comments and documentation are in English; the product interface is in Spanish. Issues and pull requests are welcome once the first release is out.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org). Code, comments and documentation are in English; the product interface is in Spanish. Issues and pull requests are welcome.
 
 ## License
 
