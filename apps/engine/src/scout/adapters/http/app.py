@@ -30,6 +30,7 @@ from scout.adapters.tabular.csv_codec import (
 from scout.adapters.tabular.xlsx_reader import XlsxFormatError, is_xlsx, read_xlsx
 from scout.adapters.tabular.xlsx_writer import write_xlsx, write_xlsx_workbook
 from scout.application.build_pack import BuildPack
+from scout.application.competitors import TrackCompetitors
 from scout.application.export_data import ExportData
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
@@ -47,6 +48,7 @@ from scout.domain.access import ActiveUser, Permission, can
 from scout.domain.activity import ActivityAction, ActivityEntry
 from scout.domain.calendar import Deadline, render_calendar
 from scout.domain.catalogs import segments
+from scout.domain.competitor import Winner
 from scout.domain.document import (
     MAX_FILE_BYTES,
     Document,
@@ -144,6 +146,30 @@ class TenderDetailOut(BaseModel):
     items: list[ItemOut]
     awards: list[AwardOut]
     kind: str
+
+
+class WinnerOut(BaseModel):
+    supplier_code: str
+    supplier_name: str
+    amount: float
+    currency: str
+    followed: bool
+
+
+class TerritoryHintOut(BaseModel):
+    supplier_code: str
+    supplier_name: str
+    wins: int
+
+
+class TenderCompetitorsOut(BaseModel):
+    winners: list[WinnerOut]
+    territory: list[TerritoryHintOut]
+
+
+class LostTenderOut(BaseModel):
+    tender_code: str
+    winners: list[WinnerOut]
 
 
 class FollowIn(BaseModel):
@@ -1473,6 +1499,44 @@ def create_app(
         @app.delete("/watchlist/{supplier_code}", status_code=204)
         def unwatch_supplier(supplier_code: str) -> None:
             watchlist_service.remove(supplier_code)
+
+        competitors = TrackCompetitors(watchlist, awards, follows)
+
+        def winners_out(found: list[Winner]) -> list[WinnerOut]:
+            return [
+                WinnerOut(
+                    supplier_code=w.supplier_code,
+                    supplier_name=w.supplier_name,
+                    amount=w.amount,
+                    currency=w.currency,
+                    followed=w.followed,
+                )
+                for w in found
+            ]
+
+        @app.get("/competitors/lost")
+        def competitors_lost() -> list[LostTenderOut]:
+            return [
+                LostTenderOut(tender_code=item.tender_code, winners=winners_out(item.winners))
+                for item in competitors.lost_tenders()
+            ]
+
+        @app.get("/tenders/{code}/competitors")
+        def tender_competitors(code: str) -> TenderCompetitorsOut:
+            tender = repository.get(code)
+            if tender is None:
+                raise HTTPException(status_code=404, detail="Tender not found")
+            return TenderCompetitorsOut(
+                winners=winners_out(competitors.winners(code)),
+                territory=[
+                    TerritoryHintOut(
+                        supplier_code=h.supplier_code,
+                        supplier_name=h.supplier_name,
+                        wins=h.wins,
+                    )
+                    for h in competitors.territory(code, tender.buyer.agency_code)
+                ],
+            )
 
         watchlist_importer = ImportWatchlist(watchlist, awards)
 

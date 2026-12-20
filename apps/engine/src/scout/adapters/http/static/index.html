@@ -266,6 +266,7 @@
   .tender h3 { font-size: 16px; line-height: 1.35; font-weight: 600; }
   .tender h3 a { color: inherit; text-decoration: none; }
   .tender h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .comp-hint { margin: 16px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; line-height: 1.5; color: var(--mute); }
   .tender-meta { margin-top: var(--space-1); font-size: 13px; color: var(--mute); }
   .tender-foot { margin-top: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
   #radar { max-width: 1240px; }
@@ -2320,6 +2321,11 @@ const MESSAGES = {
     "pm.winner": "Ganó {name} con {amount}.",
     "pm.winner.many": "Se adjudicó a {count} proveedores.",
     "pm.winner.none": "Aún no hay adjudicación publicada para esta licitación.",
+    "comp.lost.followed": "Perdiste ante {name}, un competidor que sigues. Su monto adjudicado, {amount}, es tu referencia de precio.",
+    "comp.lost.other": "Perdiste ante {name}. Su monto adjudicado es tu referencia de precio.",
+    "comp.history.lost": "Ganó {name}",
+    "comp.history.lost.followed": "Ganó {name}, competidor que sigues",
+    "comp.territory": "{name} ha ganado {n} licitaciones de este organismo. Es un competidor que sigues.",
     "pm.offer": "Tu oferta (CLP)",
     "pm.reason": "Motivo principal",
     "pm.reason.none": "Elige un motivo",
@@ -3303,6 +3309,11 @@ const MESSAGES = {
     "pm.winner": "{name} won with {amount}.",
     "pm.winner.many": "It was awarded to {count} suppliers.",
     "pm.winner.none": "No award has been published for this tender yet.",
+    "comp.lost.followed": "You lost to {name}, a competitor you follow. Their awarded amount, {amount}, is your price reference.",
+    "comp.lost.other": "You lost to {name}. Their awarded amount is your price reference.",
+    "comp.history.lost": "Won by {name}",
+    "comp.history.lost.followed": "Won by {name}, a competitor you follow",
+    "comp.territory": "{name} has won {n} tenders from this agency. They are a competitor you follow.",
     "pm.offer": "Your offer (CLP)",
     "pm.reason": "Main reason",
     "pm.reason.none": "Pick a reason",
@@ -7583,6 +7594,7 @@ async function loadBoard() {
     boardTracking = new Map(summaries.map((entry) => [entry.tender_code, entry]));
     boardProposals = new Map(pendingProposals.map((entry) => [entry.tender_code, entry]));
     const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
+    const lostTo = new Map((await getJson("/competitors/lost").catch(() => [])).map((entry) => [entry.tender_code, entry.winners[0]]));
     boardItems = page.items;
     boardItems.forEach((item) => {
       const decision = decisions.get(item.code);
@@ -7947,6 +7959,8 @@ function trackingPanel(code, tender, onSaved) {
   const review = el("section", "review");
   review.hidden = true;
   const winner = el("p", "review-winner");
+  const rival = el("p", "review-pattern");
+  let rivals = [];
   const offer = el("input");
   offer.type = "number"; offer.min = "0"; offer.inputMode = "numeric"; offer.id = "pmOffer"; offer.disabled = !canEdit;
   const reason = el("select");
@@ -7965,7 +7979,7 @@ function trackingPanel(code, tender, onSaved) {
   };
   const fields = el("div", "two");
   fields.append(field("pm.offer", offer), field("pm.reason", reason));
-  review.append(el("h3", "", t("pm.title")), el("p", "field-help", t("pm.help")), winner, fields, gap, pattern);
+  review.append(el("h3", "", t("pm.title")), el("p", "field-help", t("pm.help")), winner, rival, fields, gap, pattern);
   root.append(review);
 
   const winning = tender && tender.awards.length === 1 && tender.awards[0].currency === "CLP" && tender.awards[0].amount > 0 ? tender.awards[0].amount : null;
@@ -7978,6 +7992,10 @@ function trackingPanel(code, tender, onSaved) {
       const pct = Math.round(Math.abs(((state.myOffer - winning) / winning) * 1000)) / 10;
       gap.textContent = pct === 0 ? t("pm.gap.equal") : t(state.myOffer > winning ? "pm.gap.higher" : "pm.gap.lower", { pct });
     } else gap.textContent = "";
+    const first = rivals[0];
+    if (!first) rival.textContent = "";
+    else if (first.followed) rival.textContent = t("comp.lost.followed", { name: titleCase(first.supplier_name), amount: first.amount > 0 ? money(first.amount, first.currency) : t("detail.award.unknown") });
+    else rival.textContent = rivals.length === 1 ? t("comp.lost.other", { name: titleCase(first.supplier_name) }) : "";
   }
   async function paintPattern() {
     try {
@@ -7990,7 +8008,12 @@ function trackingPanel(code, tender, onSaved) {
   }
   offer.addEventListener("input", () => { state.myOffer = offer.value === "" ? null : Number(offer.value); paintReview(); queueSave(); });
   reason.addEventListener("change", () => { state.lossReason = reason.value; queueSave(); setTimeout(paintPattern, 900); });
-  root.showReview = (lost) => { review.hidden = !lost; if (lost) { paintReview(); paintPattern(); } };
+  root.showReview = (lost) => {
+    review.hidden = !lost;
+    if (!lost) return;
+    paintReview(); paintPattern();
+    getJson(`/tenders/${encodeURIComponent(code)}/competitors`).then((found) => { rivals = found.winners; paintReview(); }).catch(() => {});
+  };
 
   getJson(`/tenders/${encodeURIComponent(code)}/tracking`).then((stored) => {
     state.note = stored.note; state.checklist = stored.checklist; state.criteria = stored.criteria || []; paintCriteria(); state.myOffer = stored.my_offer; state.lossReason = stored.loss_reason;
@@ -8096,6 +8119,14 @@ async function showDetail(code) {
       box.append(el("h3", "", t("change.detail")), ...changeRows(changes.slice(0, 5), false));
       main.prepend(box);
     }).catch(() => {});
+    if (!tender.awards.length && !(tender.closes_at && new Date(tender.closes_at) < new Date())) {
+      getJson(`/tenders/${encodeURIComponent(code)}/competitors`).then((found) => {
+        if (!found.territory.length || !$("detail").contains(main)) return;
+        const hint = el("p", "comp-hint");
+        hint.append(...found.territory.map((entry) => t("comp.territory", { name: titleCase(entry.supplier_name), n: entry.wins })).flatMap((text, index) => (index ? [el("br"), text] : [text])));
+        criteria.after(hint);
+      }).catch(() => {});
+    }
     const activityCard = el("div", "side-card sec act-card");
     activityCard.hidden = !team;
     const activityTitle = el("h3", "", t("act.title"));
@@ -8677,6 +8708,7 @@ function renderHistoryList() {
     const meta = el("small");
     if (isQuickBuy(item.code)) meta.append(quickBuyTag(), " ");
     meta.append(`${titleCase(item.agency)}${moment ? " · " + (outcome === "applied" && isQuickBuy(item.code) ? t("hist.fact.applied.quick", { date: historyDate(moment) }) : t("hist.fact." + outcome, { date: historyDate(moment) })) : ""}`);
+    if (outcome === "lost" && item.winner) meta.append(" · " + t(item.winner.followed ? "comp.history.lost.followed" : "comp.history.lost", { name: titleCase(item.winner.supplier_name) }) + (item.winner.amount > 0 ? " · " + money(item.winner.amount, item.winner.currency) : ""));
     text.append(el("b", "", sentenceCase(item.name)), meta);
     const tag = el("span", `hist-tag ${outcome}`);
     tag.append(el("i"), outcome === "applied" || outcome === "exp" ? appliedText("hist.tag." + outcome, [item.code]) : t("hist.tag." + outcome));
@@ -8701,7 +8733,7 @@ async function loadHistory() {
     const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
     historyView.items = [...kept.items, ...dropped.items].map((item) => {
       const decision = decisions.get(item.code);
-      return { ...item, updated_at: decision ? decision.updated_at : null };
+      return { ...item, updated_at: decision ? decision.updated_at : null, winner: lostTo.get(item.code) || null };
     });
     renderHistory();
   } catch {

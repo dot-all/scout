@@ -147,3 +147,64 @@ def test_watchlist_routes_are_absent_without_a_watchlist_repository() -> None:
         FakeRepository(), FakeAwardRepository(), FakeFollowRepository(), FakeTrackingRepository()
     )
     assert TestClient(app).get("/watchlist").status_code == 404
+
+
+def test_competitors_of_a_tender_flag_followed_winner_and_territory_for_open_tenders() -> None:
+    client = build_client()
+    client.put("/watchlist/s1")
+
+    awarded = client.get("/tenders/t1/competitors")
+    assert awarded.status_code == 200
+    assert awarded.json() == {
+        "winners": [
+            {
+                "supplier_code": "s1",
+                "supplier_name": "Panadería Don Juan",
+                "amount": 300.0,
+                "currency": "CLP",
+                "followed": True,
+            }
+        ],
+        "territory": [],
+    }
+    assert client.get("/tenders/missing/competitors").status_code == 404
+
+
+def test_territory_hint_appears_on_open_tender_of_the_same_agency() -> None:
+    repository = FakeRepository()
+    repository.save(make_tender("open", "Nueva"))
+    awards = FakeAwardRepository()
+    awards.replace_awards(
+        [
+            Award("t1", "s1", "Panadería", "77", "Municipalidad", 10.0, "CLP"),
+            Award("t2", "s1", "Panadería", "77", "Municipalidad", 20.0, "CLP"),
+        ]
+    )
+    client = TestClient(
+        create_app(
+            repository,
+            awards,
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+            watchlist=FakeWatchlistRepository(),
+        )
+    )
+    client.put("/watchlist/s1")
+
+    body = client.get("/tenders/open/competitors").json()
+
+    assert body["winners"] == []
+    assert body["territory"] == [{"supplier_code": "s1", "supplier_name": "Panadería", "wins": 2}]
+
+
+def test_lost_follows_list_who_won() -> None:
+    client = build_client()
+    client.put("/watchlist/s1")
+    client.put("/follows/t1", json={"status": "lost"})
+    client.put("/follows/t3", json={"status": "saved"})
+
+    lost = client.get("/competitors/lost").json()
+
+    assert [item["tender_code"] for item in lost] == ["t1"]
+    assert lost[0]["winners"][0]["followed"] is True
