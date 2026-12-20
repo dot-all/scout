@@ -878,6 +878,7 @@
   .slide-links a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
   .slide-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .progress { position: absolute; top: 14px; right: 26px; z-index: 2; padding: 2px 10px; border-radius: 99px; background: var(--side); border: 1px solid var(--line); font-size: 12px; font-weight: 550; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .tender-meta a { color: var(--ink); font-weight: 550; text-underline-offset: 3px; }
   .hint { margin: var(--space-2) 0 0; text-align: center; font-size: 12px; color: var(--mute); }
   .slide .state { margin: auto; }
   /* detail */
@@ -1565,6 +1566,9 @@ const MESSAGES = {
     "detail.description": "Descripción",
     "detail.items": "Qué piden ({count})",
     "detail.awards": "A quién se adjudicó",
+    "detail.criteria": "Cómo se evalúa",
+    "detail.criteria.text": "El detalle de los criterios (precio, experiencia, plazo y sus ponderaciones) está en las bases de la licitación; Mercado Público no lo entrega en sus datos.",
+    "detail.criteria.link": "Revisar las bases en Mercado Público",
     "detail.award.unknown": "monto no informado",
     "detail.awards.none": "Sin adjudicación registrada en los datos cargados.",
     "detail.closing": "Cierre",
@@ -2279,6 +2283,9 @@ const MESSAGES = {
     "detail.description": "Description",
     "detail.items": "Requested ({count})",
     "detail.awards": "Who it was awarded to",
+    "detail.criteria": "How it is scored",
+    "detail.criteria.text": "The criteria (price, experience, delivery time and their weights) are in the tender terms; Mercado Público does not include them in its data.",
+    "detail.criteria.link": "Check the terms on Mercado Público",
     "detail.award.unknown": "amount not reported",
     "detail.awards.none": "No award recorded in the loaded data.",
     "detail.closing": "Closes",
@@ -6555,6 +6562,14 @@ async function showDetail(code) {
       });
       main.append(list);
     }
+    const criteria = el("p", "tender-meta");
+    criteria.append(t("detail.criteria.text") + " ");
+    const bases = el("a", "", t("detail.criteria.link") + " ↗");
+    bases.href = tenderUrl(tender.code);
+    bases.target = "_blank";
+    bases.rel = "noopener";
+    criteria.append(bases);
+    main.append(el("h3", "", t("detail.criteria")), criteria);
     if (tender.awards.length) {
       main.append(el("h3", "", t("detail.awards")));
       const list = el("ul", "lines");
