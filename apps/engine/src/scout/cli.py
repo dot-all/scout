@@ -28,12 +28,14 @@ from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
 from scout.adapters.secrets import open_secret_store
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
+from scout.adapters.sources.compra_agil.client import CompraAgilSource
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.adapters.sources.mercado_publico.ticket_check import MercadoPublicoTicketVerifier
 from scout.application.build_digest import BuildDigest
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
+from scout.application.ingest_quick_buys import IngestQuickBuys, QuickBuyIngestResult
 from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
 from scout.application.manage_ticket import TICKET_SECRET, ManageTicket
@@ -47,6 +49,7 @@ from scout.ports.award_repository import AwardRepository
 from scout.ports.digest_notifier import DigestNotifier
 from scout.ports.follow_repository import FollowRepository
 from scout.ports.notifier import NotificationError, Notifier
+from scout.ports.quick_buy_source import QuickBuySource
 from scout.ports.secret_store import SecretStore, SecretStoreError
 from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import TenderSource, TenderSourceError
@@ -85,6 +88,18 @@ def run_ingest(
         f"saved now: {result.saved} | vanished: {result.vanished} | failed: {result.failed}",
         file=out,
     )
+    return result
+
+
+def run_ingest_quick_buys(
+    source: QuickBuySource, repository: TenderRepository, out: TextIO
+) -> QuickBuyIngestResult:
+    def show_progress(done: int, total: int) -> None:
+        print(f"\r  reading page {done}/{total}", end="", file=out, flush=True)
+
+    result = IngestQuickBuys(source, repository).run(show_progress)
+    print(file=out)
+    print(f"open quick buys: {result.open} | saved: {result.saved}", file=out)
     return result
 
 
@@ -235,6 +250,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="also refetch stored tenders that have no commune yet",
     )
     ingest.add_argument("--db", type=Path, help="path of the SQLite database")
+    quick = commands.add_parser("ingest-quick-buys", help="store the open Compra Ágil purchases")
+    quick.add_argument("--db", type=Path, help="path of the SQLite database")
     bulk = commands.add_parser("import-bulk", help="load a monthly open-data tenders file")
     bulk.add_argument("file", type=Path, help="CSV extracted from a lic-da monthly zip")
     bulk.add_argument("--db", type=Path, help="path of the SQLite database")
@@ -278,6 +295,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "serve":
             app = build_app(repository, database_path, settings)
             uvicorn.run(app, host=args.host, port=args.port)
+        elif args.command == "ingest-quick-buys":
+            run_ingest_quick_buys(
+                CompraAgilSource(
+                    resolve_ticket(settings.ticket, open_secret_store(database_path.parent))
+                ),
+                repository,
+                sys.stdout,
+            )
         elif args.command == "import-bulk":
             run_import(repository, SqliteAwardRepository(database_path), args.file, sys.stdout)
         elif args.command == "digest" and args.subscribed:

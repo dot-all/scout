@@ -95,6 +95,7 @@ class TenderOut(BaseModel):
     rubro_classes: list[str]
     matched_keywords: list[str]
     match_scope: str
+    kind: str
 
 
 class ItemOut(BaseModel):
@@ -127,6 +128,7 @@ class TenderDetailOut(BaseModel):
     closes_at: datetime | None
     items: list[ItemOut]
     awards: list[AwardOut]
+    kind: str
 
 
 class FollowIn(BaseModel):
@@ -481,6 +483,7 @@ def to_output(found: Match, follow: str | None) -> TenderOut:
         ],
         matched_keywords=list(found.keywords),
         match_scope=found.scope,
+        kind=tender.kind,
     )
 
 
@@ -1233,6 +1236,7 @@ def create_app(
                 )
                 for a in awards.for_tender(code)
             ],
+            kind=tender.kind,
         )
 
     app.mount("/", StaticFiles(directory=STATIC_DIRECTORY, html=True), name="radar")

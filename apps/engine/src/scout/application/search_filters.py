@@ -29,7 +29,7 @@ class SearchFilters:
         self, query: str = "", region_codes: tuple[str, ...] = (), limit: int = 20
     ) -> list[CommuneOption]:
         words = normalize(query).split()
-        merged: dict[tuple[str, str | None], int] = {}
+        merged: dict[str, list[tuple[str, str | None, int]]] = {}
         for commune, region, count in self._repository.commune_counts():
             found = find_region(region)
             code = found.code if found else None
@@ -37,9 +37,11 @@ class SearchFilters:
                 continue
             if not all(word in normalize(commune) for word in words):
                 continue
-            key = (commune, code)
-            merged[key] = merged.get(key, 0) + count
-        options = [CommuneOption(name, code, count) for (name, code), count in merged.items()]
+            merged.setdefault(normalize(commune), []).append((commune, code, count))
+        options = []
+        for parts in merged.values():
+            name, code, _ = max(parts, key=lambda part: part[2])
+            options.append(CommuneOption(name, code, sum(part[2] for part in parts)))
         return sorted(options, key=lambda option: (-option.tenders, option.name))[:limit]
 
     def agencies(self, query: str = "", limit: int = 20) -> list[AgencyOption]:

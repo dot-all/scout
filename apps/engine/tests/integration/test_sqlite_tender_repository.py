@@ -175,3 +175,34 @@ def test_void_tenders_are_listed_by_closing_window() -> None:
     found = repository.list_void_closed(datetime(2026, 11, 1), datetime(2026, 12, 18))
 
     assert {tender.code for tender in found} == {"a", "b"}
+
+
+def test_the_kind_of_a_record_is_stored_and_defaults_to_tender() -> None:
+    repository = SqliteTenderRepository()
+    repository.save(make_detail("1-1-LE26"))
+    repository.save(replace(make_detail("2-1-COT26"), kind="quick_buy"))
+
+    assert repository.get("1-1-LE26").kind == "tender"  # type: ignore[union-attr]
+    assert repository.get("2-1-COT26").is_quick_buy  # type: ignore[union-attr]
+
+
+def test_a_database_without_the_kind_column_is_upgraded(tmp_path: Path) -> None:
+    path = tmp_path / "old.db"
+    connection = sqlite3.connect(path)
+    connection.execute(
+        "CREATE TABLE tenders (code TEXT PRIMARY KEY, name TEXT NOT NULL,"
+        " description TEXT NOT NULL, status TEXT NOT NULL, currency TEXT NOT NULL,"
+        " estimated_amount REAL, published_at TEXT,"
+        " closes_at TEXT, agency_code TEXT NOT NULL, agency_name TEXT NOT NULL,"
+        " unit_name TEXT NOT NULL, region TEXT NOT NULL, commune TEXT NOT NULL DEFAULT '')"
+    )
+    connection.execute(
+        "INSERT INTO tenders VALUES ('1-1-LE26','n','d','Publicada','CLP',NULL,NULL,NULL,"
+        "'1','a','u','r','')"
+    )
+    connection.commit()
+    connection.close()
+
+    repository = SqliteTenderRepository(path)
+
+    assert repository.get("1-1-LE26").kind == "tender"  # type: ignore[union-attr]
