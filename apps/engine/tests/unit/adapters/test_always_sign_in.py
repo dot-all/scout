@@ -159,6 +159,7 @@ def test_the_session_cookie_lasts_seven_days(tmp_path: Path) -> None:
     assert f"Max-Age={SEVEN_DAYS}" in cookie
     assert "HttpOnly" in cookie
     assert "SameSite=lax" in cookie
+    assert "expires=" in cookie.lower()
 
 
 def test_health_the_page_and_the_calendar_feed_stay_open(tmp_path: Path) -> None:

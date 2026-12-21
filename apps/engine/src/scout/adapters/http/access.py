@@ -106,10 +106,13 @@ def is_secure(request: Request) -> bool:
 
 
 def set_session_cookie(request: Request, response: Response, token: str) -> None:
+    # Both Max-Age and Expires, so every web view (desktop windows included) keeps the cookie
+    # on disk across restarts for as long as the server keeps the session.
     response.set_cookie(
         COOKIE,
         token,
         max_age=SESSION_DAYS * 86400,
+        expires=SESSION_DAYS * 86400,
         httponly=True,
         samesite="lax",
         secure=is_secure(request),
