@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 -3 204 204" role="img" aria-label="Scout">
-<!-- One colour. The beak is one piece, held off the head by a wider gap. -->
-<g fill="currentColor">
-<path d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
-<path fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0ZM112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
-<path d="M171 89.2L204 118L165 144C173 134 177 123 177 112C177 104 175 96 171 89.2Z"/>
-<circle cx="112" cy="112" r="14"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="512" height="512" role="img" aria-label="Scout"><circle cx="24" cy="24" r="15.5" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="27.95" cy="22.56" r="6.5" fill="currentColor"/></svg>
