@@ -50,7 +50,7 @@ See who the agency usually buys from and for how much, who won when you lost and
 A map of who buys what, from whom and for how much, built from the public historical data.
 
 ### Work as a team
-Sign-in with roles for owners, managers, analysts and viewers. Several organizations per account with a quick switcher, a shared profile, an activity log, and a propose-and-approve flow so nobody submits a bid without sign-off. All optional: using Scout alone needs none of it.
+Sign-in with roles you define: built-in owner, manager, analyst and viewer, or your own, picked from a permission matrix and managed by your administrators, with an access audit log. Several organizations per account with a quick switcher, a shared profile, an activity log, and a propose-and-approve flow so nobody submits a bid without sign-off. All optional: using Scout alone needs none of it.
 
 ## Three ways to use it
 
@@ -120,8 +120,8 @@ Open http://localhost:8000 and create the first administrator account. Everythin
 - [x] Board, notes, checklists, history and post-mortems, competitor tracking
 - [x] Calendar, key dates, change monitor, document vault
 - [x] Desktop app for macOS, Windows and Linux, container image
-- [x] Team mode with sign-in, roles, organizations and bid approvals
-- [ ] Fully self-administered roles and permissions
+- [x] Team mode with sign-in, organizations and bid approvals
+- [x] Custom roles and permissions, managed by each organization's administrators, with an access audit log
 - [ ] Hosted version
 - [ ] Unit price benchmark, contract renewal radar
 - [ ] Code signing and automatic updates for the desktop app
@@ -130,7 +130,7 @@ Details and discussion live in the [issues](https://github.com/dot-all/scout/iss
 
 ## For developers
 
-Architecture, running from source, the command line, backups and the deployment guide are in [docs/development.md](docs/development.md) and [docs/deploy.md](docs/deploy.md). Commits follow [Conventional Commits](https://www.conventionalcommits.org); code and documentation are in English and the product interface is in Spanish. Issues and pull requests are welcome.
+Architecture, running from source, the command line, backups and the deployment guide are in [docs/development.md](docs/development.md), [docs/access.md](docs/access.md) (roles, first sign-in, recovery) and [docs/deploy.md](docs/deploy.md). Commits follow [Conventional Commits](https://www.conventionalcommits.org); code and documentation are in English and the product interface is in Spanish. Issues and pull requests are welcome.
 
 ## License
 

@@ -31,11 +31,9 @@ from scout.adapters.persistence.sqlite_proposals import SqliteProposalRepository
 from scout.adapters.persistence.sqlite_refresh_log import SqliteRefreshLog
 from scout.adapters.persistence.sqlite_subscription import SqliteSubscriptionRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
-from scout.adapters.persistence.sqlite_users import SqliteSessionStore, SqliteUserRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
 from scout.adapters.secrets import open_secret_store
 from scout.adapters.secrets.file_store import EncryptedFileStore
-from scout.adapters.security.scrypt_hasher import ScryptHasher
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.compra_agil.client import CompraAgilSource
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
@@ -71,6 +69,7 @@ from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import TenderSource, TenderSourceError
 from scout.ports.tracking_repository import TrackingRepository
 from scout.ports.watchlist_repository import WatchlistRepository
+from scout.team_access import bootstrap_owner, build_access, reset_owner_password
 
 
 def resolve_ticket(configured: str | None, store: SecretStore) -> str:
@@ -218,12 +217,6 @@ def _org_secrets(database_path: Path, organization_id: int) -> SecretStore:
     return EncryptedFileStore(database_path.parent / "orgs" / str(organization_id))
 
 
-def build_access(database_path: Path) -> ManageAccess:
-    return ManageAccess(
-        SqliteUserRepository(database_path), SqliteSessionStore(database_path), ScryptHasher()
-    )
-
-
 def build_app(
     repository: TenderRepository, database_path: Path, settings: Settings, team: bool = False
 ) -> FastAPI:
@@ -258,6 +251,7 @@ def build_app(
         )
 
     access = build_access(database_path)
+    bootstrap_owner(access, datetime.now())
     scope = OrganizationScope()
     follows: FollowRepository = scope.bind(
         lambda org_id: SqliteFollowRepository(_org_database(database_path, org_id))
@@ -407,6 +401,12 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument(
         "--team", action="store_true", help="require sign-in and apply roles (for shared use)"
     )
+    recover = commands.add_parser(
+        "reset-owner-password",
+        help="give an owner a one-time password (works on the local database file only)",
+    )
+    recover.add_argument("--username", required=True, help="username of the owner")
+    recover.add_argument("--db", type=Path, help="path of the SQLite database")
     alert = commands.add_parser("alert", help="email the new tenders that match a profile")
     alert.add_argument("--to", required=True, help="recipient email address")
     add_profile_options(alert)
@@ -448,6 +448,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return run_self_test(settings)
             return run_desktop(settings, server=args.server, local=args.local)
         database_path = args.db or settings.database_path
+        if args.command == "reset-owner-password":
+            return reset_owner_password(database_path, args.username, sys.stdout)
         database_path.parent.mkdir(parents=True, exist_ok=True)
         repository = SqliteTenderRepository(database_path)
         if args.command == "serve":

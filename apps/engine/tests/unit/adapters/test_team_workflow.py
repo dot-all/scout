@@ -12,9 +12,7 @@ from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.secrets.file_store import EncryptedFileStore
 from scout.config import Settings
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
-
-PASSWORD = "correct horse battery"
-WRITE = {"X-Scout-Request": "1"}
+from tests.unit.team_helpers import PASSWORD, WRITE, add_member
 
 
 def make_tender(code: str, name: str) -> TenderDetail:
@@ -60,14 +58,7 @@ def build_team_clients(
         == 200
     )
     for username, role in (("marta", "manager"), ("luis", "analyst"), ("vera", "viewer")):
-        assert (
-            owner.post(
-                "/users",
-                json={"username": username, "password": PASSWORD, "role": role},
-                headers=WRITE,
-            ).status_code
-            == 201
-        )
+        add_member(owner, username, role)
 
     manager = TestClient(app)
     assert (
