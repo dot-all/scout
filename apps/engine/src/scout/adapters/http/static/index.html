@@ -1079,19 +1079,82 @@
     .two { grid-template-columns: 1fr; }
     .tender-head { flex-direction: column; gap: var(--space-2); }
   }
-  .auth-screen { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--space-5) var(--space-4); background: var(--bg); }
-  .auth-card { width: min(390px, 100%); padding: var(--space-5); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--pop); }
-  .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-4); }
-  .auth-brand b { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
-  .auth-card h1 { font-size: 20px; line-height: 1.25; margin: 0; }
-  .auth-sub { margin: 4px 0 var(--space-4); color: var(--mute); font-size: 14px; }
-  .auth-form { display: grid; gap: var(--space-3); }
-  .auth-field { display: grid; }
-  .auth-field .field-help { margin: 4px 0 0; }
-  .auth-err { margin: 0; color: var(--danger); font-size: 13.5px; min-height: 0; }
+  /* ---------- sign-in: form column on the left, radar panel on the right (desktop) ---------- */
+  .auth-screen { --auth-mark: #17191B; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--bg); }
+  :root[data-theme="dark"] .auth-screen { --auth-mark: #F5F2EA; }
+  .auth-main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100dvh; padding: 20px 20px 18px; }
+  .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .auth-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .auth-brand b { display: block; font-size: 15px; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
+  .auth-brand small { display: block; font-size: 12px; color: var(--faint); line-height: 1.3; }
+  :root[data-theme="dark"] .auth-brand .logo svg { border-radius: 6px; box-shadow: 0 0 0 1px var(--line-strong); }
+  .auth-tools { display: flex; align-items: center; gap: 6px; }
+  .auth-lang { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--fill); }
+  .auth-lang button { min-width: 36px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--mute); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+  .auth-lang button:hover { color: var(--ink); }
+  .auth-lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px var(--shadow); }
+  .auth-card { width: min(392px, 100%); margin: auto; padding: 40px 0 32px; }
+  .auth-eyebrow { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; color: var(--mute); font-size: 12.5px; font-weight: 600; letter-spacing: .01em; }
+  .auth-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #C4212B; box-shadow: 0 0 0 3px color-mix(in srgb, #C4212B 18%, transparent); }
+  .auth-card h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.025em; font-weight: 680; }
+  .auth-sub { margin: 10px 0 0; color: var(--mute); font-size: 14.5px; line-height: 1.55; text-wrap: pretty; }
+  .auth-form { display: grid; gap: 16px; margin-top: 26px; }
+  .auth-field { display: grid; min-width: 0; }
+  .auth-field .field-label { font-size: 13.5px; margin-bottom: 6px; }
+  .auth-field .field-help { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; }
+  .auth-form input[type="text"], .auth-form input[type="password"] { min-height: 44px; padding: 10px 13px; border-radius: 10px; font-size: 16px; transition: border-color .15s ease-out, box-shadow .15s ease-out; }
+  .auth-form input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .auth-err { display: flex; gap: 9px; margin: 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 13.5px; font-weight: 520; line-height: 1.45; }
+  .auth-err::before { content: "!"; flex: none; width: 18px; height: 18px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--danger); color: var(--danger-soft); font-size: 12px; font-weight: 800; line-height: 1; }
   .auth-err:empty { display: none; }
-  .auth-submit { width: 100%; margin-top: var(--space-1); }
-  .auth-forgot { margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); color: var(--mute); font-size: 12.5px; line-height: 1.45; }
+  .auth-submit { width: 100%; min-height: 44px; margin-top: 4px; border-radius: 10px; font-size: 15px; }
+  .auth-alt { width: 100%; min-height: 44px; border-radius: 10px; }
+  .auth-forgot { display: flex; gap: 10px; margin: 24px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--side); border: 1px solid var(--line); color: var(--mute); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
+  .auth-forgot::before { content: "?"; flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1.5px solid var(--line-hover); border-radius: 50%; color: var(--mute); font-size: 11.5px; font-weight: 750; line-height: 1; }
+  .auth-foot { color: var(--faint); font-size: 12px; text-align: center; }
+  .auth-hero { display: none; }
+  @media (min-width: 960px) {
+    .auth-screen { grid-template-columns: minmax(460px, 1fr) minmax(0, 1.12fr); }
+    .auth-main { padding: 28px 44px 24px; }
+    .auth-foot { text-align: left; }
+    .auth-card { padding: 28px 0; }
+    .auth-form { gap: 14px; margin-top: 22px; }
+    .auth-form input[type="text"], .auth-form input[type="password"] { font-size: 15px; }
+    .auth-hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-width: 0; margin: 12px 12px 12px 0; padding: 36px 48px 44px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: radial-gradient(120% 80% at 50% 28%, var(--surface) 0%, var(--side) 62%); isolation: isolate; }
+    :root[data-theme="dark"] .auth-hero { background: radial-gradient(120% 80% at 50% 28%, color-mix(in srgb, var(--surface) 80%, #fff 3%) 0%, var(--side) 64%); }
+  }
+  .auth-radar { flex: 1; min-height: 260px; display: grid; place-items: center; }
+  .auth-scope { position: relative; width: min(100%, 52vh, 520px); aspect-ratio: 1; }
+  .auth-scope > * { position: absolute; }
+  .auth-rings { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line-strong); stroke-width: 1; }
+  .auth-rings path { stroke: var(--line-strong); stroke-dasharray: 2 6; }
+  .auth-sweep { inset: 1.8%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 290deg, color-mix(in srgb, var(--ink) 3%, transparent) 320deg, color-mix(in srgb, var(--ink) 8%, transparent) 360deg); animation: auth-sweep 10s linear infinite; }
+  .auth-mark { left: 50%; top: 50%; width: 23%; height: auto; overflow: visible; transform: translate(-53.5%, -59%); filter: drop-shadow(0 10px 22px var(--shadow)); }
+  .auth-mark .k { fill: var(--auth-mark); }
+  .auth-mark .r { fill: #C4212B; }
+  .auth-mark .a { fill: var(--side); }
+  .auth-blip { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--mute); opacity: .6; }
+  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #C4212B; opacity: 1; animation: auth-ping 2.6s ease-out infinite; }
+  .auth-tag { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 9px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-soft); font-size: 12.5px; font-weight: 580; white-space: nowrap; box-shadow: var(--pop); backdrop-filter: blur(6px); }
+  .auth-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--mute); }
+  .auth-tag i.hot { background: #C4212B; }
+  .auth-blip.soon, .auth-tag i.soon { background: var(--dot-amber); opacity: 1; }
+  .auth-blip.soon { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+  .b1 { --x: -.5; --y: -.4; } .b2 { --x: .44; --y: -.48; } .b3 { --x: .7; --y: .2; } .b4 { --x: -.28; --y: .6; } .b5 { --x: -.76; --y: .1; }
+  .t1 { --x: .44; --y: -.48; transform: translate(14px, -50%); }
+  .t2 { --x: -.28; --y: .6; transform: translate(-50%, 14px); }
+  @keyframes auth-sweep { to { transform: rotate(360deg); } }
+  @keyframes auth-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, #C4212B 45%, transparent); } 80%, 100% { box-shadow: 0 0 0 14px transparent; } }
+  .auth-pitch { position: relative; z-index: 1; max-width: 520px; }
+  .auth-kicker { color: var(--faint); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .auth-pitch h2 { margin-top: 10px; font-size: clamp(24px, 2.3vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 680; text-wrap: balance; }
+  .auth-pitch ul { display: grid; gap: 14px; margin: 26px 0 0; padding: 0; list-style: none; }
+  .auth-pitch li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .auth-pitch li svg { width: 34px; height: 34px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); stroke: var(--ink-soft); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .auth-pitch b { display: block; font-size: 14.5px; font-weight: 620; line-height: 1.35; }
+  .auth-pitch small { display: block; margin-top: 1px; color: var(--mute); font-size: 13.5px; line-height: 1.45; }
+  @media (max-width: 959px) and (min-width: 560px) { .auth-card { padding-top: 64px; } }
+  @media (max-width: 400px) { .auth-card h1 { font-size: 25px; } .auth-brand small { display: none; } }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -1213,7 +1276,6 @@
   .modal-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; }
   .modal-list li small { display: block; color: var(--mute); font-size: 12.5px; }
   .modal-list .btn { min-height: 32px; padding: 0 10px; font-size: 13px; flex: none; }
-  .auth-alt { width: 100%; }
   @media (max-width: 860px) { .role-layout, .role-fields, .audit-filters { grid-template-columns: minmax(0, 1fr); } .role-summary { position: static; } }
   @media (max-width: 700px) { .users-add-grid, .users-add-grid.two { grid-template-columns: minmax(0, 1fr); } }
 
@@ -1348,13 +1410,15 @@
     <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="ic-gear" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
     <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
     <symbol id="ic-org" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10 20v-3h4v3"/></symbol>
   </defs>
 </svg>
-<section class="auth-screen" id="authScreen" hidden>
-  <div class="auth-card" aria-labelledby="authTitle">
-    <div class="auth-brand">
-      <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
+<section class="auth-screen" id="authScreen" aria-labelledby="authTitle" hidden>
+  <div class="auth-main">
+    <header class="auth-top">
+      <div class="auth-brand">
+        <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
 <rect width="1024" height="1024" rx="228" fill="#17191B"/>
 <g transform="translate(80 84) scale(4.1)">
 <path fill="#F5F2EA" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
@@ -1364,36 +1428,78 @@
 <circle fill="#C4212B" cx="112" cy="112" r="14"/>
 </g>
 </svg></span>
-      <b>Scout</b>
+        <span><b>Scout</b><small data-i18n="ws.tagline"></small></span>
+      </div>
+      <div class="auth-tools">
+        <div class="auth-lang" role="group" data-i18n-aria="prefs.language">
+          <button type="button" data-auth-lang="es" lang="es" aria-label="Español">ES</button>
+          <button type="button" data-auth-lang="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <button class="iconbtn" id="authTheme" type="button" data-i18n-aria="topbar.theme"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-moon"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sun"/></svg></button>
+      </div>
+    </header>
+    <div class="auth-card">
+      <p class="auth-eyebrow" id="authEyebrow" hidden></p>
+      <h1 id="authTitle"></h1>
+      <p class="auth-sub" id="authSub"></p>
+      <form class="auth-form" id="authForm" novalidate>
+        <div class="auth-field" id="authUserWrap">
+          <label class="field-label" for="authUser" data-i18n="auth.username"></label>
+          <input id="authUser" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required aria-describedby="authUserHelp">
+          <p class="field-help" id="authUserHelp" data-i18n="auth.username.help" hidden></p>
+        </div>
+        <div class="auth-field">
+          <label class="field-label" for="authPass" id="authPassLabel" data-i18n="auth.password"></label>
+          <input id="authPass" name="password" type="password" autocomplete="current-password" required aria-describedby="authPassHelp">
+          <p class="field-help" id="authPassHelp" data-i18n="auth.password.help" hidden></p>
+        </div>
+        <div class="auth-field" id="authConfirmWrap" hidden>
+          <label class="field-label" for="authConfirm" data-i18n="auth.confirm"></label>
+          <input id="authConfirm" name="confirm" type="password" autocomplete="new-password">
+        </div>
+        <div class="auth-field" id="authOrgWrap" hidden>
+          <label class="field-label" for="authOrg" data-i18n="org.setup.label"></label>
+          <input id="authOrg" name="organization" type="text" maxlength="60" autocomplete="organization" data-i18n-placeholder="org.setup.placeholder" placeholder="Mi organización" aria-describedby="authOrgHelp">
+          <p class="field-help" id="authOrgHelp" data-i18n="org.setup.help"></p>
+        </div>
+        <p class="auth-err" id="authErr" role="alert" aria-live="polite"></p>
+        <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
+        <button type="button" class="btn auth-alt" id="authAlt" data-i18n="auth.change.logout" hidden></button>
+      </form>
+      <p class="auth-forgot" id="authForgot" hidden data-i18n="auth.forgot"></p>
     </div>
-    <h1 id="authTitle"></h1>
-    <p class="auth-sub" id="authSub"></p>
-    <form class="auth-form" id="authForm" novalidate>
-      <div class="auth-field" id="authUserWrap">
-        <label class="field-label" for="authUser" data-i18n="auth.username"></label>
-        <input id="authUser" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>
-        <p class="field-help" id="authUserHelp" data-i18n="auth.username.help" hidden></p>
-      </div>
-      <div class="auth-field">
-        <label class="field-label" for="authPass" id="authPassLabel" data-i18n="auth.password"></label>
-        <input id="authPass" name="password" type="password" autocomplete="current-password" required>
-        <p class="field-help" id="authPassHelp" data-i18n="auth.password.help" hidden></p>
-      </div>
-      <div class="auth-field" id="authConfirmWrap" hidden>
-        <label class="field-label" for="authConfirm" data-i18n="auth.confirm"></label>
-        <input id="authConfirm" name="confirm" type="password" autocomplete="new-password">
-      </div>
-      <div class="auth-field" id="authOrgWrap" hidden>
-        <label class="field-label" for="authOrg" data-i18n="org.setup.label"></label>
-        <input id="authOrg" name="organization" type="text" maxlength="60" autocomplete="organization" data-i18n-placeholder="org.setup.placeholder" placeholder="Mi organización">
-        <p class="field-help" data-i18n="org.setup.help"></p>
-      </div>
-      <p class="auth-err" id="authErr" role="alert" aria-live="polite"></p>
-      <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
-      <button type="button" class="btn auth-alt" id="authAlt" data-i18n="auth.change.logout" hidden></button>
-    </form>
-    <p class="auth-forgot" id="authForgot" hidden data-i18n="auth.forgot"></p>
+    <footer class="auth-foot" data-i18n="auth.foot"></footer>
   </div>
+  <aside class="auth-hero" aria-labelledby="authHeroTitle">
+    <div class="auth-radar" aria-hidden="true"><div class="auth-scope">
+      <div class="auth-sweep"></div>
+      <svg class="auth-rings" viewBox="0 0 560 560" focusable="false">
+        <circle cx="280" cy="280" r="270"/><circle cx="280" cy="280" r="205"/><circle cx="280" cy="280" r="140"/><circle cx="280" cy="280" r="78"/>
+        <path d="M280 10V550M10 280H550"/>
+      </svg>
+      <span class="auth-blip b1"></span><span class="auth-blip b2 hot"></span><span class="auth-blip b3"></span><span class="auth-blip b4 soon"></span><span class="auth-blip b5"></span>
+      <span class="auth-tag t1"><i class="hot"></i><span data-i18n="auth.hero.tag.match"></span></span>
+      <span class="auth-tag t2"><i class="soon"></i><span data-i18n="auth.hero.tag.closing"></span></span>
+      <svg class="auth-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 142" focusable="false">
+        <g transform="translate(-4 -28)">
+          <path class="k" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
+          <path class="r" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/><path class="k" d="M184.7 101.1L204 118L182.7 132.2Z"/>
+          <path class="k" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0Z"/>
+          <path class="a" d="M112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
+          <circle class="r" cx="112" cy="112" r="14"/>
+        </g>
+      </svg>
+    </div></div>
+    <div class="auth-pitch">
+      <p class="auth-kicker" data-i18n="auth.hero.kicker"></p>
+      <h2 id="authHeroTitle" data-i18n="auth.hero.title"></h2>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-radar"/></svg><span><b data-i18n="auth.hero.p1"></b><small data-i18n="auth.hero.p1.sub"></small></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-calendar"/></svg><span><b data-i18n="auth.hero.p2"></b><small data-i18n="auth.hero.p2.sub"></small></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-lock"/></svg><span><b data-i18n="auth.hero.p3"></b><small data-i18n="auth.hero.p3.sub"></small></span></li>
+      </ul>
+    </div>
+  </aside>
 </section>
 <p class="insecure-banner" id="insecureBanner" role="alert" data-i18n="auth.insecure" hidden></p>
 <div class="shell" id="appShell" hidden>
@@ -3079,6 +3185,18 @@ const MESSAGES = {
     "auth.err.invalid_user": "No se pudo crear la cuenta. Revisa el usuario y la contraseña.",
     "auth.err.invalid_password": "La contraseña debe tener al menos 10 caracteres.",
     "auth.err.generic": "No pudimos completar la solicitud. Inténtalo de nuevo.",
+    "auth.setup.eyebrow": "Configuración inicial",
+    "auth.foot": "Licitaciones de Mercado Público, Chile",
+    "auth.hero.kicker": "Radar de licitaciones",
+    "auth.hero.title": "Las licitaciones que calzan con tu negocio, cada día.",
+    "auth.hero.p1": "Radar diario",
+    "auth.hero.p1.sub": "Las licitaciones nuevas, ordenadas según tu perfil.",
+    "auth.hero.p2": "Plazos a la vista",
+    "auth.hero.p2.sub": "Tu lista y un calendario con cada fecha de cierre.",
+    "auth.hero.p3": "Tus datos quedan contigo",
+    "auth.hero.p3.sub": "Funciona en tu computador o en tu propio servidor.",
+    "auth.hero.tag.match": "Calza con tu perfil",
+    "auth.hero.tag.closing": "Cierra pronto",
     "users.nav": "Usuarios",
     "users.title": "Usuarios",
     "users.help": "Administra quién puede entrar y qué permisos tiene cada persona.",
@@ -4275,6 +4393,18 @@ const MESSAGES = {
     "auth.err.invalid_user": "Could not create the account. Check the username and password.",
     "auth.err.invalid_password": "Password must be at least 10 characters.",
     "auth.err.generic": "We could not complete the request. Try again.",
+    "auth.setup.eyebrow": "First-time setup",
+    "auth.foot": "Public tenders from Mercado Público, Chile",
+    "auth.hero.kicker": "Tender radar",
+    "auth.hero.title": "The public tenders that fit your business, every day.",
+    "auth.hero.p1": "Daily radar",
+    "auth.hero.p1.sub": "New tenders, ranked against your profile.",
+    "auth.hero.p2": "Deadlines in sight",
+    "auth.hero.p2.sub": "Your list and a calendar with every closing date.",
+    "auth.hero.p3": "Your data stays with you",
+    "auth.hero.p3.sub": "Runs on your computer or on your own server.",
+    "auth.hero.tag.match": "Fits your profile",
+    "auth.hero.tag.closing": "Closing soon",
     "users.nav": "Users",
     "users.title": "Users",
     "users.help": "Manage who can sign in and what each person is allowed to do.",
@@ -9779,6 +9909,7 @@ function showPasswordChangeScreen(notice) {
   $("authOrgWrap").hidden = true;
   $("authForgot").hidden = true;
   $("authAlt").hidden = false;
+  $("authEyebrow").hidden = true;
   $("authPass").autocomplete = "new-password";
   $("authPass").value = "";
   $("authConfirm").value = "";
@@ -9794,6 +9925,8 @@ function showAuthScreen(isSetup, notice) {
   prepareAuthScreen();
   $("authUserWrap").hidden = false;
   $("authAlt").hidden = true;
+  $("authEyebrow").textContent = t("auth.setup.eyebrow");
+  $("authEyebrow").hidden = !isSetup;
   $("authPassLabel").textContent = t("auth.password");
   $("authTitle").textContent = t(isSetup ? "auth.setup.title" : "auth.login.title");
   $("authSub").textContent = t(isSetup ? "auth.setup.sub" : "auth.login.sub");
@@ -9812,12 +9945,25 @@ function showAuthScreen(isSetup, notice) {
   focusAfterIntro($("authUser"));
 }
 
+function setupAuthChrome() {
+  document.querySelectorAll("[data-auth-lang]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.authLang === lang));
+    button.addEventListener("click", () => {
+      if (button.dataset.authLang === lang) return;
+      localStorage.setItem("scout.lang", button.dataset.authLang);
+      location.reload();
+    });
+  });
+  $("authTheme").addEventListener("click", toggleTheme);
+}
+
 async function signOut() {
   try { await fetch("/auth/logout", { method: "POST" }); } catch { /* clear local state anyway */ }
   showAuthScreen(false);
 }
 
 function setupAuth() {
+  setupAuthChrome();
   $("authForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const isSetup = authState.needsSetup;
