@@ -8340,11 +8340,46 @@ function updateProgress(index) {
   if (index >= feedState.slides - 3) loadFeed(false);
 }
 
+function goToSlide(index) {
+  const feed = $("feed");
+  const last = Math.max(feed.children.length - 1, 0);
+  const target = Math.min(Math.max(index, 0), last);
+  feed.scrollTo({ top: target * feed.clientHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
 function nextSlide(delay) {
-  setTimeout(() => {
-    const feed = $("feed");
-    feed.scrollBy({ top: feed.clientHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, delay || 0);
+  setTimeout(() => goToSlide(feedState.active + 1), delay || 0);
+}
+
+function setupFeedPaging() {
+  const feed = $("feed");
+  let touching = false;
+  let settleTimer = 0;
+  let wheelAt = 0;
+  let wheelLockedUntil = 0;
+  const nearest = () => Math.round(feed.scrollTop / Math.max(feed.clientHeight, 1));
+  const settle = () => {
+    if (touching) return;
+    const height = feed.clientHeight;
+    const target = nearest() * height;
+    if (Math.abs(feed.scrollTop - target) > 2) feed.scrollTo({ top: target, behavior: "auto" });
+  };
+  feed.addEventListener("scroll", () => { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 180); }, { passive: true });
+  feed.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  feed.addEventListener("touchend", () => { touching = false; clearTimeout(settleTimer); settleTimer = setTimeout(settle, 180); }, { passive: true });
+  feed.addEventListener("touchcancel", () => { touching = false; }, { passive: true });
+  // One wheel or trackpad gesture moves exactly one slide; the inertia that follows is ignored.
+  feed.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    const now = performance.now();
+    const fresh = now - wheelAt > 140;
+    wheelAt = now;
+    if (!fresh || now < wheelLockedUntil || Math.abs(event.deltaY) < 4) return;
+    wheelLockedUntil = now + 450;
+    goToSlide(nearest() + (event.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+  window.addEventListener("resize", () => { feed.scrollTo({ top: Math.min(feedState.active, feed.children.length - 1) * feed.clientHeight, behavior: "auto" }); });
 }
 
 async function loadFeed(reset) {
@@ -8412,6 +8447,7 @@ function setupFeed() {
       if (entry.isIntersecting) updateProgress([...$("feed").children].indexOf(entry.target));
     });
   }, { root: $("feed"), threshold: 0.6 });
+  setupFeedPaging();
   document.addEventListener("keydown", (event) => {
     if (!$("authScreen").hidden || !$("dialogScrim").hidden) return;
     if (!$("explorar").classList.contains("on") || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -8420,8 +8456,8 @@ function setupFeed() {
     const current = feed.children[feedState.active];
     const code = current && current.dataset.code;
     const key = event.key.toLowerCase();
-    if (key === "arrowdown" || key === "j") { feed.scrollBy({ top: feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
-    else if (key === "arrowup" || key === "k") { feed.scrollBy({ top: -feed.clientHeight, behavior: "smooth" }); event.preventDefault(); }
+    if (key === "arrowdown" || key === "j") { goToSlide(feedState.active + 1); event.preventDefault(); }
+    else if (key === "arrowup" || key === "k") { goToSlide(feedState.active - 1); event.preventDefault(); }
     else if (key === "g" && code && can("edit_list")) { current.querySelector(".slide-actions .btn:first-child")?.click(); }
     else if (key === "x" && code && can("edit_list")) { current.querySelector(".slide-actions .btn:last-child")?.click(); }
     else if (key === "enter" && code && event.target === feed) { location.hash = "licitacion/" + encodeURIComponent(code); }
