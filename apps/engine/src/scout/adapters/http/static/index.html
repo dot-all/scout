@@ -4700,6 +4700,21 @@ async function loadServerProfile() {
   }
 }
 
+/* Before sign-in was required, a local install kept the radar profile in the browser. The first
+   time an owner signs in with an empty profile on the server, it moves there once. */
+const PROFILE_MOVED_KEY = "scout.profile.moved";
+function adoptBrowserProfile() {
+  try {
+    if (localStorage.getItem(PROFILE_MOVED_KEY) || !can("manage_settings") || hasFilters(profile)) return;
+    if (localStorage.getItem(STORAGE_KEY) === null) return;
+    const stored = loadProfile();
+    localStorage.setItem(PROFILE_MOVED_KEY, "1");
+    if (!hasFilters(stored)) return;
+    profile = stored;
+    scheduleProfileSave();
+  } catch { /* private mode */ }
+}
+
 let profileSaveTimer = 0;
 function scheduleProfileSave() {
   clearTimeout(profileSaveTimer);
@@ -11048,7 +11063,10 @@ async function enterApp() {
   feedState.dirty = true;
   rowHints.clear();
   closePreview();
-  if (isTeamMode()) await loadServerProfile();
+  if (isTeamMode()) {
+    await loadServerProfile();
+    adoptBrowserProfile();
+  }
   applyTeamUi();
   renderFilters();
   placePill(false);
