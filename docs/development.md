@@ -122,6 +122,12 @@ Sign-in is always required. The first time the page opens on a database without 
 
 For a quick throwaway run, such as a demo recording on sample data, `SCOUT_INSECURE_NO_AUTH=1 uv run scout serve` turns sign-in off. It must be in the process environment (not `.env`), prints a warning and shows a red banner in the page; anything that can reach the port can then read and change everything, so never use it with your real database. Tests build the app with `create_app(..., insecure_no_auth=True)` or `build_app(..., insecure=True)`, and the tests in `tests/unit/adapters/test_always_sign_in.py` cover the default. See [docs/access.md](access.md) for what stays open without a session.
 
+### Opening animation
+
+The page plays a short brand intro (about 1.6 s) the first time it opens in a browsing session; reloads in the same tab, and in-app navigation, open straight away. Any key, click or tap skips it, and with "reduce motion" turned on in the system it becomes a short fade. It never delays the page: the interface loads underneath, and the overlay hides itself with CSS even if a script fails.
+
+For automated browser checks, screenshots and recordings, turn it off with the `?intro=0` URL parameter or with `localStorage.setItem("scout.intro", "off")`. `?intro=1` plays it again on demand, which helps when tuning it.
+
 ### Deploying for a team
 
 `scout serve --team` runs Scout as a shared server; [docs/access.md](access.md) explains roles, permissions, first sign-in and recovery. [docs/deploy.md](docs/deploy.md) covers Docker Compose with automatic HTTPS, a systemd alternative, backups, upgrades and a nightly-reset public demo; the example files are in [`deploy/`](deploy).
