@@ -291,6 +291,7 @@
   .tr h3 a { color: var(--ink); text-decoration: none; }
   .tr h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tr .row-hint { margin-top: 1px; font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kind-tag.quick { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
   .kind-tag { display: inline-block; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 16px; color: var(--ink); vertical-align: 1px; }
   .tr .who { margin-top: 1px; font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tr .acts { display: flex; justify-content: flex-end; gap: 2px; opacity: 0; transition: opacity .1s; }
@@ -1329,7 +1330,7 @@
 
   <section id="radar" role="tabpanel" aria-labelledby="tab-radar">
     <header class="page-head">
-      <h1 data-i18n="radar.title">Licitaciones abiertas</h1>
+      <h1 data-i18n="radar.title">Oportunidades abiertas</h1>
       <p class="page-sub" data-i18n="radar.subtitle">Lo que se publicó en Mercado Público y calza con tu negocio.</p>
     </header>
     <div class="views first" role="group" data-i18n-aria="radar.views" aria-label="Qué ver">
@@ -1341,9 +1342,16 @@
     <div class="toolbar only-radar">
       <label class="search">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="quick" type="search" data-i18n-placeholder="radar.search.placeholder" placeholder="Busca: panadería, aseo, vigas…" autocomplete="off" data-i18n-aria="radar.search.label" aria-label="Buscar licitaciones por palabra">
+        <input id="quick" type="search" data-i18n-placeholder="radar.search.placeholder" placeholder="Busca: panadería, aseo, vigas…" autocomplete="off" data-i18n-aria="radar.search.label" aria-label="Buscar por palabra">
       </label>
       <button class="btn" id="openProfile" type="button" data-i18n="radar.filters">Filtros</button>
+      <label class="sort"><span class="sr-only" data-i18n="radar.kind">Tipo</span>
+        <select id="kind">
+          <option value="" data-i18n="radar.kind.all">Todo</option>
+          <option value="tender" data-i18n="radar.kind.tender">Licitaciones</option>
+          <option value="quick_buy" data-i18n="radar.kind.quick">Compra Ágil</option>
+        </select>
+      </label>
       <label class="sort"><span class="sr-only" data-i18n="radar.sort">Ordenar por</span>
         <select id="sort">
           <option value="relevance" data-i18n="radar.sort.relevance">Relevancia</option>
@@ -1361,7 +1369,7 @@
     <div class="split" id="split">
       <div>
         <div class="table">
-          <div class="thead" aria-hidden="true"><span></span><span data-i18n="radar.col.tender">Licitación</span><span data-i18n="radar.col.closing">Cierre</span><span class="right" data-i18n="radar.col.amount">Monto</span><span></span></div>
+          <div class="thead" aria-hidden="true"><span></span><span data-i18n="radar.col.tender">Oportunidad</span><span data-i18n="radar.col.closing">Cierre</span><span class="right" data-i18n="radar.col.amount">Monto</span><span></span></div>
           <div id="list"></div>
         </div>
         <p class="keys" id="keyHints"></p>
@@ -2402,8 +2410,8 @@ const MESSAGES = {
     "hint.row": "Este organismo adjudicó {n} en este rubro · el principal proveedor se llevó el {pct}%",
     "hint.basis": "Según {n} adjudicaciones registradas en Scout.",
     "radar.view.void": "Sin adjudicar",
-    "radar.count.void.one": "licitación sin adjudicar en 60 días",
-    "radar.count.void.other": "licitaciones sin adjudicar en 60 días",
+    "radar.count.void.one": "oportunidad sin adjudicar en 60 días",
+    "radar.count.void.other": "oportunidades sin adjudicar en 60 días",
     "radar.empty.void.title": "Nada sin adjudicar en tu perfil",
     "radar.empty.void.text": "Aquí aparecen las licitaciones que cerraron desiertas o revocadas en los últimos 60 días: el organismo aún tiene la necesidad y puede volver a publicar.",
     "closing.void": "Desierta",
@@ -2738,7 +2746,12 @@ const MESSAGES = {
     "board.error.title": "No pudimos cargar tu lista",
     "board.error.text": "Inténtalo de nuevo en unos segundos.",
     "board.error.action": "Reintentar",
-    "radar.col.tender": "Licitación",
+    "radar.col.tender": "Oportunidad",
+    "radar.kind": "Tipo",
+    "radar.kind.all": "Todo",
+    "radar.kind.tender": "Licitaciones",
+    "radar.kind.quick": "Compra Ágil",
+    "kind.tender": "Licitación",
     "radar.col.closing": "Cierre",
     "radar.col.amount": "Monto",
     "preview.label": "Vista previa",
@@ -2754,14 +2767,14 @@ const MESSAGES = {
     "keys.save": "guardar",
     "keys.discard": "descartar",
     "keys.close": "cerrar",
-    "radar.title": "Licitaciones abiertas",
+    "radar.title": "Oportunidades abiertas",
     "radar.subtitle": "Lo que se publicó en Mercado Público y calza con tu negocio.",
     "radar.views": "Qué ver",
     "radar.view.radar": "Para ti",
     "radar.view.saved": "Guardadas",
     "radar.view.discarded": "Descartadas",
     "radar.search.placeholder": "Busca: panadería, aseo, vigas…",
-    "radar.search.label": "Buscar licitaciones por palabra",
+    "radar.search.label": "Buscar por palabra",
     "radar.filters": "Filtros",
     "radar.filters.active": "Filtros activos",
     "radar.banner.title": "Estás viendo todo lo que hay abierto.",
@@ -2772,8 +2785,8 @@ const MESSAGES = {
     "radar.sort.closing": "Cierre más próximo",
     "radar.sort.amount": "Mayor monto",
     "radar.more": "Ver {n} más",
-    "radar.count.radar.one": "licitación abierta",
-    "radar.count.radar.other": "licitaciones abiertas",
+    "radar.count.radar.one": "oportunidad abierta",
+    "radar.count.radar.other": "oportunidades abiertas",
     "radar.count.profile": " para tu perfil",
     "radar.count.saved.one": "guardada",
     "radar.count.saved.other": "guardadas",
@@ -3417,8 +3430,8 @@ const MESSAGES = {
     "hint.row": "This agency made {n} awards in this category · the top supplier took {pct}%",
     "hint.basis": "Based on {n} awards recorded in Scout.",
     "radar.view.void": "Unawarded",
-    "radar.count.void.one": "unawarded tender in 60 days",
-    "radar.count.void.other": "unawarded tenders in 60 days",
+    "radar.count.void.one": "unawarded opportunity in 60 days",
+    "radar.count.void.other": "unawarded opportunities in 60 days",
     "radar.empty.void.title": "Nothing unawarded in your profile",
     "radar.empty.void.text": "Tenders that closed deserted or revoked in the last 60 days show up here: the agency still has the need and may publish again.",
     "closing.void": "Deserted",
@@ -3753,7 +3766,12 @@ const MESSAGES = {
     "board.error.title": "We couldn't load your list",
     "board.error.text": "Try again in a few seconds.",
     "board.error.action": "Retry",
-    "radar.col.tender": "Tender",
+    "radar.col.tender": "Opportunity",
+    "radar.kind": "Type",
+    "radar.kind.all": "All",
+    "radar.kind.tender": "Tenders",
+    "radar.kind.quick": "Compra Ágil",
+    "kind.tender": "Tender",
     "radar.col.closing": "Closes",
     "radar.col.amount": "Amount",
     "preview.label": "Preview",
@@ -3769,14 +3787,14 @@ const MESSAGES = {
     "keys.save": "save",
     "keys.discard": "discard",
     "keys.close": "close",
-    "radar.title": "Open tenders",
+    "radar.title": "Open opportunities",
     "radar.subtitle": "What was published on Mercado Público and fits your business.",
     "radar.views": "What to show",
     "radar.view.radar": "For you",
     "radar.view.saved": "Saved",
     "radar.view.discarded": "Dismissed",
     "radar.search.placeholder": "Search: bakery, cleaning, beams…",
-    "radar.search.label": "Search tenders by keyword",
+    "radar.search.label": "Search by keyword",
     "radar.filters": "Filters",
     "radar.filters.active": "Active filters",
     "radar.banner.title": "You are seeing everything that is open.",
@@ -3787,8 +3805,8 @@ const MESSAGES = {
     "radar.sort.closing": "Closing soonest",
     "radar.sort.amount": "Highest amount",
     "radar.more": "Show {n} more",
-    "radar.count.radar.one": "open tender",
-    "radar.count.radar.other": "open tenders",
+    "radar.count.radar.one": "open opportunity",
+    "radar.count.radar.other": "open opportunities",
     "radar.count.profile": " for your profile",
     "radar.count.saved.one": "saved",
     "radar.count.saved.other": "saved",
@@ -4220,7 +4238,7 @@ function scheduleProfileSave() {
 }
 
 let profile = loadProfile();
-const view = { offset: 0, total: 0, mode: "radar", sort: localStorage.getItem("scout.sort") || "relevance" };
+const view = { offset: 0, total: 0, mode: "radar", sort: localStorage.getItem("scout.sort") || "relevance", kind: localStorage.getItem("scout.kind") || "" };
 const follows = new Map();
 const STEPS = ["saved", "pending", "applied", "won", "lost"].map((key) => ({ key, get label() { return t("step." + key); } }));
 const stepLabel = (key, ...codes) => (key === "applied" || key === "pending" ? appliedText("step." + key, codes, "step." + key + ".mixed") : (STEPS.find((step) => step.key === key) || {}).label || "");
@@ -4330,6 +4348,7 @@ function buildQuery(current, offset) {
   if (current.maxAmount) params.append("max_amount", current.maxAmount);
   params.append("view", view.mode);
   params.append("sort", view.sort);
+  if (view.kind) params.append("kind", view.kind);
   return params.toString();
 }
 
@@ -4354,7 +4373,9 @@ function closingInfo(tender) {
 
 const QUICK_BUY_CODE = /-COT\d{2}$/;
 const isQuickBuy = (code) => QUICK_BUY_CODE.test(code);
-const quickBuyTag = () => el("span", "kind-tag", t("kind.quick"));
+const quickBuyTag = () => el("span", "kind-tag quick", t("kind.quick"));
+const tenderTag = () => el("span", "kind-tag", t("kind.tender"));
+const kindTag = (code) => (isQuickBuy(code) ? quickBuyTag() : tenderTag());
 
 /* Quick buys are quoted, not applied to. A group holding both kinds gets the mixed text, if there is one. */
 function appliedText(key, codes, mixed = key) {
@@ -4560,7 +4581,7 @@ function renderTender(tender) {
   const place = tender.commune ? `${tender.commune}, ${tender.region}` : tender.region;
   const hintLine = el("p", "row-hint");
   const who = el("p", "who", `${titleCase(tender.agency)} · ${place}`);
-  if (isQuickBuy(tender.code)) who.prepend(quickBuyTag(), " ");
+  who.prepend(kindTag(tender.code), " ");
   name.append(title, who, hintLine);
   org.append(avatar(tender.agency), name);
 
@@ -5124,6 +5145,12 @@ function setupProfileControls() {
   $("personalize").addEventListener("click", () => goTo("perfil"));
   $("openProfile").addEventListener("click", () => goTo("perfil"));
   $("more").addEventListener("click", () => load(false));
+  $("kind").value = view.kind;
+  $("kind").addEventListener("change", (event) => {
+    view.kind = event.target.value;
+    localStorage.setItem("scout.kind", view.kind);
+    load(true);
+  });
   $("sort").value = view.sort;
   $("sort").addEventListener("change", (event) => {
     view.sort = event.target.value;
@@ -8195,7 +8222,7 @@ async function showDetail(code) {
     const main = el("div", "detail-main");
     const head = el("div", "detail-head");
     head.append(el("span", `pill ${closing.level}`.trim(), closing.text));
-    if (isQuickBuy(tender.code)) head.append(quickBuyTag());
+    head.append(kindTag(tender.code));
     head.append(el("h2", "", sentenceCase(tender.name)));
     const org = el("div", "org");
     org.append(avatar(tender.agency), el("span", "", `${titleCase(tender.agency)} · ${place}`));
@@ -8842,7 +8869,7 @@ function renderHistoryList() {
     link.href = "#licitacion/" + encodeURIComponent(item.code);
     const text = el("div");
     const meta = el("small");
-    if (isQuickBuy(item.code)) meta.append(quickBuyTag(), " ");
+    meta.append(kindTag(item.code), " ");
     meta.append(`${titleCase(item.agency)}${moment ? " · " + (outcome === "applied" && isQuickBuy(item.code) ? t("hist.fact.applied.quick", { date: historyDate(moment) }) : t("hist.fact." + outcome, { date: historyDate(moment) })) : ""}`);
     if (outcome === "lost" && item.winner) meta.append(" · " + t(item.winner.followed ? "comp.history.lost.followed" : "comp.history.lost", { name: titleCase(item.winner.supplier_name) }) + (item.winner.amount > 0 ? " · " + money(item.winner.amount, item.winner.currency) : ""));
     text.append(el("b", "", sentenceCase(item.name)), meta);
