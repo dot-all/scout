@@ -1084,6 +1084,7 @@
   .auth-submit { width: 100%; margin-top: var(--space-1); }
   .auth-forgot { margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); color: var(--mute); font-size: 12.5px; line-height: 1.45; }
   .auth-forgot code { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: var(--fill); color: var(--ink-soft); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+  .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
   .side-user-info { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-width: 0; }
@@ -1308,6 +1309,7 @@
     <p class="auth-forgot" id="authForgot" hidden><span data-i18n="auth.forgot"></span><code><span id="authForgotCmd">scout reset-owner-password --username</span> <span data-i18n="auth.forgot.user"></span></code></p>
   </div>
 </section>
+<p class="insecure-banner" id="insecureBanner" role="alert" data-i18n="auth.insecure" hidden></p>
 <div class="shell" id="appShell" hidden>
   <aside class="side" id="sideNav">
     <div class="ws" id="wsBrand"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
@@ -2963,6 +2965,7 @@ const MESSAGES = {
     "auth.login.sub": "Ingresa con tu usuario y contraseña de Scout.",
     "auth.forgot": "¿Olvidaste tu contraseña? Quien administra los usuarios puede darte una nueva en Ajustes → Usuarios. Si eres el dueño, ejecuta esto en el computador donde corre Scout:",
     "auth.forgot.user": "TU_USUARIO",
+    "auth.insecure": "Inicio de sesión desactivado (SCOUT_INSECURE_NO_AUTH=1): cualquiera que llegue a este servidor puede ver y cambiar todos los datos. Solo para pruebas y demos.",
     "auth.login.submit": "Entrar",
     "auth.username": "Usuario",
     "auth.username.help": "3 a 40 caracteres: letras, números, punto, guion o guion bajo.",
@@ -4156,6 +4159,7 @@ const MESSAGES = {
     "auth.login.sub": "Sign in with your Scout username and password.",
     "auth.forgot": "Forgot your password? Whoever manages users can give you a new one in Settings → Users. If you are the owner, run this on the computer where Scout runs:",
     "auth.forgot.user": "YOUR_USERNAME",
+    "auth.insecure": "Sign-in is turned off (SCOUT_INSECURE_NO_AUTH=1): anyone who reaches this server can see and change all data. For tests and demos only.",
     "auth.login.submit": "Sign in",
     "auth.username": "Username",
     "auth.username.help": "3 to 40 characters: letters, numbers, dot, hyphen or underscore.",
@@ -11077,6 +11081,7 @@ async function enterApp() {
       return;
     }
     const state = await response.json();
+    if (state && state.mode === "insecure") $("insecureBanner").hidden = false;
     if (state && state.mode === "team") {
       authState.mode = "team";
       authState.shared = Boolean(state.shared);
