@@ -16,6 +16,7 @@ from scout.desktop import (
     free_port,
     load_choice,
     normalize_server_url,
+    preferred_port,
     run_self_test,
     save_choice,
     user_data_dir,
@@ -40,6 +41,20 @@ def test_a_second_launch_cannot_take_the_lock() -> None:
     first.release()
     assert second.acquire()
     second.release()
+
+
+def test_the_local_server_keeps_its_port_unless_it_is_taken() -> None:
+    port = free_port()
+
+    assert preferred_port(port) == port
+    holder = SingleInstance(port)
+    assert holder.acquire()
+    try:
+        fallback = preferred_port(port)
+        assert fallback != port
+        assert fallback > 0
+    finally:
+        holder.release()
 
 
 @pytest.mark.parametrize(
