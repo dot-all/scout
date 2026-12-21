@@ -1256,7 +1256,7 @@
   .launch { display: none; }
   :root[data-intro="on"] .launch { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg); --mark: #17191B; animation: launch-out .46s cubic-bezier(.4, 0, .2, 1) 1.16s forwards; }
   :root[data-intro="on"][data-theme="dark"] .launch { --mark: #F5F2EA; }
-  .launch-stage { display: grid; justify-items: center; gap: 18px; animation: launch-lift .46s cubic-bezier(.4, 0, .2, 1) 1.16s forwards; }
+  .launch-stage { display: grid; justify-items: center; gap: 18px; }
   .launch svg { display: block; width: 124px; height: auto; overflow: visible; }
   .launch .k { fill: var(--mark); }
   .launch .r { fill: #C4212B; }
@@ -1267,9 +1267,9 @@
   .launch .i-arc { transform-origin: 0% 50%; animation-name: launch-arc; animation-duration: .7s; animation-delay: .28s; }
   .launch .i-beak { animation-name: launch-beak; animation-duration: .56s; animation-delay: .4s; }
   .launch .i-eye { animation-name: launch-eye; animation-duration: .46s; animation-delay: .58s; }
-  .launch .i-wave { opacity: 0; fill: none; stroke: var(--accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; animation: launch-wave .95s cubic-bezier(.22, 1, .36, 1) .56s both; }
+  .launch .i-wave { opacity: 0; fill: none; stroke: var(--accent); stroke-width: 1.4; animation: launch-wave .68s cubic-bezier(.22, 1, .36, 1) .46s both; }
   .launch-word { display: flex; font-size: 30px; font-weight: 650; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
-  .launch-word span { display: block; animation: launch-letter .72s cubic-bezier(.16, 1, .3, 1) .5s both; }
+  .launch-word span { display: block; animation: launch-letter .62s cubic-bezier(.16, 1, .3, 1) .5s both; }
   @keyframes launch-head { from { opacity: 0; transform: scale(.86); } 35% { opacity: 1; } }
   @keyframes launch-crest { from { opacity: 0; transform: rotate(-16deg); } }
   @keyframes launch-arc { from { opacity: 0; transform: rotate(-110deg); } }
@@ -1277,7 +1277,6 @@
   @keyframes launch-eye { from { opacity: 0; transform: scale(0); } }
   @keyframes launch-wave { from { opacity: 0; transform: scale(.5); } 18% { opacity: .2; } to { opacity: 0; transform: scale(1.9); } }
   @keyframes launch-letter { from { opacity: 0; transform: translate(calc(var(--d) * 3.5px), 3px); } }
-  @keyframes launch-lift { to { transform: scale(1.045); } }
   @keyframes launch-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
   @keyframes launch-fade { to { opacity: 0; visibility: hidden; pointer-events: none; } }
   @media (prefers-reduced-motion: reduce) {
