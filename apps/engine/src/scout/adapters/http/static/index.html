@@ -8239,7 +8239,7 @@ async function loadBoard() {
 }
 
 /* ---------- explore feed ---------- */
-const feedState = { offset: 0, total: 0, loading: false, dirty: true, slides: 0, active: 0 };
+const feedState = { offset: 0, total: 0, loading: false, dirty: true, slides: 0, active: 0, items: [] };
 let feedObserver = null;
 
 function slideActions(tender) {
@@ -8336,7 +8336,7 @@ function endSlide() {
 
 function updateProgress(index) {
   feedState.active = index;
-  $("progress").textContent = feedState.total ? t("explore.progress", { i: PESOS.format(index + 1), n: PESOS.format(feedState.total) }) : "";
+  $("progress").textContent = feedState.total ? t("explore.progress", { i: PESOS.format((index % feedState.total) + 1), n: PESOS.format(feedState.total) }) : "";
   if (index >= feedState.slides - 3) loadFeed(false);
 }
 
@@ -8384,11 +8384,11 @@ function setupFeedPaging() {
 
 async function loadFeed(reset) {
   if (feedState.loading) return;
-  if (!reset && feedState.offset >= feedState.total && feedState.total > 0) return;
+  if (!reset && feedState.offset >= feedState.total && feedState.total > 0) { loopFeed(); return; }
   feedState.loading = true;
   const feed = $("feed");
   if (reset) {
-    feedState.offset = 0; feedState.total = 0; feedState.slides = 0;
+    feedState.offset = 0; feedState.total = 0; feedState.slides = 0; feedState.items = [];
     feed.replaceChildren(...skeletons().slice(0, 1).map((box) => { const s = el("article", "slide"); const c = el("div", "slide-card"); c.append(box); s.append(c); return s; }));
     feed.scrollTop = 0;
   }
@@ -8401,6 +8401,7 @@ async function loadFeed(reset) {
     feedState.total = page.total;
     page.items.forEach((tender) => {
       if (tender.follow) follows.set(tender.code, tender.follow); else follows.delete(tender.code);
+      feedState.items.push(tender);
       const slide = renderSlide(tender);
       feed.append(slide);
       feedObserver.observe(slide);
@@ -8408,13 +8409,28 @@ async function loadFeed(reset) {
     feedState.offset += page.items.length;
     feedState.slides += page.items.length;
     if (page.total === 0) feed.replaceChildren(emptyFeed());
-    else if (feedState.offset >= page.total) { const end = endSlide(); end.classList.add("end"); feed.append(end); }
+    else if (feedState.offset >= page.total) loopFeed();
     updateProgress(feedState.active);
   } catch {
     feed.replaceChildren(errorFeed());
   } finally {
     feedState.loading = false;
   }
+}
+
+// Once everything has been loaded the feed starts another lap from memory, without new requests,
+// skipping what was saved or dismissed meanwhile. It only ends when nothing is left to show.
+function loopFeed() {
+  const feed = $("feed");
+  if (feed.querySelector(".end")) return;
+  const lap = feedState.items.filter((tender) => !follows.get(tender.code));
+  if (!lap.length) { const end = endSlide(); end.classList.add("end"); feed.append(end); return; }
+  lap.forEach((tender) => {
+    const slide = renderSlide(tender);
+    feed.append(slide);
+    feedObserver.observe(slide);
+  });
+  feedState.slides += lap.length;
 }
 
 function emptyFeed() {
