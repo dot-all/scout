@@ -1316,6 +1316,7 @@
     removeEventListener("pointerdown", skip, true);
     intro.remove();
     delete root.dataset.intro;
+    document.dispatchEvent(new Event("launch:end"));
   }
   // Any key or press ends it at once; the event still reaches the page.
   function skip() {
@@ -9762,6 +9763,13 @@ function prepareAuthScreen() {
   $("authScreen").hidden = false;
 }
 
+// Focusing a sign-in field while the intro plays makes Firefox open its saved-login list on top of it.
+function focusAfterIntro(input) {
+  const focus = () => requestAnimationFrame(() => input.focus());
+  if (document.documentElement.dataset.intro === "on") document.addEventListener("launch:end", focus, { once: true });
+  else focus();
+}
+
 function showPasswordChangeScreen(notice) {
   authState.forcedChange = true;
   prepareAuthScreen();
@@ -9780,7 +9788,7 @@ function showPasswordChangeScreen(notice) {
   $("authConfirm").value = "";
   $("authErr").textContent = notice || "";
   document.title = `${t("auth.change.title")} · Scout`;
-  requestAnimationFrame(() => $("authPass").focus());
+  focusAfterIntro($("authPass"));
 }
 
 function showAuthScreen(isSetup, notice) {
@@ -9806,7 +9814,7 @@ function showAuthScreen(isSetup, notice) {
   $("authConfirm").value = "";
   $("authErr").textContent = notice || "";
   document.title = `${t(isSetup ? "auth.setup.title" : "auth.login.title")} · Scout`;
-  requestAnimationFrame(() => $("authUser").focus());
+  focusAfterIntro($("authUser"));
 }
 
 /* The desktop app runs its own server; there the reset is an option of the app itself. */
