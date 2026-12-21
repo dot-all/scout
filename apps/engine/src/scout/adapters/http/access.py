@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from contextlib import nullcontext
 from datetime import datetime
+from ipaddress import ip_address
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -32,6 +33,7 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 OPEN_PATHS = {"/health", "/auth/state", "/auth/setup", "/auth/login"}
 PAGE_PATHS = {"/", "/index.html"}
 PASSWORD_CHANGE_PATHS = {"/auth/state", "/auth/password", "/auth/logout"}
+LOOPBACK_NAMES = frozenset({"localhost", "testserver"})
 
 
 def required_permissions(method: str, path: str) -> tuple[Permission, ...]:
@@ -72,6 +74,19 @@ def is_public(path: str) -> bool:
     return path in OPEN_PATHS or path in PAGE_PATHS or path.startswith("/calendar/")
 
 
+def is_local_host(request: Request) -> bool:
+    """A local server only answers to its own address: no other site can reach it by DNS
+    rebinding, because that needs a host name that is neither localhost nor an IP address."""
+    host = urlsplit("//" + request.headers.get("host", "")).hostname or ""
+    if host in LOOPBACK_NAMES or host.endswith(".localhost"):
+        return True
+    try:
+        ip_address(host)
+    except ValueError:
+        return False
+    return True
+
+
 def same_origin(request: Request) -> bool:
     origin = request.headers.get("origin")
     if not origin:
@@ -109,7 +124,8 @@ def install_access(
     scope: OrganizationScope | None = None,
     shared: bool = False,
 ) -> None:
-    """Sign-in for every request. ``shared`` marks a server for several people (``serve --team``)."""
+    """Sign-in for every request. A shared server (``serve --team``) answers to any host name;
+    otherwise only to localhost and IP addresses."""
 
     @app.exception_handler(AccessError)
     async def access_failed(request: Request, error: AccessError) -> JSONResponse:
@@ -120,6 +136,8 @@ def install_access(
     async def guard(request: Request, call_next):  # type: ignore[no-untyped-def]
         path = request.url.path
         request.state.user = None
+        if not shared and not is_local_host(request):
+            return JSONResponse({"detail": "unknown_host"}, status_code=421)
         if request.method not in SAFE_METHODS and (
             request.headers.get(CSRF_HEADER) != "1" or not same_origin(request)
         ):

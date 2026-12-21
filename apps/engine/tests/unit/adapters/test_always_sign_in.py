@@ -183,11 +183,27 @@ def test_health_the_page_and_the_calendar_feed_stay_open(tmp_path: Path) -> None
     assert anonymous.get("/index.html").status_code == 200
 
 
-def test_a_shared_server_says_so(tmp_path: Path) -> None:
+def test_a_local_server_only_answers_to_its_own_address(tmp_path: Path) -> None:
+    client = TestClient(local_app(tmp_path / "scout.db"))
+
+    for host in ("127.0.0.1:8000", "localhost:8000", "[::1]:8000", "192.168.1.20:8000"):
+        assert client.get("/health", headers={"host": host}).status_code == 200, host
+    rebound = client.post(
+        "/auth/setup",
+        json={"username": "eve", "password": PASSWORD},
+        headers={**WRITE, "host": "attacker.example", "origin": "http://attacker.example"},
+    )
+    assert rebound.status_code == 421
+    assert client.get("/auth/state").json()["needs_setup"] is True
+
+
+def test_a_shared_server_answers_to_its_host_name(tmp_path: Path) -> None:
     client = TestClient(local_app(tmp_path / "scout.db", team=True))
 
-    assert client.get("/auth/state").json()["shared"] is True
-    assert client.get("/tenders").status_code == 401
+    response = client.get("/auth/state", headers={"host": "scout.example.com"})
+    assert response.status_code == 200
+    assert response.json()["shared"] is True
+    assert client.get("/tenders", headers={"host": "scout.example.com"}).status_code == 401
 
 
 def test_the_team_flag_is_still_accepted() -> None:
