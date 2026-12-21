@@ -9365,6 +9365,7 @@ async function loadHistory() {
     ]);
     boardProposals = new Map(pendingProposals.map((entry) => [entry.tender_code, entry]));
     const decisions = new Map(followed.map((entry) => [entry.tender_code, entry]));
+    const lostTo = new Map((await getJson("/competitors/lost").catch(() => [])).map((entry) => [entry.tender_code, entry.winners[0]]));
     historyView.items = [...kept.items, ...dropped.items].map((item) => {
       const decision = decisions.get(item.code);
       return { ...item, updated_at: decision ? decision.updated_at : null, winner: lostTo.get(item.code) || null };
