@@ -2223,6 +2223,8 @@ const MESSAGES = {
     "refresh.done": "Listo: {tenders} nuevas y {quick} Compras Ágiles abiertas.",
     "refresh.more": "Quedan {n} por traer; vuelve a actualizar.",
     "refresh.err.no_ticket": "Falta tu ticket de Mercado Público. Agrégalo en Ajustes.",
+    "refresh.err.no_ticket.ask": "Falta el ticket de Mercado Público. Pide a quien administra Scout que lo agregue.",
+    "ticket.go": "Ir a Ajustes",
     "refresh.err.daily_limit": "Se alcanzó el límite diario de Mercado Público. Intenta mañana.",
     "refresh.err.source": "Mercado Público no respondió. Intenta de nuevo en unos minutos.",
     "ago.now": "hace un momento",
@@ -2937,6 +2939,7 @@ const MESSAGES = {
     "radar.empty.radar.text": "Prueba con menos filtros o con palabras más generales.",
     "radar.empty.nodata.title": "Aún no hay licitaciones cargadas",
     "radar.empty.nodata.text": "Scout las descarga de Mercado Público en segundo plano. Si es tu primer uso, vuelve en unos minutos; si sigue vacío, revisa el ticket y la conexión en Ajustes.",
+    "radar.empty.nodata.text.ask": "Scout las descarga de Mercado Público en segundo plano. Si es tu primer uso, vuelve en unos minutos; si sigue vacío, pide a quien administra Scout que revise el ticket de Mercado Público.",
     "radar.empty.action": "Ver el radar",
     "radar.empty.clear": "Quitar todos los filtros",
     "radar.error.title": "No pudimos conectar con Scout",
@@ -3417,6 +3420,8 @@ const MESSAGES = {
     "refresh.done": "Done: {tenders} new tenders and {quick} open Compras Ágiles.",
     "refresh.more": "{n} are still to be fetched; refresh again.",
     "refresh.err.no_ticket": "Your Mercado Público ticket is missing. Add it in Settings.",
+    "refresh.err.no_ticket.ask": "The Mercado Público ticket is missing. Ask whoever manages Scout to add it.",
+    "ticket.go": "Go to Settings",
     "refresh.err.daily_limit": "Mercado Público's daily limit was reached. Try again tomorrow.",
     "refresh.err.source": "Mercado Público did not answer. Try again in a few minutes.",
     "ago.now": "just now",
@@ -4131,6 +4136,7 @@ const MESSAGES = {
     "radar.empty.radar.text": "Try fewer filters or more general words.",
     "radar.empty.nodata.title": "No tenders loaded yet",
     "radar.empty.nodata.text": "Scout downloads them from Mercado Público in the background. If this is your first run, check back in a few minutes; if it stays empty, check the ticket and the connection in Settings.",
+    "radar.empty.nodata.text.ask": "Scout downloads them from Mercado Público in the background. If this is your first run, check back in a few minutes; if it stays empty, ask whoever manages Scout to check the Mercado Público ticket.",
     "radar.empty.action": "Back to the radar",
     "radar.empty.clear": "Clear all filters",
     "radar.error.title": "We could not reach Scout",
@@ -5415,6 +5421,28 @@ function skeletons() {
   });
 }
 
+// Opens Settings → Connections with the Mercado Público ticket field in view and focused.
+// It never reads or changes the field's value.
+function openTicketSettings() {
+  goTo("ajustes");
+  showSettingsPane("conexiones");
+  requestAnimationFrame(() => {
+    $("ticketForm").scrollIntoView({ block: "center" });
+    $("ticketInput").focus({ preventScroll: true });
+  });
+}
+
+// The shortcut to the ticket field as [label, run], or null when this user cannot change Settings.
+function ticketShortcut() {
+  return can("manage_settings") ? [t("ticket.go"), openTicketSettings] : null;
+}
+
+// Empty state for when no tender has been downloaded yet; points at the ticket.
+function noDataBox() {
+  const shortcut = ticketShortcut();
+  return stateBox(t("radar.empty.nodata.title"), t(shortcut ? "radar.empty.nodata.text" : "radar.empty.nodata.text.ask"), ...(shortcut || []));
+}
+
 function stateBox(title, text, actionLabel, action) {
   const box = el("div", "state");
   box.append(el("strong", "", title), el("p", "", text));
@@ -5451,7 +5479,7 @@ function emptyState() {
   if (view.mode === "saved") return stateBox(t("radar.empty.saved.title"), t("radar.empty.saved.text"), t("radar.empty.action"), () => setView("radar"));
   if (view.mode === "void") return stateBox(t("radar.empty.void.title"), t("radar.empty.void.text"), t("radar.empty.clear"), clearFilters);
   if (view.mode === "discarded") return stateBox(t("radar.empty.discarded.title"), t("radar.empty.discarded.text"), t("radar.empty.action"), () => setView("radar"));
-  if (!hasFilters(profile) && !view.kind) return stateBox(t("radar.empty.nodata.title"), t("radar.empty.nodata.text"));
+  if (!hasFilters(profile) && !view.kind) return noDataBox();
   return stateBox(t("radar.empty.radar.title"), t("radar.empty.radar.text"), t("radar.empty.clear"), clearFilters);
 }
 
@@ -7149,7 +7177,7 @@ async function onboardingSteps() {
   const saved = [...follows.values()].some((status) => status && status !== "discarded");
   const ticket = settings && settings.ticket;
   return [
-    { key: "ticket", done: Boolean(ticket && ticket.configured), detail: ticket && ticket.configured ? t("ob.ticket.done", { hint: ticket.hint }) : t("ob.ticket.todo"), tab: "ajustes", pane: "conexiones", action: "ob.ticket.go", hidden: !settings },
+    { key: "ticket", done: Boolean(ticket && ticket.configured), detail: ticket && ticket.configured ? t("ob.ticket.done", { hint: ticket.hint }) : t("ob.ticket.todo"), run: openTicketSettings, action: "ob.ticket.go", hidden: !settings },
     { key: "profile", done: hasFilters(profile), tab: "perfil", action: "ob.profile.go" },
     { key: "save", done: saved, tab: "radar", action: "ob.save.go", hidden: !can("edit_list") },
     { key: "digest", done: Boolean(digest && digest.subscribed), detail: digest && digest.subscribed ? t("ob.digest.done", { email: digest.email }) : null, tab: "ajustes", pane: "avisos", action: "ob.digest.go", optional: true, hidden: !digest },
@@ -7197,7 +7225,7 @@ async function renderOnboarding() {
     if (!step.done) {
       const go = el("button", step === next ? "btn primary" : "btn", t(step.action));
       go.type = "button";
-      go.addEventListener("click", () => { goTo(step.tab); if (step.pane) showSettingsPane(step.pane); });
+      go.addEventListener("click", step.run || (() => { goTo(step.tab); if (step.pane) showSettingsPane(step.pane); }));
       item.append(go);
     } else item.append(el("span"));
     list.append(item);
@@ -8478,6 +8506,9 @@ function emptyFeed() {
     if (profile.keywords.trim()) labels.unshift(`«${profile.keywords.trim()}»`);
     const clear = () => { clearFilters(); feedState.dirty = false; loadFeed(true); };
     card.append(stateBox(t("explore.nofilter.title"), t("explore.nofilter.text", { labels: labels.join(", ") }), t("explore.nofilter.action"), clear));
+  } else if (!follows.size) {
+    // Nothing saved or discarded and still nothing to show: no tender has been downloaded yet.
+    card.append(noDataBox());
   } else {
     card.append(stateBox(t("explore.done.title"), t("explore.done.text"), t("explore.done.action"), () => goTo("seguimiento")));
   }
@@ -9504,7 +9535,10 @@ function showRefresh(status) {
 
 function finishRefresh(status) {
   if (status.state === "failed") {
-    toast(t("refresh.err." + (status.problem || "source")));
+    if (status.problem === "no_ticket") {
+      const shortcut = ticketShortcut();
+      toast(t(shortcut ? "refresh.err.no_ticket" : "refresh.err.no_ticket.ask"), shortcut);
+    } else toast(t("refresh.err." + (status.problem || "source")));
     return;
   }
   let message = t("refresh.done", { tenders: status.saved_tenders, quick: PESOS.format(status.open_quick_buys) });
