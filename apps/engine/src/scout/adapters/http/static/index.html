@@ -1092,7 +1092,6 @@
   .auth-err:empty { display: none; }
   .auth-submit { width: 100%; margin-top: var(--space-1); }
   .auth-forgot { margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); color: var(--mute); font-size: 12.5px; line-height: 1.45; }
-  .auth-forgot code { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: var(--fill); color: var(--ink-soft); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -1393,7 +1392,7 @@
       <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
       <button type="button" class="btn auth-alt" id="authAlt" data-i18n="auth.change.logout" hidden></button>
     </form>
-    <p class="auth-forgot" id="authForgot" hidden><span data-i18n="auth.forgot"></span><code><span id="authForgotCmd">scout reset-owner-password --username</span> <span data-i18n="auth.forgot.user"></span></code></p>
+    <p class="auth-forgot" id="authForgot" hidden data-i18n="auth.forgot"></p>
   </div>
 </section>
 <p class="insecure-banner" id="insecureBanner" role="alert" data-i18n="auth.insecure" hidden></p>
@@ -3053,8 +3052,7 @@ const MESSAGES = {
     "auth.setup.submit": "Crear cuenta",
     "auth.login.title": "Iniciar sesión",
     "auth.login.sub": "Ingresa con tu usuario y contraseña de Scout.",
-    "auth.forgot": "¿Olvidaste tu contraseña? Quien administra los usuarios puede darte una nueva en Ajustes → Usuarios. Si eres el dueño, ejecuta esto en el computador donde corre Scout:",
-    "auth.forgot.user": "TU_USUARIO",
+    "auth.forgot": "¿Olvidaste tu contraseña? Pídele una nueva a quien administra Scout. Si eres el dueño, la documentación explica cómo recuperar el acceso.",
     "auth.insecure": "Inicio de sesión desactivado (SCOUT_INSECURE_NO_AUTH=1): cualquiera que llegue a este servidor puede ver y cambiar todos los datos. Solo para pruebas y demos.",
     "auth.login.submit": "Entrar",
     "auth.username": "Usuario",
@@ -4250,8 +4248,7 @@ const MESSAGES = {
     "auth.setup.submit": "Create account",
     "auth.login.title": "Sign in",
     "auth.login.sub": "Sign in with your Scout username and password.",
-    "auth.forgot": "Forgot your password? Whoever manages users can give you a new one in Settings → Users. If you are the owner, run this on the computer where Scout runs:",
-    "auth.forgot.user": "YOUR_USERNAME",
+    "auth.forgot": "Forgot your password? Ask whoever manages Scout for a new one. If you are the owner, the documentation explains how to regain access.",
     "auth.insecure": "Sign-in is turned off (SCOUT_INSECURE_NO_AUTH=1): anyone who reaches this server can see and change all data. For tests and demos only.",
     "auth.login.submit": "Sign in",
     "auth.username": "Username",
@@ -9806,7 +9803,6 @@ function showAuthScreen(isSetup, notice) {
   $("authConfirmWrap").hidden = !isSetup;
   $("authOrgWrap").hidden = !(isSetup && authState.shared);
   $("authForgot").hidden = isSetup;
-  syncForgotHint();
   $("authOrg").value = "";
   $("authPass").autocomplete = isSetup ? "new-password" : "current-password";
   $("authPass").value = "";
@@ -9815,13 +9811,6 @@ function showAuthScreen(isSetup, notice) {
   document.title = `${t(isSetup ? "auth.setup.title" : "auth.login.title")} · Scout`;
   focusAfterIntro($("authUser"));
 }
-
-/* The desktop app runs its own server; there the reset is an option of the app itself. */
-function syncForgotHint() {
-  const desktopLocal = Boolean(window.pywebview) && ["127.0.0.1", "localhost"].includes(location.hostname);
-  $("authForgotCmd").textContent = desktopLocal ? "Scout --reset-owner-password" : "scout reset-owner-password --username";
-}
-window.addEventListener("pywebviewready", () => syncForgotHint());
 
 async function signOut() {
   try { await fetch("/auth/logout", { method: "POST" }); } catch { /* clear local state anyway */ }
