@@ -50,6 +50,10 @@ jobs:
             state="$(docker inspect --format '{{.State.Health.Status}}' scout)"
             if [ "$state" = "healthy" ]; then
               curl -fsS http://127.0.0.1:8000/health
+              # a new container must ask for its owner and show no data without a session
+              curl -fsS http://127.0.0.1:8000/auth/state | grep -q '"needs_setup":true'
+              code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/tenders)"
+              test "$code" = "401" || { echo "/tenders answered $code without a session"; exit 1; }
               exit 0
             fi
             sleep 2
