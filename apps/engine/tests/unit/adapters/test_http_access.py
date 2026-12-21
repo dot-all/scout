@@ -106,6 +106,18 @@ def test_before_setup_the_api_asks_for_setup_and_the_page_is_open(tmp_path: Path
     assert client.get("/health").status_code == 200
 
 
+def test_every_route_but_the_page_sign_in_and_feed_needs_a_session(tmp_path: Path) -> None:
+    client = setup_team(tmp_path / "t.db")
+    anonymous = TestClient(client.app)
+
+    for path in ("/competitors/lost", "/docs", "/openapi.json", "/anything-new"):
+        assert anonymous.get(path).json() == {"detail": "sign_in_required"}, path
+    assert anonymous.get("/").status_code == 200
+    assert anonymous.get("/index.html").status_code == 200
+    assert anonymous.get("/calendar/unknown.ics").status_code == 404
+    assert anonymous.post("/", headers={"origin": "http://evil.example"}).status_code == 403
+
+
 def test_setup_signs_the_owner_in_and_closes_setup(tmp_path: Path) -> None:
     client = setup_team(tmp_path / "t.db")
 

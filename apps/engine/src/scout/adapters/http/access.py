@@ -30,14 +30,8 @@ COOKIE = "scout_session"
 CSRF_HEADER = "x-scout-request"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 OPEN_PATHS = {"/health", "/auth/state", "/auth/setup", "/auth/login"}
+PAGE_PATHS = {"/", "/index.html"}
 PASSWORD_CHANGE_PATHS = {"/auth/state", "/auth/password", "/auth/logout"}
-API_PREFIXES = (
-    "/auth", "/auth/organization", "/organizations", "/users", "/roles", "/audit", "/settings",
-    "/refresh", "/profile", "/activity", "/proposals",
-    "/regions", "/segments", "/rubros", "/communes", "/agencies", "/suppliers", "/tenders",
-    "/tracking", "/losses", "/calendar", "/follows", "/documents", "/documents-pack",
-    "/documents-alerts", "/changes", "/watchlist", "/export", "/import", "/health",
-)  # fmt: skip
 
 
 def required_permissions(method: str, path: str) -> tuple[Permission, ...]:
@@ -73,12 +67,9 @@ def required_permissions(method: str, path: str) -> tuple[Permission, ...]:
     return (Permission.VIEW,)
 
 
-def is_api(path: str) -> bool:
-    return any(path.startswith(prefix) for prefix in API_PREFIXES)
-
-
 def is_public(path: str) -> bool:
-    return path in OPEN_PATHS or path.startswith("/calendar/") or not is_api(path)
+    """Everything needs a session except the page itself, sign-in and the token calendar."""
+    return path in OPEN_PATHS or path in PAGE_PATHS or path.startswith("/calendar/")
 
 
 def same_origin(request: Request) -> bool:
@@ -126,10 +117,8 @@ def install_access(
     async def guard(request: Request, call_next):  # type: ignore[no-untyped-def]
         path = request.url.path
         request.state.user = None
-        if (
-            is_api(path)
-            and request.method not in SAFE_METHODS
-            and (request.headers.get(CSRF_HEADER) != "1" or not same_origin(request))
+        if request.method not in SAFE_METHODS and (
+            request.headers.get(CSRF_HEADER) != "1" or not same_origin(request)
         ):
             return JSONResponse({"detail": "csrf"}, status_code=403)
         if is_public(path):
