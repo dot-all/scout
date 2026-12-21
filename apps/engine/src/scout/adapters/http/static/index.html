@@ -2735,6 +2735,7 @@ const MESSAGES = {
     "ctx.calendar": "Agregar al calendario (.ics)",
     "ctx.copy": "Copiar código",
     "ctx.copied": "Código copiado",
+    "market.quick.copied": "Código {code} copiado: pégalo en el buscador de Compra Ágil",
     "ctx.market": "Abrir en Mercado Público",
     "ctx.day.view": "Ver plazos de este día",
     "ctx.day.today": "Ir a hoy",
@@ -3925,6 +3926,7 @@ const MESSAGES = {
     "ctx.calendar": "Add to calendar (.ics)",
     "ctx.copy": "Copy code",
     "ctx.copied": "Code copied",
+    "market.quick.copied": "Code {code} copied: paste it in the Compra Ágil search",
     "ctx.market": "Open on Mercado Público",
     "ctx.day.view": "See this day's deadlines",
     "ctx.day.today": "Go to today",
@@ -4854,7 +4856,8 @@ function appliedText(key, codes, mixed = key) {
 }
 
 function tenderUrl(code) {
-  if (isQuickBuy(code)) return "https://compra-agil.mercadopublico.cl/";
+  // Compra Ágil has no public page per quote, so the code rides in the fragment for the click handler below.
+  if (isQuickBuy(code)) return "https://compra-agil.mercadopublico.cl/#" + encodeURIComponent(code);
   return "https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?idlicitacion=" + encodeURIComponent(code);
 }
 
@@ -5173,6 +5176,13 @@ function dayEntries(cell) {
     [t("ctx.day.today"), () => $("calToday").click()],
   ];
 }
+
+document.addEventListener("click", (event) => {
+  const link = event.target instanceof Element && event.target.closest('a[href^="https://compra-agil.mercadopublico.cl/#"]');
+  if (!link) return;
+  const code = decodeURIComponent(link.hash.slice(1));
+  navigator.clipboard.writeText(code).then(() => toast(t("market.quick.copied", { code })), () => {});
+});
 
 function copyText(text, message) {
   navigator.clipboard.writeText(text).then(() => toast(message), () => {});
