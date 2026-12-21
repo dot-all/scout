@@ -2929,6 +2929,8 @@ const MESSAGES = {
     "radar.empty.discarded.text": "Lo que descartes queda aquí por si te arrepientes.",
     "radar.empty.radar.title": "Ninguna licitación abierta calza con estos filtros",
     "radar.empty.radar.text": "Prueba con menos filtros o con palabras más generales.",
+    "radar.empty.nodata.title": "Aún no hay licitaciones cargadas",
+    "radar.empty.nodata.text": "Scout las descarga de Mercado Público en segundo plano. Si es tu primer uso, vuelve en unos minutos; si sigue vacío, revisa el ticket y la conexión en Ajustes.",
     "radar.empty.action": "Ver el radar",
     "radar.empty.clear": "Quitar todos los filtros",
     "radar.error.title": "No pudimos conectar con Scout",
@@ -4117,6 +4119,8 @@ const MESSAGES = {
     "radar.empty.discarded.text": "Whatever you dismiss stays here in case you change your mind.",
     "radar.empty.radar.title": "No open tender matches these filters",
     "radar.empty.radar.text": "Try fewer filters or more general words.",
+    "radar.empty.nodata.title": "No tenders loaded yet",
+    "radar.empty.nodata.text": "Scout downloads them from Mercado Público in the background. If this is your first run, check back in a few minutes; if it stays empty, check the ticket and the connection in Settings.",
     "radar.empty.action": "Back to the radar",
     "radar.empty.clear": "Clear all filters",
     "radar.error.title": "We could not reach Scout",
@@ -5409,6 +5413,7 @@ function emptyState() {
   if (view.mode === "saved") return stateBox(t("radar.empty.saved.title"), t("radar.empty.saved.text"), t("radar.empty.action"), () => setView("radar"));
   if (view.mode === "void") return stateBox(t("radar.empty.void.title"), t("radar.empty.void.text"), t("radar.empty.clear"), clearFilters);
   if (view.mode === "discarded") return stateBox(t("radar.empty.discarded.title"), t("radar.empty.discarded.text"), t("radar.empty.action"), () => setView("radar"));
+  if (!hasFilters(profile) && !view.kind) return stateBox(t("radar.empty.nodata.title"), t("radar.empty.nodata.text"));
   return stateBox(t("radar.empty.radar.title"), t("radar.empty.radar.text"), t("radar.empty.clear"), clearFilters);
 }
 
