@@ -1172,18 +1172,16 @@
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .side-user-info { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-width: 0; }
+  .side-user-info { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; min-width: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color .12s ease-out; }
+  .side-user-info:hover, .side-user-info[aria-expanded="true"] { background: var(--hover); }
+  .side-user-chev { width: 14px; height: 14px; margin-left: auto; flex: none; stroke: var(--faint); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: opacity .18s ease-out; }
   .side-user-badge { width: 24px; height: 24px; flex: none; border-radius: 6px; display: grid; place-items: center; background: var(--fill); color: var(--ink-soft); font-size: 11px; font-weight: 650; text-transform: uppercase; }
   .side-user-text { min-width: 0; max-width: 180px; overflow: hidden; white-space: nowrap; transition: max-width .3s cubic-bezier(.32, .72, 0, 1), margin-left .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
   .side-user-text b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
   .side-user-text small { display: block; margin-top: -1px; font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
-  .side-logout { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--mute); font-weight: 500; text-align: left; white-space: nowrap; transition: background-color .12s ease-out, color .12s ease-out, padding .3s cubic-bezier(.32, .72, 0, 1); }
-  .side-logout:hover { background: var(--hover); color: var(--ink); }
-  .side-logout svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .side-logout > span { max-width: 180px; overflow: hidden; white-space: nowrap; transition: max-width .3s cubic-bezier(.32, .72, 0, 1), margin-left .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
-  :root[data-side="mini"] .side-user-info { padding: 4px 10px; }
-  :root[data-side="mini"] .side-user-text, :root[data-side="mini"] .side-logout > span { max-width: 0; margin-left: -10px; opacity: 0; }
-  :root[data-side="mini"] .side-logout { padding: 0 14px; }
+  :root[data-side="mini"] .side-user-info { padding: 6px 10px; }
+  :root[data-side="mini"] .side-user-chev { opacity: 0; width: 0; margin: 0; }
+  :root[data-side="mini"] .side-user-text { max-width: 0; margin-left: -10px; opacity: 0; }
   @media (max-width: 860px) { .side-user { display: none; } }
 
   .modal-scrim { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: var(--space-4); background: rgba(8, 9, 13, .5); backdrop-filter: blur(3px); }
@@ -1208,6 +1206,7 @@
   .org-menu-item { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
   .org-menu-item:hover, .org-menu-item:focus-visible { background: var(--hover); outline: none; }
   .org-menu-item[aria-checked="true"] { background: var(--sel); }
+  .user-menu-head, .user-menu-head:hover { cursor: default; background: none; }
   .org-menu-text { flex: 1; min-width: 0; }
   .org-menu-text b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .org-menu-text small { display: block; font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1568,13 +1567,10 @@
       </nav>
     </div>
     <footer class="side-user" id="sideUser" hidden>
-      <div class="side-user-info" id="sideUserInfo">
+      <button type="button" class="side-user-info" id="sideUserInfo" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu">
         <span class="side-user-badge" id="sideUserBadge" aria-hidden="true"></span>
         <span class="side-user-text"><b id="sideUserName"></b><small id="sideUserRole"></small></span>
-      </div>
-      <button type="button" class="side-logout" id="logoutBtn" data-i18n-aria="auth.logout" aria-label="Cerrar sesión">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-logout"/></svg>
-        <span data-i18n="auth.logout">Cerrar sesión</span>
+        <svg class="side-user-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5"/></svg>
       </button>
     </footer>
   </aside>
@@ -3191,6 +3187,8 @@ const MESSAGES = {
     "auth.password.help": "Mínimo 10 caracteres. Evita contraseñas comunes y tu nombre de usuario.",
     "auth.confirm": "Confirmar contraseña",
     "auth.logout": "Cerrar sesión",
+    "user.menu.label": "Menú de la cuenta",
+    "user.menu.account": "Mi cuenta",
     "auth.forbidden": "No tienes permiso para hacer esto",
     "auth.session.expired": "Tu sesión expiró. Vuelve a iniciar sesión.",
     "auth.account.title": "Mi cuenta",
@@ -4402,6 +4400,8 @@ const MESSAGES = {
     "auth.password.help": "At least 10 characters. Avoid common passwords and your username.",
     "auth.confirm": "Confirm password",
     "auth.logout": "Sign out",
+    "user.menu.label": "Account menu",
+    "user.menu.account": "My account",
     "auth.forbidden": "You don't have permission to do this",
     "auth.session.expired": "Your session expired. Please sign in again.",
     "auth.account.title": "My account",
@@ -4763,16 +4763,13 @@ function syncSide() {
     const label = tab.querySelector("span")?.textContent || "";
     if (mini) tab.title = label; else tab.removeAttribute("title");
   });
-  const logoutBtn = $("logoutBtn");
   const userInfo = $("sideUserInfo");
   const orgBtn = $("orgSwitcher");
   if (mini && authState.mode === "team" && authState.user) {
-    logoutBtn.title = t("auth.logout");
     userInfo.title = `${authState.user.username} · ${roleLabel(authState.user.role)}`;
     if (authState.user.organization) orgBtn.title = authState.user.organization.name;
     else orgBtn.removeAttribute("title");
   } else {
-    logoutBtn.removeAttribute("title");
     userInfo.removeAttribute("title");
     orgBtn.removeAttribute("title");
   }
@@ -10090,7 +10087,6 @@ function setupAuth() {
     }
   });
   $("authAlt").addEventListener("click", signOut);
-  $("logoutBtn").addEventListener("click", signOut);
   $("accountLogoutBtn").addEventListener("click", signOut);
   $("myPasswordBtn").addEventListener("click", () => openPasswordDialog({
     title: t("auth.password.change"),
@@ -11163,6 +11159,77 @@ function openOrgMenuFromContext() {
   }
 }
 
+let userMenu = null;
+
+function closeUserMenu(restoreFocus = false) {
+  if (!userMenu) return;
+  const { node, opener } = userMenu;
+  userMenu = null;
+  node.remove();
+  opener.setAttribute("aria-expanded", "false");
+  if (restoreFocus) opener.focus({ preventScroll: true });
+}
+
+function openUserMenu() {
+  if (authState.mode !== "team" || !authState.user) return;
+  const trigger = $("sideUserInfo");
+  closeContextMenu();
+  closeOrgMenu(false);
+  const menu = el("div", "org-menu");
+  menu.id = "userMenu";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", t("user.menu.label"));
+  const head = el("div", "org-menu-item user-menu-head");
+  const text = el("span", "org-menu-text");
+  text.append(el("b", "", authState.user.username), el("small", "", roleLabel(authState.user.role)));
+  head.append(text);
+  menu.append(head, el("hr"));
+  const item = (label, run) => {
+    const button = el("button", "org-menu-item");
+    button.type = "button";
+    button.setAttribute("role", "menuitem");
+    button.append(el("span", "", label));
+    button.addEventListener("click", () => { closeUserMenu(false); run(); });
+    menu.append(button);
+  };
+  item(t("user.menu.account"), () => { goTo("ajustes"); showSettingsPane("general"); });
+  item(t("auth.password.change"), () => $("myPasswordBtn").click());
+  menu.append(el("hr"));
+  item(t("auth.logout"), signOut);
+  document.body.append(menu);
+  const box = menu.getBoundingClientRect();
+  const rect = trigger.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - box.width - 8)) + "px";
+  menu.style.top = Math.max(8, rect.top - box.height - 6) + "px";
+  trigger.setAttribute("aria-expanded", "true");
+  userMenu = { node: menu, opener: trigger };
+  menu.querySelector('button[role="menuitem"]').focus({ preventScroll: true });
+}
+
+function setupUserMenu() {
+  const trigger = $("sideUserInfo");
+  trigger.addEventListener("click", () => { if (userMenu) closeUserMenu(true); else openUserMenu(); });
+  trigger.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); if (!userMenu) openUserMenu(); }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!userMenu) return;
+    const items = [...userMenu.node.querySelectorAll('button[role="menuitem"]')];
+    const at = items.indexOf(document.activeElement);
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeUserMenu(true); }
+    else if (event.key === "ArrowDown") { event.preventDefault(); items[(at + 1) % items.length].focus(); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); items[(at - 1 + items.length) % items.length].focus(); }
+    else if (event.key === "Home") { event.preventDefault(); items[0].focus(); }
+    else if (event.key === "End") { event.preventDefault(); items[items.length - 1].focus(); }
+    else if (event.key === "Tab") closeUserMenu(false);
+  });
+  document.addEventListener("mousedown", (event) => {
+    if (userMenu && !userMenu.node.contains(event.target) && !trigger.contains(event.target)) closeUserMenu(false);
+  });
+  window.addEventListener("blur", () => closeUserMenu(false));
+  window.addEventListener("resize", () => closeUserMenu(false));
+}
+
 function setupOrgSwitcher() {
   const trigger = $("orgSwitcher");
   trigger.addEventListener("click", () => {
@@ -11379,6 +11446,7 @@ function initUiOnce() {
   setupFeed();
   setupAuth();
   setupOrgSwitcher();
+  setupUserMenu();
   setupUsersAdmin();
   setupRolesAdmin();
   setupSessionsPane();
