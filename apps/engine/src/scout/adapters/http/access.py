@@ -107,7 +107,10 @@ def install_access(
     access: ManageAccess,
     now: Callable[[], datetime],
     scope: OrganizationScope | None = None,
+    shared: bool = False,
 ) -> None:
+    """Sign-in for every request. ``shared`` marks a server for several people (``serve --team``)."""
+
     @app.exception_handler(AccessError)
     async def access_failed(request: Request, error: AccessError) -> JSONResponse:
         failure = http_error(error)
@@ -172,7 +175,10 @@ def install_access(
     def auth_state(request: Request) -> AuthState:
         user: ActiveUser | None = request.state.user
         return AuthState(
-            mode="team", needs_setup=access.needs_setup(), user=user_out(user) if user else None
+            mode="team",
+            needs_setup=access.needs_setup(),
+            user=user_out(user) if user else None,
+            shared=shared,
         )
 
     @app.post("/auth/setup")

@@ -41,6 +41,7 @@ def build_client() -> tuple[TestClient, FakeFileStore]:
         now=lambda: NOW,
         documents=FakeDocumentRepository(),
         files=files,
+        insecure_no_auth=True,
     )
     return TestClient(app), files
 

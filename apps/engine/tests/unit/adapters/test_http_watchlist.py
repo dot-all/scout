@@ -58,6 +58,7 @@ def build_client(extra_suppliers: int = 0) -> TestClient:
         FakeTrackingRepository(),
         now=lambda: NOW,
         watchlist=FakeWatchlistRepository(),
+        insecure_no_auth=True,
     )
     return TestClient(app)
 
@@ -144,7 +145,11 @@ def test_watchlist_awards_returns_recent_awards_ordered_with_undated_last() -> N
 
 def test_watchlist_routes_are_absent_without_a_watchlist_repository() -> None:
     app = create_app(
-        FakeRepository(), FakeAwardRepository(), FakeFollowRepository(), FakeTrackingRepository()
+        FakeRepository(),
+        FakeAwardRepository(),
+        FakeFollowRepository(),
+        FakeTrackingRepository(),
+        insecure_no_auth=True,
     )
     assert TestClient(app).get("/watchlist").status_code == 404
 
@@ -188,6 +193,7 @@ def test_territory_hint_appears_on_open_tender_of_the_same_agency() -> None:
             FakeTrackingRepository(),
             now=lambda: NOW,
             watchlist=FakeWatchlistRepository(),
+            insecure_no_auth=True,
         )
     )
     client.put("/watchlist/s1")

@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from scout import __version__
 from scout.adapters.http.access import install_access
+from scout.adapters.http.access_models import AuthState
 from scout.adapters.organization_scope import OrganizationScope
 from scout.adapters.tabular.csv_codec import (
     CsvFormatError,
@@ -638,7 +639,13 @@ def create_app(
     profile_store: ProfileRepository | None = None,
     activity: ActivityLog | None = None,
     proposals: ProposalRepository | None = None,
+    shared: bool = False,
+    insecure_no_auth: bool = False,
 ) -> FastAPI:
+    """Without ``access`` the app has no sign-in at all, so that must be asked for explicitly
+    with ``insecure_no_auth`` (tests and throwaway demos only)."""
+    if access is None and not insecure_no_auth:
+        raise ValueError("create_app needs access, or insecure_no_auth=True to run without sign-in")
     app = FastAPI(title="Scout")
     finder = FindMatchingTenders(repository)
     filters = SearchFilters(repository)
@@ -1735,6 +1742,12 @@ def create_app(
 
     if access is not None:
         app.dependency_overrides[require_local] = lambda: None
-        install_access(app, access, now, scope=scope)
+        install_access(app, access, now, scope=scope, shared=shared)
+    else:
+
+        @app.get("/auth/state")
+        def insecure_state() -> AuthState:
+            return AuthState(mode="insecure", needs_setup=False, user=None)
+
     app.mount("/", StaticFiles(directory=STATIC_DIRECTORY, html=True), name="radar")
     return app

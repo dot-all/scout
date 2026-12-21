@@ -69,7 +69,12 @@ from scout.ports.tender_repository import TenderRepository
 from scout.ports.tender_source import TenderSource, TenderSourceError
 from scout.ports.tracking_repository import TrackingRepository
 from scout.ports.watchlist_repository import WatchlistRepository
-from scout.team_access import bootstrap_owner, build_access, reset_owner_password
+from scout.team_access import (
+    bootstrap_owner,
+    build_access,
+    insecure_no_auth,
+    reset_owner_password,
+)
 
 
 def resolve_ticket(configured: str | None, store: SecretStore) -> str:
@@ -218,8 +223,14 @@ def _org_secrets(database_path: Path, organization_id: int) -> SecretStore:
 
 
 def build_app(
-    repository: TenderRepository, database_path: Path, settings: Settings, team: bool = False
+    repository: TenderRepository,
+    database_path: Path,
+    settings: Settings,
+    team: bool = False,
+    insecure: bool | None = None,
 ) -> FastAPI:
+    """Sign-in is always required. ``team`` marks a shared server (any host name, organization
+    name asked at setup); ``insecure`` (default: SCOUT_INSECURE_NO_AUTH=1) turns sign-in off."""
     manage_ticket = ManageTicket(
         open_secret_store(database_path.parent),
         MercadoPublicoTicketVerifier(),
@@ -232,7 +243,7 @@ def build_app(
         MercadoPublicoSource,
         CompraAgilSource,
     )
-    if not team:
+    if insecure_no_auth() if insecure is None else insecure:
         manage_digest = build_manage_digest(repository, database_path, settings)
         threading.Thread(target=send_digest_weekly, args=(manage_digest,), daemon=True).start()
         return create_app(
@@ -248,6 +259,7 @@ def build_app(
             files=LocalFileStore(database_path.parent / "documents"),
             digest=manage_digest,
             calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),
+            insecure_no_auth=True,
         )
 
     access = build_access(database_path)
@@ -315,6 +327,7 @@ def build_app(
         profile_store=profile_store,
         activity=activity,
         proposals=proposals,
+        shared=team,
     )
 
 
@@ -399,7 +412,10 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--db", type=Path, help="path of the SQLite database")
     serve.add_argument(
-        "--team", action="store_true", help="require sign-in and apply roles (for shared use)"
+        "--team",
+        action="store_true",
+        help="shared server: answer to any host name and ask for the organization name at setup"
+        " (sign-in is always required)",
     )
     recover = commands.add_parser(
         "reset-owner-password",

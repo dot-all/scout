@@ -45,6 +45,7 @@ def test_changes_list_only_followed_tenders_inside_the_window() -> None:
             FakeTrackingRepository(),
             now=lambda: NOW,
             changes=log,
+            insecure_no_auth=True,
         )
     )
 

@@ -100,7 +100,12 @@ def test_permission_map() -> None:
 def test_before_setup_the_api_asks_for_setup_and_the_page_is_open(tmp_path: Path) -> None:
     client = build_client(tmp_path / "t.db")
 
-    assert client.get("/auth/state").json() == {"mode": "team", "needs_setup": True, "user": None}
+    assert client.get("/auth/state").json() == {
+        "mode": "team",
+        "needs_setup": True,
+        "user": None,
+        "shared": False,
+    }
     assert client.get("/tenders").json() == {"detail": "setup_required"}
     assert client.get("/").status_code == 200
     assert client.get("/health").status_code == 200

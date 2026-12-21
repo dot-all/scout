@@ -61,6 +61,7 @@ def build_client() -> tuple[
         tracking,
         now=lambda: NOW,
         watchlist=watchlist,
+        insecure_no_auth=True,
     )
     return TestClient(app), follows, tracking, watchlist
 

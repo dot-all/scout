@@ -73,7 +73,12 @@ def build_client() -> TestClient:
     )
     return TestClient(
         create_app(
-            repository, awards, FakeFollowRepository(), FakeTrackingRepository(), now=lambda: NOW
+            repository,
+            awards,
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+            insecure_no_auth=True,
         )
     )
 
@@ -182,6 +187,7 @@ def test_void_view_lists_recent_deserted_and_revoked_tenders() -> None:
             FakeFollowRepository(),
             FakeTrackingRepository(),
             now=lambda: NOW,
+            insecure_no_auth=True,
         )
     )
 
@@ -501,6 +507,7 @@ def test_agency_profile_filters_by_rubro_and_rejects_invalid_codes() -> None:
             FakeFollowRepository(),
             FakeTrackingRepository(),
             now=lambda: NOW,
+            insecure_no_auth=True,
         )
     )
 
@@ -531,6 +538,7 @@ def test_quick_buys_are_marked_in_the_list_and_the_detail() -> None:
             FakeFollowRepository(),
             FakeTrackingRepository(),
             now=lambda: NOW,
+            insecure_no_auth=True,
         )
     )
 
@@ -565,6 +573,7 @@ def test_refresh_endpoints_report_and_start_an_update() -> None:
             FakeTrackingRepository(),
             now=lambda: NOW,
             refresh=updater,
+            insecure_no_auth=True,
         )
     )
 
@@ -581,7 +590,12 @@ def test_a_followed_tender_can_be_archived_and_brought_back() -> None:
     repository.save(make_tender("7", "Algo", "Región Metropolitana", 1))
     client = TestClient(
         create_app(
-            repository, FakeAwardRepository(), follows, FakeTrackingRepository(), now=lambda: NOW
+            repository,
+            FakeAwardRepository(),
+            follows,
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+            insecure_no_auth=True,
         )
     )
     client.put("/follows/7", json={"status": "applied"})
@@ -603,6 +617,7 @@ def test_criteria_are_saved_with_the_tracking_and_summarised() -> None:
             FakeFollowRepository(),
             FakeTrackingRepository(),
             now=lambda: NOW,
+            insecure_no_auth=True,
         )
     )
     body = {"criteria": [{"name": "Precio", "weight": 40}, {"name": "Técnico", "weight": 70}]}
@@ -634,6 +649,7 @@ def test_radar_and_export_keep_quick_buys_under_rubro_and_commune_filters(path: 
             FakeFollowRepository(),
             FakeTrackingRepository(),
             now=lambda: NOW,
+            insecure_no_auth=True,
         )
     )
 

@@ -315,7 +315,7 @@ def test_applied_status_requires_decide_bid_permission(
     assert follows["T-2"] == "applied"
 
 
-def test_local_mode_has_no_approval_enforcement_or_activity_side_effects(
+def test_insecure_mode_has_no_approval_enforcement_or_activity_side_effects(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(cli, "open_secret_store", EncryptedFileStore)
@@ -323,7 +323,7 @@ def test_local_mode_has_no_approval_enforcement_or_activity_side_effects(
     repository = SqliteTenderRepository(db_path)
     repository.save(make_tender("T-1", "Colaciones escolares"))
     app = cli.build_app(
-        repository, db_path, Settings(database_path=db_path, ticket=None, smtp=None), team=False
+        repository, db_path, Settings(database_path=db_path, ticket=None, smtp=None), insecure=True
     )
     client = TestClient(app)
 

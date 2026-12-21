@@ -54,6 +54,7 @@ def build_client(environment: SmtpSettings | None = None) -> tuple[TestClient, F
         FakeTrackingRepository(),
         now=lambda: NOW,
         digest=manage,
+        insecure_no_auth=True,
     )
     return TestClient(app), notifier
 
