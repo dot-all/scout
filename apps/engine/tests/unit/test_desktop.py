@@ -1,11 +1,12 @@
 import io
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
 from scout import desktop
-from scout.cli import build_parser
+from scout.cli import build_parser, main
 from scout.config import Settings
 from scout.desktop import (
     DesktopApi,
@@ -21,6 +22,7 @@ from scout.desktop import (
     save_choice,
     user_data_dir,
 )
+from tests.unit.team_helpers import PASSWORD, build_access
 
 
 def test_each_system_gets_its_own_data_folder() -> None:
@@ -239,3 +241,17 @@ def test_the_desktop_command_takes_one_mode_at_a_time() -> None:
     assert parser.parse_args(["desktop", "--server", "https://a.example"]).server
     with pytest.raises(SystemExit):
         parser.parse_args(["desktop", "--local", "--server", "https://a.example"])
+
+
+def test_the_desktop_app_can_reset_its_owner_password(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    database = tmp_path / "Scout" / "scout.db"
+    database.parent.mkdir()
+    monkeypatch.setattr(desktop, "database_path_for", lambda settings: database)
+    build_access(database).setup_owner("ana", PASSWORD, datetime(2026, 12, 21, 9, 0))
+
+    assert main(["desktop", "--reset-owner-password", "ana"]) == 0
+    assert "temporary password for ana: " in capsys.readouterr().out
+    assert main(["desktop", "--reset-owner-password", "nadie"]) == 1
+    assert "no user named 'nadie'" in capsys.readouterr().err

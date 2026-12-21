@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import socket
@@ -19,6 +20,7 @@ from scout import __version__
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.cli import build_app
 from scout.config import DATABASE_VARIABLE, Settings
+from scout.team_access import reset_owner_password
 
 APP_NAME = "Scout"
 LOCK_PORT = 47293
@@ -436,6 +438,21 @@ def check_local_server(url: str) -> str:
     if tenders.status_code != 401:
         return f"data answered without signing in: HTTP {tenders.status_code}"
     return ""
+
+
+def reset_desktop_owner(settings: Settings, username: str) -> int:
+    """``reset-owner-password`` for the database the desktop app uses. A windowed build on
+    Windows has no console, so the result is also shown in a message box there."""
+    report = io.StringIO()
+    status = reset_owner_password(database_path_for(settings), username, report, report)
+    message = report.getvalue().strip()
+    if sys.stdout is not None:
+        print(message, file=sys.stdout if status == 0 else sys.stderr)
+    elif sys.platform == "win32":  # pragma: no cover - needs a Windows desktop
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(None, message, APP_NAME, 0x40 if status == 0 else 0x10)
+    return status
 
 
 def webview_available() -> bool:

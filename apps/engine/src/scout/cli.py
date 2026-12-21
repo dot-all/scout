@@ -450,6 +450,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="start the bundled server, check /health and exit without opening a window",
     )
+    where.add_argument(
+        "--reset-owner-password",
+        metavar="USERNAME",
+        help="give the owner of this computer's Scout a one-time password and exit",
+    )
     return parser
 
 
@@ -458,10 +463,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         settings = load_settings()
         if args.command == "desktop":
-            from scout.desktop import run_desktop, run_self_test
+            from scout.desktop import reset_desktop_owner, run_desktop, run_self_test
 
             if args.self_test:
                 return run_self_test(settings)
+            if args.reset_owner_password:
+                return reset_desktop_owner(settings, args.reset_owner_password)
             return run_desktop(settings, server=args.server, local=args.local)
         database_path = args.db or settings.database_path
         if args.command == "reset-owner-password":
