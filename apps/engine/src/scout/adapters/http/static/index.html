@@ -1153,10 +1153,58 @@
   .users-add-grid select { width: 100%; }
   .users-add-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
   .users-add-foot .field-help { margin: 0; }
-  #usersMsg, #addUserMsg { margin: 10px 20px 0; min-height: 0; }
+  #usersMsg, #addUserMsg, #rolesMsg, #sessionsMsg, #auditMsg { margin: 10px 20px 0; min-height: 0; }
   #addUserMsg { margin: 10px 0 0; }
-  #usersMsg:empty, #addUserMsg:empty { display: none; }
-  @media (max-width: 700px) { .users-add-grid { grid-template-columns: minmax(0, 1fr); } }
+  #usersMsg:empty, #addUserMsg:empty, #rolesMsg:empty, #sessionsMsg:empty, #auditMsg:empty, #roleFormMsg:empty { display: none; }
+  .users-add-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .users-table td small { display: block; margin-top: 1px; color: var(--mute); font-size: 12.5px; }
+  .users-table td.num { white-space: nowrap; color: var(--ink-soft); }
+  .users-table tr.is-off td:not(:last-child) { color: var(--faint); }
+  .users-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+  .users-tag { white-space: nowrap; }
+  .users-tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .users-tag.off { background: var(--danger-soft); color: var(--danger); }
+  .users-tag.on { background: var(--accent-soft); color: var(--accent-text); }
+  .users-empty { margin: 0; padding: 16px 20px; color: var(--mute); font-size: 14px; }
+  .role-editor { margin-top: 16px; }
+  .role-editor > form { display: grid; gap: 14px; padding: 4px 20px 18px; }
+  .role-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; }
+  .role-fields input, #permSearch { width: 100%; }
+  .role-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .perm-group { min-width: 0; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .perm-group + .perm-group { margin-top: 10px; }
+  .perm-group > h3 { margin: 0; padding: 8px 12px; background: var(--side); border-bottom: 1px solid var(--line); color: var(--mute); font-size: 12.5px; font-weight: 650; }
+  .perm-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 10px 12px; cursor: pointer; }
+  .perm-item + .perm-item { border-top: 1px solid var(--line); }
+  .perm-item:hover { background: var(--hover); }
+  .perm-item input { width: 18px; height: 18px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+  .perm-item b { display: block; font-size: 14px; font-weight: 580; }
+  .perm-item small { display: block; margin-top: 1px; color: var(--mute); font-size: 13px; }
+  .perm-item.fixed { cursor: default; }
+  .perm-item.fixed:hover { background: none; }
+  .perm-item .users-tag { margin-left: 4px; vertical-align: 1px; }
+  .perm-none { margin: 0; padding: 12px; color: var(--mute); font-size: 13.5px; }
+  .role-summary { position: sticky; top: 76px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--side); }
+  .role-summary h3 { margin: 0 0 8px; font-size: 13px; font-weight: 650; }
+  .role-summary ul { display: grid; gap: 5px; margin: 0; padding-left: 18px; color: var(--ink-soft); font-size: 13.5px; }
+  .role-summary li.none { margin-left: -18px; list-style: none; color: var(--mute); }
+  #rolesWrap .users-acts { flex-wrap: nowrap; }
+  .role-warn { margin: 12px 0 0; padding: 10px 12px; border-radius: 9px; background: var(--warn-soft); color: var(--warn); font-size: 13.5px; }
+  #roleFormMsg { margin: 0; min-height: 0; }
+  .audit-filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; padding: 0 20px 14px; }
+  .audit-filters select, .audit-filters input { width: 100%; }
+  .audit-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+  .audit-pager .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  .temp-pass { display: flex; gap: 8px; }
+  .temp-pass input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; letter-spacing: .03em; }
+  .modal-card.wide { width: min(640px, 100%); }
+  .modal-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .modal-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; }
+  .modal-list li small { display: block; color: var(--mute); font-size: 12.5px; }
+  .modal-list .btn { min-height: 32px; padding: 0 10px; font-size: 13px; flex: none; }
+  .auth-alt { width: 100%; }
+  @media (max-width: 860px) { .role-layout, .role-fields, .audit-filters { grid-template-columns: minmax(0, 1fr); } .role-summary { position: static; } }
+  @media (max-width: 700px) { .users-add-grid, .users-add-grid.two { grid-template-columns: minmax(0, 1fr); } }
 
   .kcard.readonly { cursor: default; }
   .kcard.readonly:hover { transform: none; }
@@ -1232,13 +1280,13 @@
     <h1 id="authTitle"></h1>
     <p class="auth-sub" id="authSub"></p>
     <form class="auth-form" id="authForm" novalidate>
-      <div class="auth-field">
+      <div class="auth-field" id="authUserWrap">
         <label class="field-label" for="authUser" data-i18n="auth.username"></label>
         <input id="authUser" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>
         <p class="field-help" id="authUserHelp" data-i18n="auth.username.help" hidden></p>
       </div>
       <div class="auth-field">
-        <label class="field-label" for="authPass" data-i18n="auth.password"></label>
+        <label class="field-label" for="authPass" id="authPassLabel" data-i18n="auth.password"></label>
         <input id="authPass" name="password" type="password" autocomplete="current-password" required>
         <p class="field-help" id="authPassHelp" data-i18n="auth.password.help" hidden></p>
       </div>
@@ -1253,6 +1301,7 @@
       </div>
       <p class="auth-err" id="authErr" role="alert" aria-live="polite"></p>
       <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
+      <button type="button" class="btn auth-alt" id="authAlt" data-i18n="auth.change.logout" hidden></button>
     </form>
   </div>
 </section>
@@ -1586,6 +1635,9 @@
         <button type="button" id="sp-avisos" data-pane="avisos" aria-controls="pane-avisos" data-i18n="set.nav.alerts"></button>
         <button type="button" id="sp-datos" data-pane="datos" aria-controls="pane-datos" data-i18n="set.nav.data"></button>
         <button type="button" id="sp-usuarios" data-pane="usuarios" aria-controls="pane-usuarios" data-i18n="users.nav" hidden></button>
+        <button type="button" id="sp-roles" data-pane="roles" aria-controls="pane-roles" data-i18n="roles.nav" hidden></button>
+        <button type="button" id="sp-sesiones" data-pane="sesiones" aria-controls="pane-sesiones" data-i18n="sessions.nav" hidden></button>
+        <button type="button" id="sp-auditoria" data-pane="auditoria" aria-controls="pane-auditoria" data-i18n="audit.nav" hidden></button>
         <hr>
         <button type="button" id="sp-acerca" data-pane="acerca" aria-controls="pane-acerca" data-i18n="set.nav.about"></button>
       </nav>
@@ -1778,32 +1830,109 @@
         <div class="users-wrap" id="usersWrap"></div>
         <form class="users-add" id="addUserForm" autocomplete="off" novalidate>
           <h3 data-i18n="users.add.title"></h3>
-          <div class="users-add-grid">
+          <div class="users-add-grid two">
             <div>
               <label class="field-label" for="newUsername" data-i18n="auth.username"></label>
-              <input id="newUsername" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-            </div>
-            <div>
-              <label class="field-label" for="newPassword" data-i18n="auth.password"></label>
-              <input id="newPassword" type="password" autocomplete="new-password">
-              <p class="field-help users-pw-help" data-i18n="org.users.password.optional"></p>
+              <input id="newUsername" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="newUserHelp">
             </div>
             <div>
               <label class="field-label" for="newRole" data-i18n="users.col.role"></label>
-              <select id="newRole">
-                <option value="owner" data-i18n="role.owner"></option>
-                <option value="manager" data-i18n="role.manager"></option>
-                <option value="analyst" selected data-i18n="role.analyst"></option>
-                <option value="viewer" data-i18n="role.viewer"></option>
-              </select>
+              <select id="newRole"></select>
             </div>
           </div>
           <div class="users-add-foot">
-            <p class="field-help"><span data-i18n="auth.username.help"></span> · <span data-i18n="auth.password.help"></span></p>
+            <p class="field-help" id="newUserHelp"><span data-i18n="auth.username.help"></span> <span data-i18n="users.add.help"></span></p>
             <button type="submit" class="btn primary" data-i18n="users.add.submit"></button>
           </div>
           <p class="ticket-msg" id="addUserMsg" role="alert" aria-live="polite"></p>
         </form>
+      </section>
+      </div>
+      <div class="set-pane" id="pane-roles" data-pane="roles" hidden>
+      <section class="set-card" id="rolesCard">
+        <header>
+          <div class="org-head-row">
+            <h2 data-i18n="roles.title"></h2>
+            <button type="button" class="btn" id="newRoleBtn" data-i18n="roles.new"></button>
+          </div>
+          <p data-i18n="roles.help"></p>
+        </header>
+        <p class="ticket-msg" id="rolesMsg" role="alert" aria-live="polite"></p>
+        <div class="users-wrap" id="rolesWrap"></div>
+      </section>
+      <section class="set-card role-editor" id="roleEditor" aria-labelledby="roleEditorTitle" hidden>
+        <header><h2 id="roleEditorTitle"></h2><p id="roleEditorSub"></p></header>
+        <form id="roleForm" novalidate>
+          <div class="role-fields">
+            <div>
+              <label class="field-label" for="roleName" data-i18n="roles.field.name"></label>
+              <input id="roleName" type="text" maxlength="40" autocomplete="off" required>
+            </div>
+            <div>
+              <label class="field-label" for="roleDescription" data-i18n="roles.field.description"></label>
+              <input id="roleDescription" type="text" maxlength="200" autocomplete="off">
+            </div>
+          </div>
+          <div>
+            <label class="sr-only" for="permSearch" data-i18n="roles.search.label"></label>
+            <input id="permSearch" type="search" autocomplete="off" data-i18n-placeholder="roles.search.placeholder">
+          </div>
+          <div class="role-layout">
+            <div class="perm-matrix" id="permMatrix"></div>
+            <aside class="role-summary" aria-labelledby="roleSummaryTitle">
+              <h3 id="roleSummaryTitle" data-i18n="roles.summary.title"></h3>
+              <ul id="roleSummary" aria-live="polite"></ul>
+              <p class="role-warn" id="roleWarn" role="status" hidden></p>
+            </aside>
+          </div>
+          <p class="ticket-msg" id="roleFormMsg" role="alert" aria-live="polite"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn" id="roleCancel" data-i18n="users.cancel"></button>
+            <button type="submit" class="btn primary" id="roleSave" data-i18n="roles.save"></button>
+          </div>
+        </form>
+      </section>
+      </div>
+      <div class="set-pane" id="pane-sesiones" data-pane="sesiones" hidden>
+      <section class="set-card">
+        <header>
+          <div class="org-head-row">
+            <h2 data-i18n="sessions.title"></h2>
+            <button type="button" class="btn danger-btn" id="signOutAllBtn" data-i18n="sessions.all"></button>
+          </div>
+          <p data-i18n="sessions.help"></p>
+        </header>
+        <p class="ticket-msg" id="sessionsMsg" role="alert" aria-live="polite"></p>
+        <div class="users-wrap" id="sessionsWrap"></div>
+      </section>
+      </div>
+      <div class="set-pane" id="pane-auditoria" data-pane="auditoria" hidden>
+      <section class="set-card">
+        <header><h2 data-i18n="audit.title"></h2><p data-i18n="audit.help"></p></header>
+        <form class="audit-filters" id="auditFilters" novalidate>
+          <div>
+            <label class="field-label" for="auditAction" data-i18n="audit.filter.action"></label>
+            <select id="auditAction"></select>
+          </div>
+          <div>
+            <label class="field-label" for="auditActor" data-i18n="audit.filter.actor"></label>
+            <input id="auditActor" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div>
+            <label class="field-label" for="auditTarget" data-i18n="audit.filter.target"></label>
+            <input id="auditTarget" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <button type="submit" class="btn" data-i18n="audit.filter.apply"></button>
+        </form>
+        <p class="ticket-msg" id="auditMsg" role="alert" aria-live="polite"></p>
+        <div class="users-wrap" id="auditWrap"></div>
+        <div class="audit-pager">
+          <span id="auditRange" aria-live="polite"></span>
+          <div class="users-acts">
+            <button type="button" class="btn" id="auditNewer" data-i18n="audit.newer"></button>
+            <button type="button" class="btn" id="auditOlder" data-i18n="audit.older"></button>
+          </div>
+        </div>
       </section>
       </div>
       <div class="set-pane" id="pane-acerca" data-pane="acerca" hidden>
@@ -1886,9 +2015,8 @@ const ORG_NAME_MIN = 2;
 const ORG_NAME_MAX = 60;
 const ORG_TOAST_KEY = "scout.org.toast";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
-const ROLES = ["owner", "manager", "analyst", "viewer"];
 
-const authState = { mode: "local", needsSetup: false, user: null, initialized: false };
+const authState = { mode: "local", needsSetup: false, forcedChange: false, user: null, initialized: false };
 
 function can(permission) {
   if (authState.mode !== "team") return true;
@@ -1928,6 +2056,7 @@ window.fetch = async function wrappedFetch(input, init) {
       let detail = "";
       try { detail = (await response.clone().json()).detail || ""; } catch { /* non-json body */ }
       if (detail === "forbidden" && typeof toast === "function") toast(t("auth.forbidden"));
+      if (detail === "password_change_required" && authState.mode === "team") showPasswordChangeScreen();
     }
   }
   return response;
@@ -2830,7 +2959,7 @@ const MESSAGES = {
     "auth.username": "Usuario",
     "auth.username.help": "3 a 40 caracteres: letras, números, punto, guion o guion bajo.",
     "auth.password": "Contraseña",
-    "auth.password.help": "Mínimo 10 caracteres.",
+    "auth.password.help": "Mínimo 10 caracteres. Evita contraseñas comunes y tu nombre de usuario.",
     "auth.confirm": "Confirmar contraseña",
     "auth.logout": "Cerrar sesión",
     "auth.forbidden": "No tienes permiso para hacer esto",
@@ -2838,13 +2967,12 @@ const MESSAGES = {
     "auth.account.title": "Mi cuenta",
     "auth.account.help": "Tu sesión activa en este equipo.",
     "auth.password.change": "Mi contraseña",
-    "auth.password.change.help": "Al cambiarla se cerrarán tus sesiones activas y deberás iniciar sesión de nuevo.",
+    "auth.password.change.help": "Al cambiarla se cerrarán tus sesiones en otros dispositivos.",
     "auth.password.new": "Nueva contraseña",
     "auth.password.save": "Guardar contraseña",
-    "auth.password.updated": "Contraseña actualizada. Inicia sesión de nuevo.",
+    "auth.password.updated": "Contraseña actualizada.",
     "auth.err.required": "Completa usuario y contraseña.",
     "auth.err.invalid_username": "Usuario inválido: usa 3 a 40 caracteres (letras, números, . _ -).",
-    "auth.err.short_password": "La contraseña debe tener al menos 10 caracteres.",
     "auth.err.password_mismatch": "Las contraseñas no coinciden.",
     "auth.err.invalid_credentials": "Usuario o contraseña incorrectos.",
     "auth.err.too_many_attempts": "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.",
@@ -2862,9 +2990,8 @@ const MESSAGES = {
     "users.you": "Tú",
     "users.role.aria": "Rol de {user}",
     "users.role.updated": "Rol actualizado.",
-    "users.reset.btn": "Restablecer contraseña",
+    "users.reset.short": "Restablecer",
     "users.reset.title": "Restablecer contraseña de {user}",
-    "users.reset.help": "Se cerrarán las sesiones activas de {user}.",
     "users.reset.done": "Contraseña de {user} actualizada.",
     "users.remove.btn": "Quitar",
     "users.remove.title": "Quitar usuario",
@@ -2878,6 +3005,177 @@ const MESSAGES = {
     "users.err.unknown_user": "No encontramos ese usuario.",
     "users.err.load": "No pudimos cargar la lista de usuarios.",
     "users.cancel": "Cancelar",
+    "role.desc.owner": "Todos los permisos, siempre. No se puede editar ni eliminar.",
+    "role.desc.manager": "Decide postulaciones y cambia la configuración, sin administrar personas.",
+    "role.desc.analyst": "Trabaja la lista, propone postulaciones y sube documentos.",
+    "role.desc.viewer": "Ve todo y no cambia nada.",
+    "perm.group.tenders": "Licitaciones",
+    "perm.group.bids": "Postulaciones",
+    "perm.group.documents": "Documentos",
+    "perm.group.settings": "Configuración",
+    "perm.group.administration": "Administración",
+    "perm.view": "Ver licitaciones y la lista",
+    "perm.view.desc": "Entrar a Scout y ver el radar, la lista, los documentos y la actividad.",
+    "perm.edit_list": "Editar la lista",
+    "perm.edit_list.desc": "Guardar, descartar y mover licitaciones, escribir notas e importar listas.",
+    "perm.propose_bid": "Proponer postulaciones",
+    "perm.propose_bid.desc": "Enviar una licitación a revisión antes de postular.",
+    "perm.decide_bid": "Decidir postulaciones",
+    "perm.decide_bid.desc": "Aprobar o rechazar propuestas y marcar licitaciones como Postulé.",
+    "perm.manage_documents": "Administrar documentos",
+    "perm.manage_documents.desc": "Subir, reemplazar y borrar documentos de la bóveda.",
+    "perm.manage_settings": "Cambiar la configuración",
+    "perm.manage_settings.desc": "Ticket de Mercado Público, correo, calendario, perfil de la organización y actualización de datos.",
+    "perm.manage_users": "Administrar personas",
+    "perm.manage_users.desc": "Agregar, desactivar y quitar personas, cambiar su rol, restablecer contraseñas y cerrar sus sesiones.",
+    "perm.manage_roles": "Administrar roles",
+    "perm.manage_roles.desc": "Crear, editar y eliminar roles y elegir sus permisos.",
+    "perm.view_audit": "Ver la auditoría",
+    "perm.view_audit.desc": "Ver quién entró, los intentos fallidos y los cambios de acceso.",
+    "roles.nav": "Roles y permisos",
+    "roles.title": "Roles y permisos",
+    "roles.help": "Cada persona tiene un rol en esta organización. Ajusta los roles base o crea otros según cómo trabaja tu equipo.",
+    "roles.new": "Nuevo rol",
+    "roles.col.role": "Rol",
+    "roles.col.members": "Personas",
+    "roles.col.permissions": "Permisos",
+    "roles.col.actions": "Acciones",
+    "roles.locked": "Bloqueado",
+    "roles.custom": "Propio",
+    "roles.perm.count": "{n} de {total}",
+    "roles.edit": "Editar",
+    "roles.view": "Ver",
+    "roles.duplicate": "Duplicar",
+    "roles.delete": "Eliminar",
+    "roles.editor.new": "Nuevo rol",
+    "roles.editor.edit": "Editar rol: {role}",
+    "roles.editor.view": "Rol: {role}",
+    "roles.editor.sub": "Marca lo que este rol puede hacer. Los cambios aplican de inmediato a todas las personas con este rol.",
+    "roles.editor.locked": "El rol Dueño siempre tiene todos los permisos y no se puede cambiar. Para un rol parecido, duplícalo.",
+    "roles.field.name": "Nombre",
+    "roles.field.description": "Descripción (opcional)",
+    "roles.search.label": "Buscar permisos",
+    "roles.search.placeholder": "Buscar permisos…",
+    "roles.search.empty": "Ningún permiso coincide con «{q}».",
+    "roles.summary.title": "Qué puede hacer este rol",
+    "roles.summary.only_view": "Solo ver. No puede cambiar nada.",
+    "roles.always": "Siempre incluido",
+    "roles.save": "Guardar rol",
+    "roles.close": "Cerrar",
+    "roles.saved": "Rol «{role}» guardado.",
+    "roles.created": "Rol «{role}» creado.",
+    "roles.copy.name": "Copia de {role}",
+    "roles.duplicated": "Rol «{role}» creado como copia.",
+    "roles.delete.title": "Eliminar rol",
+    "roles.delete.confirm": "¿Eliminar el rol «{role}»? No se puede deshacer.",
+    "roles.delete.in_use": "Hay personas con este rol ({n}). Elige el rol que tendrán desde ahora.",
+    "roles.delete.reassign": "Pasar a",
+    "roles.deleted": "Rol «{role}» eliminado.",
+    "roles.warn.self": "Tú tienes este rol: si quitas «{perm}», dejarás de ver esta sección al guardar.",
+    "roles.warn.lose": "Las personas con este rol ({n}) perderán: {perms}.",
+    "roles.err.duplicate_role": "Ya existe un rol con ese nombre.",
+    "roles.err.invalid_role": "El nombre debe tener entre 2 y 40 caracteres y la descripción hasta 200.",
+    "roles.err.locked_role": "El rol Dueño no se puede cambiar ni eliminar.",
+    "roles.err.role_in_use": "Hay personas con este rol. Elige a qué rol pasan.",
+    "roles.err.lockout": "Nadie más tendría ese permiso de administración. Deja al menos a una persona activa con él.",
+    "roles.err.not_allowed": "Solo puedes dar permisos que tú tienes y editar roles que no tienen más permisos que el tuyo.",
+    "roles.err.unknown_role": "Ese rol ya no existe. Recarga la lista.",
+    "roles.err.load": "No pudimos cargar los roles.",
+    "users.col.last": "Último acceso",
+    "users.never": "Nunca",
+    "users.inactive": "Desactivada",
+    "users.must_change": "Contraseña temporal",
+    "users.add.help": "Scout crea una contraseña temporal que verás una sola vez. Si la persona ya tiene cuenta en Scout, solo se suma a esta organización.",
+    "users.sessions.btn": "Sesiones",
+    "users.deactivate.btn": "Desactivar",
+    "users.reactivate.btn": "Reactivar",
+    "users.deactivate.title": "Desactivar cuenta",
+    "users.deactivate.confirm": "¿Desactivar a {user}? No podrá entrar a esta organización y sus sesiones se cerrarán ahora. Puedes reactivarla cuando quieras.",
+    "users.deactivated": "{user} quedó desactivado.",
+    "users.reactivated": "{user} fue reactivado.",
+    "users.reset.confirm": "Scout creará una contraseña temporal para {user}. Sus sesiones se cerrarán y al entrar deberá elegir una nueva.",
+    "users.reset.submit": "Crear contraseña temporal",
+    "users.temp.title": "Contraseña temporal",
+    "users.temp.label": "Contraseña temporal de {user}",
+    "users.temp.help": "Entrégala a {user} por un canal seguro. Solo se muestra esta vez; al entrar deberá elegir su propia contraseña.",
+    "users.temp.copy": "Copiar",
+    "users.temp.copied": "Contraseña copiada.",
+    "users.temp.done": "Listo",
+    "users.sessions.title": "Sesiones de {user}",
+    "users.sessions.empty": "{user} no tiene sesiones abiertas en esta organización.",
+    "users.sessions.all": "Cerrar todas",
+    "users.err.not_allowed": "No puedes hacer esto con alguien que tiene más permisos que tú, ni dar un rol con más permisos que el tuyo.",
+    "users.err.self_action": "No puedes desactivar tu propia cuenta.",
+    "users.err.shared_account": "Esta cuenta también está en otra organización que no administras. Pide a quien la administra que restablezca la contraseña.",
+    "sessions.nav": "Sesiones",
+    "sessions.title": "Mis sesiones",
+    "sessions.help": "Dispositivos donde tu cuenta está abierta. Una sesión se cierra sola tras 24 horas sin uso y, como máximo, a los 7 días.",
+    "sessions.all": "Cerrar sesión en todos lados",
+    "sessions.all.confirm": "Se cerrarán todas tus sesiones, también esta, y tendrás que volver a entrar.",
+    "sessions.col.device": "Dispositivo",
+    "sessions.col.org": "Organización",
+    "sessions.col.started": "Inicio",
+    "sessions.col.seen": "Última actividad",
+    "sessions.current": "Esta sesión",
+    "sessions.revoke": "Cerrar",
+    "sessions.revoked": "Sesión cerrada.",
+    "sessions.empty": "No hay sesiones abiertas.",
+    "sessions.unknown_device": "Navegador desconocido",
+    "sessions.err.load": "No pudimos cargar las sesiones.",
+    "sessions.err.unknown_session": "Esa sesión ya estaba cerrada.",
+    "audit.nav": "Auditoría",
+    "audit.title": "Auditoría",
+    "audit.help": "Entradas, intentos fallidos y cambios de acceso en esta organización, del más reciente al más antiguo.",
+    "audit.filter.action": "Evento",
+    "audit.filter.all": "Todos los eventos",
+    "audit.filter.actor": "Hecho por",
+    "audit.filter.target": "Sobre",
+    "audit.filter.apply": "Filtrar",
+    "audit.col.when": "Fecha",
+    "audit.col.actor": "Hecho por",
+    "audit.col.action": "Evento",
+    "audit.col.target": "Sobre",
+    "audit.col.detail": "Detalle",
+    "audit.col.ip": "IP",
+    "audit.empty": "No hay eventos con estos filtros.",
+    "audit.range": "{from}–{to} de {total}",
+    "audit.newer": "Más recientes",
+    "audit.older": "Más antiguos",
+    "audit.system": "Sistema",
+    "audit.err.load": "No pudimos cargar la auditoría.",
+    "audit.action.setup_completed": "Configuración inicial",
+    "audit.action.owner_provisioned": "Dueño creado al instalar",
+    "audit.action.owner_recovered": "Acceso de dueño recuperado",
+    "audit.action.sign_in": "Inicio de sesión",
+    "audit.action.sign_in_failed": "Intento fallido",
+    "audit.action.sign_in_blocked": "Intento bloqueado",
+    "audit.action.sign_out": "Cierre de sesión",
+    "audit.action.sign_out_everywhere": "Cerró todas sus sesiones",
+    "audit.action.password_changed": "Cambio de contraseña",
+    "audit.action.password_reset": "Contraseña restablecida",
+    "audit.action.session_revoked": "Sesión cerrada",
+    "audit.action.role_created": "Rol creado",
+    "audit.action.role_updated": "Rol editado",
+    "audit.action.role_deleted": "Rol eliminado",
+    "audit.action.member_added": "Persona agregada",
+    "audit.action.member_removed": "Persona quitada",
+    "audit.action.member_role_changed": "Cambio de rol",
+    "audit.action.member_deactivated": "Cuenta desactivada",
+    "audit.action.member_reactivated": "Cuenta reactivada",
+    "audit.action.organization_created": "Organización creada",
+    "audit.action.organization_renamed": "Organización renombrada",
+    "auth.change.title": "Elige tu contraseña",
+    "auth.change.sub": "Entraste con una contraseña temporal. Elige una propia para continuar; solo tú la conocerás.",
+    "auth.change.submit": "Guardar y entrar",
+    "auth.change.logout": "Salir sin cambiarla",
+    "auth.password.current": "Contraseña actual",
+    "auth.err.password_too_short": "La contraseña debe tener al menos 10 caracteres.",
+    "auth.err.password_too_long": "La contraseña puede tener hasta 200 caracteres.",
+    "auth.err.password_too_common": "Esa contraseña es demasiado común. Elige una más difícil de adivinar.",
+    "auth.err.password_matches_username": "La contraseña no puede ser igual a tu nombre de usuario.",
+    "auth.err.password_reused": "Elige una contraseña distinta a la temporal.",
+    "auth.err.wrong_password": "La contraseña actual no es correcta.",
+    "auth.err.password_change_required": "Primero elige tu contraseña.",
     "org.switcher.aria": "Organización activa: {org}. Cambiar de organización",
     "org.menu.label": "Organizaciones",
     "org.create.action": "Crear organización…",
@@ -2896,11 +3194,10 @@ const MESSAGES = {
     "org.setup.label": "Nombre de la organización",
     "org.setup.placeholder": "Mi organización",
     "org.setup.help": "Opcional. Puedes cambiarlo después en Ajustes.",
-    "org.users.password.optional": "Déjala vacía si la persona ya tiene cuenta en Scout",
     "org.err.invalid_name": "El nombre debe tener entre 2 y 60 caracteres.",
     "org.err.switch": "No pudimos cambiar de organización. Inténtalo de nuevo.",
     "org.err.no_organization": "Tu cuenta no pertenece a ninguna organización.",
-    "org.err.add_existing": "No encontramos esa cuenta o ya está en esta organización. Para crear una cuenta nueva, ingresa una contraseña de al menos 10 caracteres.",
+    "org.err.add_existing": "Esa cuenta ya está en esta organización o los datos no son válidos.",
     "docs.empty.readonly": "Todavía no hay documentos cargados en la bóveda.",
     "explore.hint.readonly": "Desliza hacia arriba para ver la siguiente · ↑ ↓ para moverte",
     "prof.readonly.note": "Solo dueños y gerentes pueden cambiar el perfil de la organización.",
@@ -3850,7 +4147,7 @@ const MESSAGES = {
     "auth.username": "Username",
     "auth.username.help": "3 to 40 characters: letters, numbers, dot, hyphen or underscore.",
     "auth.password": "Password",
-    "auth.password.help": "At least 10 characters.",
+    "auth.password.help": "At least 10 characters. Avoid common passwords and your username.",
     "auth.confirm": "Confirm password",
     "auth.logout": "Sign out",
     "auth.forbidden": "You don't have permission to do this",
@@ -3858,13 +4155,12 @@ const MESSAGES = {
     "auth.account.title": "My account",
     "auth.account.help": "Your active session on this team.",
     "auth.password.change": "My password",
-    "auth.password.change.help": "Changing it signs out your active sessions so you will need to sign in again.",
+    "auth.password.change.help": "Changing it signs you out on your other devices.",
     "auth.password.new": "New password",
     "auth.password.save": "Save password",
-    "auth.password.updated": "Password updated. Please sign in again.",
+    "auth.password.updated": "Password updated.",
     "auth.err.required": "Enter your username and password.",
     "auth.err.invalid_username": "Invalid username: use 3 to 40 characters (letters, numbers, . _ -).",
-    "auth.err.short_password": "Password must be at least 10 characters.",
     "auth.err.password_mismatch": "Passwords do not match.",
     "auth.err.invalid_credentials": "Incorrect username or password.",
     "auth.err.too_many_attempts": "Too many failed attempts. Wait a few minutes and try again.",
@@ -3882,9 +4178,8 @@ const MESSAGES = {
     "users.you": "You",
     "users.role.aria": "Role for {user}",
     "users.role.updated": "Role updated.",
-    "users.reset.btn": "Reset password",
+    "users.reset.short": "Reset",
     "users.reset.title": "Reset password for {user}",
-    "users.reset.help": "Active sessions for {user} will be signed out.",
     "users.reset.done": "Password updated for {user}.",
     "users.remove.btn": "Remove",
     "users.remove.title": "Remove user",
@@ -3898,6 +4193,177 @@ const MESSAGES = {
     "users.err.unknown_user": "That user was not found.",
     "users.err.load": "Could not load the user list.",
     "users.cancel": "Cancel",
+    "role.desc.owner": "Every permission, always. Cannot be edited or deleted.",
+    "role.desc.manager": "Decides bids and changes settings, without managing people.",
+    "role.desc.analyst": "Works the list, proposes bids and uploads documents.",
+    "role.desc.viewer": "Sees everything and changes nothing.",
+    "perm.group.tenders": "Tenders",
+    "perm.group.bids": "Bids",
+    "perm.group.documents": "Documents",
+    "perm.group.settings": "Settings",
+    "perm.group.administration": "Administration",
+    "perm.view": "See tenders and the list",
+    "perm.view.desc": "Sign in to Scout and see the radar, the list, documents and activity.",
+    "perm.edit_list": "Edit the list",
+    "perm.edit_list.desc": "Save, discard and move tenders, write notes and import lists.",
+    "perm.propose_bid": "Propose bids",
+    "perm.propose_bid.desc": "Send a tender for review before bidding.",
+    "perm.decide_bid": "Decide bids",
+    "perm.decide_bid.desc": "Approve or reject proposals and mark tenders as Applied.",
+    "perm.manage_documents": "Manage documents",
+    "perm.manage_documents.desc": "Upload, replace and delete documents in the vault.",
+    "perm.manage_settings": "Change settings",
+    "perm.manage_settings.desc": "Mercado Público ticket, email, calendar, the organization profile and data refresh.",
+    "perm.manage_users": "Manage people",
+    "perm.manage_users.desc": "Add, deactivate and remove people, change their role, reset passwords and end their sessions.",
+    "perm.manage_roles": "Manage roles",
+    "perm.manage_roles.desc": "Create, edit and delete roles and choose their permissions.",
+    "perm.view_audit": "See the audit log",
+    "perm.view_audit.desc": "See who signed in, failed attempts and access changes.",
+    "roles.nav": "Roles and permissions",
+    "roles.title": "Roles and permissions",
+    "roles.help": "Everyone has one role in this organization. Adjust the base roles or create others that match how your team works.",
+    "roles.new": "New role",
+    "roles.col.role": "Role",
+    "roles.col.members": "People",
+    "roles.col.permissions": "Permissions",
+    "roles.col.actions": "Actions",
+    "roles.locked": "Locked",
+    "roles.custom": "Custom",
+    "roles.perm.count": "{n} of {total}",
+    "roles.edit": "Edit",
+    "roles.view": "View",
+    "roles.duplicate": "Duplicate",
+    "roles.delete": "Delete",
+    "roles.editor.new": "New role",
+    "roles.editor.edit": "Edit role: {role}",
+    "roles.editor.view": "Role: {role}",
+    "roles.editor.sub": "Tick what this role can do. Changes apply at once to everyone with this role.",
+    "roles.editor.locked": "The Owner role always has every permission and cannot be changed. Duplicate it for a similar role.",
+    "roles.field.name": "Name",
+    "roles.field.description": "Description (optional)",
+    "roles.search.label": "Search permissions",
+    "roles.search.placeholder": "Search permissions…",
+    "roles.search.empty": "No permission matches “{q}”.",
+    "roles.summary.title": "What this role can do",
+    "roles.summary.only_view": "View only. Cannot change anything.",
+    "roles.always": "Always included",
+    "roles.save": "Save role",
+    "roles.close": "Close",
+    "roles.saved": "Role “{role}” saved.",
+    "roles.created": "Role “{role}” created.",
+    "roles.copy.name": "Copy of {role}",
+    "roles.duplicated": "Role “{role}” created as a copy.",
+    "roles.delete.title": "Delete role",
+    "roles.delete.confirm": "Delete the role “{role}”? This cannot be undone.",
+    "roles.delete.in_use": "Some people have this role ({n}). Choose the role they will have from now on.",
+    "roles.delete.reassign": "Move to",
+    "roles.deleted": "Role “{role}” deleted.",
+    "roles.warn.self": "You hold this role: if you remove “{perm}”, you will lose this section when you save.",
+    "roles.warn.lose": "People with this role ({n}) will lose: {perms}.",
+    "roles.err.duplicate_role": "A role with that name already exists.",
+    "roles.err.invalid_role": "The name needs 2 to 40 characters and the description up to 200.",
+    "roles.err.locked_role": "The Owner role cannot be changed or deleted.",
+    "roles.err.role_in_use": "Some people have this role. Choose which role they move to.",
+    "roles.err.lockout": "Nobody else would hold that administration permission. Keep at least one active person with it.",
+    "roles.err.not_allowed": "You can only grant permissions you hold and edit roles with no more permissions than yours.",
+    "roles.err.unknown_role": "That role no longer exists. Reload the list.",
+    "roles.err.load": "Could not load the roles.",
+    "users.col.last": "Last sign-in",
+    "users.never": "Never",
+    "users.inactive": "Deactivated",
+    "users.must_change": "Temporary password",
+    "users.add.help": "Scout creates a temporary password that you will see once. If the person already has a Scout account, they just join this organization.",
+    "users.sessions.btn": "Sessions",
+    "users.deactivate.btn": "Deactivate",
+    "users.reactivate.btn": "Reactivate",
+    "users.deactivate.title": "Deactivate account",
+    "users.deactivate.confirm": "Deactivate {user}? They will not be able to enter this organization and their sessions end now. You can reactivate them at any time.",
+    "users.deactivated": "{user} was deactivated.",
+    "users.reactivated": "{user} was reactivated.",
+    "users.reset.confirm": "Scout will create a temporary password for {user}. Their sessions end and they must choose a new one when they sign in.",
+    "users.reset.submit": "Create temporary password",
+    "users.temp.title": "Temporary password",
+    "users.temp.label": "Temporary password for {user}",
+    "users.temp.help": "Give it to {user} over a safe channel. It is shown only this once; at sign-in they must choose their own password.",
+    "users.temp.copy": "Copy",
+    "users.temp.copied": "Password copied.",
+    "users.temp.done": "Done",
+    "users.sessions.title": "Sessions of {user}",
+    "users.sessions.empty": "{user} has no open sessions in this organization.",
+    "users.sessions.all": "End all",
+    "users.err.not_allowed": "You cannot do this to someone with more permissions than you, or give a role with more permissions than yours.",
+    "users.err.self_action": "You cannot deactivate your own account.",
+    "users.err.shared_account": "This account is also in another organization you do not manage. Ask whoever manages it to reset the password.",
+    "sessions.nav": "Sessions",
+    "sessions.title": "My sessions",
+    "sessions.help": "Devices where your account is signed in. A session ends by itself after 24 hours without use and after 7 days at most.",
+    "sessions.all": "Sign out everywhere",
+    "sessions.all.confirm": "All your sessions will end, including this one, and you will need to sign in again.",
+    "sessions.col.device": "Device",
+    "sessions.col.org": "Organization",
+    "sessions.col.started": "Started",
+    "sessions.col.seen": "Last activity",
+    "sessions.current": "This session",
+    "sessions.revoke": "End",
+    "sessions.revoked": "Session ended.",
+    "sessions.empty": "No open sessions.",
+    "sessions.unknown_device": "Unknown browser",
+    "sessions.err.load": "Could not load the sessions.",
+    "sessions.err.unknown_session": "That session had already ended.",
+    "audit.nav": "Audit log",
+    "audit.title": "Audit log",
+    "audit.help": "Sign-ins, failed attempts and access changes in this organization, newest first.",
+    "audit.filter.action": "Event",
+    "audit.filter.all": "All events",
+    "audit.filter.actor": "Done by",
+    "audit.filter.target": "About",
+    "audit.filter.apply": "Filter",
+    "audit.col.when": "Date",
+    "audit.col.actor": "Done by",
+    "audit.col.action": "Event",
+    "audit.col.target": "About",
+    "audit.col.detail": "Detail",
+    "audit.col.ip": "IP",
+    "audit.empty": "No events match these filters.",
+    "audit.range": "{from}–{to} of {total}",
+    "audit.newer": "Newer",
+    "audit.older": "Older",
+    "audit.system": "System",
+    "audit.err.load": "Could not load the audit log.",
+    "audit.action.setup_completed": "First setup",
+    "audit.action.owner_provisioned": "Owner created at install",
+    "audit.action.owner_recovered": "Owner access recovered",
+    "audit.action.sign_in": "Sign-in",
+    "audit.action.sign_in_failed": "Failed attempt",
+    "audit.action.sign_in_blocked": "Blocked attempt",
+    "audit.action.sign_out": "Sign-out",
+    "audit.action.sign_out_everywhere": "Signed out everywhere",
+    "audit.action.password_changed": "Password changed",
+    "audit.action.password_reset": "Password reset",
+    "audit.action.session_revoked": "Session ended",
+    "audit.action.role_created": "Role created",
+    "audit.action.role_updated": "Role edited",
+    "audit.action.role_deleted": "Role deleted",
+    "audit.action.member_added": "Person added",
+    "audit.action.member_removed": "Person removed",
+    "audit.action.member_role_changed": "Role changed",
+    "audit.action.member_deactivated": "Account deactivated",
+    "audit.action.member_reactivated": "Account reactivated",
+    "audit.action.organization_created": "Organization created",
+    "audit.action.organization_renamed": "Organization renamed",
+    "auth.change.title": "Choose your password",
+    "auth.change.sub": "You signed in with a temporary password. Choose your own to continue; only you will know it.",
+    "auth.change.submit": "Save and continue",
+    "auth.change.logout": "Leave without changing it",
+    "auth.password.current": "Current password",
+    "auth.err.password_too_short": "The password needs at least 10 characters.",
+    "auth.err.password_too_long": "The password can have up to 200 characters.",
+    "auth.err.password_too_common": "That password is too common. Choose one that is harder to guess.",
+    "auth.err.password_matches_username": "The password cannot be the same as your username.",
+    "auth.err.password_reused": "Choose a password different from the temporary one.",
+    "auth.err.wrong_password": "The current password is not correct.",
+    "auth.err.password_change_required": "Choose your password first.",
     "org.switcher.aria": "Active organization: {org}. Switch organization",
     "org.menu.label": "Organizations",
     "org.create.action": "Create organization…",
@@ -3916,11 +4382,10 @@ const MESSAGES = {
     "org.setup.label": "Organization name",
     "org.setup.placeholder": "My organization",
     "org.setup.help": "Optional. You can change it later in Settings.",
-    "org.users.password.optional": "Leave blank if this person already has a Scout account",
     "org.err.invalid_name": "Name must be between 2 and 60 characters.",
     "org.err.switch": "Could not switch organization. Try again.",
     "org.err.no_organization": "Your account does not belong to any organization.",
-    "org.err.add_existing": "Account not found or already in this organization. To create a new account, enter a password of at least 10 characters.",
+    "org.err.add_existing": "That account is already in this organization or the input is not valid.",
     "docs.empty.readonly": "There are no documents in the vault yet.",
     "explore.hint.readonly": "Scroll up for the next tender · ↑ ↓ to move",
     "prof.readonly.note": "Only owners and managers can change the organization profile.",
@@ -4036,7 +4501,7 @@ function syncSide() {
   const orgBtn = $("orgSwitcher");
   if (mini && authState.mode === "team" && authState.user) {
     logoutBtn.title = t("auth.logout");
-    userInfo.title = `${authState.user.username} · ${t("role." + authState.user.role)}`;
+    userInfo.title = `${authState.user.username} · ${roleLabel(authState.user.role)}`;
     if (authState.user.organization) orgBtn.title = authState.user.organization.name;
     else orgBtn.removeAttribute("title");
   } else {
@@ -5379,6 +5844,7 @@ function showSettingsPane(name) {
   });
   document.querySelectorAll(".set-pane").forEach((pane) => { pane.hidden = pane.dataset.pane !== name; });
   try { sessionStorage.setItem("scout.settingsPane", name); } catch { /* private mode */ }
+  if (authState.mode === "team" && authState.user) loadPane(name);
 }
 document.querySelectorAll(".set-nav button").forEach((button) => {
   button.addEventListener("click", () => showSettingsPane(button.dataset.pane));
@@ -8640,7 +9106,7 @@ function paletteGroups(query) {
   const orgCommands = (authState.mode === "team" && authState.user && Array.isArray(authState.user.organizations))
     ? authState.user.organizations
       .filter((org) => !authState.user.organization || org.id !== authState.user.organization.id)
-      .map((org) => ({ label: t("org.switch.to", { name: org.name }), hint: t("role." + org.role), icon: "org", run: () => switchOrganization(org) }))
+      .map((org) => ({ label: t("org.switch.to", { name: org.name }), hint: roleLabel(org.role), icon: "org", run: () => switchOrganization(org) }))
     : [];
   const commands = [
     ...TABS.map((tab) => ({ label: t("palette.go", { to: t(NAV_KEYS[tab]) }), icon: NAV_ICONS[tab], run: () => goTo(tab) })),
@@ -9037,6 +9503,19 @@ function modalErrorMessage(detail) {
     unknown_user: t("users.err.unknown_user"),
     invalid_organization: t("org.err.invalid_name"),
     no_organization: t("org.err.no_organization"),
+    password_too_short: t("auth.err.password_too_short"),
+    password_too_long: t("auth.err.password_too_long"),
+    password_too_common: t("auth.err.password_too_common"),
+    password_matches_username: t("auth.err.password_matches_username"),
+    password_reused: t("auth.err.password_reused"),
+    wrong_password: t("auth.err.wrong_password"),
+    password_change_required: t("auth.err.password_change_required"),
+    not_allowed: t("users.err.not_allowed"),
+    self_action: t("users.err.self_action"),
+    shared_account: t("users.err.shared_account"),
+    unknown_role: t("roles.err.unknown_role"),
+    unknown_session: t("sessions.err.unknown_session"),
+    lockout: t("roles.err.lockout"),
   })[detail] || t("auth.err.generic");
 }
 
@@ -9055,9 +9534,7 @@ function handleAuthRequired(needsSetup) {
   showAuthScreen(Boolean(needsSetup), needsSetup ? "" : t("auth.session.expired"));
 }
 
-function showAuthScreen(isSetup, notice) {
-  authState.needsSetup = Boolean(isSetup);
-  authState.user = null;
+function prepareAuthScreen() {
   clearTimeout(refreshTimer);
   refreshWatching = false;
   closeContextMenu();
@@ -9066,6 +9543,36 @@ function showAuthScreen(isSetup, notice) {
   if ($("scrim").classList.contains("on")) closePalette();
   $("appShell").hidden = true;
   $("authScreen").hidden = false;
+}
+
+function showPasswordChangeScreen(notice) {
+  authState.forcedChange = true;
+  prepareAuthScreen();
+  $("authTitle").textContent = t("auth.change.title");
+  $("authSub").textContent = t("auth.change.sub");
+  $("authSubmit").textContent = t("auth.change.submit");
+  $("authUserWrap").hidden = true;
+  $("authPassLabel").textContent = t("auth.password.new");
+  $("authPassHelp").hidden = false;
+  $("authConfirmWrap").hidden = false;
+  $("authOrgWrap").hidden = true;
+  $("authAlt").hidden = false;
+  $("authPass").autocomplete = "new-password";
+  $("authPass").value = "";
+  $("authConfirm").value = "";
+  $("authErr").textContent = notice || "";
+  document.title = `${t("auth.change.title")} · Scout`;
+  requestAnimationFrame(() => $("authPass").focus());
+}
+
+function showAuthScreen(isSetup, notice) {
+  authState.needsSetup = Boolean(isSetup);
+  authState.forcedChange = false;
+  authState.user = null;
+  prepareAuthScreen();
+  $("authUserWrap").hidden = false;
+  $("authAlt").hidden = true;
+  $("authPassLabel").textContent = t("auth.password");
   $("authTitle").textContent = t(isSetup ? "auth.setup.title" : "auth.login.title");
   $("authSub").textContent = t(isSetup ? "auth.setup.sub" : "auth.login.sub");
   $("authSubmit").textContent = t(isSetup ? "auth.setup.submit" : "auth.login.submit");
@@ -9096,10 +9603,12 @@ function setupAuth() {
     const confirm = $("authConfirm").value;
     const err = $("authErr");
     err.textContent = "";
+    if (authState.forcedChange) { await submitForcedChange(password, confirm); return; }
     if (!username || !password) { err.textContent = t("auth.err.required"); (!username ? $("authUser") : $("authPass")).focus(); return; }
     if (isSetup) {
       if (!USERNAME_RE.test(username)) { err.textContent = t("auth.err.invalid_username"); $("authUser").focus(); return; }
-      if (password.length < PASSWORD_MIN) { err.textContent = t("auth.err.short_password"); $("authPass").focus(); return; }
+      const problem = passwordProblem(password, username);
+      if (problem) { err.textContent = problem; $("authPass").focus(); return; }
       if (password !== confirm) { err.textContent = t("auth.err.password_mismatch"); $("authConfirm").focus(); return; }
     }
     const organization = isSetup ? $("authOrg").value.trim() : "";
@@ -9132,28 +9641,64 @@ function setupAuth() {
       $("authPass").value = "";
       $("authConfirm").value = "";
       $("authOrg").value = "";
-      enterApp();
+      if (authState.user.must_change_password) showPasswordChangeScreen();
+      else enterApp();
     } catch {
       err.textContent = t("auth.err.generic");
     } finally {
       submit.disabled = false;
     }
   });
+  $("authAlt").addEventListener("click", signOut);
   $("logoutBtn").addEventListener("click", signOut);
   $("accountLogoutBtn").addEventListener("click", signOut);
   $("myPasswordBtn").addEventListener("click", () => openPasswordDialog({
     title: t("auth.password.change"),
     help: t("auth.password.change.help"),
     endpoint: "/auth/password",
+    withCurrent: true,
     opener: $("myPasswordBtn"),
-    onDone: () => {
-      showAuthScreen(false);
+    onDone: (user) => {
+      if (user) authState.user = user;
       toast(t("auth.password.updated"));
     },
   }));
 }
 
-function openPasswordDialog({ title, help, endpoint, opener, onDone }) {
+function passwordProblem(password, username) {
+  if (password.length < PASSWORD_MIN) return t("auth.err.password_too_short");
+  if (username && password.trim().toLowerCase() === username.trim().toLowerCase()) return t("auth.err.password_matches_username");
+  return "";
+}
+
+async function submitForcedChange(password, confirm) {
+  const err = $("authErr");
+  const problem = passwordProblem(password, authState.user ? authState.user.username : "");
+  if (problem) { err.textContent = problem; $("authPass").focus(); return; }
+  if (password !== confirm) { err.textContent = t("auth.err.password_mismatch"); $("authConfirm").focus(); return; }
+  const submit = $("authSubmit");
+  submit.disabled = true;
+  try {
+    const result = await sendJson("PUT", "/auth/password", { password });
+    if (!result.ok) {
+      if (result.detail === "sign_in_required") { showAuthScreen(false, t("auth.session.expired")); return; }
+      err.textContent = modalErrorMessage(result.detail);
+      return;
+    }
+    authState.user = result.data;
+    authState.forcedChange = false;
+    $("authPass").value = "";
+    $("authConfirm").value = "";
+    toast(t("auth.password.updated"));
+    enterApp();
+  } catch {
+    err.textContent = t("auth.err.generic");
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+function openPasswordDialog({ title, help, endpoint, opener, onDone, withCurrent }) {
   openDialog({
     title,
     opener,
@@ -9161,6 +9706,13 @@ function openPasswordDialog({ title, help, endpoint, opener, onDone }) {
       const form = el("form", "modal-form");
       form.noValidate = true;
       const helpNode = el("p", "field-help", `${help} ${t("auth.password.help")}`);
+      const curWrap = el("div", "auth-field");
+      const curLabel = el("label", "field-label", t("auth.password.current"));
+      curLabel.htmlFor = "dlgPassCurrent";
+      const cur = el("input");
+      cur.id = "dlgPassCurrent"; cur.type = "password"; cur.autocomplete = "current-password"; cur.required = true;
+      curWrap.append(curLabel, cur);
+      curWrap.hidden = !withCurrent;
       const pwWrap = el("div", "auth-field");
       const pwLabel = el("label", "field-label", t("auth.password.new"));
       pwLabel.htmlFor = "dlgPass";
@@ -9187,18 +9739,20 @@ function openPasswordDialog({ title, help, endpoint, opener, onDone }) {
       save.type = "submit";
       actions.append(cancel, save);
 
-      form.append(helpNode, pwWrap, cfWrap, err, actions);
+      form.append(helpNode, curWrap, pwWrap, cfWrap, err, actions);
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         err.textContent = "";
-        if (pw.value.length < PASSWORD_MIN) { err.textContent = t("auth.err.short_password"); pw.focus(); return; }
+        if (withCurrent && !cur.value) { err.textContent = t("auth.err.wrong_password"); cur.focus(); return; }
+        const problem = passwordProblem(pw.value, authState.user ? authState.user.username : "");
+        if (problem) { err.textContent = problem; pw.focus(); return; }
         if (pw.value !== cf.value) { err.textContent = t("auth.err.password_mismatch"); cf.focus(); return; }
         save.disabled = true;
         try {
           const response = await fetch(endpoint, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password: pw.value }),
+            body: JSON.stringify(withCurrent ? { password: pw.value, current_password: cur.value } : { password: pw.value }),
           });
           if (!response.ok) {
             const detail = await responseDetail(response);
@@ -9206,7 +9760,7 @@ function openPasswordDialog({ title, help, endpoint, opener, onDone }) {
             return;
           }
           close();
-          onDone();
+          onDone(response.status === 204 ? null : await response.json());
         } catch {
           err.textContent = t("auth.err.generic");
         } finally {
@@ -9266,107 +9820,718 @@ function openRemoveUserDialog(user, opener) {
   });
 }
 
-function renderUsers(list) {
-  const wrap = $("usersWrap");
+const AUDIT_ACTIONS = [
+  "sign_in", "sign_in_failed", "sign_in_blocked", "sign_out", "sign_out_everywhere",
+  "password_changed", "password_reset", "session_revoked",
+  "member_added", "member_removed", "member_role_changed", "member_deactivated", "member_reactivated",
+  "role_created", "role_updated", "role_deleted",
+  "organization_created", "organization_renamed", "setup_completed", "owner_provisioned", "owner_recovered",
+];
+const ADMIN_PERMISSIONS = ["manage_users", "manage_roles", "view_audit"];
+const accessAdmin = { roles: [], catalogue: [], users: [], editing: null, auditPage: 1, auditTotal: 0, auditPerPage: 50 };
+
+function roleLabel(role) {
+  if (!role) return "";
+  if (typeof role === "string") return t("role." + role);
+  return role.template && role.name === role.template ? t("role." + role.template) : role.name;
+}
+
+function roleDescription(role) {
+  if (role.description) return role.description;
+  return role.template ? t("role.desc." + role.template) : "";
+}
+
+function permissionLabel(permission) {
+  return t("perm." + permission);
+}
+
+function accessDate(value, withTime) {
+  if (!value) return "";
+  const date = new Date(value);
+  const options = { day: "numeric", month: "short", year: "numeric" };
+  if (withTime) Object.assign(options, { hour: "2-digit", minute: "2-digit", hour12: false });
+  return date.toLocaleString(locale, options);
+}
+
+function deviceName(agent) {
+  if (!agent) return t("sessions.unknown_device");
+  const browser = /Edg\//.test(agent) ? "Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : "";
+  const system = /iPhone|iPad/.test(agent) ? "iOS" : /Android/.test(agent) ? "Android" : /Mac OS X|Macintosh/.test(agent) ? "macOS" : /Windows/.test(agent) ? "Windows" : /Linux/.test(agent) ? "Linux" : "";
+  const parts = [browser, system].filter(Boolean);
+  return parts.length ? parts.join(" · ") : agent.slice(0, 60);
+}
+
+function adminButton(label, onClick, tone) {
+  const button = el("button", tone === "danger" ? "btn danger-btn" : "btn", label);
+  button.type = "button";
+  button.addEventListener("click", () => onClick(button));
+  return button;
+}
+
+function tableOf(headKeys, rows) {
   const table = el("table", "users-table");
   const thead = el("thead");
   const headRow = el("tr");
-  ["users.col.user", "users.col.role", "users.col.created", "users.col.actions"].forEach((key) => headRow.append(el("th", "", t(key))));
+  headKeys.forEach((key) => headRow.append(el("th", "", t(key))));
   thead.append(headRow);
   const tbody = el("tbody");
-  list.forEach((user) => {
-    const tr = el("tr");
+  rows.forEach((row) => tbody.append(row));
+  table.append(thead, tbody);
+  return table;
+}
+
+function dialogForm(body, close, { text, submitLabel, tone, onSubmit, extra }) {
+  const form = el("form", "modal-form");
+  form.noValidate = true;
+  if (text) form.append(el("p", "", text));
+  if (extra) form.append(extra);
+  const err = el("p", "auth-err");
+  err.setAttribute("role", "alert");
+  err.setAttribute("aria-live", "polite");
+  const actions = el("div", "modal-actions");
+  const cancel = el("button", "btn", t("users.cancel"));
+  cancel.type = "button";
+  cancel.addEventListener("click", close);
+  const submit = el("button", tone === "danger" ? "btn danger-btn" : "btn primary", submitLabel);
+  submit.type = "submit";
+  actions.append(cancel, submit);
+  form.append(err, actions);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    err.textContent = "";
+    submit.disabled = true;
+    try {
+      const message = await onSubmit();
+      if (message) err.textContent = message;
+    } catch {
+      err.textContent = t("auth.err.generic");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  body.append(form);
+}
+
+async function sendJson(method, url, payload) {
+  const init = { method };
+  if (payload !== undefined) {
+    init.headers = { "Content-Type": "application/json" };
+    init.body = JSON.stringify(payload);
+  }
+  const response = await fetch(url, init);
+  if (!response.ok) return { ok: false, detail: await responseDetail(response) };
+  return { ok: true, data: response.status === 204 ? null : await response.json() };
+}
+
+function openTemporaryPasswordDialog(username, password, opener) {
+  openDialog({
+    title: t("users.temp.title"),
+    opener,
+    buildBody: (body, close) => {
+      const help = el("p", "field-help", t("users.temp.help", { user: username }));
+      const row = el("div", "temp-pass");
+      const field = el("input");
+      field.id = "tempPassword";
+      field.readOnly = true;
+      field.value = password;
+      field.setAttribute("aria-label", t("users.temp.label", { user: username }));
+      field.addEventListener("focus", () => field.select());
+      const copy = adminButton(t("users.temp.copy"), async () => {
+        try { await navigator.clipboard.writeText(password); }
+        catch { field.select(); document.execCommand("copy"); }
+        toast(t("users.temp.copied"));
+      });
+      row.append(field, copy);
+      const actions = el("div", "modal-actions");
+      const done = el("button", "btn primary", t("users.temp.done"));
+      done.type = "button";
+      done.addEventListener("click", close);
+      actions.append(done);
+      body.append(help, row, actions);
+    },
+  });
+}
+
+function openResetPasswordDialog(user, opener) {
+  openDialog({
+    title: t("users.reset.title", { user: user.username }),
+    opener,
+    buildBody: (body, close) => dialogForm(body, close, {
+      text: t("users.reset.confirm", { user: user.username }),
+      submitLabel: t("users.reset.submit"),
+      onSubmit: async () => {
+        const result = await sendJson("PUT", `/users/${encodeURIComponent(user.id)}/password`);
+        if (!result.ok) return modalErrorMessage(result.detail);
+        close();
+        if (authState.user && user.id === authState.user.id) { showAuthScreen(false); return ""; }
+        openTemporaryPasswordDialog(user.username, result.data.temporary_password, opener);
+        loadUsers();
+        return "";
+      },
+    }),
+  });
+}
+
+function openDeactivateDialog(user, opener) {
+  openDialog({
+    title: t("users.deactivate.title"),
+    opener,
+    buildBody: (body, close) => dialogForm(body, close, {
+      text: t("users.deactivate.confirm", { user: user.username }),
+      submitLabel: t("users.deactivate.btn"),
+      tone: "danger",
+      onSubmit: async () => {
+        const result = await sendJson("POST", `/users/${encodeURIComponent(user.id)}/deactivate`);
+        if (!result.ok) return modalErrorMessage(result.detail);
+        close();
+        toast(t("users.deactivated", { user: user.username }));
+        loadUsers();
+        return "";
+      },
+    }),
+  });
+}
+
+async function reactivateUser(user) {
+  const result = await sendJson("POST", `/users/${encodeURIComponent(user.id)}/reactivate`);
+  if (!result.ok) { digestMessage("usersMsg", modalErrorMessage(result.detail), "error"); return; }
+  toast(t("users.reactivated", { user: user.username }));
+  loadUsers();
+}
+
+function sessionLine(session, onRevoke) {
+  const item = el("li");
+  const text = el("div");
+  text.append(el("b", "", deviceName(session.user_agent)));
+  const meta = [session.organization, session.ip, t("sessions.col.seen") + ": " + accessDate(session.last_seen_at || session.created_at, true)].filter(Boolean).join(" · ");
+  text.append(el("small", "", meta));
+  item.append(text, adminButton(t("sessions.revoke"), onRevoke));
+  return item;
+}
+
+function openMemberSessionsDialog(user, opener) {
+  openDialog({
+    title: t("users.sessions.title", { user: user.username }),
+    opener,
+    buildBody: (body, close) => {
+      const list = el("ul", "modal-list");
+      const err = el("p", "auth-err");
+      err.setAttribute("role", "alert");
+      const actions = el("div", "modal-actions");
+      const endAll = adminButton(t("users.sessions.all"), async () => {
+        const result = await sendJson("DELETE", `/users/${encodeURIComponent(user.id)}/sessions`);
+        if (!result.ok) { err.textContent = modalErrorMessage(result.detail); return; }
+        toast(t("sessions.revoked"));
+        close();
+      }, "danger");
+      const done = el("button", "btn primary", t("users.temp.done"));
+      done.type = "button";
+      done.addEventListener("click", close);
+      actions.append(endAll, done);
+      const fill = async () => {
+        try {
+          const sessions = await getJson(`/users/${encodeURIComponent(user.id)}/sessions`);
+          endAll.hidden = sessions.length === 0;
+          if (!sessions.length) { list.replaceChildren(el("li", "", t("users.sessions.empty", { user: user.username }))); return; }
+          list.replaceChildren(...sessions.map((session) => sessionLine(session, async () => {
+            const result = await sendJson("DELETE", `/users/${encodeURIComponent(user.id)}/sessions/${encodeURIComponent(session.id)}`);
+            if (!result.ok) { err.textContent = modalErrorMessage(result.detail); return; }
+            toast(t("sessions.revoked"));
+            fill();
+          })));
+        } catch {
+          err.textContent = t("sessions.err.load");
+        }
+      };
+      body.append(list, err, actions);
+      fill();
+    },
+  });
+}
+
+function assignable(role) {
+  if (!authState.user) return false;
+  if (role.locked) return Boolean(authState.user.role && authState.user.role.locked);
+  const mine = new Set(authState.user.permissions || []);
+  return role.permissions.every((permission) => mine.has(permission));
+}
+
+function fillRoleSelect(select, selectedId) {
+  select.replaceChildren(...accessAdmin.roles.filter(assignable).map((role) => {
+    const option = el("option", "", roleLabel(role));
+    option.value = String(role.id);
+    return option;
+  }));
+  if (selectedId != null) select.value = String(selectedId);
+}
+
+function renderUsers(list) {
+  accessAdmin.users = list;
+  const rows = list.map((user) => {
+    const tr = el("tr", user.active ? "" : "is-off");
     const nameCell = el("td");
-    nameCell.append(el("b", "", user.username));
-    if (authState.user && user.id === authState.user.id) nameCell.append(el("span", "users-tag", t("users.you")));
+    const nameLine = el("div", "users-name");
+    nameLine.append(el("b", "", user.username));
+    if (authState.user && user.id === authState.user.id) nameLine.append(el("span", "users-tag", t("users.you")));
+    if (!user.active) nameLine.append(el("span", "users-tag off", t("users.inactive")));
+    if (user.must_change_password) nameLine.append(el("span", "users-tag warn", t("users.must_change")));
+    const last = user.last_sign_in_at ? accessDate(user.last_sign_in_at, true) : t("users.never");
+    nameCell.append(nameLine, el("small", "", `${t("users.col.last")}: ${last}`));
 
     const roleCell = el("td");
     const select = el("select");
     select.setAttribute("aria-label", t("users.role.aria", { user: user.username }));
-    ROLES.forEach((role) => {
-      const option = el("option", "", t("role." + role));
-      option.value = role;
-      select.append(option);
-    });
-    select.value = user.role;
+    fillRoleSelect(select, user.role.id);
+    if (![...select.options].some((option) => Number(option.value) === user.role.id)) {
+      const option = el("option", "", roleLabel(user.role));
+      option.value = String(user.role.id);
+      select.prepend(option);
+      select.value = String(user.role.id);
+      select.disabled = true;
+    }
     select.addEventListener("change", async () => {
-      const previous = user.role;
-      const next = select.value;
+      const previous = String(user.role.id);
       digestMessage("usersMsg", "");
       select.disabled = true;
       try {
-        const response = await fetch(`/users/${encodeURIComponent(user.id)}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role: next }),
-        });
-        if (!response.ok) {
+        const result = await sendJson("PUT", `/users/${encodeURIComponent(user.id)}`, { role_id: Number(select.value) });
+        if (!result.ok) {
           select.value = previous;
-          const detail = await responseDetail(response);
-          digestMessage("usersMsg", modalErrorMessage(detail), "error");
+          digestMessage("usersMsg", modalErrorMessage(result.detail), "error");
           return;
         }
-        user.role = next;
+        user.role = result.data.role;
         toast(t("users.role.updated"));
-        if (authState.user && user.id === authState.user.id) {
-          try {
-            const state = await getJson("/auth/state");
-            if (state && state.user) authState.user = state.user;
-            applyTeamUi();
-            if (!can("manage_users")) return;
-          } catch { /* ignore */ }
-        }
+        if (authState.user && user.id === authState.user.id) await refreshAuthState();
       } catch {
         select.value = previous;
         digestMessage("usersMsg", t("auth.err.generic"), "error");
       } finally {
-        select.disabled = false;
+        const current = accessAdmin.roles.find((role) => role.id === user.role.id);
+        select.disabled = !(current && assignable(current));
       }
     });
     roleCell.append(select);
 
-    const created = user.created_at ? new Date(user.created_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "";
-    const createdCell = el("td", "", created);
-
     const actsCell = el("td");
     const acts = el("div", "users-acts");
-    const resetBtn = el("button", "btn", t("users.reset.btn"));
-    resetBtn.type = "button";
-    resetBtn.addEventListener("click", () => openPasswordDialog({
-      title: t("users.reset.title", { user: user.username }),
-      help: t("users.reset.help", { user: user.username }),
-      endpoint: `/users/${encodeURIComponent(user.id)}/password`,
-      opener: resetBtn,
-      onDone: () => {
-        if (authState.user && user.id === authState.user.id) {
-          showAuthScreen(false);
-          toast(t("auth.password.updated"));
-        } else {
-          toast(t("users.reset.done", { user: user.username }));
-        }
-      },
-    }));
-    const removeBtn = el("button", "btn danger-btn", t("users.remove.btn"));
-    removeBtn.type = "button";
-    removeBtn.addEventListener("click", () => openRemoveUserDialog(user, removeBtn));
-    acts.append(resetBtn, removeBtn);
+    const self = authState.user && user.id === authState.user.id;
+    const full = accessAdmin.roles.find((role) => role.id === user.role.id);
+    if (!self && !(full && assignable(full))) {
+      tr.append(nameCell, roleCell, actsCell);
+      return tr;
+    }
+    acts.append(
+      adminButton(t("users.sessions.btn"), (button) => openMemberSessionsDialog(user, button)),
+      adminButton(t("users.reset.short"), (button) => openResetPasswordDialog(user, button)),
+    );
+    acts.lastChild.setAttribute("aria-label", t("users.reset.title", { user: user.username }));
+    if (user.active && !self) acts.append(adminButton(t("users.deactivate.btn"), (button) => openDeactivateDialog(user, button)));
+    if (!user.active) acts.append(adminButton(t("users.reactivate.btn"), () => reactivateUser(user)));
+    acts.append(adminButton(t("users.remove.btn"), (button) => openRemoveUserDialog(user, button), "danger"));
     actsCell.append(acts);
 
-    tr.append(nameCell, roleCell, createdCell, actsCell);
-    tbody.append(tr);
+    tr.append(nameCell, roleCell, actsCell);
+    return tr;
   });
-  table.append(thead, tbody);
-  wrap.replaceChildren(table);
+  $("usersWrap").replaceChildren(tableOf(["users.col.user", "users.col.role", "users.col.actions"], rows));
+}
+
+async function loadRoleList() {
+  const previous = Number($("newRole").value);
+  accessAdmin.roles = await getJson("/roles");
+  const options = accessAdmin.roles.filter(assignable);
+  const fallback = options.find((role) => role.template === "analyst") || options.find((role) => role.template === "viewer") || options[0];
+  const chosen = options.some((role) => role.id === previous) ? previous : fallback && fallback.id;
+  fillRoleSelect($("newRole"), chosen);
 }
 
 async function loadUsers() {
   if (authState.mode !== "team" || !can("manage_users")) return;
   digestMessage("usersMsg", "");
   try {
+    await loadRoleList();
     renderUsers(await getJson("/users"));
   } catch {
     digestMessage("usersMsg", t("users.err.load"), "error");
   }
+}
+
+async function refreshAuthState() {
+  try {
+    const state = await getJson("/auth/state");
+    if (state && state.user) authState.user = state.user;
+    applyTeamUi();
+  } catch { /* keep the current state */ }
+}
+
+/* ---------- roles and permissions ---------- */
+function renderRoles() {
+  const total = accessAdmin.catalogue.reduce((sum, group) => sum + group.permissions.length, 0);
+  const canEditRoles = can("manage_roles");
+  const rows = accessAdmin.roles.map((role) => {
+    const tr = el("tr");
+    const nameCell = el("td");
+    nameCell.append(el("b", "", roleLabel(role)));
+    if (role.locked) nameCell.append(el("span", "users-tag", t("roles.locked")));
+    else if (!role.template) nameCell.append(el("span", "users-tag on", t("roles.custom")));
+    const description = roleDescription(role);
+    if (description) nameCell.append(el("small", "", description));
+    const membersCell = el("td", "num", String(role.members));
+    const permsCell = el("td", "num", t("roles.perm.count", { n: role.permissions.length, total }));
+    const actsCell = el("td");
+    const acts = el("div", "users-acts");
+    acts.append(adminButton(t(role.locked || !canEditRoles ? "roles.view" : "roles.edit"), () => openRoleEditor(role)));
+    if (canEditRoles) {
+      acts.append(adminButton(t("roles.duplicate"), (button) => duplicateRole(role, button)));
+      if (!role.locked) acts.append(adminButton(t("roles.delete"), (button) => openDeleteRoleDialog(role, button), "danger"));
+    }
+    actsCell.append(acts);
+    tr.append(nameCell, membersCell, permsCell, actsCell);
+    return tr;
+  });
+  $("rolesWrap").replaceChildren(tableOf(["roles.col.role", "roles.col.members", "roles.col.permissions", "roles.col.actions"], rows));
+  $("newRoleBtn").hidden = !canEditRoles;
+}
+
+async function loadRoles() {
+  if (authState.mode !== "team" || !(can("manage_roles") || can("manage_users"))) return;
+  digestMessage("rolesMsg", "");
+  try {
+    if (!accessAdmin.catalogue.length) accessAdmin.catalogue = await getJson("/roles/catalogue");
+    await loadRoleList();
+    renderRoles();
+  } catch {
+    digestMessage("rolesMsg", t("roles.err.load"), "error");
+  }
+}
+
+function editorPermissions() {
+  return [...$("permMatrix").querySelectorAll("input[type='checkbox']")].filter((box) => box.checked).map((box) => box.value);
+}
+
+function renderPermissionMatrix(selected, readOnly) {
+  const query = $("permSearch").value.trim().toLocaleLowerCase(locale);
+  const matrix = $("permMatrix");
+  const groups = [];
+  accessAdmin.catalogue.forEach((group) => {
+    const items = group.permissions.filter((permission) => {
+      if (!query) return true;
+      return [permissionLabel(permission), t("perm." + permission + ".desc"), t("perm.group." + group.group)].join(" ").toLocaleLowerCase(locale).includes(query);
+    });
+    const box = el("fieldset", "perm-group");
+    box.hidden = items.length === 0;
+    const legend = el("h3", "", t("perm.group." + group.group));
+    legend.id = "permGroup-" + group.group;
+    box.setAttribute("aria-labelledby", legend.id);
+    box.append(legend);
+    group.permissions.forEach((permission) => {
+      const fixed = permission === "view" || readOnly;
+      const label = el("label", fixed ? "perm-item fixed" : "perm-item");
+      label.hidden = !items.includes(permission);
+      const input = el("input");
+      input.type = "checkbox";
+      input.value = permission;
+      input.checked = selected.has(permission) || permission === "view";
+      input.disabled = fixed;
+      input.setAttribute("aria-describedby", "permDesc-" + permission);
+      input.addEventListener("change", updateRoleSummary);
+      const text = el("span");
+      const title = el("b", "", permissionLabel(permission));
+      if (permission === "view") title.append(el("span", "users-tag", t("roles.always")));
+      const desc = el("small", "", t("perm." + permission + ".desc"));
+      desc.id = "permDesc-" + permission;
+      text.append(title, desc);
+      label.append(input, text);
+      box.append(label);
+    });
+    groups.push(box);
+  });
+  if (groups.every((group) => group.hidden)) groups.push(el("p", "perm-none", t("roles.search.empty", { q: $("permSearch").value.trim() })));
+  matrix.replaceChildren(...groups);
+}
+
+function updateRoleSummary() {
+  const editing = accessAdmin.editing;
+  if (!editing) return;
+  const chosen = new Set(editorPermissions());
+  if (!$("permMatrix").querySelector("input[type='checkbox']")) editing.permissions.forEach((p) => chosen.add(p));
+  editing.selected = chosen;
+  const items = accessAdmin.catalogue.flatMap((group) => group.permissions).filter((permission) => chosen.has(permission));
+  const list = items.filter((permission) => permission !== "view").map((permission) => el("li", "", permissionLabel(permission)));
+  if (!list.length) list.push(el("li", "none", t("roles.summary.only_view")));
+  else list.unshift(el("li", "", permissionLabel("view")));
+  $("roleSummary").replaceChildren(...list);
+
+  const warn = $("roleWarn");
+  const original = editing.role ? new Set(editing.role.permissions) : new Set();
+  const lost = [...original].filter((permission) => !chosen.has(permission));
+  const mine = editing.role && authState.user && editing.role.id === authState.user.role.id;
+  const lostAdmin = lost.find((permission) => ADMIN_PERMISSIONS.includes(permission));
+  if (mine && lostAdmin) {
+    warn.textContent = t("roles.warn.self", { perm: permissionLabel(lostAdmin) });
+    warn.hidden = false;
+  } else if (editing.role && editing.role.members > 0 && lost.length) {
+    warn.textContent = t("roles.warn.lose", { n: editing.role.members, perms: lost.map(permissionLabel).join(", ") });
+    warn.hidden = false;
+  } else {
+    warn.hidden = true;
+    warn.textContent = "";
+  }
+}
+
+function openRoleEditor(role) {
+  const readOnly = Boolean(role && (role.locked || !can("manage_roles")));
+  accessAdmin.editing = { role, readOnly, permissions: role ? role.permissions : ["view"], selected: new Set(role ? role.permissions : ["view"]) };
+  $("roleEditorTitle").textContent = role ? t(readOnly ? "roles.editor.view" : "roles.editor.edit", { role: roleLabel(role) }) : t("roles.editor.new");
+  $("roleEditorSub").textContent = role && role.locked ? t("roles.editor.locked") : t("roles.editor.sub");
+  $("roleName").value = role ? roleLabel(role) : "";
+  $("roleDescription").value = role ? roleDescription(role) : "";
+  $("roleName").readOnly = readOnly;
+  $("roleDescription").readOnly = readOnly;
+  $("permSearch").value = "";
+  $("roleSave").hidden = readOnly;
+  $("roleCancel").textContent = t(readOnly ? "roles.close" : "users.cancel");
+  digestMessage("roleFormMsg", "");
+  renderPermissionMatrix(new Set(accessAdmin.editing.permissions), readOnly);
+  updateRoleSummary();
+  $("roleEditor").hidden = false;
+  $("roleEditor").scrollIntoView({ block: "start", behavior: "smooth" });
+  requestAnimationFrame(() => (readOnly ? $("permSearch") : $("roleName")).focus({ preventScroll: true }));
+}
+
+function closeRoleEditor() {
+  accessAdmin.editing = null;
+  $("roleEditor").hidden = true;
+  $("newRoleBtn").focus({ preventScroll: true });
+}
+
+function roleErrorMessage(detail) {
+  const known = ["duplicate_role", "invalid_role", "locked_role", "role_in_use", "lockout", "not_allowed", "unknown_role"];
+  return known.includes(detail) ? t("roles.err." + detail) : modalErrorMessage(detail);
+}
+
+async function saveRole(event) {
+  event.preventDefault();
+  const editing = accessAdmin.editing;
+  if (!editing || editing.readOnly) return;
+  const name = $("roleName").value.trim();
+  if (name.length < 2 || name.length > 40) { digestMessage("roleFormMsg", t("roles.err.invalid_role"), "error"); $("roleName").focus(); return; }
+  const role = editing.role;
+  const keepsBuiltinName = role && role.template && name === t("role." + role.template);
+  const keepsBuiltinDescription = role && role.template && !role.description && $("roleDescription").value.trim() === t("role.desc." + role.template);
+  const payload = {
+    name: keepsBuiltinName ? role.name : name,
+    description: keepsBuiltinDescription ? "" : $("roleDescription").value.trim(),
+    permissions: editorPermissions(),
+  };
+  $("roleSave").disabled = true;
+  try {
+    const result = role
+      ? await sendJson("PUT", `/roles/${encodeURIComponent(role.id)}`, payload)
+      : await sendJson("POST", "/roles", payload);
+    if (!result.ok) { digestMessage("roleFormMsg", roleErrorMessage(result.detail), "error"); return; }
+    toast(t(role ? "roles.saved" : "roles.created", { role: roleLabel(result.data) }));
+    closeRoleEditor();
+    if (role && authState.user && role.id === authState.user.role.id) await refreshAuthState();
+    if (!$("sp-roles").hidden) loadRoles();
+  } catch {
+    digestMessage("roleFormMsg", t("auth.err.generic"), "error");
+  } finally {
+    $("roleSave").disabled = false;
+  }
+}
+
+async function duplicateRole(role) {
+  const base = t("roles.copy.name", { role: roleLabel(role) }).slice(0, 36);
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const name = attempt === 1 ? base : `${base} ${attempt}`;
+    const result = await sendJson("POST", `/roles/${encodeURIComponent(role.id)}/duplicate`, { name });
+    if (result.ok) {
+      toast(t("roles.duplicated", { role: name }));
+      await loadRoles();
+      const copy = accessAdmin.roles.find((item) => item.id === result.data.id);
+      if (copy) openRoleEditor(copy);
+      return;
+    }
+    if (result.detail !== "duplicate_role") { digestMessage("rolesMsg", roleErrorMessage(result.detail), "error"); return; }
+  }
+  digestMessage("rolesMsg", t("roles.err.duplicate_role"), "error");
+}
+
+function openDeleteRoleDialog(role, opener) {
+  openDialog({
+    title: t("roles.delete.title"),
+    opener,
+    buildBody: (body, close) => {
+      let select = null;
+      let extra = null;
+      if (role.members > 0) {
+        extra = el("div", "auth-field");
+        extra.append(el("p", "field-help", t("roles.delete.in_use", { n: role.members })));
+        const label = el("label", "field-label", t("roles.delete.reassign"));
+        label.htmlFor = "roleReassign";
+        select = el("select");
+        select.id = "roleReassign";
+        accessAdmin.roles.filter((item) => item.id !== role.id).forEach((item) => {
+          const option = el("option", "", roleLabel(item));
+          option.value = String(item.id);
+          select.append(option);
+        });
+        const viewer = accessAdmin.roles.find((item) => item.template === "viewer" && item.id !== role.id);
+        if (viewer) select.value = String(viewer.id);
+        extra.append(label, select);
+      }
+      dialogForm(body, close, {
+        text: t("roles.delete.confirm", { role: roleLabel(role) }),
+        extra,
+        submitLabel: t("roles.delete"),
+        tone: "danger",
+        onSubmit: async () => {
+          const query = select ? `?reassign_to=${encodeURIComponent(select.value)}` : "";
+          const result = await sendJson("DELETE", `/roles/${encodeURIComponent(role.id)}${query}`);
+          if (!result.ok) return roleErrorMessage(result.detail);
+          close();
+          toast(t("roles.deleted", { role: roleLabel(role) }));
+          if (accessAdmin.editing && accessAdmin.editing.role && accessAdmin.editing.role.id === role.id) closeRoleEditor();
+          if (authState.user && authState.user.role.id === role.id) await refreshAuthState();
+          loadRoles();
+          return "";
+        },
+      });
+    },
+  });
+}
+
+function setupRolesAdmin() {
+  $("newRoleBtn").addEventListener("click", () => openRoleEditor(null));
+  $("roleCancel").addEventListener("click", closeRoleEditor);
+  $("roleForm").addEventListener("submit", saveRole);
+  $("permSearch").addEventListener("input", () => {
+    const editing = accessAdmin.editing;
+    if (!editing) return;
+    renderPermissionMatrix(editing.selected, editing.readOnly);
+  });
+  $("roleEditor").addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !activeDialog) { event.preventDefault(); closeRoleEditor(); }
+  });
+}
+
+/* ---------- own sessions ---------- */
+async function loadSessions() {
+  if (authState.mode !== "team" || !authState.user) return;
+  digestMessage("sessionsMsg", "");
+  try {
+    const sessions = await getJson("/auth/sessions");
+    if (!sessions.length) { $("sessionsWrap").replaceChildren(el("p", "users-empty", t("sessions.empty"))); return; }
+    const rows = sessions.map((session) => {
+      const tr = el("tr");
+      const device = el("td");
+      device.append(el("b", "", deviceName(session.user_agent)));
+      if (session.current) device.append(el("span", "users-tag on", t("sessions.current")));
+      if (session.ip) device.append(el("small", "", session.ip));
+      const act = el("td");
+      if (!session.current) {
+        act.append(adminButton(t("sessions.revoke"), async () => {
+          const result = await sendJson("DELETE", `/auth/sessions/${encodeURIComponent(session.id)}`);
+          if (!result.ok) { digestMessage("sessionsMsg", result.detail === "unknown_session" ? t("sessions.err.unknown_session") : modalErrorMessage(result.detail), "error"); return; }
+          toast(t("sessions.revoked"));
+          loadSessions();
+        }));
+      }
+      tr.append(device, el("td", "", session.organization || ""), el("td", "num", accessDate(session.created_at, true)), el("td", "num", accessDate(session.last_seen_at || session.created_at, true)), act);
+      return tr;
+    });
+    $("sessionsWrap").replaceChildren(tableOf(["sessions.col.device", "sessions.col.org", "sessions.col.started", "sessions.col.seen", "users.col.actions"], rows));
+  } catch {
+    digestMessage("sessionsMsg", t("sessions.err.load"), "error");
+  }
+}
+
+function setupSessionsPane() {
+  $("signOutAllBtn").addEventListener("click", () => openDialog({
+    title: t("sessions.all"),
+    opener: $("signOutAllBtn"),
+    buildBody: (body, close) => dialogForm(body, close, {
+      text: t("sessions.all.confirm"),
+      submitLabel: t("sessions.all"),
+      tone: "danger",
+      onSubmit: async () => {
+        const result = await sendJson("DELETE", "/auth/sessions");
+        if (!result.ok) return modalErrorMessage(result.detail);
+        close();
+        showAuthScreen(false);
+        return "";
+      },
+    }),
+  }));
+}
+
+/* ---------- audit ---------- */
+function auditDetail(entry) {
+  if (!entry.detail) return "";
+  return entry.detail.split(" ").map((token) => {
+    const sign = token[0];
+    const code = token.slice(1);
+    if ((sign === "+" || sign === "-") && t("perm." + code) !== "perm." + code) return `${sign === "+" ? "+" : "−"} ${permissionLabel(code)}`;
+    if (["owner", "manager", "analyst", "viewer"].includes(token)) return t("role." + token);
+    return token;
+  }).join(" ");
+}
+
+async function loadAudit(page) {
+  if (authState.mode !== "team" || !can("view_audit")) return;
+  accessAdmin.auditPage = page || 1;
+  digestMessage("auditMsg", "");
+  const params = new URLSearchParams({ page: String(accessAdmin.auditPage) });
+  if ($("auditAction").value) params.set("action", $("auditAction").value);
+  if ($("auditActor").value.trim()) params.set("actor", $("auditActor").value.trim());
+  if ($("auditTarget").value.trim()) params.set("target", $("auditTarget").value.trim());
+  try {
+    const result = await getJson(`/audit?${params}`);
+    accessAdmin.auditTotal = result.total;
+    accessAdmin.auditPerPage = result.per_page;
+    if (!result.events.length) {
+      $("auditWrap").replaceChildren(el("p", "users-empty", t("audit.empty")));
+    } else {
+      const rows = result.events.map((entry) => {
+        const tr = el("tr");
+        const action = el("td");
+        action.append(el("b", "", t("audit.action." + entry.action)));
+        tr.append(el("td", "num", accessDate(entry.at, true)), el("td", "", entry.actor || t("audit.system")), action, el("td", "", entry.target), el("td", "", auditDetail(entry)), el("td", "num", entry.ip));
+        return tr;
+      });
+      $("auditWrap").replaceChildren(tableOf(["audit.col.when", "audit.col.actor", "audit.col.action", "audit.col.target", "audit.col.detail", "audit.col.ip"], rows));
+    }
+    const from = result.total ? (result.page - 1) * result.per_page + 1 : 0;
+    const to = Math.min(result.page * result.per_page, result.total);
+    $("auditRange").textContent = result.total ? t("audit.range", { from, to, total: result.total }) : "";
+    $("auditNewer").disabled = result.page <= 1;
+    $("auditOlder").disabled = to >= result.total;
+  } catch {
+    digestMessage("auditMsg", t("audit.err.load"), "error");
+  }
+}
+
+function setupAuditPane() {
+  const all = el("option", "", t("audit.filter.all"));
+  all.value = "";
+  $("auditAction").replaceChildren(all, ...AUDIT_ACTIONS.map((action) => {
+    const option = el("option", "", t("audit.action." + action));
+    option.value = action;
+    return option;
+  }));
+  $("auditFilters").addEventListener("submit", (event) => { event.preventDefault(); loadAudit(1); });
+  $("auditAction").addEventListener("change", () => loadAudit(1));
+  $("auditNewer").addEventListener("click", () => loadAudit(Math.max(1, accessAdmin.auditPage - 1)));
+  $("auditOlder").addEventListener("click", () => loadAudit(accessAdmin.auditPage + 1));
+}
+
+function loadPane(name) {
+  if (name === "usuarios") loadUsers();
+  else if (name === "roles") loadRoles();
+  else if (name === "sesiones") loadSessions();
+  else if (name === "auditoria") loadAudit(1);
 }
 
 let orgMenu = null;
@@ -9510,7 +10675,7 @@ function openOrgMenu({ anchor, x, y, opener }) {
     item.setAttribute("role", "menuitemradio");
     item.setAttribute("aria-checked", String(active));
     const text = el("span", "org-menu-text");
-    text.append(el("b", "", org.name), el("small", "", t("role." + org.role)));
+    text.append(el("b", "", org.name), el("small", "", roleLabel(org.role)));
     item.append(text);
     if (active) item.append(svgPath("org-menu-check", "M5 13l4 4L19 7"));
     item.addEventListener("click", () => {
@@ -9657,33 +10822,21 @@ function setupUsersAdmin() {
   $("addUserForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const username = $("newUsername").value.trim();
-    const password = $("newPassword").value;
-    const role = $("newRole").value;
+    const roleId = Number($("newRole").value);
     digestMessage("addUserMsg", "");
     if (!USERNAME_RE.test(username)) { digestMessage("addUserMsg", t("auth.err.invalid_username"), "error"); $("newUsername").focus(); return; }
-    if (password.length > 0 && password.length < PASSWORD_MIN) { digestMessage("addUserMsg", t("auth.err.short_password"), "error"); $("newPassword").focus(); return; }
     const submit = event.currentTarget.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
     try {
-      const payload = password ? { username, password, role } : { username, role };
-      const response = await fetch("/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        const detail = await responseDetail(response);
-        const msg = detail === "invalid_user"
-          ? t(password ? "users.err.invalid_user" : "org.err.add_existing")
-          : modalErrorMessage(detail);
-        digestMessage("addUserMsg", msg, "error");
+      const result = await sendJson("POST", "/users", { username, role_id: roleId });
+      if (!result.ok) {
+        digestMessage("addUserMsg", result.detail === "invalid_user" ? t("org.err.add_existing") : modalErrorMessage(result.detail), "error");
         return;
       }
-      const created = await response.json();
+      const created = result.data;
       $("newUsername").value = "";
-      $("newPassword").value = "";
-      $("newRole").value = "analyst";
       toast(t("users.added", { user: created.username }));
+      if (created.temporary_password) openTemporaryPasswordDialog(created.username, created.temporary_password, submit);
       await loadUsers();
     } catch {
       digestMessage("addUserMsg", t("auth.err.generic"), "error");
@@ -9709,12 +10862,12 @@ function applyTeamUi() {
   $("wsBrand").hidden = isTeam;
   $("orgSwitcher").hidden = !isTeam;
   if (isTeam) {
-    const roleLabel = t("role." + authState.user.role);
+    const currentRole = roleLabel(authState.user.role);
     $("sideUserName").textContent = authState.user.username;
-    $("sideUserRole").textContent = roleLabel;
+    $("sideUserRole").textContent = currentRole;
     $("sideUserBadge").textContent = initials(authState.user.username);
     $("accountUser").textContent = authState.user.username;
-    $("accountRole").textContent = roleLabel;
+    $("accountRole").textContent = currentRole;
     if (authState.user.organization) {
       const orgName = authState.user.organization.name;
       $("orgName").textContent = orgName;
@@ -9731,7 +10884,7 @@ function applyTeamUi() {
 
   const canSettings = can("manage_settings");
   const canUsers = isTeam && can("manage_users");
-  const canRenameOrg = canUsers && authState.user.role === "owner" && Boolean(authState.user.organization);
+  const canRenameOrg = canUsers && Boolean(authState.user.organization);
   $("renameOrgBtn").hidden = !canRenameOrg;
   if (!canRenameOrg && !$("renameOrgForm").hidden) closeRenameOrgForm(false);
   const canEdit = can("edit_list");
@@ -9751,6 +10904,10 @@ function applyTeamUi() {
   $("sp-conexiones").hidden = !canSettings;
   $("sp-avisos").hidden = !canSettings;
   $("sp-usuarios").hidden = !canUsers;
+  $("sp-roles").hidden = !(isTeam && (can("manage_roles") || can("manage_users")));
+  $("sp-sesiones").hidden = !isTeam;
+  $("sp-auditoria").hidden = !(isTeam && can("view_audit"));
+  if (!isTeam || !can("manage_roles")) { accessAdmin.editing = null; $("roleEditor").hidden = true; }
   const activePane = document.querySelector(".set-nav button[aria-current='page']");
   if (!activePane || activePane.hidden) showSettingsPane("general");
 
@@ -9784,6 +10941,9 @@ function initUiOnce() {
   setupAuth();
   setupOrgSwitcher();
   setupUsersAdmin();
+  setupRolesAdmin();
+  setupSessionsPane();
+  setupAuditPane();
 }
 
 async function enterApp() {
@@ -9838,6 +10998,7 @@ async function enterApp() {
       authState.user = state.user || null;
       if (authState.needsSetup) showAuthScreen(true);
       else if (!authState.user) showAuthScreen(false);
+      else if (authState.user.must_change_password) showPasswordChangeScreen();
       else enterApp();
       return;
     }

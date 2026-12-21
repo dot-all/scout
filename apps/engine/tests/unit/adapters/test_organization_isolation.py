@@ -13,9 +13,7 @@ from scout.application.manage_digest import ManageDigest
 from scout.config import Settings
 from scout.domain.award import Award
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
-
-PASSWORD = "correct horse battery"
-WRITE = {"X-Scout-Request": "1"}
+from tests.unit.team_helpers import PASSWORD, WRITE, add_member, build_access
 
 
 def make_tender(code: str, name: str) -> TenderDetail:
@@ -192,9 +190,7 @@ def test_role_per_org_allows_owner_in_a_and_blocks_viewer_in_b(
     org_b_id = ana.post("/organizations", json={"name": "Org B"}, headers=WRITE).json()[
         "organization"
     ]["id"]
-    ana.post(
-        "/users", json={"username": "beto", "password": PASSWORD, "role": "viewer"}, headers=WRITE
-    )
+    add_member(ana, "beto", "viewer")
 
     beto = TestClient(ana.app)
     beto.post("/auth/login", json={"username": "beto", "password": PASSWORD}, headers=WRITE)
@@ -243,18 +239,7 @@ def test_calendar_token_serves_only_its_own_organization(
 
 
 def test_run_digest_cycle_iterates_all_organizations(tmp_path: Path) -> None:
-    from scout.adapters.persistence.sqlite_users import SqliteSessionStore, SqliteUserRepository
-    from scout.application.manage_access import ManageAccess
-
-    class QuickHasher:
-        def hash(self, password: str) -> str:
-            return "h:" + password
-
-        def verify(self, password: str, stored: str) -> bool:
-            return stored == "h:" + password
-
-    db_path = tmp_path / "t.db"
-    access = ManageAccess(SqliteUserRepository(db_path), SqliteSessionStore(db_path), QuickHasher())
+    access = build_access(tmp_path / "t.db")
     access.setup_owner("ana", PASSWORD, datetime(2026, 12, 20, 12, 0))
     token, _ = access.login("ana", PASSWORD, datetime(2026, 12, 20, 12, 0))
     org_2_id = access.create_organization(

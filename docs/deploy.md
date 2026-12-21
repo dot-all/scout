@@ -22,7 +22,7 @@ scout serve --team --host 0.0.0.0 --port 8000 --db /data/scout.db
 
 | Flag | Meaning |
 |---|---|
-| `--team` | Require sign-in and apply roles (owner, manager, analyst, viewer). Without it, anyone who can reach the port has full access. |
+| `--team` | Require sign-in and apply roles (built-in owner, manager, analyst, viewer, plus the roles each organization defines). Without it, anyone who can reach the port has full access. |
 | `--host` | Interface to listen on. Default `127.0.0.1`; use `0.0.0.0` inside a container and `127.0.0.1` when a proxy runs on the same machine. |
 | `--port` | Default `8000`. |
 | `--db` | Path of the main SQLite file. Default: `SCOUT_DB_PATH`, else `data/scout.db` relative to the working directory. |
@@ -49,9 +49,13 @@ Tenders, awards and the Mercado Público ticket are shared by all organizations;
 
 ### First run
 
-Open `https://your-domain/`. While no user exists, the page asks for the first owner's username, password (at least 10 characters) and organization name. Setup works once; afterwards it answers 409. **Do this immediately after the first start**: whoever reaches the page first becomes the owner.
+Open `https://your-domain/`. While no user exists, the page asks for the first owner's username, password (at least 10 characters, not a common password, not the username) and organization name. Setup works once, also when two people try at the same time; afterwards it answers 409. **Do this immediately after the first start**: whoever reaches the page first becomes the owner.
 
-The owner then adds teammates in the users section, each with a role. A session lasts 7 days; repeated failed sign-ins are rate limited by the engine.
+To skip the setup page (a provider provisioning instances), set `SCOUT_BOOTSTRAP_OWNER`, `SCOUT_BOOTSTRAP_PASSWORD` and optionally `SCOUT_BOOTSTRAP_ORGANIZATION` in the engine's environment for the first start. The engine creates that owner only while the database has no users, never prints the values, and the owner must choose a new password at first sign-in. Remove the variables afterwards. The Compose file passes them through from `.env`.
+
+The owner then adds teammates in **Ajustes → Usuarios**, each with a role, and can define the organization's own roles in **Ajustes → Roles y permisos**. Each new account gets a one-time temporary password to hand over; the person chooses their own at first sign-in. A session ends after 24 hours without use or 7 days after sign-in; failed sign-ins are rate limited per account and per address. Sign-ins and access changes are listed in **Ajustes → Auditoría**. [access.md](access.md) describes roles, permissions, guard rails and sessions in detail.
+
+If the only owner loses the password, run `docker compose exec engine scout reset-owner-password --username NAME` (systemd: `sudo -u scout /opt/scout/venv/bin/scout reset-owner-password --username NAME --db /var/lib/scout/scout.db`). It prints a one-time password and works only on the server's database file.
 
 ### The Mercado Público ticket
 
@@ -89,14 +93,14 @@ docker compose logs -f
 What the files do:
 
 - `Dockerfile`: Python 3.12 slim, installs `apps/engine` with pip, runs as the non-root user `scout` (uid 10001), declares `/data` as a volume, and starts `scout serve --team --host 0.0.0.0`. It has a health check on `/health`. Build it from the repository root: `docker build -f deploy/Dockerfile -t scout-engine .`.
-- `docker-compose.yml`: the engine (port 8000 only on the internal network, data in `./data`) and Caddy on 80/443.
+- `docker-compose.yml`: the engine (port 8000 only on the internal network, data in `./data`) and Caddy on 80/443. It sets `FORWARDED_ALLOW_IPS=*` so the engine sees the visitor's address from Caddy's `X-Forwarded-For` (needed for the per-address sign-in limit; safe because the engine port is not published).
 - `Caddyfile`: automatic HTTPS, HSTS and other security headers, compression, and a 12 MB request body limit (the largest upload Scout accepts is a 10 MB document).
 
 Secure cookies: the engine marks the session cookie `Secure` when the request arrives over HTTPS or carries `X-Forwarded-Proto: https`. Caddy sets that header, so sign-in works through it; any other proxy must send it too.
 
 ### Rate limiting
 
-The engine already throttles failed sign-ins per account. For the rest, limit at the proxy. Caddy's rate limiting is not in the standard build: use a build with the `caddy-ratelimit` plugin (`xcaddy build --with github.com/mholt/caddy-ratelimit`), then add inside the site block, for example:
+The engine already throttles failed sign-ins per account and per client address. For the rest, limit at the proxy. With systemd and Caddy on the same machine the address is right out of the box (uvicorn trusts `127.0.0.1`); with any other proxy set `FORWARDED_ALLOW_IPS` to the proxy's address. Caddy's rate limiting is not in the standard build: use a build with the `caddy-ratelimit` plugin (`xcaddy build --with github.com/mholt/caddy-ratelimit`), then add inside the site block, for example:
 
 ```
 rate_limit {
@@ -127,14 +131,15 @@ The unit listens on `127.0.0.1:8000` only. Put any reverse proxy in front: insta
 ## Security checklist
 
 - [ ] HTTPS only. The engine is reachable solely through the proxy; ports 80/443 are the only ones open to the internet.
-- [ ] You created the owner right after the first start, with a long unique password (a passphrase of 4+ words; 10 characters is the technical minimum).
-- [ ] Teammates have the lowest role they need: viewers read, analysts edit lists and propose bids, managers also decide bids and change settings, owners also manage users.
+- [ ] You created the owner right after the first start (or bootstrapped it from the environment and removed the variables), with a long unique password (a passphrase of 4+ words; 10 characters is the technical minimum).
+- [ ] Teammates have the lowest role they need: viewers read, analysts edit lists and propose bids, managers also decide bids and change settings, owners also manage people, roles and the audit log. Custom roles are reviewed in **Ajustes → Roles y permisos**.
+- [ ] People who leave are deactivated or removed in **Ajustes → Usuarios**; **Auditoría** is checked now and then for failed sign-ins.
 - [ ] The ticket and `SMTP_*` secrets live in a file readable only by root (or in a secrets manager), not in the repository or in shell history.
 - [ ] `secrets.key` is backed up and kept private; the data directory is not world-readable.
 - [ ] Backups run nightly, are copied off the machine, and you restored one at least once.
 - [ ] You apply updates (see Upgrading) and operating-system security patches.
 - [ ] A rate limit and a body size limit are active at the proxy.
-- [ ] Sessions are server-side: if a laptop is lost, change that user's password (it signs them out) or remove the user.
+- [ ] Sessions are server-side: if a laptop is lost, end that user's sessions in **Usuarios → Sesiones**, reset the password or deactivate the account.
 
 ## Backups and restore
 
@@ -177,18 +182,7 @@ A demo that anyone can try, wiped every night:
 
 1. Run a normal team instance on its own server and domain, with a **separate** ticket-less setup: do not give it your real ticket, since all visitors share the server.
 2. Create the owner, load some tenders (`scout import-bulk` with a monthly file needs no ticket) and set up a plausible organization.
-3. Create the public viewer. Only an owner can, through the API (or the users section). The viewer role can read and cannot change anything:
-
-   ```sh
-   curl -c jar -X POST https://demo.example.com/auth/login \
-     -H 'content-type: application/json' -H 'x-scout-request: 1' \
-     -d '{"username":"owner","password":"..."}'
-   curl -b jar -X POST https://demo.example.com/users \
-     -H 'content-type: application/json' -H 'x-scout-request: 1' \
-     -d '{"username":"viewer","password":"demo-viewer-123","role":"viewer"}'
-   ```
-
-   Publish that username and password on the landing page; they are not secret. The `x-scout-request: 1` header is required on every write request.
+3. Create the public viewer in **Ajustes → Usuarios** with the *Solo lectura* role, sign in once as `viewer` with the temporary password and choose the public password (for example `demo-viewer-123`). The viewer role can read and cannot change anything. Publish that username and password on the landing page; they are not secret. Through the API, every write request needs the `x-scout-request: 1` header; `deploy/demo-reset.sh` shows the same steps with `curl`.
 4. Stop the server and take the seed with `deploy/backup.sh`, keep it as `SEED_DIR`.
 5. Schedule `deploy/demo-reset.sh` at night. It stops the service, restores the seed, restarts it and recreates the viewer if the seed lacks one (systemd setup):
 
