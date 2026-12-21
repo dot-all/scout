@@ -118,7 +118,7 @@ The deadlines of the tenders you follow can also be a subscribed calendar: in **
 
 ### Deploying for a team
 
-`scout serve --team` adds sign-in and roles for shared use. [docs/deploy.md](docs/deploy.md) covers Docker Compose with automatic HTTPS, a systemd alternative, backups, upgrades and a nightly-reset public demo; the example files are in [`deploy/`](deploy).
+`scout serve --team` adds sign-in and roles for shared use; [docs/access.md](access.md) explains roles, permissions, first sign-in and recovery. [docs/deploy.md](docs/deploy.md) covers Docker Compose with automatic HTTPS, a systemd alternative, backups, upgrades and a nightly-reset public demo; the example files are in [`deploy/`](deploy).
 
 ### Export and import
 
