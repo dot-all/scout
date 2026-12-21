@@ -1147,11 +1147,8 @@
   .auth-rings { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line-strong); stroke-width: 1; }
   .auth-rings path { stroke: var(--line-strong); stroke-dasharray: 2 6; }
   .auth-sweep { inset: 1.8%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 290deg, color-mix(in srgb, var(--ink) 3%, transparent) 320deg, color-mix(in srgb, var(--ink) 8%, transparent) 360deg); animation: auth-sweep 10s linear infinite; }
-  .auth-mark { left: 50%; top: 50%; width: 13%; height: auto; transform: translate(-50%, -50%); }
-  .auth-mark .o { fill: var(--surface); stroke: var(--mark-ink); stroke-width: 3.5; }
-  .auth-mark .p { fill: var(--mark-eye); }
   .auth-blip { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--mute); opacity: var(--op); --op: .6; --glow: var(--mute); animation: auth-hit 10s linear var(--delay) infinite backwards; }
-  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--ok); --op: 1; --glow: var(--ok); }
+  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--mark-eye); --op: 1; --glow: var(--mark-eye); }
   .auth-tag { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-soft); font-size: 12.5px; font-weight: 580; white-space: nowrap; box-shadow: var(--pop); backdrop-filter: blur(6px); }
   .auth-blip.soon { background: var(--dot-amber); }
   .auth-blip.soon { --op: 1; --glow: var(--dot-amber); }
@@ -1481,7 +1478,6 @@
       <span class="auth-blip b1"></span><span class="auth-blip b2 hot"></span><span class="auth-blip b3"></span><span class="auth-blip b4 soon"></span><span class="auth-blip b5"></span>
       <span class="auth-tag t1"><span data-i18n="auth.hero.tag.match"></span></span>
       <span class="auth-tag t2"><span data-i18n="auth.hero.tag.closing"></span></span>
-      <svg class="auth-mark" viewBox="0 0 48 48" focusable="false"><circle class="o" cx="24" cy="24" r="15.5"/><circle class="p" cx="27.95" cy="22.56" r="6.5"/></svg>
     </div></div>
     <div class="auth-pitch">
       <p class="auth-kicker" data-i18n="auth.hero.kicker"></p>
