@@ -1147,18 +1147,23 @@
   .auth-mark .k { fill: var(--auth-mark); }
   .auth-mark .r { fill: #C4212B; }
   .auth-mark .a { fill: var(--side); }
-  .auth-blip { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--mute); opacity: .6; }
-  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #C4212B; opacity: 1; animation: auth-ping 2.6s ease-out infinite; }
-  .auth-tag { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 9px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-soft); font-size: 12.5px; font-weight: 580; white-space: nowrap; box-shadow: var(--pop); backdrop-filter: blur(6px); }
-  .auth-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--mute); }
-  .auth-tag i.hot { background: #C4212B; }
-  .auth-blip.soon, .auth-tag i.soon { background: var(--dot-amber); opacity: 1; }
+  .auth-blip { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--mute); opacity: var(--op); --op: .6; --glow: var(--mute); animation: auth-hit 10s linear var(--delay) infinite backwards; }
+  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #C4212B; --op: 1; --glow: #C4212B; }
+  .auth-tag { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-soft); font-size: 12.5px; font-weight: 580; white-space: nowrap; box-shadow: var(--pop); backdrop-filter: blur(6px); }
+  .auth-blip.soon { background: var(--dot-amber); }
+  .auth-blip.soon { --op: 1; --glow: var(--dot-amber); }
   .auth-blip.soon { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
-  .b1 { --x: -.5; --y: -.4; } .b2 { --x: .44; --y: -.48; } .b3 { --x: .7; --y: .2; } .b4 { --x: -.28; --y: .6; } .b5 { --x: -.76; --y: .1; }
+  /* --delay: when the sweep reaches the point (its angle from the top, as a share of the 10 s turn) */
+  .b1 { --x: -.5; --y: -.4; --delay: 8.57s; } .b2 { --x: .44; --y: -.48; --delay: 1.18s; } .b3 { --x: .7; --y: .2; --delay: 2.94s; } .b4 { --x: -.28; --y: .6; --delay: 5.69s; } .b5 { --x: -.76; --y: .1; --delay: 7.29s; }
   .t1 { --x: .44; --y: -.48; transform: translate(14px, -50%); }
   .t2 { --x: -.28; --y: .6; transform: translate(-50%, 14px); }
   @keyframes auth-sweep { to { transform: rotate(360deg); } }
-  @keyframes auth-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, #C4212B 45%, transparent); } 80%, 100% { box-shadow: 0 0 0 14px transparent; } }
+  @keyframes auth-hit {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--glow) 55%, transparent); filter: brightness(1.25); opacity: 1; }
+    4% { transform: scale(1.7); }
+    14% { box-shadow: 0 0 0 16px transparent; }
+    26%, 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; filter: none; opacity: var(--op); }
+  }
   .auth-pitch { position: relative; z-index: 1; max-width: 520px; }
   .auth-kicker { color: var(--faint); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
   .auth-pitch h2 { margin-top: 10px; font-size: clamp(24px, 2.3vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 680; text-wrap: balance; }
@@ -1501,8 +1506,8 @@
         <path d="M280 10V550M10 280H550"/>
       </svg>
       <span class="auth-blip b1"></span><span class="auth-blip b2 hot"></span><span class="auth-blip b3"></span><span class="auth-blip b4 soon"></span><span class="auth-blip b5"></span>
-      <span class="auth-tag t1"><i class="hot"></i><span data-i18n="auth.hero.tag.match"></span></span>
-      <span class="auth-tag t2"><i class="soon"></i><span data-i18n="auth.hero.tag.closing"></span></span>
+      <span class="auth-tag t1"><span data-i18n="auth.hero.tag.match"></span></span>
+      <span class="auth-tag t2"><span data-i18n="auth.hero.tag.closing"></span></span>
       <svg class="auth-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 142" focusable="false">
         <g transform="translate(-4 -28)">
           <path class="k" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
