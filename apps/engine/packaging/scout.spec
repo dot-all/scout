@@ -27,6 +27,14 @@ analysis = Analysis(
     hiddenimports=hidden,
     excludes=["tkinter", "pytest", "mypy", "ruff"],
 )
+if sys.platform.startswith("linux"):
+    # Bundled copies of system libraries (libstdc++, ICU, GLib/GTK stack) clash with the newer
+    # WebKitGTK on the host, so the host's own libraries must be used.
+    analysis.binaries = [
+        entry
+        for entry in analysis.binaries
+        if "/" in entry[0] or not entry[0].startswith("lib") or entry[0].startswith("libpython")
+    ]
 archive = PYZ(analysis.pure)
 executable = EXE(
     archive,
