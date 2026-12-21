@@ -1098,16 +1098,30 @@
   .auth-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #C4212B; box-shadow: 0 0 0 3px color-mix(in srgb, #C4212B 18%, transparent); }
   .auth-card h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.025em; font-weight: 680; }
   .auth-sub { margin: 10px 0 0; color: var(--mute); font-size: 14.5px; line-height: 1.55; text-wrap: pretty; }
+  .auth-who { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--side); }
+  .auth-who .av { width: 32px; height: 32px; }
+  .auth-who small { display: block; color: var(--faint); font-size: 12px; line-height: 1.3; }
+  .auth-who b { display: block; font-size: 14px; font-weight: 620; line-height: 1.3; overflow-wrap: anywhere; }
   .auth-form { display: grid; gap: 16px; margin-top: 26px; }
   .auth-field { display: grid; min-width: 0; }
   .auth-field .field-label { font-size: 13.5px; margin-bottom: 6px; }
   .auth-field .field-help { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; }
   .auth-form input[type="text"], .auth-form input[type="password"] { min-height: 44px; padding: 10px 13px; border-radius: 10px; font-size: 16px; transition: border-color .15s ease-out, box-shadow .15s ease-out; }
   .auth-form input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .auth-secret { position: relative; }
+  .auth-secret input[type] { padding-right: 46px; }
+  .auth-reveal { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--faint); }
+  .auth-reveal:hover { background: var(--hover); color: var(--ink); }
+  .auth-reveal[aria-pressed="true"] { color: var(--ink); }
+  .auth-reveal svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .auth-caps { margin: 6px 0 0; color: var(--warn); font-size: 12.5px; font-weight: 550; }
+  .auth-caps:empty { display: none; }
   .auth-err { display: flex; gap: 9px; margin: 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 13.5px; font-weight: 520; line-height: 1.45; }
   .auth-err::before { content: "!"; flex: none; width: 18px; height: 18px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--danger); color: var(--danger-soft); font-size: 12px; font-weight: 800; line-height: 1; }
   .auth-err:empty { display: none; }
   .auth-submit { width: 100%; min-height: 44px; margin-top: 4px; border-radius: 10px; font-size: 15px; }
+  .auth-submit[aria-busy="true"] { cursor: progress; }
+  .auth-submit[aria-busy="true"]::before { content: ""; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
   .auth-alt { width: 100%; min-height: 44px; border-radius: 10px; }
   .auth-forgot { display: flex; gap: 10px; margin: 24px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--side); border: 1px solid var(--line); color: var(--mute); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
   .auth-forgot::before { content: "?"; flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1.5px solid var(--line-hover); border-radius: 50%; color: var(--mute); font-size: 11.5px; font-weight: 750; line-height: 1; }
@@ -1410,6 +1424,8 @@
     <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="ic-gear" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
     <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ic-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.6 6.6C3.9 8.4 2.5 12 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.9-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></symbol>
     <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
     <symbol id="ic-org" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10 20v-3h4v3"/></symbol>
   </defs>
@@ -1442,6 +1458,7 @@
       <p class="auth-eyebrow" id="authEyebrow" hidden></p>
       <h1 id="authTitle"></h1>
       <p class="auth-sub" id="authSub"></p>
+      <p class="auth-who" id="authWho" hidden><span class="av" id="authWhoAvatar" aria-hidden="true"></span><span><small data-i18n="auth.who"></small><b id="authWhoName"></b></span></p>
       <form class="auth-form" id="authForm" novalidate>
         <div class="auth-field" id="authUserWrap">
           <label class="field-label" for="authUser" data-i18n="auth.username"></label>
@@ -1450,12 +1467,19 @@
         </div>
         <div class="auth-field">
           <label class="field-label" for="authPass" id="authPassLabel" data-i18n="auth.password"></label>
-          <input id="authPass" name="password" type="password" autocomplete="current-password" required aria-describedby="authPassHelp">
+          <div class="auth-secret">
+            <input id="authPass" name="password" type="password" autocomplete="current-password" required aria-describedby="authPassHelp authCaps">
+            <button type="button" class="auth-reveal" data-reveal="authPass" aria-controls="authPass" aria-pressed="false" data-i18n-aria="auth.reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-eye"/></svg></button>
+          </div>
           <p class="field-help" id="authPassHelp" data-i18n="auth.password.help" hidden></p>
+          <p class="auth-caps" id="authCaps" aria-live="polite"></p>
         </div>
         <div class="auth-field" id="authConfirmWrap" hidden>
           <label class="field-label" for="authConfirm" data-i18n="auth.confirm"></label>
-          <input id="authConfirm" name="confirm" type="password" autocomplete="new-password">
+          <div class="auth-secret">
+            <input id="authConfirm" name="confirm" type="password" autocomplete="new-password">
+            <button type="button" class="auth-reveal" data-reveal="authConfirm" aria-controls="authConfirm" aria-pressed="false" data-i18n-aria="auth.reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-eye"/></svg></button>
+          </div>
         </div>
         <div class="auth-field" id="authOrgWrap" hidden>
           <label class="field-label" for="authOrg" data-i18n="org.setup.label"></label>
@@ -3186,6 +3210,9 @@ const MESSAGES = {
     "auth.err.invalid_password": "La contraseña debe tener al menos 10 caracteres.",
     "auth.err.generic": "No pudimos completar la solicitud. Inténtalo de nuevo.",
     "auth.setup.eyebrow": "Configuración inicial",
+    "auth.who": "Sesión iniciada como",
+    "auth.reveal": "Mostrar contraseña",
+    "auth.caps": "Bloq Mayús está activado.",
     "auth.foot": "Licitaciones de Mercado Público, Chile",
     "auth.hero.kicker": "Radar de licitaciones",
     "auth.hero.title": "Las licitaciones que calzan con tu negocio, cada día.",
@@ -4394,6 +4421,9 @@ const MESSAGES = {
     "auth.err.invalid_password": "Password must be at least 10 characters.",
     "auth.err.generic": "We could not complete the request. Try again.",
     "auth.setup.eyebrow": "First-time setup",
+    "auth.who": "Signed in as",
+    "auth.reveal": "Show password",
+    "auth.caps": "Caps Lock is on.",
     "auth.foot": "Public tenders from Mercado Público, Chile",
     "auth.hero.kicker": "Tender radar",
     "auth.hero.title": "The public tenders that fit your business, every day.",
@@ -9910,6 +9940,15 @@ function showPasswordChangeScreen(notice) {
   $("authForgot").hidden = true;
   $("authAlt").hidden = false;
   $("authEyebrow").hidden = true;
+  const who = authState.user && authState.user.username;
+  $("authWho").hidden = !who;
+  if (who) {
+    $("authWhoName").textContent = who;
+    const badge = avatar(who);
+    badge.id = "authWhoAvatar";
+    $("authWhoAvatar").replaceWith(badge);
+  }
+  resetAuthSecrets();
   $("authPass").autocomplete = "new-password";
   $("authPass").value = "";
   $("authConfirm").value = "";
@@ -9925,8 +9964,10 @@ function showAuthScreen(isSetup, notice) {
   prepareAuthScreen();
   $("authUserWrap").hidden = false;
   $("authAlt").hidden = true;
+  $("authWho").hidden = true;
   $("authEyebrow").textContent = t("auth.setup.eyebrow");
   $("authEyebrow").hidden = !isSetup;
+  resetAuthSecrets();
   $("authPassLabel").textContent = t("auth.password");
   $("authTitle").textContent = t(isSetup ? "auth.setup.title" : "auth.login.title");
   $("authSub").textContent = t(isSetup ? "auth.setup.sub" : "auth.login.sub");
@@ -9945,6 +9986,25 @@ function showAuthScreen(isSetup, notice) {
   focusAfterIntro($("authUser"));
 }
 
+// Hides both passwords again and clears the Caps Lock hint whenever a sign-in screen opens.
+function resetAuthSecrets() {
+  document.querySelectorAll(".auth-reveal").forEach((button) => setReveal(button, false));
+  $("authCaps").textContent = "";
+}
+
+function setReveal(button, shown) {
+  $(button.dataset.reveal).type = shown ? "text" : "password";
+  button.setAttribute("aria-pressed", String(shown));
+  button.querySelector("use").setAttribute("href", shown ? "#ic-eye-off" : "#ic-eye");
+}
+
+function setAuthBusy(busy) {
+  const submit = $("authSubmit");
+  submit.disabled = busy;
+  if (busy) submit.setAttribute("aria-busy", "true");
+  else submit.removeAttribute("aria-busy");
+}
+
 function setupAuthChrome() {
   document.querySelectorAll("[data-auth-lang]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.authLang === lang));
@@ -9955,6 +10015,18 @@ function setupAuthChrome() {
     });
   });
   $("authTheme").addEventListener("click", toggleTheme);
+  document.querySelectorAll(".auth-reveal").forEach((button) => {
+    button.addEventListener("click", () => setReveal(button, button.getAttribute("aria-pressed") !== "true"));
+  });
+  const caps = (event) => {
+    if (!event.getModifierState) return;
+    $("authCaps").textContent = event.getModifierState("CapsLock") ? t("auth.caps") : "";
+  };
+  ["authPass", "authConfirm"].forEach((id) => {
+    $(id).addEventListener("keydown", caps);
+    $(id).addEventListener("keyup", caps);
+    $(id).addEventListener("blur", () => { $("authCaps").textContent = ""; });
+  });
 }
 
 async function signOut() {
@@ -9986,8 +10058,7 @@ function setupAuth() {
       $("authOrg").focus();
       return;
     }
-    const submit = $("authSubmit");
-    submit.disabled = true;
+    setAuthBusy(true);
     try {
       const payload = isSetup && organization ? { username, password, organization } : { username, password };
       const response = await fetch(isSetup ? "/auth/setup" : "/auth/login", {
@@ -10015,7 +10086,7 @@ function setupAuth() {
     } catch {
       err.textContent = t("auth.err.generic");
     } finally {
-      submit.disabled = false;
+      setAuthBusy(false);
     }
   });
   $("authAlt").addEventListener("click", signOut);
@@ -10045,8 +10116,7 @@ async function submitForcedChange(password, confirm) {
   const problem = passwordProblem(password, authState.user ? authState.user.username : "");
   if (problem) { err.textContent = problem; $("authPass").focus(); return; }
   if (password !== confirm) { err.textContent = t("auth.err.password_mismatch"); $("authConfirm").focus(); return; }
-  const submit = $("authSubmit");
-  submit.disabled = true;
+  setAuthBusy(true);
   try {
     const result = await sendJson("PUT", "/auth/password", { password });
     if (!result.ok) {
@@ -10063,7 +10133,7 @@ async function submitForcedChange(password, confirm) {
   } catch {
     err.textContent = t("auth.err.generic");
   } finally {
-    submit.disabled = false;
+    setAuthBusy(false);
   }
 }
 
