@@ -539,6 +539,14 @@ def test_quick_buys_are_marked_in_the_list_and_the_detail() -> None:
     assert kinds == {"9-1-COT26": "quick_buy", "9-1-LE26": "tender"}
     assert client.get("/tenders/9-1-COT26").json()["kind"] == "quick_buy"
 
+    only_quick = client.get("/tenders", params={"kind": "quick_buy"}).json()
+    only_tenders = client.get("/tenders", params={"kind": "tender"}).json()
+
+    assert [i["code"] for i in only_quick["items"]] == ["9-1-COT26"]
+    assert [i["code"] for i in only_tenders["items"]] == ["9-1-LE26"]
+    assert only_quick["total"] == 1
+    assert client.get("/tenders", params={"kind": "other"}).status_code == 422
+
 
 def test_refresh_endpoints_report_and_start_an_update() -> None:
     from scout.application.refresh_data import RefreshData

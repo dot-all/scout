@@ -924,6 +924,7 @@ def create_app(
         min_amount: Annotated[float | None, Query(ge=0)] = None,
         max_amount: Annotated[float | None, Query(ge=0)] = None,
         exclude: Annotated[list[str] | None, Query()] = None,
+        kind: Literal["tender", "quick_buy"] | None = None,
         open_only: bool = True,
         view: Literal["radar", "saved", "discarded", "void"] = "radar",
         sort: Order = "relevance",
@@ -961,6 +962,8 @@ def create_app(
                 if (status != FollowStatus.DISCARDED) == (view == "saved")
             )
             found = [Match(tender, (), 0, "") for tender in stored if tender is not None]
+        if kind is not None:
+            found = [m for m in found if m.tender.kind == kind]
         found = sort_matches(found, sort)
         page = found[offset : offset + limit]
         return TenderPage(
