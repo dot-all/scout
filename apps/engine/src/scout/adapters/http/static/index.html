@@ -16,6 +16,15 @@
     if (localStorage.getItem("scout.side") === "mini") document.documentElement.dataset.side = "mini";
     document.documentElement.dataset.accent = ({ ocean: "cielo", violet: "violeta", teal: "turquesa", pizarra: "cielo", arena: "queltehue", ciruela: "violeta" })[accent] || (["queltehue", "cielo", "cobalto", "indigo", "violeta", "turquesa"].indexOf(accent) >= 0 ? accent : "queltehue");
   } catch (error) { /* default light theme */ }
+  // Opening animation: once per browsing session; ?intro=0 or localStorage scout.intro=off turn it off, ?intro=1 forces it.
+  try {
+    var flag = (/[?&]intro=([^&#]*)/.exec(location.search) || [])[1];
+    var off = flag === "0" || flag === "off" || localStorage.getItem("scout.intro") === "off";
+    if (flag === "1" || (!off && !sessionStorage.getItem("scout.intro.played"))) {
+      document.documentElement.dataset.intro = "on";
+      sessionStorage.setItem("scout.intro.played", "1");
+    }
+  } catch (error) { /* no storage: skip the intro */ }
 })();
 </script>
 <style>
@@ -1242,10 +1251,88 @@
     .ws-btn, .ws-org-text, .org-chev { transition: none; }
     * { animation: none !important; transition: none !important; }
   }
+
+  /* ---------- opening animation: transform and opacity only; the overlay always ends hidden, even without JS ---------- */
+  .launch { display: none; }
+  :root[data-intro="on"] .launch { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg); --mark: #17191B; animation: launch-out .46s cubic-bezier(.4, 0, .2, 1) 1.16s forwards; }
+  :root[data-intro="on"][data-theme="dark"] .launch { --mark: #F5F2EA; }
+  .launch-stage { display: grid; justify-items: center; gap: 18px; animation: launch-lift .46s cubic-bezier(.4, 0, .2, 1) 1.16s forwards; }
+  .launch svg { display: block; width: 124px; height: auto; overflow: visible; }
+  .launch .k { fill: var(--mark); }
+  .launch .r { fill: #C4212B; }
+  .launch .i-arc { fill: var(--bg); }
+  .launch svg > * > * { transform-box: fill-box; transform-origin: 50% 50%; animation: .62s cubic-bezier(.16, 1, .3, 1) both; }
+  .launch .i-head { animation-name: launch-head; animation-duration: .56s; animation-delay: .06s; }
+  .launch .i-crest { transform-origin: 100% 65%; animation-name: launch-crest; animation-delay: .18s; }
+  .launch .i-arc { transform-origin: 0% 50%; animation-name: launch-arc; animation-duration: .7s; animation-delay: .28s; }
+  .launch .i-beak { animation-name: launch-beak; animation-duration: .56s; animation-delay: .4s; }
+  .launch .i-eye { animation-name: launch-eye; animation-duration: .46s; animation-delay: .58s; }
+  .launch .i-wave { opacity: 0; fill: none; stroke: var(--accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; animation: launch-wave .95s cubic-bezier(.22, 1, .36, 1) .56s both; }
+  .launch-word { display: flex; font-size: 30px; font-weight: 650; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
+  .launch-word span { display: block; animation: launch-letter .72s cubic-bezier(.16, 1, .3, 1) .5s both; }
+  @keyframes launch-head { from { opacity: 0; transform: scale(.86); } 35% { opacity: 1; } }
+  @keyframes launch-crest { from { opacity: 0; transform: rotate(-16deg); } }
+  @keyframes launch-arc { from { opacity: 0; transform: rotate(-110deg); } }
+  @keyframes launch-beak { from { opacity: 0; transform: translateX(-16px); } }
+  @keyframes launch-eye { from { opacity: 0; transform: scale(0); } }
+  @keyframes launch-wave { from { opacity: 0; transform: scale(.5); } 18% { opacity: .2; } to { opacity: 0; transform: scale(1.9); } }
+  @keyframes launch-letter { from { opacity: 0; transform: translate(calc(var(--d) * 3.5px), 3px); } }
+  @keyframes launch-lift { to { transform: scale(1.045); } }
+  @keyframes launch-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+  @keyframes launch-fade { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    /* no movement: the finished mark shows briefly and the overlay fades */
+    :root[data-intro="on"] #launch { animation: launch-fade .28s ease-out .22s forwards !important; }
+  }
 </style>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+<div class="launch" id="launch" aria-hidden="true">
+  <div class="launch-stage">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 142" focusable="false">
+      <g transform="translate(-4 -28)">
+        <circle class="i-wave" cx="112" cy="112" r="56"/>
+        <path class="k i-crest" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
+        <g class="i-beak"><path class="r" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/><path class="k" d="M184.7 101.1L204 118L182.7 132.2Z"/></g>
+        <path class="k i-head" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0Z"/>
+        <path class="i-arc" d="M112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
+        <circle class="r i-eye" cx="112" cy="112" r="14"/>
+      </g>
+    </svg>
+    <div class="launch-word"><span style="--d:-2">S</span><span style="--d:-1">c</span><span style="--d:0">o</span><span style="--d:1">u</span><span style="--d:2">t</span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var intro = document.getElementById("launch");
+  var root = document.documentElement;
+  if (root.dataset.intro !== "on") { intro.remove(); return; }
+  var ended = false;
+  function finish() {
+    if (ended) return;
+    ended = true;
+    removeEventListener("keydown", skip, true);
+    removeEventListener("pointerdown", skip, true);
+    intro.remove();
+    delete root.dataset.intro;
+  }
+  // Any key or press ends it at once; the event still reaches the page.
+  function skip() {
+    removeEventListener("keydown", skip, true);
+    removeEventListener("pointerdown", skip, true);
+    var from = getComputedStyle(intro).opacity;
+    intro.style.animation = "none";
+    intro.style.opacity = from;
+    intro.style.pointerEvents = "none";
+    if (!intro.animate) { finish(); return; }
+    intro.animate([{ opacity: from }, { opacity: 0 }], { duration: 160, easing: "ease-out", fill: "forwards" }).onfinish = finish;
+  }
+  addEventListener("keydown", skip, true);
+  addEventListener("pointerdown", skip, true);
+  intro.addEventListener("animationend", function (event) { if (event.target === intro) finish(); });
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></symbol>
