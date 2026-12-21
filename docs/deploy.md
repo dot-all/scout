@@ -4,8 +4,8 @@ Scout runs in three ways. Pick the one that fits who will use it.
 
 | Mode | Who runs it | Sign-in | Data lives in |
 |---|---|---|---|
-| Desktop app | One person, on their own computer | None | The per-user folder of the system |
-| Self-hosted | Your team, on a server you control | Yes (`--team`) | The data directory you choose |
+| Desktop app | One person, on their own computer | Yes, their own account | The per-user folder of the system |
+| Self-hosted | Your team, on a server you control | Yes | The data directory you choose |
 | Hosted by us | Nobody on your side | Yes | Our servers |
 
 This guide covers the self-hosted mode. The desktop app needs no deployment (see the README). In the hosted mode we operate the server and the steps below apply to us, not to you.
@@ -22,7 +22,7 @@ scout serve --team --host 0.0.0.0 --port 8000 --db /data/scout.db
 
 | Flag | Meaning |
 |---|---|
-| `--team` | Require sign-in and apply roles (built-in owner, manager, analyst, viewer, plus the roles each organization defines). Without it, anyone who can reach the port has full access. |
+| `--team` | Shared server: answer to any host name (without it only `localhost` and IP addresses are accepted, against DNS rebinding) and ask for the organization name at setup. Sign-in and roles (built-in owner, manager, analyst, viewer, plus the roles each organization defines) apply with or without it; older versions needed this flag for sign-in, so keep it in existing commands. |
 | `--host` | Interface to listen on. Default `127.0.0.1`; use `0.0.0.0` inside a container and `127.0.0.1` when a proxy runs on the same machine. |
 | `--port` | Default `8000`. |
 | `--db` | Path of the main SQLite file. Default: `SCOUT_DB_PATH`, else `data/scout.db` relative to the working directory. |
@@ -59,7 +59,7 @@ If the only owner loses the password, run `docker compose exec engine scout rese
 
 ### The Mercado Público ticket
 
-The ticket is one value for the whole server, shared by all organizations. In team mode the settings endpoints are not restricted to the local computer: they answer to signed-in owners and managers of any organization, so on a shared or hosted instance anyone with that role could replace the ticket. As the operator, set it in the environment, which takes precedence over a stored one, so a value pasted in the web has no effect:
+The ticket is one value for the whole server, shared by all organizations. The settings endpoints are not restricted to the local computer: they answer to signed-in owners and managers of any organization, so on a shared or hosted instance anyone with that role could replace the ticket. As the operator, set it in the environment, which takes precedence over a stored one, so a value pasted in the web has no effect:
 
 - Docker: put `MERCADO_PUBLICO_TICKET=...` in the `.env` file next to `docker-compose.yml` (Compose reads it; keep it `chmod 600` and out of git).
 - systemd: put it in `/etc/scout/scout.env`.
@@ -181,7 +181,7 @@ Database schema changes are applied by the engine when it opens each file, so th
 A demo that anyone can try, wiped every night:
 
 1. Run a normal team instance on its own server and domain, with a **separate** ticket-less setup: do not give it your real ticket, since all visitors share the server.
-2. Create the owner, load some tenders (`scout import-bulk` with a monthly file needs no ticket) and set up a plausible organization.
+2. Create the demo owner, load some tenders (`scout import-bulk` with a monthly file needs no ticket) and set up a plausible organization.
 3. Create the public viewer in **Ajustes → Usuarios** with the *Solo lectura* role, sign in once as `viewer` with the temporary password and choose the public password (for example `demo-viewer-123`). The viewer role can read and cannot change anything. Publish that username and password on the landing page; they are not secret. Through the API, every write request needs the `x-scout-request: 1` header; `deploy/demo-reset.sh` shows the same steps with `curl`.
 4. Stop the server and take the seed with `deploy/backup.sh`, keep it as `SEED_DIR`.
 5. Schedule `deploy/demo-reset.sh` at night. It stops the service, restores the seed, restarts it and recreates the viewer if the seed lacks one (systemd setup):
@@ -190,7 +190,7 @@ A demo that anyone can try, wiped every night:
    0 4 * * * SEED_DIR=/srv/seed DATA_DIR=/var/lib/scout OWNER_USER=owner OWNER_PASSWORD=... VIEWER_PASSWORD=demo-viewer-123 /opt/scout/deploy/demo-reset.sh
    ```
 
-   Keep the cron line in a root-only file (`/etc/cron.d/` with mode 600 works) because it holds the owner password.
+   Keep the cron line in a root-only file (`/etc/cron.d/` with mode 600 works) because it holds the owner password. `OWNER_USER` and `OWNER_PASSWORD` are the documented demo owner: if the seed has no accounts yet (for example a database copied from a desktop install), the script creates that owner with `POST /auth/setup` right after the restart, so the setup page is never left open; otherwise it signs in with them. Do not run the demo with `SCOUT_INSECURE_NO_AUTH=1`: visitors would get full write access instead of the read-only viewer.
 6. Limit abuse at the proxy: keep the 12 MB body limit (or lower it), add the rate limit above with tighter numbers, and do not configure `SMTP_*` on the demo so nobody can trigger emails.
 
 Anything a visitor does as viewer is read-only, but the credentials are public: assume anyone can browse the demo data, so seed it only with public tender information.
