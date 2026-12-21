@@ -1148,7 +1148,7 @@
   .auth-mark .r { fill: #C4212B; }
   .auth-mark .a { fill: var(--side); }
   .auth-blip { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--mute); opacity: var(--op); --op: .6; --glow: var(--mute); animation: auth-hit 10s linear var(--delay) infinite backwards; }
-  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #C4212B; --op: 1; --glow: #C4212B; }
+  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--ok); --op: 1; --glow: var(--ok); }
   .auth-tag { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-soft); font-size: 12.5px; font-weight: 580; white-space: nowrap; box-shadow: var(--pop); backdrop-filter: blur(6px); }
   .auth-blip.soon { background: var(--dot-amber); }
   .auth-blip.soon { --op: 1; --glow: var(--dot-amber); }
