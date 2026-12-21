@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Scout">
-<!-- 16 px grid: head r6, eye hole r4, iris r2. No radar sweep, no ink beak tip. -->
-<path fill="currentColor" d="M7 4C5 4 3 3 0 1C1 3.5 2 5.5 3.5 6.5Z"/>
-<path fill="currentColor" fill-rule="evenodd" d="M1 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0ZM3 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z"/>
-<path fill="#C4212B" d="M12 6L16 10L12 14C13.3 13 14 11.5 14 10C14 8.5 13.3 7 12 6Z"/>
-<circle fill="#C4212B" cx="7" cy="10" r="2"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Scout"><circle cx="8" cy="8" r="6" fill="none" stroke="#15181B" stroke-width="2"/><circle cx="10" cy="7" r="2" fill="#0B7372"/></svg>

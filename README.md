@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
-    <img src="brand/lockup.svg" alt="Scout" height="64">
+    <img src="brand/lockup.svg" alt="Scout" height="56">
   </picture>
 </p>
 

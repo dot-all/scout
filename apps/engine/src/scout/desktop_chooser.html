@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scout</title>
 <style>
-  :root { --bg: #F5F2EA; --surface: #FFFFFF; --line: #D9D4C7; --ink: #17191B; --muted: #5B5F64; --accent: #17191B; --on-accent: #F5F2EA; --danger: #A8114A; }
+  :root { --bg: #F3F2EE; --surface: #FFFFFF; --line: #D6D4CC; --ink: #15181B; --muted: #575A5E; --accent: #0B7372; --on-accent: #FFFFFF; --danger: #A8114A; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #17191B; --surface: #1F2225; --line: #33373C; --ink: #F5F2EA; --muted: #A6AAB0; --accent: #ECECF1; --on-accent: #17191B; --danger: #FF86B0; }
+    :root { --bg: #141719; --surface: #1C2023; --line: #30353A; --ink: #F3F2EE; --muted: #A3A6A9; --accent: #4FC2BC; --on-accent: #141719; --danger: #FF86B0; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; }
   main { width: min(560px, calc(100% - 48px)); }
+  .wordmark { display: block; height: 36px; margin: 0 0 24px; }
   h1 { font-size: 26px; margin: 0 0 6px; }
   p.lead { margin: 0 0 24px; color: var(--muted); }
   .option { display: block; width: 100%; text-align: left; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 0 0 12px; font: inherit; cursor: pointer; }
@@ -32,6 +33,7 @@
 </head>
 <body>
 <main>
+  <svg class="wordmark" viewBox="-1 -55 202.41 56" role="img" aria-label="Scout"><path d="M23.92 -45.88A11.25 11.25 0 1 0 15.05 -27.7A11.95 11.95 0 1 1 5.64 -8.39M68.43 -32.41A16.2 16.2 0 1 0 68.43 -7.59M82.17 -20A16.2 16.2 0 0 0 114.57 -20A16.2 16.2 0 0 0 82.17 -20ZM129.39 -36.2V-20A16.2 16.2 0 0 0 161.79 -20M161.79 -36.2V-3.8M184.61 -48.2V-14.2A10.4 10.4 0 0 0 195.01 -3.8H196.61M176.61 -36.2H194.21" fill="none" stroke="var(--ink)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="102.52" cy="-21.51" r="6.84" fill="var(--accent)"/></svg>
   <h1>¿Cómo quieres usar Scout?</h1>
   <p class="lead">Puedes cambiarlo cuando quieras desde el menú <b>Servidor</b> o en <b>Ajustes → Acerca de Scout</b>.</p>
 

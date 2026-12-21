@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Scout</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20role=%22img%22%20aria-label=%22Scout%22%3E%0A%3Cstyle%3E.k%7Bfill:%2317191B%7D%40media%20(prefers-color-scheme:dark)%7B.k%7Bfill:%23F5F2EA%7D%7D%3C/style%3E%0A%3Cpath%20class=%22k%22%20d=%22M7%204C5%204%203%203%200%201C1%203.5%202%205.5%203.5%206.5Z%22/%3E%0A%3Cpath%20class=%22k%22%20fill-rule=%22evenodd%22%20d=%22M1%2010a6%206%200%201%200%2012%200a6%206%200%201%200-12%200ZM3%2010a4%204%200%201%200%208%200a4%204%200%201%200-8%200Z%22/%3E%0A%3Cpath%20fill=%22%23C4212B%22%20d=%22M12%206L16%2010L12%2014C13.3%2013%2014%2011.5%2014%2010C14%208.5%2013.3%207%2012%206Z%22/%3E%0A%3Ccircle%20fill=%22%23C4212B%22%20cx=%227%22%20cy=%2210%22%20r=%222%22/%3E%0A%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' role='img' aria-label='Scout'%3E%3Cstyle%3E.i%7Bfill:%2315181B%7D.s%7Bstroke:%2315181B%7D.a%7Bfill:%230B7372%7D@media (prefers-color-scheme:dark)%7B.i%7Bfill:%23F3F2EE%7D.s%7Bstroke:%23F3F2EE%7D.a%7Bfill:%234FC2BC%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' class='s' stroke-width='5'/%3E%3Ccircle cx='18.5' cy='15' r='4' class='a'/%3E%3C/svg%3E">
 <script>
 (function () {
   try {
@@ -14,7 +14,7 @@
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     var accent = localStorage.getItem("scout.accent");
     if (localStorage.getItem("scout.side") === "mini") document.documentElement.dataset.side = "mini";
-    document.documentElement.dataset.accent = ({ ocean: "cielo", violet: "violeta", teal: "turquesa", pizarra: "cielo", arena: "queltehue", ciruela: "violeta" })[accent] || (["queltehue", "cielo", "cobalto", "indigo", "violeta", "turquesa"].indexOf(accent) >= 0 ? accent : "queltehue");
+    document.documentElement.dataset.accent = ({ ocean: "cielo", violet: "violeta", teal: "turquesa", pizarra: "cielo", arena: "vigia", queltehue: "vigia", ciruela: "violeta" })[accent] || (["vigia", "cielo", "cobalto", "indigo", "violeta", "turquesa"].indexOf(accent) >= 0 ? accent : "vigia");
   } catch (error) { /* default light theme */ }
   // Opening animation: once per browsing session; ?intro=0 or localStorage scout.intro=off turn it off, ?intro=1 forces it.
   try {
@@ -66,11 +66,14 @@
     --top: 52px;
     --bar: 52px;
     --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+    --applied: var(--accent); /* "bid sent" status */
+    --mark-ink: #15181B; --mark-eye: #0B7372; /* the mark: same colours in every accent theme */
     --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color-scheme: light;
   }
   :root[data-theme="dark"] {
+    --mark-ink: #F3F2EE; --mark-eye: #4FC2BC;
     --bg: #0a0b0d;
     --surface: #131418;
     --side: #0d0e11;
@@ -102,10 +105,11 @@
     --btn-shadow: 0 1px 2px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06);
     color-scheme: dark;
   }
+  /* "vigia" is the brand default; its teal sits near the success green, so "bid sent" gets its own blue. */
   /* Accent palettes (Settings > General > Color). Red, green and amber are reserved for
      danger, success and warning, so no palette uses them as the accent. */
-  :root[data-accent="queltehue"] { --accent: #17191B; --accent-ink: #fff; --accent-soft: #ECECEF; --accent-text: #17191B; --accent-hover: #2E3236; --sel: #F1F1F3; --chip-hover: #E2E2E6; --toast-link: #D0D3D8; }
-  :root[data-accent="queltehue"][data-theme="dark"] { --accent: #ECECF1; --accent-ink: #17191B; --accent-soft: #26282B; --accent-text: #F5F2EA; --accent-hover: #FFFFFF; --sel: #1A1C1F; --chip-hover: #2E3135; --toast-link: #2B3034; }
+  :root[data-accent="vigia"] { --accent: #0B7372; --accent-ink: #fff; --accent-soft: #DCEDEB; --accent-text: #0A6665; --accent-hover: #095F5E; --sel: #EDF6F5; --chip-hover: #C9E2DF; --toast-link: #8FD6D1; --applied: #3550E0; }
+  :root[data-accent="vigia"][data-theme="dark"] { --accent: #4FC2BC; --accent-ink: #141719; --accent-soft: #1D2E2E; --accent-text: #7AD3CE; --accent-hover: #6FD0CB; --sel: #162122; --chip-hover: #294141; --toast-link: #0B6160; --applied: #8EA0F5; }
 :root[data-accent="cielo"] { --bg: #fafbfd; --surface: #ffffff; --side: #f2f5f8; --ink: #131920; --ink-soft: #2a313a; --mute: #5e6a78; --faint: #7d8793; --line: #e2e8ee; --line-strong: #d3dbe4; --line-hover: #b5c1cf; --accent: #1d6fd1; --accent-ink: #ffffff; --accent-soft: #ebeff4; --accent-text: #1759a7; --accent-hover: #195eb2; --hover: #f1f2f4; --press: #e8e9eb; --fill: #ecedf0; --sel: #f2f4f8; --chip-hover: #d5dadf; --toast-link: #99beea; --bar-bg: rgba(250, 251, 253, .88); }
   :root[data-accent="cielo"][data-theme="dark"] { --bg: #0e1014; --surface: #161a20; --side: #12151a; --ink: #ecedef; --ink-soft: #d4d7db; --mute: #9ba3ab; --faint: #7f868d; --line: #23282f; --line-strong: #303841; --line-hover: #45515e; --accent: #6fb1f2; --accent-ink: #0c141d; --accent-soft: #1e262e; --accent-text: #85bdf4; --accent-hover: #85bdf4; --hover: #191b1f; --press: #24262a; --fill: #1e1f23; --sel: #171c22; --chip-hover: #333a41; --toast-link: #436a91; --bar-bg: rgba(14, 16, 20, .88); }
   :root[data-accent="cobalto"] { --bg: #fafbfd; --surface: #ffffff; --side: #f1f3f8; --ink: #131620; --ink-soft: #292d3b; --mute: #5d637a; --faint: #7c8194; --line: #e1e4ef; --line-strong: #d2d6e5; --line-hover: #b3bad0; --accent: #3550e0; --accent-ink: #ffffff; --accent-soft: #eaedf5; --accent-text: #2a40b3; --accent-hover: #2d44be; --hover: #f1f2f4; --press: #e8e9eb; --fill: #ecedf0; --sel: #f1f3f9; --chip-hover: #d4d8e0; --toast-link: #a4b0f1; --bar-bg: rgba(250, 251, 253, .88); }
@@ -128,7 +132,7 @@
   h1 { font-size: 24px; line-height: 1.25; letter-spacing: -.015em; font-weight: 650; }
   .page-head { margin-bottom: var(--space-5); }
   .page-sub { margin-top: 4px; color: var(--mute); }
-  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 20; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 6px; z-index: 20; }
   .skip:focus { left: 8px; }
 
   /* shell */
@@ -137,8 +141,11 @@
   .ws { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
   .logo { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
   .logo svg { width: 26px; height: 26px; display: block; }
-  .ws b { display: block; font-weight: 650; letter-spacing: -.01em; }
-  .ws small { display: block; margin-top: -2px; font-size: 12px; color: var(--faint); }
+  .wordmark { display: block; height: 26px; width: auto; aspect-ratio: 202.41 / 56; }
+  .ws small { display: block; margin-top: 3px; font-size: 12px; color: var(--faint); }
+  /* the wordmark already holds the symbol, so the symbol only shows when the sidebar is collapsed */
+  .ws .logo { width: 0; margin-right: -10px; opacity: 0; overflow: hidden; transition: width .3s cubic-bezier(.32, .72, 0, 1), margin-right .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
+  :root[data-side="mini"] .ws .logo { width: 26px; margin-right: 0; opacity: 1; }
   .group-title { padding: 0 10px 4px; font-size: 12px; font-weight: 550; color: var(--faint); }
   nav[role="tablist"] { display: grid; gap: 1px; }
   [role="tab"] { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--mute); font-weight: 500; text-align: left; white-space: nowrap; transition: background-color .12s ease-out, color .12s ease-out; }
@@ -160,7 +167,7 @@
   :root[data-side="mini"] [role="tab"] { padding: 0 14px; }
   :root[data-side="mini"] .ws { padding-left: 9px; }
   .ws { transition: padding .3s cubic-bezier(.32, .72, 0, 1); }
-  @media (prefers-reduced-motion: reduce) { .shell, .side, .ws, .ws > span:last-child, [role="tab"], [role="tab"] > span, .group-title { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .shell, .side, .ws, .ws .logo, .ws > span:last-child, [role="tab"], [role="tab"] > span, .group-title { transition: none; } }
   .sidetoggle svg { transition: transform .15s ease-out; }
   :root[data-side="mini"] .sidetoggle svg { transform: scaleX(-1); }
   .column { min-width: 0; display: flex; flex-direction: column; }
@@ -916,7 +923,7 @@
   .lane h2 i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
   .lane h2 .n { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--faint); font-weight: 500; }
   .lane[data-step="pending"] h2 i { background: var(--dot-amber); }
-  .lane[data-step="applied"] h2 i { background: var(--accent); }
+  .lane[data-step="applied"] h2 i { background: var(--applied); }
   .lane[data-step="won"] h2 i { background: var(--ok); }
   .lane[data-step="lost"] h2 i { background: var(--danger); }
   .lane[data-step="expired"] { background: transparent; border-style: dashed; }
@@ -954,7 +961,7 @@
   .hist-row small { display: block; margin-top: 2px; color: var(--mute); }
   .hist-tag { min-width: 150px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; white-space: nowrap; }
   .hist-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
-  .hist-tag.applied i { background: var(--accent); }
+  .hist-tag.applied i { background: var(--applied); }
   .hist-tag.won i { background: var(--ok); }
   .hist-tag.lost i { background: var(--danger); }
   .hist-tag.exp i { background: var(--dot-amber); }
@@ -1080,14 +1087,12 @@
     .tender-head { flex-direction: column; gap: var(--space-2); }
   }
   /* ---------- sign-in: form column on the left, radar panel on the right (desktop) ---------- */
-  .auth-screen { --auth-mark: #17191B; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--bg); }
-  :root[data-theme="dark"] .auth-screen { --auth-mark: #F5F2EA; }
+  .auth-screen { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--bg); }
   .auth-main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100dvh; padding: 20px 20px 18px; }
   .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .auth-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .auth-brand b { display: block; font-size: 15px; font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
-  .auth-brand small { display: block; font-size: 12px; color: var(--faint); line-height: 1.3; }
-  :root[data-theme="dark"] .auth-brand .logo svg { border-radius: 6px; box-shadow: 0 0 0 1px var(--line-strong); }
+  .auth-brand .wordmark { height: 30px; }
+  .auth-brand small { display: block; margin-top: 4px; font-size: 12px; color: var(--faint); line-height: 1.3; }
   .auth-tools { display: flex; align-items: center; gap: 6px; }
   .auth-lang { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--fill); }
   .auth-lang button { min-width: 36px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--mute); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
@@ -1142,12 +1147,8 @@
   .auth-rings { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line-strong); stroke-width: 1; }
   .auth-rings path { stroke: var(--line-strong); stroke-dasharray: 2 6; }
   .auth-sweep { inset: 1.8%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 290deg, color-mix(in srgb, var(--ink) 3%, transparent) 320deg, color-mix(in srgb, var(--ink) 8%, transparent) 360deg); animation: auth-sweep 10s linear infinite; }
-  .auth-mark { left: 50%; top: 50%; width: 23%; height: auto; overflow: visible; transform: translate(-53.5%, -59%); filter: drop-shadow(0 10px 22px var(--shadow)); }
-  .auth-mark .k { fill: var(--auth-mark); }
-  .auth-mark .r { fill: #C4212B; }
-  .auth-mark .a { fill: var(--side); }
   .auth-blip { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--mute); opacity: var(--op); --op: .6; --glow: var(--mute); animation: auth-hit 10s linear var(--delay) infinite backwards; }
-  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--ok); --op: 1; --glow: var(--ok); }
+  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--mark-eye); --op: 1; --glow: var(--mark-eye); }
   .auth-tag { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-soft); font-size: 12.5px; font-weight: 580; white-space: nowrap; box-shadow: var(--pop); backdrop-filter: blur(6px); }
   .auth-blip.soon { background: var(--dot-amber); }
   .auth-blip.soon { --op: 1; --glow: var(--dot-amber); }
@@ -1330,31 +1331,17 @@
     * { animation: none !important; transition: none !important; }
   }
 
-  /* ---------- opening animation: transform and opacity only; the overlay always ends hidden, even without JS ---------- */
+  /* ---------- opening animation: the o draws itself, its pupil settles forward, the other letters join.
+     The overlay always ends hidden, even without JS ---------- */
   .launch { display: none; }
-  :root[data-intro="on"] .launch { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg); --mark: #17191B; animation: launch-out .46s cubic-bezier(.4, 0, .2, 1) 1.16s forwards; }
-  :root[data-intro="on"][data-theme="dark"] .launch { --mark: #F5F2EA; }
-  .launch-stage { display: grid; justify-items: center; gap: 18px; }
-  .launch svg { display: block; width: 124px; height: auto; overflow: visible; }
-  .launch .k { fill: var(--mark); }
-  .launch .r { fill: #C4212B; }
-  .launch .i-arc { fill: var(--bg); }
-  .launch svg > * > * { transform-box: fill-box; transform-origin: 50% 50%; animation: .62s cubic-bezier(.16, 1, .3, 1) both; }
-  .launch .i-head { animation-name: launch-head; animation-duration: .56s; animation-delay: .06s; }
-  .launch .i-crest { transform-origin: 100% 65%; animation-name: launch-crest; animation-delay: .18s; }
-  .launch .i-arc { transform-origin: 0% 50%; animation-name: launch-arc; animation-duration: .7s; animation-delay: .28s; }
-  .launch .i-beak { animation-name: launch-beak; animation-duration: .56s; animation-delay: .4s; }
-  .launch .i-eye { animation-name: launch-eye; animation-duration: .46s; animation-delay: .58s; }
-  .launch .i-wave { opacity: 0; fill: none; stroke: var(--accent); stroke-width: 1.4; animation: launch-wave .68s cubic-bezier(.22, 1, .36, 1) .46s both; }
-  .launch-word { display: flex; font-size: 30px; font-weight: 650; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
-  .launch-word span { display: block; animation: launch-letter .62s cubic-bezier(.16, 1, .3, 1) .5s both; }
-  @keyframes launch-head { from { opacity: 0; transform: scale(.86); } 35% { opacity: 1; } }
-  @keyframes launch-crest { from { opacity: 0; transform: rotate(-16deg); } }
-  @keyframes launch-arc { from { opacity: 0; transform: rotate(-110deg); } }
-  @keyframes launch-beak { from { opacity: 0; transform: translateX(-16px); } }
-  @keyframes launch-eye { from { opacity: 0; transform: scale(0); } }
-  @keyframes launch-wave { from { opacity: 0; transform: scale(.5); } 18% { opacity: .2; } to { opacity: 0; transform: scale(1.9); } }
-  @keyframes launch-letter { from { opacity: 0; transform: translate(calc(var(--d) * 3.5px), 3px); } }
+  :root[data-intro="on"] .launch { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg); animation: launch-out .46s cubic-bezier(.4, 0, .2, 1) 1.16s forwards; }
+  .launch svg { display: block; width: min(280px, 64vw); height: auto; overflow: visible; fill: none; stroke: var(--mark-ink); stroke-width: 7.6; stroke-linecap: round; stroke-linejoin: round; }
+  .launch .i-ring { stroke-linecap: butt; stroke-dasharray: 1 1; animation: launch-ring .56s cubic-bezier(.5, 0, .2, 1) .04s both; }
+  .launch .i-eye { fill: var(--mark-eye); stroke: none; transform-box: fill-box; transform-origin: 50% 50%; animation: launch-eye .6s cubic-bezier(.16, 1, .3, 1) .36s both; }
+  .launch .i-letter { animation: launch-letter .52s cubic-bezier(.16, 1, .3, 1) .6s both; }
+  @keyframes launch-ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes launch-eye { from { opacity: 0; transform: translate(-4.15px, 1.51px) scale(0); } 40% { opacity: 1; transform: translate(-4.15px, 1.51px) scale(1); } }
+  @keyframes launch-letter { from { opacity: 0; transform: translateX(calc(var(--d) * -7px)); } }
   @keyframes launch-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
   @keyframes launch-fade { to { opacity: 0; visibility: hidden; pointer-events: none; } }
   @media (prefers-reduced-motion: reduce) {
@@ -1366,19 +1353,11 @@
 <body>
 <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
 <div class="launch" id="launch" aria-hidden="true">
-  <div class="launch-stage">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 142" focusable="false">
-      <g transform="translate(-4 -28)">
-        <circle class="i-wave" cx="112" cy="112" r="56"/>
-        <path class="k i-crest" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
-        <g class="i-beak"><path class="r" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/><path class="k" d="M184.7 101.1L204 118L182.7 132.2Z"/></g>
-        <path class="k i-head" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0Z"/>
-        <path class="i-arc" d="M112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
-        <circle class="r i-eye" cx="112" cy="112" r="14"/>
-      </g>
-    </svg>
-    <div class="launch-word"><span style="--d:-2">S</span><span style="--d:-1">c</span><span style="--d:0">o</span><span style="--d:1">u</span><span style="--d:2">t</span></div>
-  </div>
+  <svg viewBox="-1 -55 202.41 56" focusable="false">
+    <path class="i-letter" style="--d:-2" d="M23.92 -45.88A11.25 11.25 0 1 0 15.05 -27.7A11.95 11.95 0 1 1 5.64 -8.39"/><path class="i-letter" style="--d:-1" d="M68.43 -32.41A16.2 16.2 0 1 0 68.43 -7.59"/>
+    <circle class="i-ring" cx="98.37" cy="-20" r="16.2" pathLength="1" transform="rotate(-90 98.37 -20)"/><circle class="i-eye" cx="102.52" cy="-21.51" r="6.84"/>
+    <path class="i-letter" style="--d:1" d="M129.39 -36.2V-20A16.2 16.2 0 0 0 161.79 -20M161.79 -36.2V-3.8"/><path class="i-letter" style="--d:2" d="M184.61 -48.2V-14.2A10.4 10.4 0 0 0 195.01 -3.8H196.61M176.61 -36.2H194.21"/>
+  </svg>
 </div>
 <script>
 (function () {
@@ -1413,6 +1392,8 @@
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="mark" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" fill="none" stroke="var(--mark-ink)" stroke-width="5"/><circle cx="18.5" cy="15" r="4" fill="var(--mark-eye)"/></symbol>
+    <symbol id="wordmark" viewBox="-1 -55 202.41 56"><path d="M23.92 -45.88A11.25 11.25 0 1 0 15.05 -27.7A11.95 11.95 0 1 1 5.64 -8.39M68.43 -32.41A16.2 16.2 0 1 0 68.43 -7.59M82.17 -20A16.2 16.2 0 0 0 114.57 -20A16.2 16.2 0 0 0 82.17 -20ZM129.39 -36.2V-20A16.2 16.2 0 0 0 161.79 -20M161.79 -36.2V-3.8M184.61 -48.2V-14.2A10.4 10.4 0 0 0 195.01 -3.8H196.61M176.61 -36.2H194.21" fill="none" stroke="var(--mark-ink)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="102.52" cy="-21.51" r="6.84" fill="var(--mark-eye)"/></symbol>
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></symbol>
     <symbol id="ic-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
     <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
@@ -1437,17 +1418,7 @@
   <div class="auth-main">
     <header class="auth-top">
       <div class="auth-brand">
-        <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
-<rect width="1024" height="1024" rx="228" fill="#17191B"/>
-<g transform="translate(80 84) scale(4.1)">
-<path fill="#F5F2EA" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
-<path fill="#F5F2EA" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0ZM112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
-<path fill="#C4212B" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/>
-<path fill="#F5F2EA" d="M184.7 101.1L204 118L182.7 132.2Z"/>
-<circle fill="#C4212B" cx="112" cy="112" r="14"/>
-</g>
-</svg></span>
-        <span><b>Scout</b><small data-i18n="ws.tagline"></small></span>
+        <span><svg class="wordmark" viewBox="0 0 202.41 56" role="img" aria-label="Scout"><use href="#wordmark"/></svg><small data-i18n="ws.tagline"></small></span>
       </div>
       <div class="auth-tools">
         <div class="auth-lang" role="group" data-i18n-aria="prefs.language">
@@ -1507,15 +1478,6 @@
       <span class="auth-blip b1"></span><span class="auth-blip b2 hot"></span><span class="auth-blip b3"></span><span class="auth-blip b4 soon"></span><span class="auth-blip b5"></span>
       <span class="auth-tag t1"><span data-i18n="auth.hero.tag.match"></span></span>
       <span class="auth-tag t2"><span data-i18n="auth.hero.tag.closing"></span></span>
-      <svg class="auth-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 142" focusable="false">
-        <g transform="translate(-4 -28)">
-          <path class="k" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
-          <path class="r" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/><path class="k" d="M184.7 101.1L204 118L182.7 132.2Z"/>
-          <path class="k" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0Z"/>
-          <path class="a" d="M112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
-          <circle class="r" cx="112" cy="112" r="14"/>
-        </g>
-      </svg>
     </div></div>
     <div class="auth-pitch">
       <p class="auth-kicker" data-i18n="auth.hero.kicker"></p>
@@ -1531,16 +1493,7 @@
 <p class="insecure-banner" id="insecureBanner" role="alert" data-i18n="auth.insecure" hidden></p>
 <div class="shell" id="appShell" hidden>
   <aside class="side" id="sideNav">
-    <div class="ws" id="wsBrand"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
-<rect width="1024" height="1024" rx="228" fill="#17191B"/>
-<g transform="translate(80 84) scale(4.1)">
-<path fill="#F5F2EA" d="M116 56C82 56 46 48 6 30C32 58 64 78 100 76Z"/>
-<path fill="#F5F2EA" fill-rule="evenodd" d="M112 56A56 56 0 0 1 148.8 69.8C164 82 170 97 170 112C170 130 159 147 143.1 158.6A56 56 0 1 1 112 56ZM89 112a23 23 0 1 0 46 0a23 23 0 1 0-46 0ZM112 74A38 38 0 0 1 112 150V142A30 30 0 0 0 112 82Z"/>
-<path fill="#C4212B" d="M154.3 74.6L184.7 101.1L182.7 132.2L149.2 154.6C164 143 173 128 173 112C173 98 167 85 154.3 74.6Z"/>
-<path fill="#F5F2EA" d="M184.7 101.1L204 118L182.7 132.2Z"/>
-<circle fill="#C4212B" cx="112" cy="112" r="14"/>
-</g>
-</svg></span><span><b>Scout</b><small data-i18n="ws.tagline">Radar de licitaciones</small></span></div>
+    <div class="ws" id="wsBrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span><span><svg class="wordmark" viewBox="0 0 202.41 56" role="img" aria-label="Scout"><use href="#wordmark"/></svg><small data-i18n="ws.tagline">Radar de licitaciones</small></span></div>
     <button type="button" class="ws-btn" id="orgSwitcher" aria-haspopup="menu" aria-expanded="false" aria-controls="orgMenu" hidden>
       <span class="org-badge" id="orgBadge" aria-hidden="true"></span>
       <span class="ws-org-text"><b id="orgName"></b><small>Scout</small></span>
@@ -1890,7 +1843,7 @@
           <div><b data-i18n="prefs.accent"></b><small data-i18n="prefs.accent.help"></small></div>
           <div class="ctl">
             <div class="swatches" role="radiogroup" data-i18n-aria="prefs.accent" aria-label="Color">
-              <button type="button" role="radio" aria-checked="false" data-accent-set="queltehue" style="--sw:#17191B"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="vigia" style="--sw:#0B7372"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="cielo" style="--sw:#1d6fd1"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="cobalto" style="--sw:#3550e0"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="indigo" style="--sw:#5446e0"></button>
@@ -2920,7 +2873,7 @@ const MESSAGES = {
     "date.next.year": "Año siguiente",
     "prefs.accent": "Tema de color",
     "prefs.accent.help": "Colores de fondo, barra lateral y botones.",
-    "accent.queltehue": "Queltehue",
+    "accent.vigia": "Vigía",
     "accent.violeta": "Violeta",
     "accent.turquesa": "Turquesa",
     "accent.cobalto": "Cobalto",
@@ -4133,7 +4086,7 @@ const MESSAGES = {
     "date.next.year": "Next year",
     "prefs.accent": "Color theme",
     "prefs.accent.help": "Background, sidebar and button colors.",
-    "accent.queltehue": "Lapwing",
+    "accent.vigia": "Vigía",
     "accent.violeta": "Violet",
     "accent.turquesa": "Turquoise",
     "accent.cobalto": "Cobalt",
@@ -4817,7 +4770,7 @@ function setupAccent() {
       next.focus();
     });
   });
-  setAccent(document.documentElement.dataset.accent || "queltehue");
+  setAccent(document.documentElement.dataset.accent || "vigia");
 }
 
 function setupPreferences() {
@@ -7682,7 +7635,7 @@ async function loadHome() {
     const counts = Object.fromEntries(STEPS.map((step) => [step.key, 0]));
     saved.items.forEach((item) => { if (counts[item.follow] !== undefined) counts[item.follow] += 1; });
     const biggest = Math.max(...Object.values(counts), 1);
-    const colors = { saved: "var(--faint)", pending: "var(--dot-amber)", applied: "var(--accent)", won: "var(--ok)", lost: "var(--danger)" };
+    const colors = { saved: "var(--faint)", pending: "var(--dot-amber)", applied: "var(--applied)", won: "var(--ok)", lost: "var(--danger)" };
     const funnel = el("div", "funnel");
     STEPS.forEach((step) => {
       const row = el("div", "step");
