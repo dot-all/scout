@@ -875,8 +875,8 @@
   .act.plain { border-color: transparent; background: none; color: var(--mute); }
   .act.plain:hover { color: var(--ink); background: var(--hover); }
   svg.icon.filled { fill: currentColor; }
-  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--space-3); max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 10px 24px -6px var(--shadow); }
-  .toast button { background: none; border: 0; color: var(--toast-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: var(--space-3); width: max-content; max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 10px 24px -6px var(--shadow); }
+  .toast button { background: none; border: 0; color: var(--toast-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; white-space: nowrap; }
   /* notes and checklist */
   .prep { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
   .prep h3 { margin: 0 0 var(--space-1); }
@@ -4888,18 +4888,20 @@ function tenderUrl(code) {
 }
 
 let toastTimer = 0;
-function toast(message, undo) {
+// The second argument is either an undo callback or an action as [label, run].
+function toast(message, action) {
   const box = $("toast");
   box.replaceChildren(el("span", "", message));
-  if (undo) {
-    const button = el("button", "", t("common.undo"));
+  const [label, run] = typeof action === "function" ? [t("common.undo"), action] : action || [];
+  if (run) {
+    const button = el("button", "", label);
     button.type = "button";
-    button.addEventListener("click", () => { box.hidden = true; undo(); });
+    button.addEventListener("click", () => { box.hidden = true; run(); });
     box.append(button);
   }
   box.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { box.hidden = true; }, 7000);
+  toastTimer = setTimeout(() => { box.hidden = true; }, run ? 12000 : 7000);
 }
 
 function updateSavedCount() {
