@@ -1,6 +1,38 @@
-# Access management in team mode
+# Access management
 
-`scout serve --team` requires sign-in. Each organization manages its own people and roles from **Ajustes**, with no operator involvement. Local mode (no `--team`) and the desktop app in local mode do not use any of this: everyone who can open the app has full access.
+Scout always requires sign-in: `scout serve`, `scout serve --team` and the desktop app alike. A single person using Scout on their own computer is one organization with one owner; a team adds people and roles. Each organization manages its own people and roles from **Ajustes**, with no operator involvement.
+
+## What needs a session
+
+Every request needs a signed-in session except:
+
+| Path | Why it is open |
+|---|---|
+| `/` and `/index.html` | the page itself, which shows the sign-in screen |
+| `/health` | Docker health check, installer `--self-test`, desktop server probe |
+| `GET /auth/state`, `POST /auth/setup`, `POST /auth/login` | first-run setup and sign-in |
+| `/calendar/{token}.ics` | the subscribed calendar feed, protected by its secret token |
+
+The guard denies by default, so a new route needs a session without anyone adding it to a list. Before the first owner exists, everything else answers `401 setup_required`; afterwards `401 sign_in_required`.
+
+### Local and shared servers
+
+`--team` no longer turns sign-in on (it is always on); it marks a **shared server**:
+
+| | `scout serve` (and the desktop app) | `scout serve --team` |
+|---|---|---|
+| Sign-in | required | required |
+| Answers to | `localhost`, `*.localhost` and IP addresses only (`421 unknown_host` otherwise) | any host name |
+| Setup screen | asks for username and password; the organization gets the default name (*Mi organización*), which the owner can rename later | also asks for the organization name |
+| `GET /auth/state` | `"shared": false` | `"shared": true` |
+
+The host check closes DNS rebinding: a web page on a domain that resolves to `127.0.0.1` passes the same-origin check, but always sends its own host name. To reach a local server from another device by name rather than by IP address, use `--team`.
+
+### Turning sign-in off for tests and demos
+
+Only `SCOUT_INSECURE_NO_AUTH=1` in the process environment turns sign-in off (any other value, or the variable in `.env`, leaves it on). The engine then prints a warning block at startup, `GET /auth/state` answers `{"mode": "insecure", ...}`, and the page shows a red banner on every screen. Anyone who reaches the server can then read and change everything, including the stored Mercado Público ticket: never use it with real data. There is no switch in the page.
+
+In code, `create_app` refuses to build an app without `access` unless `insecure_no_auth=True` is passed; the HTTP unit tests use that to test routes without signing in.
 
 ## Permissions
 
@@ -60,7 +92,7 @@ All enforced on the server, in `application/manage_members.py` and `application/
 
 ## First run
 
-1. **Setup page.** While the database has no users, the page asks for the first owner, a password and the organization name. Creating the owner, the organization, its roles and the membership is one SQLite `BEGIN IMMEDIATE` transaction that first checks that no user exists, so two simultaneous setups cannot both succeed: the second gets `409 setup_done` (covered by `test_simultaneous_setups_create_a_single_owner`).
+1. **Setup page.** While the database has no users, the page shows *Crea tu cuenta* / *Create your account* and asks for a username and a password (and, on a shared server, the organization name). This also happens the first time an existing database from a version without sign-in is opened: all its data is kept as it was. The first organization is organization 1, whose follows, tracking, documents, watchlist, digest subscription, calendar feed and ticket already live in the main database file and data folder, so nothing is moved. A radar profile kept in the browser by those versions is saved to the server the first time the owner signs in, if the server has none yet. Creating the owner, the organization, its roles and the membership is one SQLite `BEGIN IMMEDIATE` transaction that first checks that no user exists, so two simultaneous setups cannot both succeed: the second gets `409 setup_done` (covered by `test_simultaneous_setups_create_a_single_owner`).
 2. **Hosted bootstrap.** A provider can create the owner from the environment so the setup page is never exposed:
 
    | Variable | Meaning |
@@ -69,7 +101,7 @@ All enforced on the server, in `application/manage_members.py` and `application/
    | `SCOUT_BOOTSTRAP_PASSWORD` | its initial password (password policy applies) |
    | `SCOUT_BOOTSTRAP_ORGANIZATION` | optional organization name |
 
-   They are read once when `scout serve --team` starts, only from the process environment (not from `.env`), only if there are no users, and are removed from the process environment after reading. The values are never printed: on success the log says only that an owner was created; on a weak password it names the error type. The bootstrapped owner must choose a new password at first sign-in, so the provider's copy stops working. Remove the variables from the deployment afterwards.
+   They are read once when `scout serve` starts (with or without `--team`), only from the process environment (not from `.env`), only if there are no users, and are removed from the process environment after reading. The values are never printed: on success the log says only that an owner was created; on a weak password it names the error type. The bootstrapped owner must choose a new password at first sign-in, so the provider's copy stops working. Remove the variables from the deployment afterwards.
 
 ## Temporary passwords and the first sign-in
 
@@ -92,7 +124,7 @@ The server answers `422` with `password_too_short`, `password_too_long`, `passwo
 - **Generic errors.** Wrong password, unknown user, deactivated member and account without an organization all answer `401 invalid_credentials`. An unknown username is still hashed against a decoy so the timing matches.
 - **Rate limits.** 5 failed attempts per username and 30 per client address within 5 minutes; after that `429 too_many_attempts` until the window passes. Behind a proxy the address is the one uvicorn reports; in the Compose setup `FORWARDED_ALLOW_IPS=*` makes it the visitor's address (the engine port is internal only).
 - **Rotation.** Every sign-in issues a new token and deletes the session cookie sent with it. Changing your password ends all your sessions and issues a new one for the current browser.
-- **Expiry.** A session ends after 24 hours without requests (idle) and 7 days after sign-in (absolute), whichever comes first. Expired sessions are purged on each sign-in.
+- **Expiry.** A session ends after 24 hours without requests (idle) and 7 days after sign-in (absolute), whichever comes first. Expired sessions are purged on each sign-in. The cookie carries both `Max-Age` and `Expires` for those 7 days, so browsers and the desktop window keep it on disk across restarts; the server still ends the session after 24 idle hours.
 - **Self-service.** *Ajustes → General → Mi contraseña* changes your password (the current one is required). *Ajustes → Sesiones* lists your sessions (browser, address, organization, start, last activity) with *Cerrar* per session and *Cerrar sesión en todos lados*.
 - **Administrators** see each member's last sign-in and can list and end that member's sessions in the organization (*Usuarios → Sesiones*).
 
@@ -108,12 +140,21 @@ Failed and blocked sign-ins are recorded in every organization the account belon
 
 ## Recovering access
 
-If the last owner forgets the password, run on the server, against the database file:
+The sign-in screen explains this under *¿Olvidaste tu contraseña?*. A member who forgets the password asks someone with `manage_users` for a new temporary one (**Ajustes → Usuarios**). If the last owner forgets it, run on the computer or server that holds the database file:
 
 ```sh
 scout reset-owner-password --username ana --db /data/scout.db
 # Docker: docker compose exec engine scout reset-owner-password --username ana
 ```
+
+The desktop app has the same as an option of the app itself, on the database the app uses:
+
+| System | Command |
+|---|---|
+| macOS | `/Applications/Scout.app/Contents/MacOS/Scout --reset-owner-password ana` |
+| Windows | `"%LOCALAPPDATA%\Programs\Scout\Scout.exe" --reset-owner-password ana` (the result is shown in a message box) |
+| Linux, `.deb` | `scout --reset-owner-password ana` |
+| Linux, AppImage | `./Scout-linux-x86_64.AppImage --reset-owner-password ana` |
 
 It prints a one-time temporary password, ends the account's sessions, reactivates the account's owner memberships and records `owner_recovered`. It works only for accounts that are owner in at least one organization and only on the local database file (there is no HTTP equivalent), so it needs shell access to the server.
 
@@ -131,7 +172,7 @@ Existing users, memberships and sessions keep working (tested with a database cr
 
 | Method and path | Permission |
 |---|---|
-| `GET /auth/state`, `POST /auth/setup`, `POST /auth/login` | none |
+| `GET /health`, `GET /auth/state`, `POST /auth/setup`, `POST /auth/login`, `GET /calendar/{token}.ics` | none |
 | `POST /auth/logout`, `PUT /auth/password`, `GET/DELETE /auth/sessions[/{id}]` | signed in |
 | `GET /users`, `POST /users`, `PUT /users/{id}`, `PUT /users/{id}/password`, `POST /users/{id}/deactivate`, `POST /users/{id}/reactivate`, `DELETE /users/{id}`, `GET/DELETE /users/{id}/sessions[/{session}]` | `manage_users` |
 | `GET /roles`, `GET /roles/catalogue` | `manage_roles` or `manage_users` |

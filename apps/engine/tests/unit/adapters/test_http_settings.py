@@ -25,6 +25,7 @@ def build(
         FakeFollowRepository(),
         FakeTrackingRepository(),
         ticket=ManageTicket(store, FakeTicketVerifier(result), environment),
+        insecure_no_auth=True,
     )
     return TestClient(app), store
 
@@ -91,6 +92,10 @@ def test_settings_refuse_requests_that_are_not_local() -> None:
 
 def test_settings_are_absent_without_a_ticket_service() -> None:
     app = create_app(
-        FakeRepository(), FakeAwardRepository(), FakeFollowRepository(), FakeTrackingRepository()
+        FakeRepository(),
+        FakeAwardRepository(),
+        FakeFollowRepository(),
+        FakeTrackingRepository(),
+        insecure_no_auth=True,
     )
     assert TestClient(app).get("/settings").status_code == 404

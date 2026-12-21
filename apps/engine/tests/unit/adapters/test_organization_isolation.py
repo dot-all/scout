@@ -261,14 +261,14 @@ def test_run_digest_cycle_iterates_all_organizations(tmp_path: Path) -> None:
     assert seen == [1, org_2_id]
 
 
-def test_local_mode_works_without_organizations(
+def test_insecure_mode_works_without_organizations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(cli, "open_secret_store", EncryptedFileStore)
     db_path = tmp_path / "scout.db"
     repository = SqliteTenderRepository(db_path)
     repository.save(make_tender("T-1", "Colaciones"))
-    app = cli.build_app(repository, db_path, make_settings(db_path), team=False)
+    app = cli.build_app(repository, db_path, make_settings(db_path), insecure=True)
     client = TestClient(app)
 
     assert client.put("/follows/T-1", json={"status": "saved"}).status_code == 200

@@ -29,6 +29,7 @@ def build_client() -> TestClient:
         FakeTrackingRepository(),
         now=lambda: NOW,
         calendar_feed=ManageCalendarFeed(FakeSecretStore()),
+        insecure_no_auth=True,
     )
     return TestClient(app)
 

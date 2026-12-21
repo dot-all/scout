@@ -1082,6 +1082,9 @@
   .auth-err { margin: 0; color: var(--danger); font-size: 13.5px; min-height: 0; }
   .auth-err:empty { display: none; }
   .auth-submit { width: 100%; margin-top: var(--space-1); }
+  .auth-forgot { margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); color: var(--mute); font-size: 12.5px; line-height: 1.45; }
+  .auth-forgot code { display: block; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: var(--fill); color: var(--ink-soft); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+  .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
   .side-user-info { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-width: 0; }
@@ -1303,8 +1306,10 @@
       <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
       <button type="button" class="btn auth-alt" id="authAlt" data-i18n="auth.change.logout" hidden></button>
     </form>
+    <p class="auth-forgot" id="authForgot" hidden><span data-i18n="auth.forgot"></span><code><span id="authForgotCmd">scout reset-owner-password --username</span> <span data-i18n="auth.forgot.user"></span></code></p>
   </div>
 </section>
+<p class="insecure-banner" id="insecureBanner" role="alert" data-i18n="auth.insecure" hidden></p>
 <div class="shell" id="appShell" hidden>
   <aside class="side" id="sideNav">
     <div class="ws" id="wsBrand"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="26" height="26" aria-hidden="true">
@@ -2016,7 +2021,7 @@ const ORG_NAME_MAX = 60;
 const ORG_TOAST_KEY = "scout.org.toast";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-const authState = { mode: "local", needsSetup: false, forcedChange: false, user: null, initialized: false };
+const authState = { mode: "local", needsSetup: false, shared: false, forcedChange: false, user: null, initialized: false };
 
 function can(permission) {
   if (authState.mode !== "team") return true;
@@ -2953,11 +2958,14 @@ const MESSAGES = {
     "role.manager": "Administrador",
     "role.analyst": "Analista",
     "role.viewer": "Solo lectura",
-    "auth.setup.title": "Crear cuenta de dueño",
-    "auth.setup.sub": "Configura el primer usuario para empezar a usar Scout en modo equipo.",
+    "auth.setup.title": "Crea tu cuenta",
+    "auth.setup.sub": "Scout protege tus datos con usuario y contraseña. Lo que ya tengas guardado se mantiene. Más adelante puedes sumar a otras personas desde Ajustes.",
     "auth.setup.submit": "Crear cuenta",
     "auth.login.title": "Iniciar sesión",
-    "auth.login.sub": "Ingresa con tu cuenta para acceder al espacio de tu equipo.",
+    "auth.login.sub": "Ingresa con tu usuario y contraseña de Scout.",
+    "auth.forgot": "¿Olvidaste tu contraseña? Quien administra los usuarios puede darte una nueva en Ajustes → Usuarios. Si eres el dueño, ejecuta esto en el computador donde corre Scout:",
+    "auth.forgot.user": "TU_USUARIO",
+    "auth.insecure": "Inicio de sesión desactivado (SCOUT_INSECURE_NO_AUTH=1): cualquiera que llegue a este servidor puede ver y cambiar todos los datos. Solo para pruebas y demos.",
     "auth.login.submit": "Entrar",
     "auth.username": "Usuario",
     "auth.username.help": "3 a 40 caracteres: letras, números, punto, guion o guion bajo.",
@@ -2968,7 +2976,7 @@ const MESSAGES = {
     "auth.forbidden": "No tienes permiso para hacer esto",
     "auth.session.expired": "Tu sesión expiró. Vuelve a iniciar sesión.",
     "auth.account.title": "Mi cuenta",
-    "auth.account.help": "Tu sesión activa en este equipo.",
+    "auth.account.help": "La cuenta con la que entraste a Scout.",
     "auth.password.change": "Mi contraseña",
     "auth.password.change.help": "Al cambiarla se cerrarán tus sesiones en otros dispositivos.",
     "auth.password.new": "Nueva contraseña",
@@ -2979,7 +2987,7 @@ const MESSAGES = {
     "auth.err.password_mismatch": "Las contraseñas no coinciden.",
     "auth.err.invalid_credentials": "Usuario o contraseña incorrectos.",
     "auth.err.too_many_attempts": "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.",
-    "auth.err.setup_done": "La cuenta de dueño ya existe. Inicia sesión.",
+    "auth.err.setup_done": "La cuenta ya fue creada. Inicia sesión.",
     "auth.err.invalid_user": "No se pudo crear la cuenta. Revisa el usuario y la contraseña.",
     "auth.err.invalid_password": "La contraseña debe tener al menos 10 caracteres.",
     "auth.err.generic": "No pudimos completar la solicitud. Inténtalo de nuevo.",
@@ -4144,11 +4152,14 @@ const MESSAGES = {
     "role.manager": "Manager",
     "role.analyst": "Analyst",
     "role.viewer": "Viewer",
-    "auth.setup.title": "Create owner account",
-    "auth.setup.sub": "Set up the first user to start using Scout in team mode.",
+    "auth.setup.title": "Create your account",
+    "auth.setup.sub": "Scout keeps your data behind a username and password. Anything you already saved is kept. You can add other people later from Settings.",
     "auth.setup.submit": "Create account",
     "auth.login.title": "Sign in",
-    "auth.login.sub": "Sign in with your account to access your team workspace.",
+    "auth.login.sub": "Sign in with your Scout username and password.",
+    "auth.forgot": "Forgot your password? Whoever manages users can give you a new one in Settings → Users. If you are the owner, run this on the computer where Scout runs:",
+    "auth.forgot.user": "YOUR_USERNAME",
+    "auth.insecure": "Sign-in is turned off (SCOUT_INSECURE_NO_AUTH=1): anyone who reaches this server can see and change all data. For tests and demos only.",
     "auth.login.submit": "Sign in",
     "auth.username": "Username",
     "auth.username.help": "3 to 40 characters: letters, numbers, dot, hyphen or underscore.",
@@ -4159,7 +4170,7 @@ const MESSAGES = {
     "auth.forbidden": "You don't have permission to do this",
     "auth.session.expired": "Your session expired. Please sign in again.",
     "auth.account.title": "My account",
-    "auth.account.help": "Your active session on this team.",
+    "auth.account.help": "The account you signed in to Scout with.",
     "auth.password.change": "My password",
     "auth.password.change.help": "Changing it signs you out on your other devices.",
     "auth.password.new": "New password",
@@ -4170,7 +4181,7 @@ const MESSAGES = {
     "auth.err.password_mismatch": "Passwords do not match.",
     "auth.err.invalid_credentials": "Incorrect username or password.",
     "auth.err.too_many_attempts": "Too many failed attempts. Wait a few minutes and try again.",
-    "auth.err.setup_done": "The owner account already exists. Please sign in.",
+    "auth.err.setup_done": "The account was already created. Please sign in.",
     "auth.err.invalid_user": "Could not create the account. Check the username and password.",
     "auth.err.invalid_password": "Password must be at least 10 characters.",
     "auth.err.generic": "We could not complete the request. Try again.",
@@ -4687,6 +4698,21 @@ async function loadServerProfile() {
   } catch {
     profile = emptyProfile();
   }
+}
+
+/* Before sign-in was required, a local install kept the radar profile in the browser. The first
+   time an owner signs in with an empty profile on the server, it moves there once. */
+const PROFILE_MOVED_KEY = "scout.profile.moved";
+function adoptBrowserProfile() {
+  try {
+    if (localStorage.getItem(PROFILE_MOVED_KEY) || !can("manage_settings") || hasFilters(profile)) return;
+    if (localStorage.getItem(STORAGE_KEY) === null) return;
+    const stored = loadProfile();
+    localStorage.setItem(PROFILE_MOVED_KEY, "1");
+    if (!hasFilters(stored)) return;
+    profile = stored;
+    scheduleProfileSave();
+  } catch { /* private mode */ }
 }
 
 let profileSaveTimer = 0;
@@ -9624,6 +9650,7 @@ function showPasswordChangeScreen(notice) {
   $("authPassHelp").hidden = false;
   $("authConfirmWrap").hidden = false;
   $("authOrgWrap").hidden = true;
+  $("authForgot").hidden = true;
   $("authAlt").hidden = false;
   $("authPass").autocomplete = "new-password";
   $("authPass").value = "";
@@ -9647,7 +9674,9 @@ function showAuthScreen(isSetup, notice) {
   $("authUserHelp").hidden = !isSetup;
   $("authPassHelp").hidden = !isSetup;
   $("authConfirmWrap").hidden = !isSetup;
-  $("authOrgWrap").hidden = !isSetup;
+  $("authOrgWrap").hidden = !(isSetup && authState.shared);
+  $("authForgot").hidden = isSetup;
+  syncForgotHint();
   $("authOrg").value = "";
   $("authPass").autocomplete = isSetup ? "new-password" : "current-password";
   $("authPass").value = "";
@@ -9656,6 +9685,13 @@ function showAuthScreen(isSetup, notice) {
   document.title = `${t(isSetup ? "auth.setup.title" : "auth.login.title")} · Scout`;
   requestAnimationFrame(() => $("authUser").focus());
 }
+
+/* The desktop app runs its own server; there the reset is an option of the app itself. */
+function syncForgotHint() {
+  const desktopLocal = Boolean(window.pywebview) && ["127.0.0.1", "localhost"].includes(location.hostname);
+  $("authForgotCmd").textContent = desktopLocal ? "Scout --reset-owner-password" : "scout reset-owner-password --username";
+}
+window.addEventListener("pywebviewready", () => syncForgotHint());
 
 async function signOut() {
   try { await fetch("/auth/logout", { method: "POST" }); } catch { /* clear local state anyway */ }
@@ -11027,7 +11063,10 @@ async function enterApp() {
   feedState.dirty = true;
   rowHints.clear();
   closePreview();
-  if (isTeamMode()) await loadServerProfile();
+  if (isTeamMode()) {
+    await loadServerProfile();
+    adoptBrowserProfile();
+  }
   applyTeamUi();
   renderFilters();
   placePill(false);
@@ -11060,8 +11099,10 @@ async function enterApp() {
       return;
     }
     const state = await response.json();
+    if (state && state.mode === "insecure") $("insecureBanner").hidden = false;
     if (state && state.mode === "team") {
       authState.mode = "team";
+      authState.shared = Boolean(state.shared);
       authState.needsSetup = Boolean(state.needs_setup);
       authState.user = state.user || null;
       if (authState.needsSetup) showAuthScreen(true);

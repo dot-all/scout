@@ -111,6 +111,7 @@ class AuthState(BaseModel):
     mode: str
     needs_setup: bool
     user: UserOut | None
+    shared: bool = False
 
 
 class SessionOut(BaseModel):

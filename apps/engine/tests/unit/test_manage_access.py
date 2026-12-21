@@ -459,9 +459,9 @@ def test_owner_recovery_issues_a_one_time_password(tmp_path: Path) -> None:
     token, _ = access.login("ana", PASSWORD, NOW)
 
     out = io.StringIO()
-    assert reset_owner_password(path, "nadie", out, build_access) == 1
-    assert reset_owner_password(path, "vera", out, build_access) == 1
-    assert reset_owner_password(path, "ANA", out, build_access) == 0
+    assert reset_owner_password(path, "nadie", out, open_access=build_access) == 1
+    assert reset_owner_password(path, "vera", out, open_access=build_access) == 1
+    assert reset_owner_password(path, "ANA", out, open_access=build_access) == 0
     temporary = out.getvalue().split(": ", 1)[1].splitlines()[0]
 
     fresh = build_access(path)

@@ -50,7 +50,7 @@ See who the agency usually buys from and for how much, who won when you lost and
 A map of who buys what, from whom and for how much, built from the public historical data.
 
 ### Work as a team
-Sign-in with roles you define: built-in owner, manager, analyst and viewer, or your own, picked from a permission matrix and managed by your administrators, with an access audit log. Several organizations per account with a quick switcher, a shared profile, an activity log, and a propose-and-approve flow so nobody submits a bid without sign-off. All optional: using Scout alone needs none of it.
+Sign-in with roles you define: built-in owner, manager, analyst and viewer, or your own, picked from a permission matrix and managed by your administrators, with an access audit log. Several organizations per account with a quick switcher, a shared profile, an activity log, and a propose-and-approve flow so nobody submits a bid without sign-off. Using Scout alone, you only create your own account on the first launch.
 
 ## Three ways to use it
 
@@ -62,7 +62,7 @@ Sign-in with roles you define: built-in owner, manager, analyst and viewer, or y
 
 ## Download
 
-Scout comes three ways, all with sign-in and roles available: a desktop app, a team server you run yourself from the container image, and the same server hosted by us (coming soon).
+Scout comes three ways, all with sign-in and roles: a desktop app, a team server you run yourself from the container image, and the same server hosted by us (coming soon).
 
 | System | File |
 |---|---|
@@ -87,7 +87,7 @@ The installers are not signed yet, so the system asks once before the first laun
 
 On the first launch Scout asks how you want to use it:
 
-- **Use only on this computer** (the default): Scout runs inside the app, with your data in the per-user folder of the system (`~/Library/Application Support/Scout`, `%APPDATA%\Scout`, `~/.local/share/scout`).
+- **Use only on this computer** (the default): Scout runs inside the app, with your data in the per-user folder of the system (`~/Library/Application Support/Scout`, `%APPDATA%\Scout`, `~/.local/share/scout`). The first time, it asks you to create your account (username and password), so no other program or web page on the computer can read or change your data. If you used a version without sign-in, your data is kept. You stay signed in for 7 days, or until 24 hours pass without opening Scout. Forgot the password? Run the app with `--reset-owner-password YOUR_USERNAME` (on macOS `/Applications/Scout.app/Contents/MacOS/Scout --reset-owner-password YOUR_USERNAME`) to get a one-time password; [docs/access.md](docs/access.md#recovering-access) has the command for each system.
 - **Connect to a team server**: enter the address of your organization's Scout server (`https://`, or `http://localhost` for testing). The window opens that server, where you sign in; users, roles and organizations come from the server and nothing runs on your computer. The app stores only the address, never passwords.
 
 Change it later from the **Servidor > Cambiar servidor** menu or **Ajustes > Acerca de Scout**, or from a terminal with `scout desktop --server https://scout.example.com` or `scout desktop --local`.

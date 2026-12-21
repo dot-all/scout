@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from contextlib import nullcontext
 from datetime import datetime
+from ipaddress import ip_address
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -30,14 +31,9 @@ COOKIE = "scout_session"
 CSRF_HEADER = "x-scout-request"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 OPEN_PATHS = {"/health", "/auth/state", "/auth/setup", "/auth/login"}
+PAGE_PATHS = {"/", "/index.html"}
 PASSWORD_CHANGE_PATHS = {"/auth/state", "/auth/password", "/auth/logout"}
-API_PREFIXES = (
-    "/auth", "/auth/organization", "/organizations", "/users", "/roles", "/audit", "/settings",
-    "/refresh", "/profile", "/activity", "/proposals",
-    "/regions", "/segments", "/rubros", "/communes", "/agencies", "/suppliers", "/tenders",
-    "/tracking", "/losses", "/calendar", "/follows", "/documents", "/documents-pack",
-    "/documents-alerts", "/changes", "/watchlist", "/export", "/import", "/health",
-)  # fmt: skip
+LOOPBACK_NAMES = frozenset({"localhost", "testserver"})
 
 
 def required_permissions(method: str, path: str) -> tuple[Permission, ...]:
@@ -73,12 +69,22 @@ def required_permissions(method: str, path: str) -> tuple[Permission, ...]:
     return (Permission.VIEW,)
 
 
-def is_api(path: str) -> bool:
-    return any(path.startswith(prefix) for prefix in API_PREFIXES)
-
-
 def is_public(path: str) -> bool:
-    return path in OPEN_PATHS or path.startswith("/calendar/") or not is_api(path)
+    """Everything needs a session except the page itself, sign-in and the token calendar."""
+    return path in OPEN_PATHS or path in PAGE_PATHS or path.startswith("/calendar/")
+
+
+def is_local_host(request: Request) -> bool:
+    """A local server only answers to its own address: no other site can reach it by DNS
+    rebinding, because that needs a host name that is neither localhost nor an IP address."""
+    host = urlsplit("//" + request.headers.get("host", "")).hostname or ""
+    if host in LOOPBACK_NAMES or host.endswith(".localhost"):
+        return True
+    try:
+        ip_address(host)
+    except ValueError:
+        return False
+    return True
 
 
 def same_origin(request: Request) -> bool:
@@ -100,10 +106,13 @@ def is_secure(request: Request) -> bool:
 
 
 def set_session_cookie(request: Request, response: Response, token: str) -> None:
+    # Both Max-Age and Expires, so every web view (desktop windows included) keeps the cookie
+    # on disk across restarts for as long as the server keeps the session.
     response.set_cookie(
         COOKIE,
         token,
         max_age=SESSION_DAYS * 86400,
+        expires=SESSION_DAYS * 86400,
         httponly=True,
         samesite="lax",
         secure=is_secure(request),
@@ -116,7 +125,11 @@ def install_access(
     access: ManageAccess,
     now: Callable[[], datetime],
     scope: OrganizationScope | None = None,
+    shared: bool = False,
 ) -> None:
+    """Sign-in for every request. A shared server (``serve --team``) answers to any host name;
+    otherwise only to localhost and IP addresses."""
+
     @app.exception_handler(AccessError)
     async def access_failed(request: Request, error: AccessError) -> JSONResponse:
         failure = http_error(error)
@@ -126,10 +139,10 @@ def install_access(
     async def guard(request: Request, call_next):  # type: ignore[no-untyped-def]
         path = request.url.path
         request.state.user = None
-        if (
-            is_api(path)
-            and request.method not in SAFE_METHODS
-            and (request.headers.get(CSRF_HEADER) != "1" or not same_origin(request))
+        if not shared and not is_local_host(request):
+            return JSONResponse({"detail": "unknown_host"}, status_code=421)
+        if request.method not in SAFE_METHODS and (
+            request.headers.get(CSRF_HEADER) != "1" or not same_origin(request)
         ):
             return JSONResponse({"detail": "csrf"}, status_code=403)
         if is_public(path):
@@ -183,7 +196,10 @@ def install_access(
     def auth_state(request: Request) -> AuthState:
         user: ActiveUser | None = request.state.user
         return AuthState(
-            mode="team", needs_setup=access.needs_setup(), user=user_out(user) if user else None
+            mode="team",
+            needs_setup=access.needs_setup(),
+            user=user_out(user) if user else None,
+            shared=shared,
         )
 
     @app.post("/auth/setup")

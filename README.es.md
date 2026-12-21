@@ -48,7 +48,7 @@ Mira a qui&eacute;n le compra siempre el organismo y por cu&aacute;nto, qui&eacu
 Un mapa de qui&eacute;n compra qu&eacute;, a qui&eacute;n y por cu&aacute;nto, construido con los datos hist&oacute;ricos p&uacute;blicos.
 
 ### Trabaja en equipo
-Ingreso con roles de due&ntilde;o, gerente, analista y solo lectura. Varias organizaciones por cuenta con cambio r&aacute;pido, perfil compartido, registro de actividad y un flujo de proponer y aprobar para que nadie postule sin visto bueno. Es opcional: para usarlo solo no necesitas nada de esto.
+Ingreso con roles de due&ntilde;o, gerente, analista y solo lectura. Varias organizaciones por cuenta con cambio r&aacute;pido, perfil compartido, registro de actividad y un flujo de proponer y aprobar para que nadie postule sin visto bueno. Si lo usas solo, basta con crear tu cuenta la primera vez.
 
 ## Tres formas de usarlo
 
@@ -67,6 +67,8 @@ Los enlaces de descarga, la instalaci&oacute;n paso a paso y la imagen Docker es
 **&iquest;Qui&eacute;n ve mis datos?** Solo t&uacute;. En la app de escritorio todo queda en tu computador. Scout es un proyecto independiente y no est&aacute; afiliado a ChileCompra.
 
 **&iquest;Necesito saber programar?** No. Se instala como cualquier aplicaci&oacute;n. La gu&iacute;a t&eacute;cnica es para quien quiera ponerlo en un servidor o colaborar.
+
+**&iquest;Por qu&eacute; me pide usuario y contrase&ntilde;a?** Para que ning&uacute;n otro programa ni p&aacute;gina web en tu computador pueda ver o cambiar tus datos, incluido tu ticket de Mercado P&uacute;blico. La primera vez creas tu cuenta; si ven&iacute;as de una versi&oacute;n sin ingreso, tus datos se mantienen. La sesi&oacute;n dura 7 d&iacute;as, o hasta que pasen 24 horas sin abrir Scout. Si olvidas la contrase&ntilde;a, abre la app con `--reset-owner-password TU_USUARIO` (en macOS: `/Applications/Scout.app/Contents/MacOS/Scout --reset-owner-password TU_USUARIO`) y te entrega una contrase&ntilde;a de un solo uso; en un servidor, `scout reset-owner-password --username TU_USUARIO`.
 
 **&iquest;Puede usarlo todo mi equipo?** S&iacute;, con el servidor de equipo: ingreso, roles y permisos, varias organizaciones.
 

@@ -1,6 +1,6 @@
 import os
 import sys
-from collections.abc import Callable, MutableMapping
+from collections.abc import Callable, Mapping, MutableMapping
 from datetime import datetime
 from pathlib import Path
 from typing import TextIO
@@ -15,6 +15,26 @@ from scout.application.manage_access import ManageAccess
 BOOTSTRAP_OWNER = "SCOUT_BOOTSTRAP_OWNER"
 BOOTSTRAP_PASSWORD = "SCOUT_BOOTSTRAP_PASSWORD"
 BOOTSTRAP_ORGANIZATION = "SCOUT_BOOTSTRAP_ORGANIZATION"
+INSECURE_NO_AUTH = "SCOUT_INSECURE_NO_AUTH"
+INSECURE_WARNING = f"""
+{"!" * 72}
+WARNING: {INSECURE_NO_AUTH}=1 is set. Sign-in is OFF.
+Anyone and any program that can reach this server can read and change all
+data, including the stored Mercado Publico ticket. Use it only for tests
+and throwaway demos, never with real data.
+{"!" * 72}
+"""
+
+
+def insecure_no_auth(
+    environment: Mapping[str, str] | None = None, err: TextIO | None = None
+) -> bool:
+    """True only when the process environment explicitly turns sign-in off; says so loudly."""
+    env = os.environ if environment is None else environment
+    if env.get(INSECURE_NO_AUTH, "").strip() != "1":
+        return False
+    print(INSECURE_WARNING, file=err or sys.stderr, flush=True)
+    return True
 
 
 def build_access(database_path: Path) -> ManageAccess:
@@ -42,10 +62,12 @@ def bootstrap_owner(
     try:
         created = access.bootstrap_owner(username, password, at, organization)
     except AccessError as error:
-        print(f"team owner from the environment was not created: {type(error).__name__}", file=err)
+        print(
+            f"owner account from the environment was not created: {type(error).__name__}", file=err
+        )
         return False
     if created:
-        print("team owner created from the environment; it must choose a new password", file=err)
+        print("owner account created from the environment; it must choose a new password", file=err)
     return created
 
 
@@ -53,19 +75,21 @@ def reset_owner_password(
     database_path: Path,
     username: str,
     out: TextIO,
+    err: TextIO | None = None,
     open_access: Callable[[Path], ManageAccess] = build_access,
 ) -> int:
+    errors = err or sys.stderr
     if not database_path.exists():
-        print(f"error: no database at {database_path}", file=sys.stderr)
+        print(f"error: no database at {database_path}", file=errors)
         return 2
     access = open_access(database_path)
     try:
         secret = access.recover_owner(username, datetime.now())
     except UnknownUserError:
-        print(f"error: no user named {username!r}", file=sys.stderr)
+        print(f"error: no user named {username!r}", file=errors)
         return 1
     except NotMemberError:
-        print(f"error: {username!r} is not an owner of any organization", file=sys.stderr)
+        print(f"error: {username!r} is not an owner of any organization", file=errors)
         return 1
     print(f"temporary password for {username.strip().lower()}: {secret}", file=out)
     print("It works once: Scout asks for a new password at the next sign-in.", file=out)

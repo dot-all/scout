@@ -75,7 +75,7 @@ cp .env.example .env
 python3 scripts/probe_api.py --burst 20
 ```
 
-You can also skip `.env`: open the **Ajustes** tab of the web page (`scout serve`) and paste the ticket there. Scout checks it against Mercado Público and stores it encrypted, in the system keychain when there is one (macOS Keychain, Windows Credential Manager, Secret Service on Linux) and otherwise in an encrypted file next to the database (`secrets.enc`, key in `secrets.key`, both readable only by you). The page never shows the stored value again, only its last four characters, and the settings endpoints answer only to requests from the same computer. A ticket in `.env` or the environment takes precedence over a stored one.
+You can also skip `.env`: open the **Ajustes** tab of the web page (`scout serve`) and paste the ticket there. Scout checks it against Mercado Público and stores it encrypted, in the system keychain when there is one (macOS Keychain, Windows Credential Manager, Secret Service on Linux) and otherwise in an encrypted file next to the database (`secrets.enc`, key in `secrets.key`, both readable only by you). The page never shows the stored value again, only its last four characters, and the settings endpoints answer only to a signed-in owner or manager. A ticket in `.env` or the environment takes precedence over a stored one.
 
 The probe prints the shape of the responses and how the API behaves under sequential requests. `.env` is git-ignored; never commit your ticket.
 
@@ -85,8 +85,8 @@ The probe prints the shape of the responses and how the API behaves under sequen
 cd apps/engine
 uv run scout ingest --limit 100     # store the details of new active tenders
 uv run scout import-bulk lic_2025-10.csv   # load a monthly open-data file, no ticket needed
-uv run scout serve                  # API and web app at http://127.0.0.1:8000
-uv run scout serve --team           # same, with sign-in, roles and organizations
+uv run scout serve                  # API and web app at http://127.0.0.1:8000, with sign-in
+uv run scout serve --team           # same, as a shared server (any host name, organization asked at setup)
 uv run scout alert --to you@example.com --keyword colaciones --dry-run
 ```
 
@@ -116,9 +116,15 @@ To try the emails without sending any, run a local mail catcher such as Mailpit 
 
 The deadlines of the tenders you follow can also be a subscribed calendar: in **Ajustes** create the secret link and add it to your calendar app as a calendar by URL. Apple Calendar and Outlook on the same computer read it as is; Google Calendar can only read it if Scout is reachable from the internet (for example through a tunnel). Generating a new link disables the old one.
 
+### Sign-in
+
+Sign-in is always required. The first time the page opens on a database without accounts (a new one, or one from a version without sign-in, whose data is kept), it asks you to create your account, which becomes the owner. You stay signed in for 7 days, or until 24 hours pass without using Scout. If you forget the password, `uv run scout reset-owner-password --username NAME` prints a one-time password.
+
+For a quick throwaway run, such as a demo recording on sample data, `SCOUT_INSECURE_NO_AUTH=1 uv run scout serve` turns sign-in off. It must be in the process environment (not `.env`), prints a warning and shows a red banner in the page; anything that can reach the port can then read and change everything, so never use it with your real database. Tests build the app with `create_app(..., insecure_no_auth=True)` or `build_app(..., insecure=True)`, and the tests in `tests/unit/adapters/test_always_sign_in.py` cover the default. See [docs/access.md](access.md) for what stays open without a session.
+
 ### Deploying for a team
 
-`scout serve --team` adds sign-in and roles for shared use; [docs/access.md](access.md) explains roles, permissions, first sign-in and recovery. [docs/deploy.md](docs/deploy.md) covers Docker Compose with automatic HTTPS, a systemd alternative, backups, upgrades and a nightly-reset public demo; the example files are in [`deploy/`](deploy).
+`scout serve --team` runs Scout as a shared server; [docs/access.md](access.md) explains roles, permissions, first sign-in and recovery. [docs/deploy.md](docs/deploy.md) covers Docker Compose with automatic HTTPS, a systemd alternative, backups, upgrades and a nightly-reset public demo; the example files are in [`deploy/`](deploy).
 
 ### Export and import
 
@@ -136,11 +142,11 @@ Do not copy it with `cp` while the server or an ingest is running: SQLite keeps 
 sqlite3 apps/engine/data/scout.db ".backup /path/to/scout-backup.db"
 ```
 
-Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. In local mode the radar profile lives in the browser, not in the database, so it does not travel with the file; in team mode it is stored per organization.
+Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. The radar profile is stored per organization in the database, so it travels with the file (versions without sign-in kept it in the browser; it moves to the server at the first sign-in).
 
 ## Desktop app from source
 
-`uv run scout desktop` opens Scout in its own window (install the extra first: `uv sync --extra desktop`). `scout desktop --self-test` starts the bundled server on a free port, checks `/health` and exits without opening a window.
+`uv run scout desktop` opens Scout in its own window (install the extra first: `uv sync --extra desktop`). `scout desktop --self-test` starts the bundled server on a free port with a throwaway database, checks `/health`, that it asks to create the owner and that data answers 401 without a session, and exits without opening a window. The window shows the same sign-in screen as the browser. The local server prefers port 47294 (`SCOUT_DESKTOP_PORT` overrides it) so the window keeps the same address between launches, and falls back to a free port when that one is taken. `scout desktop --reset-owner-password NAME` (in the installed app, `Scout --reset-owner-password NAME`) resets the owner's password on the desktop database.
 
 To build a self-contained macOS app and disk image, run `apps/engine/packaging/build_macos.sh` from `apps/engine`; the result is `dist/Scout.app` and `dist/Scout.dmg`. The installers for every system are built by CI on each version tag; see [docs/releasing.md](docs/releasing.md).
 

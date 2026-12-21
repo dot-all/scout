@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import socket
@@ -19,10 +20,16 @@ from scout import __version__
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.cli import build_app
 from scout.config import DATABASE_VARIABLE, Settings
+from scout.team_access import reset_owner_password
 
 APP_NAME = "Scout"
 LOCK_PORT = 47293
 LOCK_PORT_VARIABLE = "SCOUT_LOCK_PORT"
+# The local server prefers one fixed port so the window keeps the same origin between launches:
+# the page keeps its preferences (stored per origin), and the sign-in cookie never depends on
+# how a web view scopes cookies by port. Another free port is used when this one is taken.
+SERVER_PORT = 47294
+SERVER_PORT_VARIABLE = "SCOUT_DESKTOP_PORT"
 WINDOW_SIZE = (1280, 840)
 WINDOW_MIN_SIZE = (900, 600)
 START_TIMEOUT_SECONDS = 20.0
@@ -159,6 +166,17 @@ def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.bind(("127.0.0.1", 0))
         return int(probe.getsockname()[1])
+
+
+def preferred_port(preferred: int | None = None) -> int:
+    """The fixed desktop port when nothing else holds it, otherwise any free port."""
+    port = preferred or int(os.environ.get(SERVER_PORT_VARIABLE) or SERVER_PORT)
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            return free_port()
+    return port
 
 
 class LocalServer:
@@ -332,7 +350,7 @@ def make_local_server(settings: Settings) -> Callable[[], LocalServer]:
             database_path = database_path_for(settings)
             database_path.parent.mkdir(parents=True, exist_ok=True)
             apps.append(build_app(SqliteTenderRepository(database_path), database_path, settings))
-        return LocalServer(apps[0], free_port())
+        return LocalServer(apps[0], preferred_port())
 
     return make
 
@@ -378,23 +396,25 @@ def wait_for_interrupt() -> None:
 
 
 def run_self_test(settings: Settings, out: TextIO | None = None) -> int:
-    """Starts the bundled server on a free port with a throwaway database and checks /health."""
+    """Starts the bundled server on a free port with a throwaway database and checks that it
+    answers /health and asks for sign-in before showing any data."""
     stream = out or sys.stdout
     failure = ""
     with tempfile.TemporaryDirectory(prefix="scout-self-test-", ignore_cleanup_errors=True) as tmp:
         database_path = Path(tmp) / "scout.db"
         server = LocalServer(
-            build_app(SqliteTenderRepository(database_path), database_path, settings), free_port()
+            build_app(
+                SqliteTenderRepository(database_path), database_path, settings, insecure=False
+            ),
+            free_port(),
         )
         try:
             if not server.start():
                 failure = "the local server did not start"
             else:
-                body = httpx.get(f"{server.url}/health", timeout=PROBE_TIMEOUT_SECONDS).json()
-                if body.get("status") != "ok":
-                    failure = f"unexpected /health answer: {body}"
+                failure = check_local_server(server.url)
         except (httpx.HTTPError, ValueError) as error:
-            failure = f"/health did not answer: {type(error).__name__}"
+            failure = f"the local server did not answer: {type(error).__name__}"
         finally:
             server.stop()
     if not failure and getattr(sys, "frozen", False) and not webview_available():
@@ -404,6 +424,35 @@ def run_self_test(settings: Settings, out: TextIO | None = None) -> int:
         return 1
     print(f"self-test ok: Scout {__version__}", file=stream)
     return 0
+
+
+def check_local_server(url: str) -> str:
+    """An empty string when a fresh server is healthy and locked, else what is wrong."""
+    body = httpx.get(f"{url}/health", timeout=PROBE_TIMEOUT_SECONDS).json()
+    if body.get("status") != "ok":
+        return f"unexpected /health answer: {body}"
+    state = httpx.get(f"{url}/auth/state", timeout=PROBE_TIMEOUT_SECONDS).json()
+    if state.get("needs_setup") is not True:
+        return f"a new database should ask to create the owner account: {state}"
+    tenders = httpx.get(f"{url}/tenders", timeout=PROBE_TIMEOUT_SECONDS)
+    if tenders.status_code != 401:
+        return f"data answered without signing in: HTTP {tenders.status_code}"
+    return ""
+
+
+def reset_desktop_owner(settings: Settings, username: str) -> int:
+    """``reset-owner-password`` for the database the desktop app uses. A windowed build on
+    Windows has no console, so the result is also shown in a message box there."""
+    report = io.StringIO()
+    status = reset_owner_password(database_path_for(settings), username, report, report)
+    message = report.getvalue().strip()
+    if sys.stdout is not None:
+        print(message, file=sys.stdout if status == 0 else sys.stderr)
+    elif sys.platform == "win32":  # pragma: no cover - needs a Windows desktop
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(None, message, APP_NAME, 0x40 if status == 0 else 0x10)
+    return status
 
 
 def webview_available() -> bool:
