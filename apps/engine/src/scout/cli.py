@@ -327,6 +327,7 @@ def build_app(
         profile_store=profile_store,
         activity=activity,
         proposals=proposals,
+        changes=SqliteChangeLog(database_path),
         shared=team,
     )
 

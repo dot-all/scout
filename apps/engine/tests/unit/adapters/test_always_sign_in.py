@@ -248,3 +248,11 @@ def test_the_app_refuses_to_start_without_sign_in_unless_asked() -> None:
             FakeFollowRepository(),
             FakeTrackingRepository(),
         )
+
+
+def test_the_change_log_answers_to_a_signed_in_user(tmp_path: Path) -> None:
+    client = TestClient(local_app(tmp_path / "scout.db"))
+    create_owner(client)
+
+    assert client.get("/changes").status_code == 200
+    assert client.get("/tenders/T-1/changes").status_code == 200
