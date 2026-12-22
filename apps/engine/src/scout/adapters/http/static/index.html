@@ -8913,7 +8913,7 @@ function trackingPanel(code, tender, onSaved) {
   const rival = el("p", "review-pattern");
   let rivals = [];
   const offer = el("input");
-  offer.type = "number"; offer.min = "0"; offer.inputMode = "numeric"; offer.id = "pmOffer"; offer.disabled = !canEdit;
+  offer.type = "text"; offer.inputMode = "numeric"; offer.autocomplete = "off"; offer.id = "pmOffer"; offer.disabled = !canEdit;
   const reason = el("select");
   reason.id = "pmReason"; reason.disabled = !canEdit;
   [["", "pm.reason.none"], ...["document", "price", "deadline", "technical", "unknown"].map((key) => [key, "pm.reason." + key])].forEach(([value, key]) => {
@@ -8957,7 +8957,12 @@ function trackingPanel(code, tender, onSaved) {
       pattern.textContent = `${t("pm.pattern", { lost: summary.lost })} ${parts.join(", ")}${parts.length ? "." : ""}${gapText}`.trim();
     } catch { pattern.textContent = ""; }
   }
-  offer.addEventListener("input", () => { state.myOffer = offer.value === "" ? null : Number(offer.value); paintReview(); queueSave(); });
+  offer.addEventListener("input", () => {
+    const digits = offer.value.replace(/\D/g, "");
+    state.myOffer = digits === "" ? null : Number(digits);
+    offer.value = digits === "" ? "" : PESOS.format(state.myOffer);
+    paintReview(); queueSave();
+  });
   reason.addEventListener("change", () => { state.lossReason = reason.value; queueSave(); setTimeout(paintPattern, 900); });
   root.showReview = (lost) => {
     review.hidden = !lost;
@@ -8968,7 +8973,7 @@ function trackingPanel(code, tender, onSaved) {
 
   getJson(`/tenders/${encodeURIComponent(code)}/tracking`).then((stored) => {
     state.note = stored.note; state.checklist = stored.checklist; state.criteria = stored.criteria || []; paintCriteria(); state.myOffer = stored.my_offer; state.lossReason = stored.loss_reason;
-    note.value = stored.note; offer.value = stored.my_offer === null ? "" : stored.my_offer; reason.value = stored.loss_reason; status.textContent = ""; paint(); paintReview();
+    note.value = stored.note; offer.value = stored.my_offer === null ? "" : PESOS.format(stored.my_offer); reason.value = stored.loss_reason; status.textContent = ""; paint(); paintReview();
   }).catch(() => { status.textContent = t("prep.load_error"); });
   return root;
 }
