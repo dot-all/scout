@@ -171,10 +171,12 @@
   .sidetoggle svg { transition: transform .15s ease-out; }
   :root[data-side="mini"] .sidetoggle svg { transform: scaleX(-1); }
   .column { min-width: 0; display: flex; flex-direction: column; }
-  .topbar { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 12px; height: var(--top); padding: 0 20px; background: var(--bar-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .topbar { position: sticky; top: 0; z-index: 8; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; height: var(--top); padding: 0 20px; background: var(--bar-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .top-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
   .crumb { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--faint); white-space: nowrap; }
   .crumb b { overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 600; }
-  .cmdk { display: flex; align-items: center; gap: 10px; width: min(360px, 42vw); height: 34px; margin-left: auto; padding: 0 8px 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--faint); box-shadow: var(--btn-shadow); }
+  .cmdk { display: flex; align-items: center; gap: 10px; width: min(420px, 42vw); height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--faint); box-shadow: var(--btn-shadow); }
   .cmdk:hover { border-color: var(--line-hover); }
   .cmdk span { flex: 1; text-align: left; }
   .iconbtn { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--mute); }
@@ -1202,7 +1204,7 @@
   @media (max-width: 400px) { .auth-card h1 { font-size: 26px; } }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
-  .update-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 38px; padding: 6px 16px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 13px; font-weight: 500; }
+  .update-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 38px; padding: 6px 16px; background: #4338ca; color: #fff; font-size: 13px; font-weight: 500; }
   .update-bar[hidden] { display: none; }
   .update-bar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .update-bar a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
@@ -1577,12 +1579,15 @@
       <button type="button" id="updateDismiss" data-i18n-aria="update.dismiss" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <header class="topbar">
+      <div class="top-left">
       <button class="iconbtn sidetoggle" id="sideToggle" type="button" aria-controls="sideNav" aria-expanded="true" data-i18n-aria="topbar.side" aria-label="Contraer menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/></svg></button>
       <div class="crumb"><span>Scout</span><span aria-hidden="true">/</span><b id="crumb"></b></div>
+      </div>
       <button class="cmdk" id="openPalette" type="button" data-i18n-aria="palette.label" aria-label="Buscador y comandos"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="width:16px;height:16px"><use href="#ic-search"/></svg><span data-i18n="palette.open">Buscar o ir a…</span><kbd id="kbdHint">Ctrl K</kbd></button>
+      <div class="top-right">
       <span class="refresh-note" id="refreshNote" role="status" aria-live="polite"></span>
       <button class="iconbtn" id="refreshBtn" type="button" data-i18n-aria="refresh.label" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/></svg></button>
-      <button class="iconbtn" id="themeToggle" type="button" data-i18n-aria="topbar.theme" aria-label="Cambiar tema"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-moon"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sun"/></svg></button>
+      </div>
     </header>
 <main id="main">
   <section id="inicio" class="on" role="tabpanel" aria-labelledby="tab-inicio">
@@ -4933,7 +4938,6 @@ function setupPreferences() {
   });
   document.querySelectorAll("[data-theme-set]").forEach((button) => button.addEventListener("click", () => setTheme(button.dataset.themeSet)));
   setupAccent();
-  $("themeToggle").addEventListener("click", toggleTheme);
   $("sideToggle").addEventListener("click", toggleSide);
   syncSide();
   [["ruleExpired", BOARD_RULES.expired], ["ruleDone", BOARD_RULES.done]].forEach(([id, rule]) => {
