@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import tempfile
 import threading
 import time
 from collections.abc import Sequence
@@ -37,6 +38,7 @@ from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepositor
 from scout.adapters.releases.github import GithubReleaseFeed
 from scout.adapters.secrets import open_secret_store
 from scout.adapters.secrets.file_store import EncryptedFileStore
+from scout.adapters.sources.bulk_csv.open_data import ChileCompraOpenData, open_uploaded
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
 from scout.adapters.sources.compra_agil.client import CompraAgilSource
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
@@ -47,6 +49,7 @@ from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
 from scout.application.ingest_quick_buys import IngestQuickBuys, QuickBuyIngestResult
+from scout.application.load_open_data import LoadOpenData
 from scout.application.manage_access import ManageAccess
 from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
@@ -226,6 +229,15 @@ def _org_secrets(database_path: Path, organization_id: int) -> SecretStore:
     return EncryptedFileStore(database_path.parent / "orgs" / str(organization_id))
 
 
+def build_open_data(database_path: Path, repository: TenderRepository) -> LoadOpenData:
+    return LoadOpenData(
+        repository,
+        SqliteAwardRepository(database_path),
+        ChileCompraOpenData(Path(tempfile.gettempdir())),
+        open_uploaded,
+    )
+
+
 def update_check_off() -> bool:
     return os.environ.get("SCOUT_NO_UPDATE_CHECK") == "1"
 
@@ -271,6 +283,7 @@ def build_app(
             files=LocalFileStore(database_path.parent / "documents"),
             digest=manage_digest,
             calendar_feed=ManageCalendarFeed(open_secret_store(database_path.parent)),
+            open_data=build_open_data(database_path, repository),
             insecure_no_auth=True,
         )
 
@@ -341,6 +354,7 @@ def build_app(
         proposals=proposals,
         changes=SqliteChangeLog(database_path),
         updates=None if team or update_check_off() else build_update_check(),
+        open_data=build_open_data(database_path, repository),
         shared=team,
     )
 

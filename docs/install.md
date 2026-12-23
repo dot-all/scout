@@ -28,3 +28,12 @@ Run the app with `--reset-owner-password YOUR_USERNAME` (on macOS `/Applications
 ## Your Mercado Público ticket
 
 Scout loads data with a free personal ticket from Mercado Público. The app guides you through entering it in **Ajustes > Conexiones**; it is kept in the secure storage of your system and never shown again.
+
+## Historical data (who won each tender)
+
+The Map and the "who won" panels come from the monthly open-data files of ChileCompra, which are public and need no ticket. Load them from **Ajustes > Datos > Datos históricos de ChileCompra**:
+
+- **Download automatically:** choose the last 1, 3, 6 or 12 months. Each month is about 17 MB to download and about 12 MB once stored; while it works Scout needs about 300 MB of free space and an internet connection. A progress bar shows the month and the percentage, and cancelling keeps what was already loaded. A month ChileCompra has not published is skipped and reported.
+- **I already have the file:** choose the monthly `.zip` or `.csv` downloaded from [datos-abiertos.chilecompra.cl/descargas](https://datos-abiertos.chilecompra.cl/descargas).
+
+From a terminal, `scout import-bulk lic_2026-11.csv` loads a file. On a team server the page is not available: use that command.

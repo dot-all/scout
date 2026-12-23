@@ -875,6 +875,13 @@
   .ticket-row .btn { flex: none; }
   .ticket-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
   .ticket-msg { min-height: 1.4em; margin: var(--space-3) 0 0; }
+  .od-progress { padding: 0 20px 6px; }
+  .od-progress .ticket-msg, #odMsg { margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+  #odMsg { padding: 0 20px 16px; }
+  #odMsg:empty { display: none; }
+  .od-track { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .od-track i { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--accent); transition: width .4s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .od-track i { transition: none; } }
   .ticket-msg[data-tone="error"] { color: var(--danger); }
   .ticket-msg[data-tone="ok"] { color: var(--accent-text); }
   .ticket-msg[data-tone="warn"] { color: var(--warn); }
@@ -1976,6 +1983,35 @@
       </section>
       </div>
       <div class="set-pane" id="pane-datos" data-pane="datos" hidden>
+      <section class="set-card" id="openDataCard">
+        <header><h2 data-i18n="od.title"></h2><p data-i18n="od.help"></p></header>
+        <div class="set-row">
+          <div><b data-i18n="od.auto.title"></b><small id="odEstimate"></small></div>
+          <div class="ctl">
+            <select id="odMonths" data-i18n-aria="od.months.label" aria-label="Cuántos meses">
+              <option value="1" data-i18n="od.months.1"></option>
+              <option value="3" data-i18n="od.months.3"></option>
+              <option value="6" data-i18n="od.months.6"></option>
+              <option value="12" data-i18n="od.months.12" selected></option>
+            </select>
+            <button class="btn primary" id="odStart" type="button" data-i18n="od.start"></button>
+            <button class="btn" id="odCancel" type="button" hidden data-i18n="od.cancel"></button>
+          </div>
+        </div>
+        <div class="od-progress" id="odProgress" hidden>
+          <div class="od-track" id="odTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="od.title"><i id="odFill"></i></div>
+          <p class="ticket-msg" id="odLine" role="status"></p>
+        </div>
+        <div class="set-row">
+          <div><b data-i18n="od.file.title"></b><small data-i18n="od.file.help"></small></div>
+          <div class="ctl">
+            <input type="file" id="odFile" accept=".zip,.csv,application/zip,text/csv" hidden>
+            <button class="btn" id="odChoose" type="button" data-i18n="set.import.choose"></button>
+            <a class="link-btn" href="https://datos-abiertos.chilecompra.cl/descargas" target="_blank" rel="noopener noreferrer" data-i18n="od.file.site"></a>
+          </div>
+        </div>
+        <p class="ticket-msg" id="odMsg" role="status"></p>
+      </section>
       <section class="set-card" id="dataCard">
         <header><h2 data-i18n="set.data.title"></h2><p data-i18n="set.data.help"></p></header>
         <div class="set-row">
@@ -2869,6 +2905,34 @@ const MESSAGES = {
     "set.reset.button": "Restablecer",
     "set.reset.confirm": "¿Restablecer el perfil, los filtros, el tema y el idioma?",
     "set.about.title": "Acerca de Scout",
+    "od.title": "Datos históricos de ChileCompra",
+    "od.help": "Con ellos Scout muestra quién ganó cada licitación y llena el Mapa. Son archivos públicos y gratuitos: no necesitas ticket.",
+    "od.auto.title": "Descargar automáticamente",
+    "od.months.label": "Cuántos meses traer",
+    "od.months.1": "Último mes",
+    "od.months.3": "Últimos 3 meses",
+    "od.months.6": "Últimos 6 meses",
+    "od.months.12": "Últimos 12 meses",
+    "od.estimate": "Se descargan unos {down} y quedan unos {stored} en tu computador. Necesitas conexión a internet y {temp} libres mientras trabaja (tienes {free}).",
+    "od.start": "Descargar",
+    "od.cancel": "Cancelar",
+    "od.file.title": "Ya tengo el archivo",
+    "od.file.help": "El .zip o .csv mensual de licitaciones que bajaste del sitio de datos abiertos.",
+    "od.file.site": "Abrir el sitio de descargas",
+    "od.progress.download": "Mes {i} de {n} ({month}): descargando {done} de {total} · {percent}%",
+    "od.progress.download.unknown": "Mes {i} de {n} ({month}): descargando… · {percent}%",
+    "od.progress.import": "Mes {i} de {n} ({month}): cargando los datos · {percent}%",
+    "od.progress.file": "Cargando el archivo… {percent}%",
+    "od.done": "Listo: {tenders} licitaciones nuevas y {awards} adjudicaciones.",
+    "od.skipped": "Sin archivo publicado para: {months}.",
+    "od.cancelled": "Cancelado. Lo que ya se cargó se conserva.",
+    "od.err.offline": "No se pudo descargar. Revisa tu conexión a internet y vuelve a intentar; lo que ya se cargó se conserva.",
+    "od.err.format": "Ese archivo no es una exportación mensual de licitaciones de ChileCompra.",
+    "od.err.busy": "Ya hay una carga en curso.",
+    "od.err.space": "No hay espacio suficiente: necesitas {need} libres y tienes {free}.",
+    "od.err.large": "El archivo es demasiado grande.",
+    "od.err.generic": "No se pudo iniciar la carga.",
+    "map.none.load": "Carga los datos históricos",
     "set.about.version": "Versión",
     "set.about.updates": "Buscar actualizaciones",
     "set.about.updates.help": "Una vez al día Scout pregunta a GitHub si hay una versión nueva. No envía ningún dato tuyo.",
@@ -4085,6 +4149,34 @@ const MESSAGES = {
     "set.reset.button": "Reset",
     "set.reset.confirm": "Reset the profile, filters, theme and language?",
     "set.about.title": "About Scout",
+    "od.title": "ChileCompra historical data",
+    "od.help": "With it Scout shows who won each tender and fills the Map. The files are public and free: you do not need a ticket.",
+    "od.auto.title": "Download automatically",
+    "od.months.label": "How many months to bring",
+    "od.months.1": "Last month",
+    "od.months.3": "Last 3 months",
+    "od.months.6": "Last 6 months",
+    "od.months.12": "Last 12 months",
+    "od.estimate": "About {down} are downloaded and about {stored} stay on your computer. You need an internet connection and {temp} free while it works (you have {free}).",
+    "od.start": "Download",
+    "od.cancel": "Cancel",
+    "od.file.title": "I already have the file",
+    "od.file.help": "The monthly tenders .zip or .csv you downloaded from the open data site.",
+    "od.file.site": "Open the downloads site",
+    "od.progress.download": "Month {i} of {n} ({month}): downloading {done} of {total} · {percent}%",
+    "od.progress.download.unknown": "Month {i} of {n} ({month}): downloading… · {percent}%",
+    "od.progress.import": "Month {i} of {n} ({month}): loading the data · {percent}%",
+    "od.progress.file": "Loading the file… {percent}%",
+    "od.done": "Done: {tenders} new tenders and {awards} awards.",
+    "od.skipped": "No file published for: {months}.",
+    "od.cancelled": "Cancelled. What was already loaded is kept.",
+    "od.err.offline": "The download failed. Check your internet connection and try again; what was already loaded is kept.",
+    "od.err.format": "That file is not a monthly tenders export from ChileCompra.",
+    "od.err.busy": "A load is already running.",
+    "od.err.space": "Not enough space: you need {need} free and have {free}.",
+    "od.err.large": "The file is too large.",
+    "od.err.generic": "The load could not start.",
+    "map.none.load": "Load the historical data",
     "set.about.version": "Version",
     "set.about.updates": "Check for updates",
     "set.about.updates.help": "Once a day Scout asks GitHub whether a newer version exists. It sends none of your data.",
@@ -6605,12 +6697,128 @@ function setupAbout() {
   else window.addEventListener("pywebviewready", showDesktop);
 }
 
+const OD = { timer: null, info: null };
+
+function fmtMb(mb) {
+  return mb >= 1000 ? `${(mb / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} GB` : `${PESOS.format(Math.round(mb))} MB`;
+}
+
+function odNeed(months, info) {
+  return info.temp_mb + info.stored_mb_per_month * months;
+}
+
+function odEstimate() {
+  if (!OD.info) return;
+  const months = Number($("odMonths").value);
+  $("odEstimate").textContent = t("od.estimate", {
+    down: fmtMb(OD.info.download_mb_per_month * months),
+    stored: fmtMb(OD.info.stored_mb_per_month * months),
+    temp: fmtMb(OD.info.temp_mb),
+    free: fmtMb(OD.info.free_mb),
+  });
+}
+
+function odShow(info, fromFile) {
+  OD.info = info;
+  const running = info.state === "running";
+  $("odProgress").hidden = !running;
+  $("odStart").hidden = running;
+  $("odChoose").disabled = running;
+  $("odMonths").disabled = running;
+  $("odCancel").hidden = !running || fromFile;
+  $("odFill").style.width = `${running ? info.percent : 0}%`;
+  $("odTrack").setAttribute("aria-valuenow", String(info.percent));
+  if (running) {
+    const params = { i: Math.min(info.months_done + 1, info.months_total), n: info.months_total, month: info.month || "", percent: info.percent };
+    let line;
+    if (fromFile || (info.months_total === 1 && !info.month)) line = t("od.progress.file", params);
+    else if (info.step === "downloading" && info.bytes_total) line = t("od.progress.download", { ...params, done: fmtMb(info.bytes_done / 1e6), total: fmtMb(info.bytes_total / 1e6) });
+    else if (info.step === "downloading") line = t("od.progress.download.unknown", params);
+    else line = t("od.progress.import", params);
+    $("odLine").textContent = line;
+    $("odMsg").textContent = "";
+  }
+  odEstimate();
+}
+
+function odFinished(info) {
+  const message = $("odMsg");
+  if (info.state === "done") {
+    message.textContent = t("od.done", { tenders: PESOS.format(info.tenders), awards: PESOS.format(info.awards) }) + (info.skipped.length ? " " + t("od.skipped", { months: info.skipped.join(", ") }) : "");
+  } else if (info.state === "cancelled") message.textContent = t("od.cancelled");
+  else if (info.state === "failed") message.textContent = t("od.err." + (info.problem === "format" ? "format" : "offline"));
+}
+
+async function odPoll(fromFile) {
+  clearTimeout(OD.timer);
+  try {
+    const response = await fetch("/open-data");
+    if (!response.ok) { $("openDataCard").hidden = true; return; }
+    const info = await response.json();
+    odShow(info, fromFile);
+    if (info.state === "running") { OD.timer = setTimeout(() => odPoll(fromFile), 1000); return; }
+    if (OD.watching) { OD.watching = false; odFinished(info); }
+  } catch { OD.watching = false; }
+}
+
+async function odBegin(request, fromFile) {
+  $("odMsg").textContent = "";
+  try {
+    const response = await request();
+    if (response.status === 409) { $("odMsg").textContent = t("od.err.busy"); return; }
+    if (response.status === 413) { $("odMsg").textContent = t("od.err.large"); return; }
+    if (!response.ok) { $("odMsg").textContent = t("od.err.generic"); return; }
+    OD.watching = true;
+    odShow(await response.json(), fromFile);
+    odPoll(fromFile);
+  } catch { $("odMsg").textContent = t("od.err.generic"); }
+}
+
+function setupOpenData() {
+  $("odMonths").addEventListener("change", odEstimate);
+  $("odStart").addEventListener("click", () => {
+    const months = Number($("odMonths").value);
+    if (OD.info && OD.info.free_mb < odNeed(months, OD.info)) {
+      $("odMsg").textContent = t("od.err.space", { need: fmtMb(odNeed(months, OD.info)), free: fmtMb(OD.info.free_mb) });
+      return;
+    }
+    odBegin(() => fetch(`/open-data?months=${months}`, { method: "POST" }), false);
+  });
+  $("odCancel").addEventListener("click", () => fetch("/open-data", { method: "DELETE" }));
+  $("odChoose").addEventListener("click", () => $("odFile").click());
+  $("odFile").addEventListener("change", () => {
+    const file = $("odFile").files[0];
+    $("odFile").value = "";
+    if (file) odBegin(() => fetch("/open-data/file", { method: "POST", body: file }), true);
+  });
+  odPoll(false);
+}
+
+function openOpenDataSettings() {
+  goTo("ajustes");
+  showSettingsPane("datos");
+  requestAnimationFrame(() => $("openDataCard").scrollIntoView({ block: "start" }));
+}
+
+// The note for an agency or supplier with no awards: points at the historical data when the user can load it.
+function mapNoneNote() {
+  const note = el("p", "tender-meta", t("map.none") + " ");
+  if (can("manage_settings") && !authState.shared) {
+    const link = el("button", "link-btn", t("map.none.load"));
+    link.type = "button";
+    link.addEventListener("click", openOpenDataSettings);
+    note.append(link);
+  }
+  return note;
+}
+
 function setupSettings() {
   setupDigest();
   $("replayTour").addEventListener("click", () => startTour());
   setupAbout();
   setupCalendarFeed();
   setupDataTransfer();
+  setupOpenData();
   $("resetPrefs").addEventListener("click", () => {
     if (!confirm(t("set.reset.confirm"))) return;
     Object.keys(localStorage).filter((key) => key.startsWith("scout.")).forEach((key) => localStorage.removeItem(key));
@@ -7250,7 +7458,7 @@ async function showAgencyProfile(code, name, onlyMine) {
     const response = await fetch(`/agencies/${encodeURIComponent(code)}/profile?${params}`);
     if (response.status === 404) {
       const box = el("div", "panel");
-      box.append(el("div", "map-head"), el("p", "tender-meta", t(onlyMine ? "agency.none_rubro" : "map.none")));
+      box.append(el("div", "map-head"), onlyMine ? el("p", "tender-meta", t("agency.none_rubro")) : mapNoneNote());
       box.firstChild.append(el("h2", "", titleCase(name)));
       const backNone = mapBackButton();
       if (backNone) box.prepend(backNone);
@@ -7331,7 +7539,7 @@ async function showMap(kind, code, name) {
     const backSupplier = mapBackButton();
     if (backSupplier) panel.append(backSupplier);
     panel.append(head);
-    if (!rows.length) panel.append(el("p", "tender-meta", t("map.none")));
+    if (!rows.length) panel.append(mapNoneNote());
     panel.append(graphBox({ name, code, kind: isAgency ? "agency" : "supplier" }, rows.map((row) => ({ ...row, kind: isAgency ? "supplier" : "agency" })), (node) => { showMap(node.kind, node.code, node.name); window.scrollTo({ top: 0 }); }, neighborsOf));
     const biggest = Math.max(...rows.map((row) => row.amount), 1);
     const ranking = el("ol", "rank");

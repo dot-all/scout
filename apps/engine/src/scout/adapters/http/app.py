@@ -1,4 +1,6 @@
 import json
+import shutil
+import tempfile
 import urllib.parse
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
@@ -39,6 +41,7 @@ from scout.application.export_data import ExportData
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
 from scout.application.import_data import ImportFollows, ImportWatchlist
+from scout.application.load_open_data import LoadOpenData, LoadStatus
 from scout.application.manage_access import ManageAccess
 from scout.application.manage_calendar_feed import ManageCalendarFeed
 from scout.application.manage_digest import ManageDigest
@@ -376,6 +379,53 @@ class TicketOut(BaseModel):
     hint: str | None
 
 
+class OpenDataOut(BaseModel):
+    state: str
+    step: str | None
+    month: str | None
+    months_done: int
+    months_total: int
+    percent: int
+    bytes_done: int
+    bytes_total: int
+    tenders: int
+    awards: int
+    skipped: list[str]
+    problem: str | None
+    free_mb: int
+    download_mb_per_month: int
+    stored_mb_per_month: int
+    temp_mb: int
+
+
+OPEN_DATA_DOWNLOAD_MB = 17
+OPEN_DATA_STORED_MB = 12
+OPEN_DATA_TEMP_MB = 300
+OPEN_DATA_MAX_MONTHS = 24
+OPEN_DATA_MAX_UPLOAD = 1_500_000_000
+
+
+def open_data_out(status: LoadStatus) -> OpenDataOut:
+    return OpenDataOut(
+        state=status.state.value,
+        step=status.step.value if status.step else None,
+        month=status.month,
+        months_done=status.months_done,
+        months_total=status.months_total,
+        percent=status.percent,
+        bytes_done=status.bytes_done,
+        bytes_total=status.bytes_total,
+        tenders=status.tenders,
+        awards=status.awards,
+        skipped=list(status.skipped),
+        problem=status.problem.value if status.problem else None,
+        free_mb=shutil.disk_usage(tempfile.gettempdir()).free // 1_000_000,
+        download_mb_per_month=OPEN_DATA_DOWNLOAD_MB,
+        stored_mb_per_month=OPEN_DATA_STORED_MB,
+        temp_mb=OPEN_DATA_TEMP_MB,
+    )
+
+
 class UpdateOut(BaseModel):
     current: str
     latest: str | None
@@ -650,6 +700,7 @@ def create_app(
     activity: ActivityLog | None = None,
     proposals: ProposalRepository | None = None,
     updates: CheckUpdate | None = None,
+    open_data: LoadOpenData | None = None,
     shared: bool = False,
     insecure_no_auth: bool = False,
 ) -> FastAPI:
@@ -729,6 +780,42 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    if open_data is not None:
+        loader = open_data
+
+        @app.get("/open-data", dependencies=[Depends(require_local)])
+        def open_data_status() -> OpenDataOut:
+            return open_data_out(loader.status())
+
+        @app.post("/open-data", status_code=202, dependencies=[Depends(require_local)])
+        def open_data_start(
+            months: Annotated[int, Query(ge=1, le=OPEN_DATA_MAX_MONTHS)] = 12,
+        ) -> OpenDataOut:
+            return open_data_out(loader.start_months(months))
+
+        @app.post("/open-data/file", status_code=202, dependencies=[Depends(require_local)])
+        async def open_data_upload(request: Request) -> OpenDataOut:
+            if loader.status().state.value == "running":
+                raise HTTPException(status_code=409, detail="open_data_busy")
+            folder = Path(tempfile.mkdtemp(prefix="open-data-upload-"))
+            path = folder / "upload"
+            size = 0
+            try:
+                with path.open("wb") as target:
+                    async for chunk in request.stream():
+                        size += len(chunk)
+                        if size > OPEN_DATA_MAX_UPLOAD:
+                            raise HTTPException(status_code=413, detail="file_too_large")
+                        target.write(chunk)
+            except BaseException:
+                shutil.rmtree(folder, ignore_errors=True)
+                raise
+            return open_data_out(loader.start_file(path))
+
+        @app.delete("/open-data", status_code=204, dependencies=[Depends(require_local)])
+        def open_data_cancel() -> None:
+            loader.cancel()
 
     if updates is not None:
         update_check = updates
