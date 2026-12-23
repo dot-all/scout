@@ -33,6 +33,7 @@ from scout.adapters.tabular.csv_codec import (
 from scout.adapters.tabular.xlsx_reader import XlsxFormatError, is_xlsx, read_xlsx
 from scout.adapters.tabular.xlsx_writer import write_xlsx, write_xlsx_workbook
 from scout.application.build_pack import BuildPack
+from scout.application.check_update import CheckUpdate
 from scout.application.competitors import TrackCompetitors
 from scout.application.export_data import ExportData
 from scout.application.find_matching_tenders import FindMatchingTenders
@@ -375,6 +376,13 @@ class TicketOut(BaseModel):
     hint: str | None
 
 
+class UpdateOut(BaseModel):
+    current: str
+    latest: str | None
+    url: str | None
+    available: bool
+
+
 class RefreshOut(BaseModel):
     state: str
     step: str | None
@@ -639,6 +647,7 @@ def create_app(
     profile_store: ProfileRepository | None = None,
     activity: ActivityLog | None = None,
     proposals: ProposalRepository | None = None,
+    updates: CheckUpdate | None = None,
     shared: bool = False,
     insecure_no_auth: bool = False,
 ) -> FastAPI:
@@ -718,6 +727,19 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    if updates is not None:
+        update_check = updates
+
+        @app.get("/update")
+        def update_status() -> UpdateOut:
+            status = update_check.status()
+            return UpdateOut(
+                current=status.current,
+                latest=status.latest,
+                url=status.url,
+                available=status.available,
+            )
 
     if refresh is not None:
         updater = refresh
