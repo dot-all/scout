@@ -1,6 +1,7 @@
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from email.utils import formataddr
 from pathlib import Path
 
 TICKET_VARIABLE = "MERCADO_PUBLICO_TICKET"
@@ -20,6 +21,12 @@ class SmtpSettings:
     username: str | None
     password: str | None
     sender: str
+    sender_name: str | None = None
+
+    @property
+    def from_header(self) -> str:
+        """The From header: `Name <address>` when a display name is set, else the address."""
+        return formataddr((self.sender_name, self.sender)) if self.sender_name else self.sender
 
 
 @dataclass(frozen=True)
@@ -71,6 +78,7 @@ def load_smtp_settings(values: Mapping[str, str]) -> SmtpSettings | None:
         username=username,
         password=values.get("SMTP_PASSWORD") or None,
         sender=sender,
+        sender_name=values.get("SMTP_FROM_NAME") or None,
     )
 
 

@@ -119,7 +119,7 @@ class EmailNotifier:
         self._connector = connector
 
     def notify(self, recipient: str, matches: Sequence[Match]) -> None:
-        message = build_message(self._settings.sender, recipient, matches)
+        message = build_message(self._settings.from_header, recipient, matches)
         try:
             client = self._connector(self._settings)
             try:

@@ -109,3 +109,20 @@ def test_delivery_failures_become_notification_errors_without_secrets() -> None:
 
     assert "SMTPAuthenticationError" in str(raised.value)
     assert "pw" not in str(raised.value)
+
+
+def test_the_from_header_carries_the_sender_name_when_there_is_one() -> None:
+    named = SmtpSettings(
+        "smtp.example.com", 587, None, None, "scout@example.com", "Aseo Ventisquero"
+    )
+    plain = SmtpSettings("smtp.example.com", 587, None, None, "scout@example.com")
+    assert named.from_header == "Aseo Ventisquero <scout@example.com>"
+    assert plain.from_header == "scout@example.com"
+
+
+def test_a_sender_name_with_accents_is_encoded_in_the_header() -> None:
+    settings = SmtpSettings(
+        "smtp.example.com", 587, None, None, "scout@example.com", "Compañía Ñuñoa"
+    )
+    message = build_message(settings.from_header, "owner@example.com", [make_match()])
+    assert message["From"].addresses[0].display_name == "Compañía Ñuñoa"
