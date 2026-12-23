@@ -3415,6 +3415,7 @@ const MESSAGES = {
     "sessions.all.confirm": "Se cerrarán todas tus sesiones, también esta, y tendrás que volver a entrar.",
     "sessions.col.device": "Dispositivo",
     "sessions.app": "App de Scout",
+    "sessions.col.ip": "IP",
     "sessions.col.org": "Organización",
     "sessions.col.started": "Inicio",
     "sessions.col.seen": "Última actividad",
@@ -4665,6 +4666,7 @@ const MESSAGES = {
     "sessions.all.confirm": "All your sessions will end, including this one, and you will need to sign in again.",
     "sessions.col.device": "Device",
     "sessions.app": "Scout app",
+    "sessions.col.ip": "IP",
     "sessions.col.org": "Organization",
     "sessions.col.started": "Started",
     "sessions.col.seen": "Last activity",
@@ -11329,7 +11331,6 @@ async function loadSessions() {
       const device = el("td", "dev");
       device.append(el("b", "", deviceName(session.user_agent)));
       if (session.current) device.append(el("span", "users-tag on", t("sessions.current")));
-      if (session.ip) device.append(el("small", "", session.ip));
       const act = el("td");
       if (!session.current) {
         act.append(adminButton(t("sessions.revoke"), async () => {
@@ -11339,10 +11340,10 @@ async function loadSessions() {
           loadSessions();
         }));
       }
-      tr.append(device, el("td", "", session.organization || ""), el("td", "num", accessDate(session.created_at, true)), el("td", "num", accessDate(session.last_seen_at || session.created_at, true)), act);
+      tr.append(device, el("td", "num", session.ip || ""), el("td", "", session.organization || ""), el("td", "num", accessDate(session.created_at, true)), el("td", "num", accessDate(session.last_seen_at || session.created_at, true)), act);
       return tr;
     });
-    $("sessionsWrap").replaceChildren(tableOf(["sessions.col.device", "sessions.col.org", "sessions.col.started", "sessions.col.seen", "users.col.actions"], rows));
+    $("sessionsWrap").replaceChildren(tableOf(["sessions.col.device", "sessions.col.ip", "sessions.col.org", "sessions.col.started", "sessions.col.seen", "users.col.actions"], rows));
   } catch {
     digestMessage("sessionsMsg", t("sessions.err.load"), "error");
   }
