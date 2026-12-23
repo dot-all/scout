@@ -1,58 +1,87 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/lockup-dark.svg">
-    <img src="brand/lockup.svg" alt="Scout" height="56">
+    <img src="brand/lockup.svg" alt="Scout" height="64">
   </picture>
 </p>
 
-<h3 align="center">Say what you sell. Scout finds where to bid.</h3>
+<h1 align="center">Say what you sell.<br>Scout finds where to bid.</h1>
 
 <p align="center">
-  Free and open source search and discovery of opportunities in Chile's Mercado P&uacute;blico: tenders and Compra &Aacute;gil.<br>
-  <a href="#download">Download</a> &middot; <a href="#run-with-docker">Run with Docker</a> &middot; <a href="README.es.md">Leer en espa&ntilde;ol</a>
+  The free, open source way to search and follow public tenders and Compra &Aacute;gil purchases in Chile.<br>
+  For small businesses that want to win more contracts without watching a portal all day.
 </p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/inicio-dark.jpg"><img src="docs/media/screens/inicio-light.jpg" alt="Scout home: what needs your attention, what changed and your open opportunities" width="900"></picture></p>
+<p align="center">
+  <a href="https://github.com/dot-all/scout/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/dot-all/scout?style=flat-square&color=4338CA&label=release"></a>
+  <a href="https://github.com/dot-all/scout/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/dot-all/scout/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-14122E?style=flat-square"></a>
+  <img alt="macOS, Windows and Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-14122E?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="#download"><b>Download</b></a> &nbsp;&middot;&nbsp;
+  <a href="#features">Features</a> &nbsp;&middot;&nbsp;
+  <a href="#three-ways-to-run-it">Run it your way</a> &nbsp;&middot;&nbsp;
+  <a href="#faq">FAQ</a> &nbsp;&middot;&nbsp;
+  <a href="README.es.md">Leer en espa&ntilde;ol</a>
+</p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/oportunidades-dark.jpg"><img src="docs/media/screens/oportunidades-light.jpg" alt="Scout lists the open tenders and Compra Agil purchases that match your business, ranked by fit" width="920"></picture></p>
 
 <!-- Demo video: drop the file in docs/media (see docs/media/README.md) and link it here. -->
 
-## Why Scout
+## Stop searching. Start bidding.
 
-Every day hundreds of public tenders are published in Chile. Most small businesses never see the right one in time, or find it with two days left and no paperwork ready. The official site is made for browsing; Scout is made for **telling you**.
+Every day hundreds of public tenders are published in Chile. Most small businesses never see the right one in time, or find it with two days left and no paperwork ready. The official site is made for browsing. Scout is made for **telling you**.
 
-You say what your company sells. Scout does the watching, tells you what is worth bidding on, keeps you on schedule and remembers what happened last time.
+You say what your company sells and where. Scout searches Mercado P&uacute;blico for you, ranks what fits, follows each opportunity until it closes and warns you when something changes.
 
-## What you get
+<table>
+<tr>
+<td width="33%" valign="top"><h3>1. Say what you sell</h3>Keywords, regions, amounts and categories. That is the whole setup.</td>
+<td width="33%" valign="top"><h3>2. Scout finds it</h3>Tenders and Compra &Aacute;gil together, every day, ranked by how well they fit.</td>
+<td width="33%" valign="top"><h3>3. You never miss out</h3>Deadlines, extensions and suspensions reach you before they cost you a bid.</td>
+</tr>
+</table>
+
+## Features
 
 ### Find only what fits
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/oportunidades-dark.jpg"><img src="docs/media/screens/oportunidades-light.jpg" alt="Opportunities lists open tenders and Compra Agil purchases that match your profile" width="900"></picture></p>
 
-Tell Scout your keywords, regions, amount range and categories. Open tenders and Compra &Aacute;gil purchases come together, ranked by how well they match. Every day, nothing to search.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/inicio-dark.jpg"><img src="docs/media/screens/inicio-light.jpg" alt="Scout home: what needs your attention, what changed and your open opportunities" width="920"></picture></p>
+
+Open tenders and Compra &Aacute;gil purchases arrive together, ranked by match. Your home screen shows what needs attention today, what changed and what is closing soon.
 
 ### Never miss a deadline
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/calendario-dark.jpg"><img src="docs/media/screens/calendario-light.jpg" alt="Calendar with the closing dates of the tenders you follow" width="900"></picture></p>
 
-A calendar of everything you follow, a weekly email summary and a calendar feed for your phone. If a deadline is extended or a tender is suspended, Scout tells you under **What changed**. Each tender shows its key dates: site visit, questions, answers, opening and estimated award.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/calendario-dark.jpg"><img src="docs/media/screens/calendario-light.jpg" alt="Calendar with the closing dates of the tenders you follow" width="920"></picture></p>
+
+A calendar of everything you follow, a weekly email summary and a feed for your phone. If a deadline is extended or a tender is suspended, **What changed** tells you. Every tender shows its key dates: site visit, questions, answers, opening and estimated award.
 
 ### Organize every bid
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/lista-dark.jpg"><img src="docs/media/screens/lista-light.jpg" alt="Board with the tenders you follow, from to review to awarded" width="900"></picture></p>
 
-Follow tenders on a simple board, from *to review* to *awarded*. Keep notes, a document checklist and your own offer. Drag a card when the status changes.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/lista-dark.jpg"><img src="docs/media/screens/lista-light.jpg" alt="Board with the tenders you follow, from to review to awarded" width="920"></picture></p>
+
+A simple board from *to review* to *awarded*, with notes, a document checklist and your own offer. Drag a card when the status changes.
 
 ### Learn from every tender
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/detalle-dark.jpg"><img src="docs/media/screens/detalle-light.jpg" alt="Tender detail with key dates, who awarded what in the past and your notes" width="900"></picture></p>
 
-See who the agency usually buys from and for how much, who won when you lost and what price they offered, and which of your followed competitors dominate a buyer. A document vault keeps your certificates and warns before they expire.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/detalle-dark.jpg"><img src="docs/media/screens/detalle-light.jpg" alt="Tender detail with key dates, who awarded what in the past and your notes" width="920"></picture></p>
+
+See who an agency usually buys from and for how much, who won when you lost and at what price, and which competitors dominate a buyer. A document vault keeps your certificates and warns you before they expire.
 
 ### Know the market
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/mapa-dark.jpg"><img src="docs/media/screens/mapa-light.jpg" alt="Map of which agencies buy what, from whom" width="900"></picture></p>
 
-A map of who buys what, from whom and for how much, built from the public historical data.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/mapa-dark.jpg"><img src="docs/media/screens/mapa-light.jpg" alt="Map of which agencies buy what, from whom" width="920"></picture></p>
+
+A map of who buys what, from whom and for how much, built from public historical data.
 
 ### Work as a team
-Sign-in with roles you define: built-in owner, manager, analyst and viewer, or your own, picked from a permission matrix and managed by your administrators, with an access audit log. Several organizations per account with a quick switcher, a shared profile, an activity log, and a propose-and-approve flow so nobody submits a bid without sign-off. Using Scout alone, you only create your own account on the first launch.
 
-## Three ways to use it
+Sign-in with roles you define (owner, manager, analyst, viewer or your own), several organizations per account, a shared profile, an activity log and a propose-and-approve flow so nobody submits a bid without sign-off. Using Scout alone, you only create your own account on the first launch.
+
+## Three ways to run it
 
 | | For | How |
 |---|---|---|
@@ -62,8 +91,6 @@ Sign-in with roles you define: built-in owner, manager, analyst and viewer, or y
 
 ## Download
 
-Scout comes three ways, all with sign-in and roles: a desktop app, a team server you run yourself from the container image, and the same server hosted by us (coming soon).
-
 | System | File |
 |---|---|
 | macOS (Apple silicon) | [Scout-macos-arm64.dmg](https://github.com/dot-all/scout/releases/latest/download/Scout-macos-arm64.dmg) |
@@ -72,66 +99,56 @@ Scout comes three ways, all with sign-in and roles: a desktop app, a team server
 | Linux (x86_64), any distribution | [Scout-linux-x86_64.AppImage](https://github.com/dot-all/scout/releases/latest/download/Scout-linux-x86_64.AppImage) |
 | Debian and Ubuntu (amd64) | [scout_amd64.deb](https://github.com/dot-all/scout/releases/latest/download/scout_amd64.deb) |
 
-Each release also has a `SHA256SUMS` file to check the downloads (`shasum -a 256 -c SHA256SUMS`). All [releases](https://github.com/dot-all/scout/releases) are listed on GitHub.
+The installers are not signed yet, so your system asks once before the first launch. [Step by step for each system](docs/install.md#first-launch-on-macos-windows-and-linux). All [releases](https://github.com/dot-all/scout/releases) are on GitHub with checksums.
 
-<details>
-<summary>First launch on macOS, Windows and Linux</summary>
-
-The installers are not signed yet, so the system asks once before the first launch:
-
-- **macOS:** open the disk image, drag Scout to Applications, then right click Scout and choose **Open**, and **Open** again in the dialog. On recent macOS versions, if there is no Open button, go to **System Settings > Privacy & Security** and click **Open Anyway**.
-- **Windows:** if SmartScreen says it protected your PC, click **More info**, then **Run anyway**. The installer needs no administrator rights; it installs for your user and adds Scout to the Start menu. It uses the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include; if it is missing, the installer offers the download page.
-- **Linux:** the AppImage needs GTK 3 and WebKitGTK from the system (`sudo apt install libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1` on Debian and Ubuntu, `webkit2gtk4.1` on Fedora). Make it executable (`chmod +x Scout-linux-x86_64.AppImage`) and run it. The `.deb` declares those packages, so `sudo apt install ./scout_amd64.deb` pulls them in.
-
-</details>
-
-On the first launch Scout asks how you want to use it:
-
-- **Use only on this computer** (the default): Scout runs inside the app, with your data in the per-user folder of the system (`~/Library/Application Support/Scout`, `%APPDATA%\Scout`, `~/.local/share/scout`). The first time, it asks you to create your account (username and password), so no other program or web page on the computer can read or change your data. If you used a version without sign-in, your data is kept. You stay signed in for 7 days, or until 24 hours pass without opening Scout. Forgot the password? Run the app with `--reset-owner-password YOUR_USERNAME` (on macOS `/Applications/Scout.app/Contents/MacOS/Scout --reset-owner-password YOUR_USERNAME`) to get a one-time password; [docs/access.md](docs/access.md#recovering-access) has the command for each system.
-- **Connect to a team server**: enter the address of your organization's Scout server (`https://`, or `http://localhost` for testing). The window opens that server, where you sign in; users, roles and organizations come from the server and nothing runs on your computer. The app stores only the address, never passwords.
-
-Change it later from the **Servidor > Cambiar servidor** menu or **Ajustes > Acerca de Scout**, or from a terminal with `scout desktop --server https://scout.example.com` or `scout desktop --local`.
-
-## Run with Docker
-
-The team server (sign-in, roles and organizations) is published as a container image for `linux/amd64` and `linux/arm64`:
+### Or run it with Docker
 
 ```sh
 docker run -d --name scout -p 8000:8000 -v scout-data:/data ghcr.io/dot-all/scout
 ```
 
-Open http://localhost:8000 and create the first administrator account. Everything (database, documents, encrypted settings) lives in the `scout-data` volume. Tags: `latest`, each version (`1.2.3`, `1.2`) and each commit (`sha-…`). To put it on the internet with HTTPS, see the deployment guide in `docs/deploy.md`.
+Open http://localhost:8000 and create the first administrator account. Everything lives in the `scout-data` volume. The image supports `linux/amd64` and `linux/arm64`. To put it on the internet with HTTPS, see the [deployment guide](docs/deploy.md).
 
-## Frequently asked questions
+## FAQ
 
-**Does it cost anything?** No. Scout is free and open source (MIT). You need a free personal ticket from Mercado P&uacute;blico to load the data; the app guides you.
+<details>
+<summary><b>Does it cost anything?</b></summary>
 
-**Who sees my data?** Only you. In the desktop app everything stays on your computer. Scout is independent and is not affiliated with ChileCompra.
+No. Scout is free and open source (MIT). You need a free personal ticket from Mercado P&uacute;blico to load the data; the app guides you.
+</details>
 
-**Do I need to know how to program?** No. Install it like any app. The technical guide is for people who want to run it on a server or contribute.
+<details>
+<summary><b>Who sees my data?</b></summary>
 
-**Can my whole team use it?** Yes, with the team server: sign-in, roles and permissions, several organizations.
+Only you. In the desktop app everything stays on your computer behind your own account. Scout is independent and is not affiliated with ChileCompra.
+</details>
 
-**Which data does it use?** The public Mercado P&uacute;blico API and the open data files of ChileCompra.
+<details>
+<summary><b>Do I need to know how to program?</b></summary>
 
-## Roadmap
+No. Install it like any app. The technical guides are for people who want to run it on a server or contribute.
+</details>
 
-- [x] Opportunity search for tenders and Compra &Aacute;gil, matching, alerts, weekly summary
-- [x] Board, notes, checklists, history and post-mortems, competitor tracking
-- [x] Calendar, key dates, change monitor, document vault
-- [x] Desktop app for macOS, Windows and Linux, container image
-- [x] Team mode with sign-in, organizations and bid approvals
-- [x] Custom roles and permissions, managed by each organization's administrators, with an access audit log
-- [ ] Hosted version
-- [ ] Unit price benchmark, contract renewal alerts
-- [ ] Code signing and automatic updates for the desktop app
+<details>
+<summary><b>Can my whole team use it?</b></summary>
 
-Details and discussion live in the [issues](https://github.com/dot-all/scout/issues).
+Yes, with the team server: sign-in, roles and permissions, and several organizations.
+</details>
 
-## For developers
+<details>
+<summary><b>Which data does it use?</b></summary>
 
-Architecture, running from source, the command line, backups and the deployment guide are in [docs/development.md](docs/development.md), [docs/access.md](docs/access.md) (roles, first sign-in, recovery) and [docs/deploy.md](docs/deploy.md). Commits follow [Conventional Commits](https://www.conventionalcommits.org); code and documentation are in English and the product interface is in Spanish. Issues and pull requests are welcome.
+The public Mercado P&uacute;blico API and the open data files of ChileCompra.
+</details>
 
-## License
+<details>
+<summary><b>I forgot my password</b></summary>
 
-[MIT](LICENSE)
+Ask whoever administers your Scout. If you are the owner, [here is how to recover access](docs/install.md#forgot-the-password).
+</details>
+
+## Community
+
+Ideas and questions live in [Discussions](https://github.com/dot-all/scout/discussions); bugs go to [Issues](https://github.com/dot-all/scout/issues). Pull requests are welcome: start with the [developer guide](docs/development.md) ([architecture](docs/development.md), [access and roles](docs/access.md), [deployment](docs/deploy.md)). Commits follow [Conventional Commits](https://www.conventionalcommits.org); code and documentation are in English and the product interface is in Spanish.
+
+<p align="center"><sub>Scout is released under the <a href="LICENSE">MIT license</a>.<br>Not affiliated with ChileCompra or Mercado P&uacute;blico.</sub></p>
