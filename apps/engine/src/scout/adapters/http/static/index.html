@@ -1204,6 +1204,8 @@
   @media (max-width: 400px) { .auth-card h1 { font-size: 26px; } }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
+  #updateAvailRow { background: color-mix(in srgb, #6366f1 12%, var(--surface)); box-shadow: inset 3px 0 0 #6366f1; }
+  #updateAvailRow[hidden] { display: none; }
   #tab-ajustes { position: relative; }
   #tab-ajustes.has-update::after { content: ""; position: absolute; top: 50%; right: 12px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #6366f1; }
   @media (max-width: 720px) { #tab-ajustes.has-update::after { top: 6px; right: 50%; margin: 0 -16px 0 0; } }
@@ -2182,7 +2184,7 @@
         </div>
         <div class="set-row" id="updateAvailRow" hidden>
           <div><b id="updateAvailText"></b><small data-i18n="update.help"></small></div>
-          <div class="ctl"><a class="btn" id="updateLink" href="https://github.com/dot-all/scout/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="update.get"></a></div>
+          <div class="ctl"><a class="btn primary" id="updateLink" href="https://github.com/dot-all/scout/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="update.get"></a></div>
         </div>
         <div class="set-row">
           <div><b data-i18n="set.about.version"></b></div>
