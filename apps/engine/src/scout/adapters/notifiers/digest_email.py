@@ -124,7 +124,7 @@ class EmailDigestNotifier:
         self._connector = connector
 
     def send(self, recipient: str, digest: Digest) -> None:
-        message = build_digest_message(self._settings.sender, recipient, digest)
+        message = build_digest_message(self._settings.from_header, recipient, digest)
         try:
             client = self._connector(self._settings)
             try:

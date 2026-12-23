@@ -488,6 +488,7 @@ class SmtpIn(BaseModel):
     username: str = Field(default="", max_length=254)
     password: str = Field(default="", max_length=512)
     sender: str = Field(min_length=3, max_length=254)
+    sender_name: str = Field(default="", max_length=80, pattern=r"^[^\r\n]*$")
 
 
 class SmtpOut(BaseModel):
@@ -495,6 +496,7 @@ class SmtpOut(BaseModel):
     source: str | None
     host: str | None
     sender: str | None
+    sender_name: str | None
 
 
 class DigestOut(BaseModel):
@@ -795,6 +797,7 @@ def create_app(
                     source=smtp.source,
                     host=smtp.host,
                     sender=smtp.sender,
+                    sender_name=smtp.sender_name,
                 ),
             )
 
@@ -829,6 +832,7 @@ def create_app(
                         body.username or None,
                         body.password or None,
                         body.sender,
+                        body.sender_name.strip() or None,
                     )
                 )
             except SecretStoreError as error:

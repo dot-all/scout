@@ -89,10 +89,21 @@ def test_the_mail_server_is_saved_without_returning_the_password() -> None:
         "source": "stored",
         "host": "smtp.example.com",
         "sender": "s@example.com",
+        "sender_name": None,
     }
     assert "p" != saved.text and '"password"' not in saved.text
     client.delete("/settings/smtp")
     assert client.get("/settings/digest").json()["smtp"]["configured"] is False
+
+
+def test_the_sender_name_is_saved_and_a_line_break_in_it_is_refused() -> None:
+    client, _ = build_client()
+
+    saved = client.put("/settings/smtp", json={**SMTP, "sender_name": " Aseo Ventisquero "})
+    refused = client.put("/settings/smtp", json={**SMTP, "sender_name": "A\nBcc: x@y.cl"})
+
+    assert saved.json()["smtp"]["sender_name"] == "Aseo Ventisquero"
+    assert refused.status_code == 422
 
 
 def test_send_now_reports_the_outcome() -> None:

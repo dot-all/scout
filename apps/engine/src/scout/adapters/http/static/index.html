@@ -1933,7 +1933,8 @@
             <label><span data-i18n="dg.smtp.port"></span><input id="smtpPort" type="number" min="1" max="65535" value="587" required></label>
             <label><span data-i18n="dg.smtp.user"></span><input id="smtpUser" type="text" autocomplete="off"></label>
             <label><span data-i18n="dg.smtp.password"></span><input id="smtpPassword" type="password" autocomplete="new-password"></label>
-            <label class="wide"><span data-i18n="dg.smtp.sender"></span><input id="smtpSender" type="email" required placeholder="scout@empresa.cl"></label>
+            <label><span data-i18n="dg.smtp.sender_name"></span><input id="smtpSenderName" type="text" maxlength="80" autocomplete="off" placeholder="Scout"></label>
+            <label><span data-i18n="dg.smtp.sender"></span><input id="smtpSender" type="email" required placeholder="scout@empresa.cl"></label>
             <div class="wide ctl"><button type="button" class="btn" id="smtpRemove" hidden data-i18n="dg.smtp.remove"></button><button type="submit" class="btn primary" data-i18n="dg.smtp.save"></button></div>
             <p class="ticket-msg wide" id="smtpMsg" role="status"></p>
           </form>
@@ -2989,6 +2990,7 @@ const MESSAGES = {
     "dg.smtp.user": "Usuario",
     "dg.smtp.password": "Contraseña",
     "dg.smtp.sender": "Remitente",
+    "dg.smtp.sender_name": "Nombre del remitente",
     "dg.smtp.save": "Guardar servidor",
     "dg.smtp.remove": "Eliminar el guardado",
     "dg.smtp.msg.saved": "Servidor guardado.",
@@ -4204,6 +4206,7 @@ const MESSAGES = {
     "dg.smtp.user": "User",
     "dg.smtp.password": "Password",
     "dg.smtp.sender": "From",
+    "dg.smtp.sender_name": "Sender name",
     "dg.smtp.save": "Save server",
     "dg.smtp.remove": "Remove the saved one",
     "dg.smtp.msg.saved": "Server saved.",
@@ -6265,7 +6268,7 @@ function setupDigest() {
     try {
       const response = await digestRequest("/settings/smtp", "PUT", {
         host: $("smtpHost").value.trim(), port: Number($("smtpPort").value), username: $("smtpUser").value.trim(),
-        password: $("smtpPassword").value, sender: $("smtpSender").value.trim(),
+        password: $("smtpPassword").value, sender: $("smtpSender").value.trim(), sender_name: $("smtpSenderName").value.trim(),
       });
       if (!response.ok) throw new Error(response.status);
       $("smtpPassword").value = "";

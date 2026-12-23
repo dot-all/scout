@@ -29,6 +29,7 @@ class SmtpState:
     source: str | None
     host: str | None
     sender: str | None
+    sender_name: str | None
 
 
 def smtp_to_json(settings: SmtpSettings) -> str:
@@ -39,6 +40,7 @@ def smtp_to_json(settings: SmtpSettings) -> str:
             "username": settings.username,
             "password": settings.password,
             "sender": settings.sender,
+            "sender_name": settings.sender_name,
         }
     )
 
@@ -52,6 +54,7 @@ def smtp_from_json(raw: str) -> SmtpSettings | None:
             data.get("username") or None,
             data.get("password") or None,
             str(data["sender"]),
+            data.get("sender_name") or None,
         )
     except (ValueError, KeyError, TypeError):
         return None
@@ -95,7 +98,7 @@ class ManageDigest:
         return SmtpState(
             bool(settings),
             source,
-            *((settings.host, settings.sender) if settings else (None, None)),
+            *((settings.host, settings.sender, settings.sender_name) if settings else (None,) * 3),
         )
 
     def save_smtp(self, settings: SmtpSettings) -> None:
