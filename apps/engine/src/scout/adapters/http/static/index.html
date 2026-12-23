@@ -1353,6 +1353,8 @@
      The beam is painted in the page colour over the mass; the finished symbol replaces both once it is open.
      The overlay always ends hidden, even without JS ---------- */
   .launch { display: none; }
+  /* while the mark plays, the form underneath is not rendered, so password managers do not offer to fill it; it appears as the overlay starts to fade */
+  :root[data-intro="on"]:not([data-intro-fade]) .auth-screen { visibility: hidden; }
   :root[data-intro="on"] .launch { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg); animation: launch-out .34s cubic-bezier(.4, 0, .2, 1) 1.24s forwards; }
   .launch svg { display: block; width: min(300px, 70vw); height: auto; overflow: visible; }
   .launch .i-mark { animation: launch-mark .34s cubic-bezier(.65, 0, .25, 1) .7s both; }
@@ -1405,6 +1407,7 @@
   function skip() {
     removeEventListener("keydown", skip, true);
     removeEventListener("pointerdown", skip, true);
+    root.dataset.introFade = "1";
     var from = getComputedStyle(intro).opacity;
     intro.style.animation = "none";
     intro.style.opacity = from;
@@ -1414,6 +1417,7 @@
   }
   addEventListener("keydown", skip, true);
   addEventListener("pointerdown", skip, true);
+  intro.addEventListener("animationstart", function (event) { if (event.target === intro) root.dataset.introFade = "1"; });
   intro.addEventListener("animationend", function (event) { if (event.target === intro) finish(); });
 })();
 </script>
@@ -10035,6 +10039,91 @@ function showPasswordChangeScreen(notice) {
   focusAfterIntro($("authPass"));
 }
 
+// Sign-in panel: the search field types and clears a few trades, and the three example cards follow it.
+// Purely decorative: it stays still with reduced motion and pauses while someone is typing in the form.
+const DEMO_TRADES = {
+  es: [
+    { q: "alimentos", cards: [
+      ["tender", "Cierra en 6 días", "Suministro de alimentos para jardines infantiles", "Junta Nacional de Jardines Infantiles", "$42.800.000"],
+      ["quick", "Cierra mañana", "Colaciones para actividad municipal", "Municipalidad de Puerto Montt", "$980.000"],
+      ["tender", "Cierra en 10 días", "Alimentación para residencias de adultos mayores", "Servicio Nacional del Adulto Mayor", "$67.500.000"]] },
+    { q: "construcción", cards: [
+      ["tender", "Cierra en 14 días", "Mejoramiento de cancha y camarines", "Municipalidad de Osorno", "$156.000.000"],
+      ["quick", "Cierra en 2 días", "Reparación de cubierta en sede vecinal", "Municipalidad de Valdivia", "$3.400.000"],
+      ["tender", "Cierra en 8 días", "Conservación de caminos básicos", "Dirección de Vialidad", "$89.200.000"]] },
+    { q: "tecnología", cards: [
+      ["tender", "Cierra en 7 días", "Renovación de equipos computacionales", "Servicio de Salud Concepción", "$54.300.000"],
+      ["quick", "Cierra mañana", "Licencias de software de oficina", "Municipalidad de Temuco", "$2.150.000"],
+      ["tender", "Cierra en 11 días", "Soporte y mantención de redes", "Gobierno Regional del Maule", "$38.900.000"]] },
+    { q: "transporte", cards: [
+      ["tender", "Cierra en 9 días", "Servicio de transporte escolar rural", "Municipalidad de Castro", "$72.000.000"],
+      ["quick", "Cierra en 3 días", "Traslado de materiales para operativo", "Servicio de Salud Araucanía Sur", "$1.600.000"],
+      ["tender", "Cierra en 13 días", "Arriendo de buses para actividades deportivas", "Instituto Nacional de Deportes", "$21.400.000"]] },
+  ],
+  en: [
+    { q: "food", cards: [
+      ["tender", "Closes in 6 days", "Food supply for kindergartens", "Junta Nacional de Jardines Infantiles", "$42.800.000"],
+      ["quick", "Closes tomorrow", "Snack boxes for a municipal event", "Municipalidad de Puerto Montt", "$980.000"],
+      ["tender", "Closes in 10 days", "Meals for elderly care residences", "Servicio Nacional del Adulto Mayor", "$67.500.000"]] },
+    { q: "construction", cards: [
+      ["tender", "Closes in 14 days", "Upgrade of a sports field and changing rooms", "Municipalidad de Osorno", "$156.000.000"],
+      ["quick", "Closes in 2 days", "Roof repair for a neighbourhood hall", "Municipalidad de Valdivia", "$3.400.000"],
+      ["tender", "Closes in 8 days", "Maintenance of rural roads", "Dirección de Vialidad", "$89.200.000"]] },
+    { q: "technology", cards: [
+      ["tender", "Closes in 7 days", "Replacement of office computers", "Servicio de Salud Concepción", "$54.300.000"],
+      ["quick", "Closes tomorrow", "Office software licences", "Municipalidad de Temuco", "$2.150.000"],
+      ["tender", "Closes in 11 days", "Network support and maintenance", "Gobierno Regional del Maule", "$38.900.000"]] },
+    { q: "transport", cards: [
+      ["tender", "Closes in 9 days", "Rural school transport service", "Municipalidad de Castro", "$72.000.000"],
+      ["quick", "Closes in 3 days", "Moving materials for a field operation", "Servicio de Salud Araucanía Sur", "$1.600.000"],
+      ["tender", "Closes in 13 days", "Bus hire for sports activities", "Instituto Nacional de Deportes", "$21.400.000"]] },
+  ],
+};
+
+let demoCycleStarted = false;
+
+function setupDemoCycle() {
+  const demo = document.querySelector(".auth-hero .demo");
+  if (!demo || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const query = demo.querySelector(".demo-search span > span");
+  const cards = [...demo.querySelectorAll(".demo-card")];
+  const first = { q: query.textContent, cards: cards.map((card) => [...card.querySelectorAll(".demo-kind, .demo-when, .demo-title, .demo-org, .demo-amount")].map((node) => node.textContent)) };
+  const trades = [{ q: first.q, cards: first.cards.map((card, i) => [i === 1 ? "quick" : "tender", ...card.slice(1)]) }, ...DEMO_TRADES[lang]];
+  const kindLabel = { tender: t("auth.demo.tender"), quick: t("auth.demo.quick") };
+  const screen = $("authScreen");
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let index = 0;
+  let lastTyped = 0;
+  screen.addEventListener("input", () => { lastTyped = Date.now(); });
+  const idle = () => document.hidden || screen.hidden || Date.now() - lastTyped < 8000;
+  const settle = async (ms) => { let left = ms; while (left > 0) { await wait(100); if (!idle()) left -= 100; } };
+  const paint = (trade) => cards.forEach((card, i) => {
+    const [kind, when, title, org, amount] = trade.cards[i];
+    card.querySelector(".demo-kind").textContent = kindLabel[kind] ?? kind;
+    const whenNode = card.querySelector(".demo-when");
+    whenNode.textContent = when;
+    whenNode.classList.toggle("soon", /mañana|tomorrow|\b[1-3] (días|days)/.test(when));
+    card.querySelector(".demo-title").textContent = title;
+    card.querySelector(".demo-org").textContent = org;
+    card.querySelector(".demo-amount").textContent = amount;
+  });
+  const fade = (on) => cards.forEach((card, i) => { card.style.transition = "opacity .28s ease, transform .28s ease"; card.style.transitionDelay = `${i * 50}ms`; card.style.opacity = on ? "1" : "0"; card.style.transform = on ? "" : "translateY(6px)"; });
+  (async () => {
+    await settle(3200);
+    while (!screen.hidden) {
+      fade(false);
+      for (let n = query.textContent.length; n > 0; n -= 1) { query.textContent = query.textContent.slice(0, n - 1); await wait(38); }
+      index = (index + 1) % trades.length;
+      const trade = trades[index];
+      paint(trade);
+      await wait(180);
+      fade(true);
+      for (const letter of trade.q) { query.textContent += letter; await wait(78); }
+      await settle(3200);
+    }
+  })();
+}
+
 function showAuthScreen(isSetup, notice) {
   authState.needsSetup = Boolean(isSetup);
   authState.forcedChange = false;
@@ -10063,6 +10152,7 @@ function showAuthScreen(isSetup, notice) {
   $("authErr").textContent = notice || "";
   document.title = `${t(isSetup ? "auth.setup.title" : "auth.login.title")} · Scout`;
   focusAfterIntro($("authUser"));
+  if (!demoCycleStarted) { demoCycleStarted = true; setupDemoCycle(); }
 }
 
 // Hides both passwords again and clears the Caps Lock hint whenever a sign-in screen opens.
