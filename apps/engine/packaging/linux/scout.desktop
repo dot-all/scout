@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Scout
-GenericName=Public tenders radar
-Comment=Radar de licitaciones públicas de Chile
+GenericName=Public tender search
+Comment=Licitaciones y Compra Ágil de Mercado Público, Chile
 Exec=scout %U
 Icon=scout
 Terminal=false

@@ -221,7 +221,7 @@ def test_invalid_limit_is_rejected() -> None:
     assert build_client().get("/tenders", params={"limit": 0}).status_code == 422
 
 
-def test_root_serves_the_radar_page() -> None:
+def test_root_serves_the_app_page() -> None:
     response = build_client().get("/")
 
     assert response.status_code == 200
