@@ -1,6 +1,6 @@
 [project]
 name = "scout-engine"
-version = "0.1.1"
+version = "0.1.2"
 description = "Engine for Scout: ingestion, matching and alerts for Chilean public tenders."
 requires-python = ">=3.12"
 dependencies = [
