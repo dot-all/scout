@@ -58,7 +58,7 @@ def required_permissions(method: str, path: str) -> tuple[Permission, ...]:
         return (Permission.DECIDE_BID if write else Permission.VIEW,)
     if path.startswith("/tenders/") and path.endswith("/proposal"):
         return (Permission.PROPOSE_BID if write else Permission.VIEW,)
-    if path.startswith("/settings") or (path == "/refresh" and write):
+    if path.startswith(("/settings", "/open-data")) or (path == "/refresh" and write):
         return (Permission.MANAGE_SETTINGS,)
     if path.startswith("/documents"):
         return (Permission.MANAGE_DOCUMENTS if write else Permission.VIEW,)
