@@ -1266,6 +1266,8 @@
   .users-table td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
   .users-table tr:first-child td { border-top: 0; }
   .users-table select { min-height: 34px; padding: 4px 28px 4px 10px; font-size: 13.5px; }
+  .users-table td.dev { min-width: 200px; }
+  .users-table td.dev b { margin-right: 6px; }
   .users-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--mute); font-size: 11.5px; font-weight: 550; }
   .users-acts { display: flex; flex-wrap: wrap; gap: 6px; }
   .users-acts .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
@@ -3412,6 +3414,7 @@ const MESSAGES = {
     "sessions.all": "Cerrar sesión en todos lados",
     "sessions.all.confirm": "Se cerrarán todas tus sesiones, también esta, y tendrás que volver a entrar.",
     "sessions.col.device": "Dispositivo",
+    "sessions.app": "App de Scout",
     "sessions.col.org": "Organización",
     "sessions.col.started": "Inicio",
     "sessions.col.seen": "Última actividad",
@@ -4661,6 +4664,7 @@ const MESSAGES = {
     "sessions.all": "Sign out everywhere",
     "sessions.all.confirm": "All your sessions will end, including this one, and you will need to sign in again.",
     "sessions.col.device": "Device",
+    "sessions.app": "Scout app",
     "sessions.col.org": "Organization",
     "sessions.col.started": "Started",
     "sessions.col.seen": "Last activity",
@@ -10750,8 +10754,11 @@ function deviceName(agent) {
   if (!agent) return t("sessions.unknown_device");
   const browser = /Edg\//.test(agent) ? "Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : "";
   const system = /iPhone|iPad/.test(agent) ? "iOS" : /Android/.test(agent) ? "Android" : /Mac OS X|Macintosh/.test(agent) ? "macOS" : /Windows/.test(agent) ? "Windows" : /Linux/.test(agent) ? "Linux" : "";
-  const parts = [browser, system].filter(Boolean);
-  return parts.length ? parts.join(" · ") : agent.slice(0, 60);
+  const app = !browser && /AppleWebKit|Gecko\/|Qt|WebView/.test(agent);
+  const parts = [app ? t("sessions.app") : browser, system].filter(Boolean);
+  if (parts.length) return parts.join(" · ");
+  const product = agent.split(/[\s/]/)[0];
+  return product && product.length <= 24 ? product : t("sessions.unknown_device");
 }
 
 function adminButton(label, onClick, tone) {
@@ -11319,7 +11326,7 @@ async function loadSessions() {
     if (!sessions.length) { $("sessionsWrap").replaceChildren(el("p", "users-empty", t("sessions.empty"))); return; }
     const rows = sessions.map((session) => {
       const tr = el("tr");
-      const device = el("td");
+      const device = el("td", "dev");
       device.append(el("b", "", deviceName(session.user_agent)));
       if (session.current) device.append(el("span", "users-tag on", t("sessions.current")));
       if (session.ip) device.append(el("small", "", session.ip));
