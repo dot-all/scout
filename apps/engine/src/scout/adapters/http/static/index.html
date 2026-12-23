@@ -6750,7 +6750,10 @@ function setupUpdates() {
   $("updateToastLater").addEventListener("click", told);
   $("updateCheck").checked = updatesEnabled();
   $("updateCheck").addEventListener("change", () => {
-    try { localStorage.setItem(UPDATES_KEY, $("updateCheck").checked ? "on" : "off"); } catch { /* private mode */ }
+    try {
+      localStorage.setItem(UPDATES_KEY, $("updateCheck").checked ? "on" : "off");
+      if ($("updateCheck").checked) localStorage.removeItem(TOLD_KEY);
+    } catch { /* private mode */ }
     checkForUpdate();
   });
 }
