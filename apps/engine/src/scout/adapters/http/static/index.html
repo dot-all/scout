@@ -1204,12 +1204,9 @@
   @media (max-width: 400px) { .auth-card h1 { font-size: 26px; } }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
-  .update-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 38px; padding: 6px 16px; background: #4338ca; color: #fff; font-size: 13px; font-weight: 500; }
-  .update-bar[hidden] { display: none; }
-  .update-bar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .update-bar a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-  .update-bar button { display: grid; place-items: center; width: 26px; height: 26px; margin-left: 6px; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
-  .update-bar button:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+  #tab-ajustes { position: relative; }
+  #tab-ajustes.has-update::after { content: ""; position: absolute; top: 50%; right: 12px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #6366f1; }
+  @media (max-width: 720px) { #tab-ajustes.has-update::after { top: 6px; right: 50%; margin: 0 -16px 0 0; } }
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
   .side-user-info { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; min-width: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color .12s ease-out; }
   .side-user-info:hover, .side-user-info[aria-expanded="true"] { background: var(--hover); }
@@ -1572,12 +1569,6 @@
   </aside>
 
   <div class="column">
-    <div class="update-bar" id="updateNotice" role="status" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-download"/></svg>
-      <span id="updateNoticeText"></span>
-      <a id="updateLink" href="https://github.com/dot-all/scout/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="update.get">Descargar</a>
-      <button type="button" id="updateDismiss" data-i18n-aria="update.dismiss" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
     <header class="topbar">
       <div class="top-left">
       <button class="iconbtn sidetoggle" id="sideToggle" type="button" aria-controls="sideNav" aria-expanded="true" data-i18n-aria="topbar.side" aria-label="Contraer menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/></svg></button>
@@ -2188,6 +2179,10 @@
         <div class="set-row">
           <div><b data-i18n="set.about.tour"></b><small data-i18n="set.about.tour.help"></small></div>
           <div class="ctl"><button class="btn" id="replayTour" type="button" data-i18n="ob.tour"></button></div>
+        </div>
+        <div class="set-row" id="updateAvailRow" hidden>
+          <div><b id="updateAvailText"></b><small data-i18n="update.help"></small></div>
+          <div class="ctl"><a class="btn" id="updateLink" href="https://github.com/dot-all/scout/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="update.get"></a></div>
         </div>
         <div class="set-row">
           <div><b data-i18n="set.about.version"></b></div>
@@ -2950,9 +2945,9 @@ const MESSAGES = {
     "set.about.version": "Versión",
     "set.about.updates": "Buscar actualizaciones",
     "set.about.updates.help": "Una vez al día Scout pregunta a GitHub si hay una versión nueva. No envía ningún dato tuyo.",
-    "update.available": "Hay una nueva versión de Scout: {version}",
+    "update.available": "Hay una versión nueva de Scout: {version}",
     "update.get": "Descargar",
-    "update.dismiss": "Cerrar aviso",
+    "update.help": "Descarga el instalador de la última versión y ábrelo.",
     "set.about.server": "Dónde se usa Scout",
     "set.about.server.local": "Solo en este computador.",
     "set.about.server.team": "Conectado al servidor de equipo {server}.",
@@ -4205,7 +4200,7 @@ const MESSAGES = {
     "set.about.updates.help": "Once a day Scout asks GitHub whether a newer version exists. It sends none of your data.",
     "update.available": "A new version of Scout is out: {version}",
     "update.get": "Download",
-    "update.dismiss": "Dismiss notice",
+    "update.help": "Download the installer for the latest version and open it.",
     "set.about.server": "Where Scout runs",
     "set.about.server.local": "Only on this computer.",
     "set.about.server.team": "Connected to the team server {server}.",
@@ -6683,19 +6678,19 @@ $("boardExport").addEventListener("click", () => {
 });
 
 const UPDATES_KEY = "scout.updates";
-const DISMISSED_KEY = "scout.updates.dismissed";
-let updateVersion = "";
-
-function dismissedUpdate() {
-  try { return localStorage.getItem(DISMISSED_KEY) || ""; } catch { return ""; }
-}
+const TOLD_KEY = "scout.updates.told";
 
 function updatesEnabled() {
   try { return localStorage.getItem(UPDATES_KEY) !== "off"; } catch { return true; }
 }
 
+function toldUpdate() {
+  try { return localStorage.getItem(TOLD_KEY) || ""; } catch { return ""; }
+}
+
 async function checkForUpdate() {
-  $("updateNotice").hidden = true;
+  $("updateAvailRow").hidden = true;
+  $("tab-ajustes").classList.remove("has-update");
   $("updateRow").hidden = authState.shared;
   if (authState.shared || !updatesEnabled()) return;
   try {
@@ -6703,18 +6698,18 @@ async function checkForUpdate() {
     if (!response.ok) return;
     const body = await response.json();
     if (!body.available) return;
-    $("updateNoticeText").textContent = t("update.available", { version: body.latest });
+    $("updateAvailText").textContent = t("update.available", { version: body.latest });
     $("updateLink").href = body.url;
-    updateVersion = body.latest;
-    $("updateNotice").hidden = dismissedUpdate() === body.latest;
+    $("updateAvailRow").hidden = false;
+    $("tab-ajustes").classList.add("has-update");
+    if (toldUpdate() !== body.latest) {
+      try { localStorage.setItem(TOLD_KEY, body.latest); } catch { /* private mode */ }
+      toast(t("update.available", { version: body.latest }), [t("update.get"), () => window.open(body.url, "_blank", "noopener")]);
+    }
   } catch { /* offline or unavailable */ }
 }
 
 function setupUpdates() {
-  $("updateDismiss").addEventListener("click", () => {
-    try { localStorage.setItem(DISMISSED_KEY, updateVersion); } catch { /* private mode */ }
-    $("updateNotice").hidden = true;
-  });
   $("updateCheck").checked = updatesEnabled();
   $("updateCheck").addEventListener("change", () => {
     try { localStorage.setItem(UPDATES_KEY, $("updateCheck").checked ? "on" : "off"); } catch { /* private mode */ }
