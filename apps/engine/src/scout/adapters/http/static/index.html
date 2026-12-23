@@ -1911,10 +1911,6 @@
           </div>
           <p class="ticket-msg" id="ticketMsg" role="status"></p>
         </form>
-        <div class="set-row">
-          <div><b data-i18n="set.agile.title"></b><small data-i18n="set.agile.help"></small></div>
-          <div class="ctl"><span class="chipstate off" data-i18n="set.chip.unset"></span></div>
-        </div>
       </section>
       <section class="set-card" id="smtpCard">
         <header><h2 data-i18n="dg.smtp.title"></h2><p data-i18n="dg.smtp.help"></p></header>
@@ -2821,11 +2817,9 @@ const MESSAGES = {
     "set.detail.stored": "Termina en {hint} · cifrado {where}.",
     "set.ticket.row.replace": "Reemplazar ticket",
     "set.ticket.row.paste": "Pegar ticket",
-    "set.ticket.row.help": "Se guarda cifrado en este computador y nunca vuelve a mostrarse completo.",
+    "set.ticket.row.help": "Sirve para licitaciones y compras ágiles. Se guarda cifrado en este computador y nunca vuelve a mostrarse completo.",
     "set.ticket.save.short": "Guardar",
     "set.ticket.replace.short": "Reemplazar",
-    "set.agile.title": "Ticket de Compra Ágil",
-    "set.agile.help": "Para las compras ágiles. Aún no se usa; se activará cuando Scout las incluya.",
     "set.chip.unset": "Sin configurar",
     "set.data.title": "Tus datos",
     "set.data.help": "Todo queda en este computador. Scout no envía tu información a ningún servidor.",
@@ -4035,11 +4029,9 @@ const MESSAGES = {
     "set.detail.stored": "Ends in {hint} · encrypted {where}.",
     "set.ticket.row.replace": "Replace ticket",
     "set.ticket.row.paste": "Paste ticket",
-    "set.ticket.row.help": "Stored encrypted on this computer and never shown in full again.",
+    "set.ticket.row.help": "Works for tenders and Compra Ágil. Stored encrypted on this computer and never shown in full again.",
     "set.ticket.save.short": "Save",
     "set.ticket.replace.short": "Replace",
-    "set.agile.title": "Compra Ágil ticket",
-    "set.agile.help": "For Compra Ágil purchases. Not used yet; it will be enabled when Scout includes them.",
     "set.chip.unset": "Not set",
     "set.data.title": "Your data",
     "set.data.help": "Everything stays on this computer. Scout does not send your information to any server.",
@@ -10142,7 +10134,7 @@ function showAuthScreen(isSetup, notice) {
   $("authUserHelp").hidden = !isSetup;
   $("authPassHelp").hidden = !isSetup;
   $("authConfirmWrap").hidden = !isSetup;
-  $("authOrgWrap").hidden = !(isSetup && authState.shared);
+  $("authOrgWrap").hidden = !isSetup;
   $("authForgot").hidden = isSetup;
   $("authScreen").classList.toggle("peek", !isSetup);
   $("authOrg").value = "";
