@@ -908,10 +908,8 @@
   .act.plain { border-color: transparent; background: none; color: var(--mute); }
   .act.plain:hover { color: var(--ink); background: var(--hover); }
   svg.icon.filled { fill: currentColor; }
-  .update-card { position: fixed; right: 20px; bottom: 20px; z-index: 31; display: flex; gap: 14px; width: min(360px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); box-shadow: 0 18px 40px -12px var(--shadow), 0 0 0 1px color-mix(in srgb, #6366f1 18%, transparent); }
+  .update-card { position: fixed; right: 20px; bottom: 20px; z-index: 31; width: min(340px, calc(100vw - 32px)); padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); box-shadow: 0 18px 40px -12px var(--shadow), 0 0 0 1px color-mix(in srgb, #6366f1 18%, transparent); }
   .update-card[hidden] { display: none; }
-  .update-card .uc-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: #4338ca; color: #fff; }
-  .update-card .uc-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .update-card b { display: block; font-size: 15px; font-weight: 650; }
   .update-card p { margin: 4px 0 12px; color: var(--mute); font-size: 13px; line-height: 1.45; }
   .update-card .uc-actions { display: flex; gap: 8px; }
@@ -2263,7 +2261,6 @@
 </div>
 
 <aside class="update-card" id="updateToast" role="status" hidden>
-  <span class="uc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-download"/></svg></span>
   <div class="uc-body">
     <b id="updateToastTitle"></b>
     <p data-i18n="update.help"></p>
