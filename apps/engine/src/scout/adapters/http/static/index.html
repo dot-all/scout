@@ -1484,7 +1484,7 @@
           <input id="authUser" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required aria-describedby="authUserHelp">
           <p class="field-help" id="authUserHelp" data-i18n="auth.username.help" hidden></p>
         </div>
-        <div class="auth-field">
+        <div class="auth-field" id="authPassWrap">
           <label class="field-label" for="authPass" id="authPassLabel" data-i18n="auth.password"></label>
           <div class="auth-secret">
             <input id="authPass" name="password" type="password" autocomplete="current-password" required aria-describedby="authPassHelp authCaps">
@@ -1507,6 +1507,7 @@
         </div>
         <p class="auth-err" id="authErr" role="alert" aria-live="polite"></p>
         <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
+        <button type="button" class="btn auth-alt" id="authBack" data-i18n="auth.setup.back" hidden></button>
         <button type="button" class="btn auth-alt" id="authAlt" data-i18n="auth.change.logout" hidden></button>
       </form>
       <p class="auth-forgot" id="authForgot" hidden><b data-i18n="auth.forgot.lead"></b> <span data-i18n="auth.forgot"></span></p>
@@ -2253,7 +2254,7 @@ const ORG_NAME_MAX = 60;
 const ORG_TOAST_KEY = "scout.org.toast";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-const authState = { mode: "local", needsSetup: false, shared: false, forcedChange: false, user: null, initialized: false };
+const authState = { mode: "local", needsSetup: false, setupStep: 1, shared: false, forcedChange: false, user: null, initialized: false };
 
 function can(permission) {
   if (authState.mode !== "team") return true;
@@ -3257,6 +3258,11 @@ const MESSAGES = {
     "auth.err.invalid_password": "La contraseña debe tener al menos 10 caracteres.",
     "auth.err.generic": "No pudimos completar la solicitud. Inténtalo de nuevo.",
     "auth.setup.eyebrow": "Configuración inicial",
+    "auth.setup.step": "Paso {n} de 2",
+    "auth.setup.next": "Continuar",
+    "auth.setup.back": "Volver",
+    "auth.setup.org.title": "¿Cómo se llama tu organización?",
+    "auth.setup.org.sub": "Es tu empresa o negocio. Aparece arriba a la izquierda y en los correos que envía Scout.",
     "auth.who": "Sesión iniciada como",
     "auth.reveal": "Mostrar contraseña",
     "auth.caps": "Bloq Mayús está activado.",
@@ -4501,6 +4507,11 @@ const MESSAGES = {
     "auth.err.invalid_password": "Password must be at least 10 characters.",
     "auth.err.generic": "We could not complete the request. Try again.",
     "auth.setup.eyebrow": "First-time setup",
+    "auth.setup.step": "Step {n} of 2",
+    "auth.setup.next": "Continue",
+    "auth.setup.back": "Back",
+    "auth.setup.org.title": "What is your organization called?",
+    "auth.setup.org.sub": "Your company or business. It shows at the top left and in the emails Scout sends.",
     "auth.who": "Signed in as",
     "auth.reveal": "Show password",
     "auth.caps": "Caps Lock is on.",
@@ -10375,8 +10386,26 @@ function setupDemoCycle() {
   })();
 }
 
+// Creating the account takes two steps: who you are, then the organization.
+function setSetupStep(step) {
+  authState.setupStep = step;
+  const second = step === 2;
+  $("authUserWrap").hidden = second;
+  $("authPassWrap").hidden = second;
+  $("authConfirmWrap").hidden = second;
+  $("authOrgWrap").hidden = !second;
+  $("authBack").hidden = !second;
+  $("authEyebrow").textContent = `${t("auth.setup.eyebrow")} · ${t("auth.setup.step", { n: step })}`;
+  $("authTitle").textContent = t(second ? "auth.setup.org.title" : "auth.setup.title");
+  $("authSub").textContent = t(second ? "auth.setup.org.sub" : "auth.setup.sub");
+  $("authSubmit").textContent = t(second ? "auth.setup.submit" : "auth.setup.next");
+  $("authErr").textContent = "";
+  (second ? $("authOrg") : $("authUser")).focus();
+}
+
 function showAuthScreen(isSetup, notice) {
   authState.needsSetup = Boolean(isSetup);
+  authState.setupStep = 1;
   authState.forcedChange = false;
   authState.user = null;
   prepareAuthScreen();
@@ -10389,11 +10418,14 @@ function showAuthScreen(isSetup, notice) {
   $("authPassLabel").textContent = t("auth.password");
   $("authTitle").textContent = t(isSetup ? "auth.setup.title" : "auth.login.title");
   $("authSub").textContent = t(isSetup ? "auth.setup.sub" : "auth.login.sub");
-  $("authSubmit").textContent = t(isSetup ? "auth.setup.submit" : "auth.login.submit");
+  $("authSubmit").textContent = t(isSetup ? "auth.setup.next" : "auth.login.submit");
   $("authUserHelp").hidden = !isSetup;
   $("authPassHelp").hidden = !isSetup;
+  $("authPassWrap").hidden = false;
   $("authConfirmWrap").hidden = !isSetup;
-  $("authOrgWrap").hidden = !isSetup;
+  $("authOrgWrap").hidden = true;
+  $("authBack").hidden = true;
+  if (isSetup) $("authEyebrow").textContent = `${t("auth.setup.eyebrow")} · ${t("auth.setup.step", { n: 1 })}`;
   $("authForgot").hidden = isSetup;
   $("authScreen").classList.toggle("peek", !isSetup);
   $("authOrg").value = "";
@@ -10471,6 +10503,7 @@ function setupAuth() {
       const problem = passwordProblem(password, username);
       if (problem) { err.textContent = problem; $("authPass").focus(); return; }
       if (password !== confirm) { err.textContent = t("auth.err.password_mismatch"); $("authConfirm").focus(); return; }
+      if (authState.setupStep !== 2) { setSetupStep(2); return; }
     }
     const organization = isSetup ? $("authOrg").value.trim() : "";
     if (isSetup && organization && (organization.length < ORG_NAME_MIN || organization.length > ORG_NAME_MAX)) {
@@ -10492,6 +10525,7 @@ function setupAuth() {
           showAuthScreen(false, t("auth.err.setup_done"));
           return;
         }
+        if (isSetup && /^(invalid_user|invalid_password|password_)/.test(String(detail))) setSetupStep(1);
         err.textContent = modalErrorMessage(detail);
         return;
       }
@@ -10510,6 +10544,7 @@ function setupAuth() {
     }
   });
   $("authAlt").addEventListener("click", signOut);
+  $("authBack").addEventListener("click", () => setSetupStep(1));
   $("accountLogoutBtn").addEventListener("click", signOut);
   $("myPasswordBtn").addEventListener("click", () => openPasswordDialog({
     title: t("auth.password.change"),
