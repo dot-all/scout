@@ -5,14 +5,14 @@
   </picture>
 </p>
 
-<h3 align="center">Deja de perder contratos del Estado. Scout encuentra las licitaciones que calzan con tu negocio, antes de que venza el plazo.</h3>
+<h3 align="center">Di qu&eacute; vendes. Scout encuentra d&oacute;nde ofertar.</h3>
 
 <p align="center">
-  Radar gratuito y de c&oacute;digo abierto para licitaciones p&uacute;blicas de Chile (Mercado P&uacute;blico y Compra &Aacute;gil).<br>
+  B&uacute;squeda y descubrimiento de oportunidades en Mercado P&uacute;blico (Licitaciones y Compra &Aacute;gil). Gratis y de c&oacute;digo abierto.<br>
   <a href="README.md#download">Descargar</a> &middot; <a href="README.md#run-with-docker">Docker</a> &middot; <a href="README.md">Read in English</a>
 </p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/inicio-dark.jpg"><img src="docs/media/screens/inicio-light.jpg" alt="Inicio de Scout: lo que necesita tu atenci&oacute;n, lo que cambi&oacute; y c&oacute;mo va tu radar" width="900"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/inicio-dark.jpg"><img src="docs/media/screens/inicio-light.jpg" alt="Inicio de Scout: lo que necesita tu atenci&oacute;n, lo que cambi&oacute; y tus oportunidades abiertas" width="900"></picture></p>
 
 ## Por qu&eacute; Scout
 
@@ -23,7 +23,7 @@ T&uacute; cuentas qu&eacute; vende tu empresa. Scout vigila, te dice qu&eacute; 
 ## Qu&eacute; obtienes
 
 ### Solo lo que calza con tu negocio
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/radar-dark.jpg"><img src="docs/media/screens/radar-light.jpg" alt="El radar muestra las licitaciones y compras &aacute;giles que calzan con tu perfil" width="900"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/oportunidades-dark.jpg"><img src="docs/media/screens/oportunidades-light.jpg" alt="Oportunidades muestra las licitaciones y compras &aacute;giles que calzan con tu perfil" width="900"></picture></p>
 
 Indica tus palabras clave, regiones, rango de montos y rubros. Licitaciones y compras &aacute;giles llegan juntas, ordenadas por cu&aacute;nto calzan. Todos los d&iacute;as, sin buscar nada.
 

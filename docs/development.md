@@ -124,7 +124,7 @@ For a quick throwaway run, such as a demo recording on sample data, `SCOUT_INSEC
 
 ### Opening animation
 
-The page plays a short brand intro (about 1.6 s) the first time it opens in a browsing session; reloads in the same tab, and in-app navigation, open straight away. Any key, click or tap skips it, and with "reduce motion" turned on in the system it becomes a short fade. It never delays the page: the interface loads underneath, and the overlay hides itself with CSS even if a script fails.
+The page plays a short brand intro (about 1.6 s: the beam opens on the mark, reveals the point and the name joins) the first time it opens in a browsing session; reloads in the same tab, and in-app navigation, open straight away. Any key, click or tap skips it, and with "reduce motion" turned on in the system it becomes a short fade. It never delays the page: the interface loads underneath, and the overlay hides itself with CSS even if a script fails.
 
 For automated browser checks, screenshots and recordings, turn it off with the `?intro=0` URL parameter or with `localStorage.setItem("scout.intro", "off")`. `?intro=1` plays it again on demand, which helps when tuning it.
 
@@ -134,7 +134,7 @@ For automated browser checks, screenshots and recordings, turn it off with the `
 
 ### Export and import
 
-From **Ajustes** (under **Tus datos**) or the **Mi lista** toolbar you can export your saved list, current radar results (up to 5,000 rows), or competitor watchlist as UTF-8 CSV (comma or semicolon delimited for Spanish Excel) or Excel (`.xlsx`). Spreadsheet formula prefixes (`=`, `+`, `-`, `@`) are neutralised automatically.
+From **Ajustes** (under **Tus datos**) or the **Mi lista** toolbar you can export your saved list, current opportunities (up to 5,000 rows), or competitor watchlist as UTF-8 CSV (comma or semicolon delimited for Spanish Excel) or Excel (`.xlsx`). Spreadsheet formula prefixes (`=`, `+`, `-`, `@`) are neutralised automatically.
 
 To bulk-add or update follows or watched competitors without deleting existing data, upload a UTF-8 CSV (up to 1 MB and 2,000 rows) in **Ajustes → Tus datos → Importar** or via `POST /import/follows` and `POST /import/watchlist`. Both Spanish and English column headers are accepted, comma or semicolon delimiters are detected automatically, and `?apply=false` previews additions, updates, and skipped rows before applying with `?apply=true`. Templates are available at `/import/template/follows.csv` and `/import/template/watchlist.csv`.
 
@@ -148,7 +148,7 @@ Do not copy it with `cp` while the server or an ingest is running: SQLite keeps 
 sqlite3 apps/engine/data/scout.db ".backup /path/to/scout-backup.db"
 ```
 
-Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. The radar profile is stored per organization in the database, so it travels with the file (versions without sign-in kept it in the browser; it moves to the server at the first sign-in).
+Place the snapshot at `apps/engine/data/scout.db` on the other machine, or pass it with `--db`. The business profile is stored per organization in the database, so it travels with the file (versions without sign-in kept it in the browser; it moves to the server at the first sign-in).
 
 ## Desktop app from source
 
