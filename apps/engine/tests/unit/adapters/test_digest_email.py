@@ -39,7 +39,7 @@ def test_text_lists_both_sections_and_the_remaining_count() -> None:
     assert "NUEVAS PARA TI (12)" in text
     assert "Servicio de <buses>" in text
     assert "$1.500.000" in text
-    assert "y 11 más en tu radar." in text
+    assert "y 11 oportunidades más en Scout." in text
     assert "PLAZOS DE LAS QUE SIGUES" in text
     assert "Cierra el 21/12/2026 15:00" in text
     assert "idlicitacion=9-9-LE26" in text

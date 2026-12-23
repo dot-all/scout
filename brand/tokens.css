@@ -1,34 +1,40 @@
-/* Scout: brand tokens. Red, green and amber are reserved for danger, success and warning. */
+/* Scout: brand tokens. Red, green, amber and sky blue are reserved for danger, success, warning and information. */
 :root {
-  --bg: #F3F2EE;
+  --mark: #4338CA;
+  --wordmark: #14122E;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --side: #E9E8E2;
-  --line: #D6D4CC;
-  --ink: #15181B;
-  --muted: #575A5E;
-  --accent: #0B7372;
+  --side: #F7F7F9;
+  --line: #E7E6EC;
+  --ink: #131219;
+  --muted: #5B5A68;
+  --accent: #4338CA;
   --accent-ink: #FFFFFF;
-  --accent-soft: #DCEDEB;
-  --accent-text: #0A6665;
-  --ok: #1E6B45;
-  --warn: #8A5300;
-  --danger: #A8114A;
+  --accent-soft: #ECEBFB;
+  --accent-text: #3730A3;
+  --ok: #187544;
+  --warn: #955504;
+  --danger: #C22A33;
+  --info: #0369A1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141719;
-    --surface: #1C2023;
-    --side: #0E1012;
-    --line: #30353A;
-    --ink: #F3F2EE;
-    --muted: #A3A6A9;
-    --accent: #4FC2BC;
-    --accent-ink: #141719;
-    --accent-soft: #1D2E2E;
-    --accent-text: #7AD3CE;
-    --ok: #6CC795;
-    --warn: #E3B25C;
-    --danger: #FF86B0;
+    --mark: #A5A8FF;
+    --wordmark: #F3F3FF;
+    --bg: #0B0B0E;
+    --surface: #141318;
+    --side: #0F0E12;
+    --line: #222128;
+    --ink: #F3F2F7;
+    --muted: #A09EAC;
+    --accent: #A5A8FF;
+    --accent-ink: #12111F;
+    --accent-soft: #1F1E35;
+    --accent-text: #B9BBFF;
+    --ok: #4CC38A;
+    --warn: #F5B455;
+    --danger: #FF6B73;
+    --info: #5CC8F2;
   }
 }

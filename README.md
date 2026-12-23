@@ -5,14 +5,14 @@
   </picture>
 </p>
 
-<h3 align="center">Stop missing public contracts. Scout finds the tenders that fit your business, before the deadline passes.</h3>
+<h3 align="center">Say what you sell. Scout finds where to bid.</h3>
 
 <p align="center">
-  Free and open source radar for Chilean public tenders (Mercado P&uacute;blico and Compra &Aacute;gil).<br>
+  Free and open source search and discovery of opportunities in Chile's Mercado P&uacute;blico: tenders and Compra &Aacute;gil.<br>
   <a href="#download">Download</a> &middot; <a href="#run-with-docker">Run with Docker</a> &middot; <a href="README.es.md">Leer en espa&ntilde;ol</a>
 </p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/inicio-dark.jpg"><img src="docs/media/screens/inicio-light.jpg" alt="Scout home: what needs your attention, what changed and how your radar is doing" width="900"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/inicio-dark.jpg"><img src="docs/media/screens/inicio-light.jpg" alt="Scout home: what needs your attention, what changed and your open opportunities" width="900"></picture></p>
 
 <!-- Demo video: drop the file in docs/media (see docs/media/README.md) and link it here. -->
 
@@ -25,7 +25,7 @@ You say what your company sells. Scout does the watching, tells you what is wort
 ## What you get
 
 ### Find only what fits
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/radar-dark.jpg"><img src="docs/media/screens/radar-light.jpg" alt="The radar lists open tenders and Compra Agil purchases that match your profile" width="900"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/screens/oportunidades-dark.jpg"><img src="docs/media/screens/oportunidades-light.jpg" alt="Opportunities lists open tenders and Compra Agil purchases that match your profile" width="900"></picture></p>
 
 Tell Scout your keywords, regions, amount range and categories. Open tenders and Compra &Aacute;gil purchases come together, ranked by how well they match. Every day, nothing to search.
 
@@ -116,14 +116,14 @@ Open http://localhost:8000 and create the first administrator account. Everythin
 
 ## Roadmap
 
-- [x] Radar for tenders and Compra &Aacute;gil, matching, alerts, weekly summary
+- [x] Opportunity search for tenders and Compra &Aacute;gil, matching, alerts, weekly summary
 - [x] Board, notes, checklists, history and post-mortems, competitor tracking
 - [x] Calendar, key dates, change monitor, document vault
 - [x] Desktop app for macOS, Windows and Linux, container image
 - [x] Team mode with sign-in, organizations and bid approvals
 - [x] Custom roles and permissions, managed by each organization's administrators, with an access audit log
 - [ ] Hosted version
-- [ ] Unit price benchmark, contract renewal radar
+- [ ] Unit price benchmark, contract renewal alerts
 - [ ] Code signing and automatic updates for the desktop app
 
 Details and discussion live in the [issues](https://github.com/dot-all/scout/issues).

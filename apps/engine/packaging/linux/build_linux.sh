@@ -48,7 +48,7 @@ Maintainer: Scout <https://github.com/dot-all/scout>
 Installed-Size: $size
 Depends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0 | libwebkit2gtk-4.0-37, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0
 Homepage: https://github.com/dot-all/scout
-Description: Radar for Chilean public tenders
+Description: Find Chilean public tenders and Compra Agil purchases
  Scout watches Mercado Publico, matches new tenders against a business
  profile and opens them in its own window.
 CONTROL

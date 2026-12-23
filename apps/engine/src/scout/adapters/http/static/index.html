@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Scout</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' role='img' aria-label='Scout'%3E%3Cstyle%3E.i%7Bfill:%2315181B%7D.s%7Bstroke:%2315181B%7D.a%7Bfill:%230B7372%7D@media (prefers-color-scheme:dark)%7B.i%7Bfill:%23F3F2EE%7D.s%7Bstroke:%23F3F2EE%7D.a%7Bfill:%234FC2BC%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' class='s' stroke-width='5'/%3E%3Ccircle cx='18.5' cy='15' r='4' class='a'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath{fill:%234338CA}@media(prefers-color-scheme:dark){path{fill:%23A5A8FF}}%3C/style%3E%3Cpath fill-rule='evenodd' d='M11.24 29.73C4.15 28.78 2 25.13 2 16C2 5.08 5.08 2 16 2C25.13 2 28.78 4.15 29.73 11.24C29.83 12.26 29.25 12.76 28.26 12.49C22.01 10.79 15.75 9.09 9.49 7.39C7.76 6.91 6.91 7.76 7.39 9.49C9.09 15.75 10.79 22.01 12.49 28.26C12.76 29.25 12.26 29.83 11.24 29.73ZM22 27C19.24 27 17 24.76 17 22C17 19.24 19.24 17 22 17C24.76 17 27 19.24 27 22C27 24.76 24.76 27 22 27Z'/%3E%3C/svg%3E">
 <script>
 (function () {
   try {
@@ -14,7 +14,7 @@
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     var accent = localStorage.getItem("scout.accent");
     if (localStorage.getItem("scout.side") === "mini") document.documentElement.dataset.side = "mini";
-    document.documentElement.dataset.accent = ({ ocean: "cielo", violet: "violeta", teal: "turquesa", pizarra: "cielo", arena: "vigia", queltehue: "vigia", ciruela: "violeta" })[accent] || (["vigia", "cielo", "cobalto", "indigo", "violeta", "turquesa"].indexOf(accent) >= 0 ? accent : "vigia");
+    document.documentElement.dataset.accent = ({ ocean: "cielo", violet: "violeta", teal: "turquesa", pizarra: "cielo", ciruela: "violeta" })[accent] || (["indigo", "cielo", "cobalto", "violeta", "turquesa"].indexOf(accent) >= 0 ? accent : "indigo");
   } catch (error) { /* default light theme */ }
   // Opening animation: once per browsing session; ?intro=0 or localStorage scout.intro=off turn it off, ?intro=1 forces it.
   try {
@@ -31,33 +31,33 @@
   :root {
     --bg: #ffffff;
     --surface: #ffffff;
-    --side: #f7f7f8;
-    --ink: #0d0d12;
-    --ink-soft: #33363f;
-    --mute: #5a5d6a;
-    --faint: #6c6f7d;
-    --line: #e7e7ec;
-    --line-strong: #d6d6de;
-    --line-hover: #a1a4b0;
-    --accent: #5b5bd6;
+    --side: #f7f7f9;
+    --ink: #131219;
+    --ink-soft: #33323d;
+    --mute: #5b5a68;
+    --faint: #6c6b78;
+    --line: #e7e6ec;
+    --line-strong: #d6d5de;
+    --line-hover: #a2a0b0;
+    --accent: #4338ca;
     --accent-ink: #ffffff;
-    --accent-soft: #efeffd;
-    --accent-text: #4343b8;
-    --accent-hover: #4f4fc8;
-    --danger: #d6313b;
+    --accent-soft: #ecebfb;
+    --accent-text: #3730a3;
+    --accent-hover: #3730a3;
+    --danger: #c22a33;
     --danger-soft: #fdecee;
-    --warn: #a15c07;
+    --warn: #955504;
     --warn-soft: #fef3e0;
-    --ok: #1a7f4b;
+    --ok: #187544;
     --ok-soft: #e6f6ed;
     --dot-amber: #f2a30f;
     --hover: #f4f4f6;
-    --press: #e7e7ec;
-    --fill: #eeeef2;
-    --sel: #eeeefd;
-    --chip-hover: #e3e3fa;
+    --press: #e7e6ec;
+    --fill: #efeff3;
+    --sel: #f0effd;
+    --chip-hover: #dedcf7;
     --bar-bg: rgba(255, 255, 255, .88);
-    --toast-link: #b9baff;
+    --toast-link: #a5a8ff;
     --shadow: rgba(13, 13, 18, .14);
     --pop: 0 12px 32px -8px rgba(13, 13, 18, .18), 0 2px 6px rgba(13, 13, 18, .06);
     --btn-shadow: 0 1px 2px rgba(13, 13, 18, .08), inset 0 1px 0 rgba(255, 255, 255, .6);
@@ -67,55 +67,55 @@
     --bar: 52px;
     --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
     --applied: var(--accent); /* "bid sent" status */
-    --mark-ink: #15181B; --mark-eye: #0B7372; /* the mark: same colours in every accent theme */
+    --mark: #4338ca; --mark-ink: #14122e; /* the logo: same colours in every accent theme */
     --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color-scheme: light;
   }
   :root[data-theme="dark"] {
-    --mark-ink: #F3F2EE; --mark-eye: #4FC2BC;
-    --bg: #0a0b0d;
-    --surface: #131418;
-    --side: #0d0e11;
-    --ink: #ececf1;
-    --ink-soft: #c8cad3;
-    --mute: #9b9eaa;
-    --faint: #7d808c;
-    --line: #202227;
-    --line-strong: #2e3138;
-    --line-hover: #4b4f59;
-    --accent-soft: #1d1e30;
-    --accent-text: #b4b5e6;
-    --accent-hover: #8d8ecf;
+    --mark: #a5a8ff; --mark-ink: #f3f3ff;
+    --bg: #0b0b0e;
+    --surface: #141318;
+    --side: #0f0e12;
+    --ink: #f3f2f7;
+    --ink-soft: #cfced8;
+    --mute: #a09eac;
+    --faint: #858391;
+    --line: #222128;
+    --line-strong: #302f38;
+    --line-hover: #4d4b59;
+    --accent-soft: #1f1e35;
+    --accent-text: #b9bbff;
+    --accent-hover: #bcbeff;
     --danger: #ff6b73;
     --danger-soft: #2b1214;
     --warn: #f5b455;
     --warn-soft: #2a200c;
     --ok: #4cc38a;
     --ok-soft: #0f2318;
-    --hover: #14161a;
-    --press: #1d2026;
-    --fill: #1a1c21;
-    --sel: #1a1b2e;
-    --chip-hover: #26274a;
-    --bar-bg: rgba(10, 11, 13, .88);
-    --toast-link: #4343b8;
+    --hover: #16151a;
+    --press: #1f1e25;
+    --fill: #1c1b21;
+    --sel: #1a1929;
+    --chip-hover: #2b2a4a;
+    --bar-bg: rgba(11, 11, 14, .88);
+    --toast-link: #3730a3;
     --shadow: rgba(0, 0, 0, .6);
     --pop: 0 16px 40px -8px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .04);
     --btn-shadow: 0 1px 2px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06);
+    --accent: #a5a8ff;
+    --accent-ink: #12111f;
     color-scheme: dark;
   }
-  /* "vigia" is the brand default; its teal sits near the success green, so "bid sent" gets its own blue. */
   /* Accent palettes (Settings > General > Color). Red, green and amber are reserved for
      danger, success and warning, so no palette uses them as the accent. */
-  :root[data-accent="vigia"] { --accent: #0B7372; --accent-ink: #fff; --accent-soft: #DCEDEB; --accent-text: #0A6665; --accent-hover: #095F5E; --sel: #EDF6F5; --chip-hover: #C9E2DF; --toast-link: #8FD6D1; --applied: #3550E0; }
-  :root[data-accent="vigia"][data-theme="dark"] { --accent: #4FC2BC; --accent-ink: #141719; --accent-soft: #1D2E2E; --accent-text: #7AD3CE; --accent-hover: #6FD0CB; --sel: #162122; --chip-hover: #294141; --toast-link: #0B6160; --applied: #8EA0F5; }
+  /* "indigo" is the brand default and lives in :root; "bid sent" gets an information blue so it stands apart. */
+  :root[data-accent="indigo"] { --applied: #0369a1; }
+  :root[data-accent="indigo"][data-theme="dark"] { --applied: #5cc8f2; }
 :root[data-accent="cielo"] { --bg: #fafbfd; --surface: #ffffff; --side: #f2f5f8; --ink: #131920; --ink-soft: #2a313a; --mute: #5e6a78; --faint: #7d8793; --line: #e2e8ee; --line-strong: #d3dbe4; --line-hover: #b5c1cf; --accent: #1d6fd1; --accent-ink: #ffffff; --accent-soft: #ebeff4; --accent-text: #1759a7; --accent-hover: #195eb2; --hover: #f1f2f4; --press: #e8e9eb; --fill: #ecedf0; --sel: #f2f4f8; --chip-hover: #d5dadf; --toast-link: #99beea; --bar-bg: rgba(250, 251, 253, .88); }
   :root[data-accent="cielo"][data-theme="dark"] { --bg: #0e1014; --surface: #161a20; --side: #12151a; --ink: #ecedef; --ink-soft: #d4d7db; --mute: #9ba3ab; --faint: #7f868d; --line: #23282f; --line-strong: #303841; --line-hover: #45515e; --accent: #6fb1f2; --accent-ink: #0c141d; --accent-soft: #1e262e; --accent-text: #85bdf4; --accent-hover: #85bdf4; --hover: #191b1f; --press: #24262a; --fill: #1e1f23; --sel: #171c22; --chip-hover: #333a41; --toast-link: #436a91; --bar-bg: rgba(14, 16, 20, .88); }
   :root[data-accent="cobalto"] { --bg: #fafbfd; --surface: #ffffff; --side: #f1f3f8; --ink: #131620; --ink-soft: #292d3b; --mute: #5d637a; --faint: #7c8194; --line: #e1e4ef; --line-strong: #d2d6e5; --line-hover: #b3bad0; --accent: #3550e0; --accent-ink: #ffffff; --accent-soft: #eaedf5; --accent-text: #2a40b3; --accent-hover: #2d44be; --hover: #f1f2f4; --press: #e8e9eb; --fill: #ecedf0; --sel: #f1f3f9; --chip-hover: #d4d8e0; --toast-link: #a4b0f1; --bar-bg: rgba(250, 251, 253, .88); }
   :root[data-accent="cobalto"][data-theme="dark"] { --bg: #0d0f14; --surface: #151820; --side: #11131a; --ink: #ebecef; --ink-soft: #d3d5db; --mute: #9a9ead; --faint: #7e818e; --line: #222530; --line-strong: #2f3342; --line-hover: #444a5f; --accent: #8ea0f5; --accent-ink: #0c101d; --accent-soft: #1d212f; --accent-text: #9faef6; --accent-hover: #9faef6; --hover: #181a1f; --press: #23252a; --fill: #1d1e23; --sel: #161923; --chip-hover: #323542; --toast-link: #556093; --bar-bg: rgba(13, 15, 20, .88); }
-  :root[data-accent="indigo"] { --bg: #fbfafd; --surface: #ffffff; --side: #f3f2f8; --ink: #151320; --ink-soft: #2c293b; --mute: #625d79; --faint: #817c93; --line: #e4e1ef; --line-strong: #d5d2e4; --line-hover: #b9b4d0; --accent: #5446e0; --accent-ink: #ffffff; --accent-soft: #ecebf5; --accent-text: #4338b3; --accent-hover: #473cbe; --hover: #f2f1f4; --press: #e9e8eb; --fill: #edecf0; --sel: #f3f2f9; --chip-hover: #d6d5e0; --toast-link: #b2acf1; --bar-bg: rgba(251, 250, 253, .88); }
-  :root[data-accent="indigo"][data-theme="dark"] { --bg: #0e0d14; --surface: #171620; --side: #13121a; --ink: #ecebef; --ink-soft: #d4d3db; --mute: #9d9aac; --faint: #807e8e; --line: #24222f; --line-strong: #322f41; --line-hover: #49455f; --accent: #a399f5; --accent-ink: #0f0c1d; --accent-soft: #211e2f; --accent-text: #b1a8f6; --accent-hover: #b1a8f6; --hover: #19181f; --press: #24232a; --fill: #1e1d23; --sel: #181623; --chip-hover: #353242; --toast-link: #625c93; --bar-bg: rgba(14, 13, 20, .88); }
   :root[data-accent="violeta"] { --bg: #fbfafd; --surface: #ffffff; --side: #f5f2f8; --ink: #191320; --ink-soft: #322a3a; --mute: #6b5e78; --faint: #887d93; --line: #e8e2ee; --line-strong: #dbd3e4; --line-hover: #c2b5cf; --accent: #7a3fe0; --accent-ink: #ffffff; --accent-soft: #f0ebf4; --accent-text: #6232b3; --accent-hover: #6836be; --hover: #f2f1f4; --press: #e9e8eb; --fill: #edecf0; --sel: #f5f2f8; --chip-hover: #dad5df; --toast-link: #c3a9f1; --bar-bg: rgba(251, 250, 253, .88); }
   :root[data-accent="violeta"][data-theme="dark"] { --bg: #110e14; --surface: #1b1620; --side: #16121a; --ink: #edecef; --ink-soft: #d7d4db; --mute: #a39bab; --faint: #867f8d; --line: #29232f; --line-strong: #383041; --line-hover: #52455e; --accent: #b996f5; --accent-ink: #140c1d; --accent-soft: #261e2e; --accent-text: #c4a6f6; --accent-hover: #c4a6f6; --hover: #1c191f; --press: #27242a; --fill: #201e23; --sel: #1d1722; --chip-hover: #3a3341; --toast-link: #6f5a93; --bar-bg: rgba(17, 14, 20, .88); }
   :root[data-accent="turquesa"] { --bg: #fafcfd; --surface: #ffffff; --side: #f1f7f8; --ink: #131e20; --ink-soft: #29383b; --mute: #5d757a; --faint: #7c9094; --line: #e1edef; --line-strong: #d2e2e5; --line-hover: #b3ccd0; --accent: #0f7f93; --accent-ink: #ffffff; --accent-soft: #eaf3f5; --accent-text: #0c6676; --accent-hover: #0d6c7d; --hover: #f1f3f4; --press: #e8eaeb; --fill: #eceff0; --sel: #f1f7f9; --chip-hover: #d4dee0; --toast-link: #93c5ce; --bar-bg: rgba(250, 252, 253, .88); }
@@ -141,9 +141,9 @@
   .ws { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
   .logo { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
   .logo svg { width: 26px; height: 26px; display: block; }
-  .wordmark { display: block; height: 26px; width: auto; aspect-ratio: 202.41 / 56; }
-  .ws small { display: block; margin-top: 3px; font-size: 12px; color: var(--faint); }
-  /* the wordmark already holds the symbol, so the symbol only shows when the sidebar is collapsed */
+  .wordmark { display: block; height: 26px; width: auto; aspect-ratio: 3422.8 / 735; }
+  .ws small { display: block; margin-top: 5px; font-size: 12px; color: var(--faint); }
+  /* the lockup already holds the symbol, so the symbol only shows when the sidebar is collapsed */
   .ws .logo { width: 0; margin-right: -10px; opacity: 0; overflow: hidden; transition: width .3s cubic-bezier(.32, .72, 0, 1), margin-right .3s cubic-bezier(.32, .72, 0, 1), opacity .18s ease-out; }
   :root[data-side="mini"] .ws .logo { width: 26px; margin-right: 0; opacity: 1; }
   .group-title { padding: 0 10px 4px; font-size: 12px; font-weight: 550; color: var(--faint); }
@@ -246,9 +246,9 @@
   .btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 6px 14px; border-radius: 9px; border: 1px solid var(--line-strong); background-color: var(--surface); font-weight: 600; box-shadow: 0 1px 0 rgba(0, 0, 0, .05); transition: background-color .15s ease-out, border-color .15s ease-out, box-shadow .15s ease-out, transform .1s ease-out; }
   .btn:hover { background-color: var(--hover); }
   .btn:active { background: var(--press); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
   .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
-  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .btn.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); border-color: transparent; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 10%, transparent); }
   .btn:hover { border-color: var(--line-hover); }
   .btn:active { transform: scale(.98); }
   .btn.quiet { border-color: transparent; background: none; color: var(--mute); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
@@ -710,7 +710,6 @@
   @keyframes tvcard { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } }
   @keyframes tvin { from { opacity: 0; transform: translateY(10px) scale(.98); } }
   .tv-sp { transform-origin: 104px 95px; animation: tvspin 3.6s linear infinite; }
-  .tv-s { transform-origin: 170px 95px; animation: tvspin 3.6s linear infinite; }
   @keyframes tvspin { to { transform: rotate(360deg); } }
   .tv-bl { animation: tvbl 3.6s infinite; } .tv-b2 { animation-delay: 1.1s; } .tv-b3 { animation-delay: 2.2s; }
   @keyframes tvbl { 0%, 100% { opacity: .2; } 10% { opacity: 1; } 45% { opacity: .2; } }
@@ -1016,7 +1015,7 @@
   .slide-actions .btn { flex: 1 1 140px; min-height: 44px; }
   .slide-actions .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); box-shadow: none; }
   .slide-actions kbd { margin-left: 4px; opacity: .75; }
-  .slide-actions .btn.primary kbd { color: var(--accent-ink); background: transparent; border-color: color-mix(in srgb, var(--accent-ink) 40%, transparent); }
+  .slide-actions .btn.primary kbd { color: var(--bg); background: transparent; border-color: color-mix(in srgb, var(--bg) 40%, transparent); }
   .slide-links { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: 13px; }
   .slide-links a { color: var(--accent-text); font-weight: 500; text-decoration: none; }
   .slide-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -1075,6 +1074,7 @@
     [role="tab"] { flex: 1; flex-direction: column; justify-content: center; gap: 3px; height: auto; min-height: 50px; padding: 0 2px; font-size: 11px; text-align: center; box-shadow: none !important; background: none !important; }
     [role="tab"][aria-selected="true"] { color: var(--accent-text); }
     [role="tab"] svg { width: 20px; height: 20px; }
+    @media (max-width: 359px) { .side { padding-inline: 2px; } [role="tab"] { padding: 0; font-size: 10px; letter-spacing: -.02em; } }
     .topbar { padding: 0 12px; }
     .cmdk { width: 34px; padding: 0; justify-content: center; }
     .cmdk span, .cmdk kbd { display: none; }
@@ -1094,19 +1094,19 @@
     .two { grid-template-columns: 1fr; }
     .tender-head { flex-direction: column; gap: var(--space-2); }
   }
-  /* ---------- sign-in: form column on the left, radar panel on the right (desktop) ---------- */
+  /* ---------- sign-in: form column on the left, search panel on the right (desktop) ---------- */
   .auth-screen { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--bg); }
-  .auth-main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100dvh; padding: 20px 20px 18px; }
+  .auth-main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100dvh; padding: 24px 24px 20px; }
+  .auth-top, .auth-foot { width: min(384px, 100%); margin-inline: auto; }
   .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .auth-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .auth-brand .wordmark { height: 30px; }
-  .auth-brand small { display: block; margin-top: 4px; font-size: 12px; color: var(--faint); line-height: 1.3; }
-  .auth-tools { display: flex; align-items: center; gap: 6px; }
-  .auth-lang { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--fill); }
-  .auth-lang button { min-width: 36px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--mute); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+  .auth-brand .wordmark { height: 32px; }
+  .auth-tools { display: flex; align-items: center; gap: 4px; margin-right: -8px; }
+  .auth-lang { display: inline-flex; }
+  .auth-lang button { min-width: 34px; height: 36px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--faint); font-size: 13px; font-weight: 550; }
   .auth-lang button:hover { color: var(--ink); }
-  .auth-lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong), 0 1px 2px var(--shadow); }
-  .auth-card { width: min(392px, 100%); margin: auto; padding: 40px 0 32px; }
+  .auth-lang button[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+  .auth-card { width: min(384px, 100%); margin: auto; padding: 40px 0 32px; }
   .auth-eyebrow { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; color: var(--mute); font-size: 12.5px; font-weight: 600; letter-spacing: .01em; }
   .auth-card h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.025em; font-weight: 680; }
   .auth-sub { margin: 10px 0 0; color: var(--mute); font-size: 14.5px; line-height: 1.55; text-wrap: pretty; }
@@ -1119,7 +1119,7 @@
   .auth-field .field-label { font-size: 13.5px; margin-bottom: 6px; }
   .auth-field .field-help { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; }
   .auth-form input[type="text"], .auth-form input[type="password"] { min-height: 44px; padding: 10px 13px; border-radius: 10px; font-size: 16px; transition: border-color .15s ease-out, box-shadow .15s ease-out; }
-  .auth-form input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .auth-form input:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent); }
   .auth-secret { position: relative; }
   .auth-secret input[type] { padding-right: 46px; }
   .auth-reveal { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--faint); }
@@ -1131,57 +1131,67 @@
   .auth-err { display: flex; gap: 9px; margin: 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 13.5px; font-weight: 520; line-height: 1.45; }
   .auth-err::before { content: "!"; flex: none; width: 18px; height: 18px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--danger); color: var(--danger-soft); font-size: 12px; font-weight: 800; line-height: 1; }
   .auth-err:empty { display: none; }
-  .auth-submit { width: 100%; min-height: 44px; margin-top: 4px; border-radius: 10px; font-size: 15px; }
+  .auth-submit { width: 100%; min-height: 48px; margin-top: 4px; border-radius: 10px; font-size: 15px; }
   .auth-submit[aria-busy="true"] { cursor: progress; }
   .auth-submit[aria-busy="true"]::before { content: ""; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
   .auth-alt { width: 100%; min-height: 44px; border-radius: 10px; }
-  .auth-forgot { display: flex; gap: 10px; margin: 24px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--side); border: 1px solid var(--line); color: var(--mute); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
-  .auth-forgot::before { content: "?"; flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1.5px solid var(--line-hover); border-radius: 50%; color: var(--mute); font-size: 11.5px; font-weight: 750; line-height: 1; }
+  .auth-forgot { margin: 22px 0 0; color: var(--faint); font-size: 13px; line-height: 1.55; text-wrap: pretty; }
+  .auth-forgot b { color: var(--mute); font-weight: 600; }
   .auth-foot { color: var(--faint); font-size: 12px; text-align: center; }
-  .auth-hero { display: none; }
+  .auth-hero { display: none; min-width: 0; overflow: hidden; background: linear-gradient(165deg, var(--side), var(--fill)); position: relative; isolation: isolate; }
+  .auth-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px; -webkit-mask: linear-gradient(200deg, transparent 30%, #000 95%); mask: linear-gradient(200deg, transparent 30%, #000 95%); }
+  .auth-pitch h2 { font-size: clamp(30px, 3.2vw, 46px); line-height: 1.1; letter-spacing: -.03em; font-weight: 680; white-space: pre-line; text-wrap: balance; }
+  .auth-pitch p { margin: 16px 0 0; color: var(--mute); font-size: 17px; }
+  .demo { width: 900px; transform: rotate(2deg); transform-origin: 0 0; }
+  .demo-search, .demo-card { background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 3px 6px -1px rgba(20, 18, 46, .05), 0 12px 24px -6px rgba(20, 18, 46, .09), 0 40px 64px -20px rgba(20, 18, 46, .16); }
+  :root[data-theme="dark"] :is(.demo-search, .demo-card) { box-shadow: 0 0 0 1px var(--line-strong), 0 18px 32px -8px rgba(0, 0, 0, .5), 0 48px 72px -20px rgba(0, 0, 0, .7); }
+  .demo-search { display: flex; align-items: center; gap: 16px; height: 72px; padding: 0 26px; border-radius: 18px; font-size: 26px; font-weight: 550; letter-spacing: -.02em; }
+  .demo-search svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--faint); stroke-width: 1.75; stroke-linecap: round; }
+  .demo-search i { display: inline-block; width: 3px; height: 32px; margin-left: 3px; border-radius: 2px; background: var(--mark); vertical-align: -7px; }
+  .demo-card { margin: 16px 0 0 56px; padding: 19px 26px 20px; border-radius: 18px; }
+  .demo-card + .demo-card { margin-left: 112px; }
+  .demo-card + .demo-card + .demo-card { margin-left: 168px; }
+  .demo-row { display: flex; align-items: center; gap: 14px; }
+  .demo-kind { padding: 2px 9px; border: 1px solid var(--line-strong); border-radius: 7px; color: var(--mute); font-size: 13px; font-weight: 550; }
+  .demo-when { color: var(--mute); font-size: 14px; }
+  .demo-when.soon { padding: 3px 11px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+  .demo-title { display: block; margin-top: 12px; font-size: 20px; font-weight: 620; line-height: 1.3; letter-spacing: -.017em; }
+  .demo-org { display: block; color: var(--mute); font-size: 15px; }
+  .demo-row.sum { gap: 20px; margin-top: 11px; }
+  .demo-amount { font-size: 23px; font-weight: 650; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+  .demo-fit { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 550; }
+  .demo-fit svg { width: 16px; height: 16px; --mark: currentColor; }
+  @media (max-width: 959px) {
+    /* sign-in keeps a slice of the search under the form; the longer screens show the form alone */
+    .auth-screen.peek:not([hidden]) { display: flex; flex-direction: column; }
+    .auth-screen.peek .auth-main { min-height: 0; padding-bottom: 28px; }
+    .auth-screen.peek .auth-foot { display: none; }
+    .auth-screen.peek .auth-card { margin-block: 0; padding-block: 36px 0; }
+    .auth-screen.peek .auth-hero { display: block; flex: 1 0 210px; border-top: 1px solid var(--line); }
+    .auth-screen.peek .auth-pitch { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .demo { width: 460px; margin: 22px 0 0 max(24px, calc(50% - 192px)); }
+    .demo-search { height: 56px; gap: 11px; padding: 0 18px; border-radius: 14px; font-size: 19px; }
+    .demo-search svg { width: 20px; height: 20px; }
+    .demo-search i { width: 2.5px; height: 23px; vertical-align: -5px; }
+    .demo-card { margin: 14px 0 0 22px; padding: 16px 20px; border-radius: 14px; }
+    .demo-card + .demo-card { margin-left: 44px; }
+    .demo-card + .demo-card + .demo-card { display: none; }
+    .demo-title { margin-top: 10px; font-size: 15.5px; }
+    .demo-fit { display: none; }
+  }
   @media (min-width: 960px) {
-    .auth-screen { grid-template-columns: minmax(460px, 1fr) minmax(0, 1.12fr); }
-    .auth-main { padding: 28px 44px 24px; }
+    .auth-screen { grid-template-columns: clamp(460px, 44.5%, 640px) minmax(0, 1fr); }
+    .auth-screen:not([hidden]) { height: 100vh; height: 100dvh; }
+    .auth-main { min-height: 0; height: 100%; overflow-y: auto; padding: 44px 40px 36px; }
+    .auth-card { padding: 24px 0; }
     .auth-foot { text-align: left; }
-    .auth-card { padding: 28px 0; }
-    .auth-form { gap: 14px; margin-top: 22px; }
-    .auth-form input[type="text"], .auth-form input[type="password"] { font-size: 15px; }
-    .auth-hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-width: 0; margin: 12px 12px 12px 0; padding: 36px 48px 44px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: radial-gradient(120% 80% at 50% 28%, var(--surface) 0%, var(--side) 62%); isolation: isolate; }
-    :root[data-theme="dark"] .auth-hero { background: radial-gradient(120% 80% at 50% 28%, color-mix(in srgb, var(--surface) 80%, #fff 3%) 0%, var(--side) 64%); }
+    .auth-form { gap: 16px; margin-top: 28px; }
+    .auth-card h1 { font-size: 31px; }
+    .auth-brand .wordmark { height: 36px; }
+    .auth-hero { display: block; padding: clamp(40px, 9vh, 88px) 0 0 clamp(32px, 5vw, 72px); border-left: 1px solid var(--line); }
+    .demo { margin-top: clamp(32px, 8vh, 72px); }
   }
-  .auth-radar { flex: 1; min-height: 260px; display: grid; place-items: center; }
-  .auth-scope { position: relative; width: min(100%, 52vh, 520px); aspect-ratio: 1; }
-  .auth-scope > * { position: absolute; }
-  .auth-rings { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line-strong); stroke-width: 1; }
-  .auth-rings path { stroke: var(--line-strong); stroke-dasharray: 2 6; }
-  .auth-sweep { inset: 1.8%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 290deg, color-mix(in srgb, var(--ink) 3%, transparent) 320deg, color-mix(in srgb, var(--ink) 8%, transparent) 360deg); animation: auth-sweep 10s linear infinite; }
-  .auth-blip { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--mute); opacity: var(--op); --op: .6; --glow: var(--mute); animation: auth-hit 10s linear var(--delay) infinite backwards; }
-  .auth-blip.hot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--mark-eye); --op: 1; --glow: var(--mark-eye); }
-  .auth-tag { left: calc(50% + var(--x) * 50%); top: calc(50% + var(--y) * 50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-soft); font-size: 12.5px; font-weight: 580; white-space: nowrap; box-shadow: var(--pop); backdrop-filter: blur(6px); }
-  .auth-blip.soon { background: var(--dot-amber); }
-  .auth-blip.soon { --op: 1; --glow: var(--dot-amber); }
-  .auth-blip.soon { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
-  /* --delay: when the sweep reaches the point (its angle from the top, as a share of the 10 s turn) */
-  .b1 { --x: -.5; --y: -.4; --delay: 8.57s; } .b2 { --x: .44; --y: -.48; --delay: 1.18s; } .b3 { --x: .7; --y: .2; --delay: 2.94s; } .b4 { --x: -.28; --y: .6; --delay: 5.69s; } .b5 { --x: -.76; --y: .1; --delay: 7.29s; }
-  .t1 { --x: .44; --y: -.48; transform: translate(14px, -50%); }
-  .t2 { --x: -.28; --y: .6; transform: translate(-50%, 14px); }
-  @keyframes auth-sweep { to { transform: rotate(360deg); } }
-  @keyframes auth-hit {
-    0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--glow) 55%, transparent); filter: brightness(1.25); opacity: 1; }
-    4% { transform: scale(1.7); }
-    14% { box-shadow: 0 0 0 16px transparent; }
-    26%, 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; filter: none; opacity: var(--op); }
-  }
-  .auth-pitch { position: relative; z-index: 1; max-width: 520px; }
-  .auth-kicker { color: var(--faint); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-  .auth-pitch h2 { margin-top: 10px; font-size: clamp(24px, 2.3vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 680; text-wrap: balance; }
-  .auth-pitch ul { display: grid; gap: 14px; margin: 26px 0 0; padding: 0; list-style: none; }
-  .auth-pitch li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
-  .auth-pitch li svg { width: 34px; height: 34px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); stroke: var(--ink-soft); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .auth-pitch b { display: block; font-size: 14.5px; font-weight: 620; line-height: 1.35; }
-  .auth-pitch small { display: block; margin-top: 1px; color: var(--mute); font-size: 13.5px; line-height: 1.45; }
-  @media (max-width: 959px) and (min-width: 560px) { .auth-card { padding-top: 64px; } }
-  @media (max-width: 400px) { .auth-card h1 { font-size: 25px; } .auth-brand small { display: none; } }
+  @media (max-width: 400px) { .auth-card h1 { font-size: 26px; } }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -1339,23 +1349,28 @@
     * { animation: none !important; transition: none !important; }
   }
 
-  /* ---------- opening animation: the o draws itself, its pupil settles forward, the other letters join.
+  /* ---------- opening animation: a closed mass, the beam opens and reveals the point, then the name joins.
+     The beam is painted in the page colour over the mass; the finished symbol replaces both once it is open.
      The overlay always ends hidden, even without JS ---------- */
   .launch { display: none; }
-  :root[data-intro="on"] .launch { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg); animation: launch-out .46s cubic-bezier(.4, 0, .2, 1) 1.16s forwards; }
-  .launch svg { display: block; width: min(280px, 64vw); height: auto; overflow: visible; fill: none; stroke: var(--mark-ink); stroke-width: 7.6; stroke-linecap: round; stroke-linejoin: round; }
-  .launch .i-ring { stroke-linecap: butt; stroke-dasharray: 1 1; animation: launch-ring .56s cubic-bezier(.5, 0, .2, 1) .04s both; }
-  .launch .i-solid { opacity: 0; animation: launch-solid 0s linear .6s both; }
-  .launch .i-eye { fill: var(--mark-eye); stroke: none; transform-box: fill-box; transform-origin: 50% 50%; animation: launch-eye .6s cubic-bezier(.16, 1, .3, 1) .36s both; }
-  .launch .i-letter { animation: launch-letter .52s cubic-bezier(.16, 1, .3, 1) .6s both; }
-  @keyframes launch-ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes launch-solid { to { opacity: 1; } }
-  @keyframes launch-eye { from { opacity: 0; transform: translate(-4.15px, 1.51px) scale(0); } 40% { opacity: 1; transform: translate(-4.15px, 1.51px) scale(1); } }
-  @keyframes launch-letter { from { opacity: 0; transform: translateX(calc(var(--d) * -7px)); } }
+  :root[data-intro="on"] .launch { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--bg); animation: launch-out .34s cubic-bezier(.4, 0, .2, 1) 1.24s forwards; }
+  .launch svg { display: block; width: min(300px, 70vw); height: auto; overflow: visible; }
+  .launch .i-mark { animation: launch-mark .34s cubic-bezier(.65, 0, .25, 1) .7s both; }
+  .launch .i-mass, .launch .i-point, .launch .i-solid { fill: var(--mark); }
+  .launch .i-beam { fill: var(--bg); animation: launch-beam .58s cubic-bezier(.65, 0, .25, 1) .16s both; }
+  .launch .i-cut { animation: launch-hide 0s linear .86s both; }
+  .launch .i-solid { animation: launch-solid .12s linear .74s both; }
+  .launch .i-word { fill: var(--mark-ink); animation: launch-word .28s cubic-bezier(.16, 1, .3, 1) .98s both; }
+  @keyframes launch-mark { from { transform: translateX(1346px); } to { transform: translateX(0); } }
+  @keyframes launch-beam { from { transform: translate(130px, 130px) rotate(45deg) scale(1, 0) rotate(-45deg) translate(-130px, -130px); } to { transform: translate(130px, 130px) rotate(45deg) scale(1, 1) rotate(-45deg) translate(-130px, -130px); } }
+  @keyframes launch-hide { to { visibility: hidden; } }
+  @keyframes launch-solid { from { opacity: 0; } }
+  @keyframes launch-word { from { opacity: 0; transform: translateX(-90px); } }
   @keyframes launch-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
   @keyframes launch-fade { to { opacity: 0; visibility: hidden; pointer-events: none; } }
   @media (prefers-reduced-motion: reduce) {
-    /* no movement: the finished mark shows briefly and the overlay fades */
+    /* no movement: the finished lockup shows briefly and the overlay fades */
+    :root[data-intro="on"] #launch * { animation: none !important; }
     :root[data-intro="on"] #launch { animation: launch-fade .28s ease-out .22s forwards !important; }
   }
 </style>
@@ -1363,10 +1378,12 @@
 <body>
 <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
 <div class="launch" id="launch" aria-hidden="true">
-  <svg viewBox="-1 -55 202.41 56" focusable="false">
-    <path class="i-letter" style="--d:-2" d="M23.92 -45.88A11.25 11.25 0 1 0 15.05 -27.7A11.95 11.95 0 1 1 5.64 -8.39"/><path class="i-letter" style="--d:-1" d="M68.43 -32.41A16.2 16.2 0 1 0 68.43 -7.59"/>
-    <circle class="i-ring" cx="98.37" cy="-20" r="16.2" pathLength="1" transform="rotate(-90 98.37 -20)"/><circle class="i-solid" cx="98.37" cy="-20" r="16.2"/><circle class="i-eye" cx="102.52" cy="-21.51" r="6.84"/>
-    <path class="i-letter" style="--d:1" d="M129.39 -36.2V-20A16.2 16.2 0 0 0 161.79 -20M161.79 -36.2V-3.8"/><path class="i-letter" style="--d:2" d="M184.61 -48.2V-14.2A10.4 10.4 0 0 0 195.01 -3.8H196.61M176.61 -36.2H194.21"/>
+  <svg viewBox="0 -720.0 3422.8 735.0" focusable="false">
+    <g class="i-mark"><g transform="translate(-67.59 -782.59) scale(1.6898)">
+      <g class="i-cut"><path class="i-mass" d="M256 40C424.48 40 472 87.52 472 256C472 424.48 424.48 472 256 472C87.52 472 40 424.48 40 256C40 87.52 87.52 40 256 40Z"/><path class="i-beam" d="M173.41 130.02L640 266.9V640H266.9L130.02 173.41C119.21 136.56 136.56 119.21 173.41 130.02Z"/><circle class="i-point" cx="350" cy="350" r="78"/></g>
+      <path class="i-solid" fill-rule="evenodd" d="M185.47 468.22C73.8 454.15 40 398.1 40 256C40 87.52 87.52 40 256 40C398.1 40 454.15 73.8 468.22 185.47C469.9 204.59 458.74 213.74 440.32 208.33C351.35 182.23 262.38 156.12 173.41 130.02C136.56 119.21 119.21 136.56 130.02 173.41C156.12 262.38 182.23 351.35 208.33 440.32C213.74 458.74 204.59 469.9 185.47 468.22ZM350 428C306.92 428 272 393.08 272 350C272 306.92 306.92 272 350 272C393.08 272 428 306.92 428 350C428 393.08 393.08 428 350 428Z"/>
+    </g></g>
+    <g class="i-word"><g transform="translate(955.0)"><path d="M381.3 -565.2C355.1 -609.6 304.4 -627.4 255 -627.4C190.5 -627.4 122.1 -587.7 122.1 -517C122.1 -444.1 214.1 -426.5 270.9 -409.1C382.6 -375 510 -330.4 510 -190C510 -56.7 381.6 15.4 261.1 15.4C177.7 15.4 86.7 -17.5 38.2 -88.7L115.3 -141.2C146.5 -95.4 207.3 -72.6 261.1 -72.6C329.7 -72.6 404.2 -114.3 404.2 -190C404.2 -264.2 295.6 -287.6 239.1 -304.9C129.4 -338.4 19.4 -381.9 19.4 -517C19.4 -643.8 139.2 -715.4 255 -715.4C336.1 -715.4 418.8 -685.3 461.7 -612.5ZM963.3 -350.9C931.1 -399.2 879.3 -428 821 -428C721.2 -428 654 -346.4 654 -250C654 -153.6 721.2 -72 821 -72C879.3 -72 931.1 -100.8 963.3 -149.1L1036.5 -100.2C988.2 -27.9 907.1 11 821 11C673.5 11 556 -101.3 556 -250C556 -398.7 673.5 -511 821 -511C907.1 -511 988.2 -472.1 1036.5 -399.8ZM1334.8 -511C1484.5 -511 1599.8 -397.5 1599.8 -250C1599.8 -102.5 1484.5 11 1334.8 11C1185.1 11 1069.8 -102.5 1069.8 -250C1069.8 -397.5 1185.1 -511 1334.8 -511ZM1334.8 -428C1240.4 -428 1167.8 -350.6 1167.8 -250C1167.8 -149.4 1240.4 -72 1334.8 -72C1429.2 -72 1501.8 -149.4 1501.8 -250C1501.8 -350.6 1429.2 -428 1334.8 -428ZM1661.8 -500H1759.8V-205C1759.8 -129.9 1813.1 -72 1882.2 -72C1957.7 -72 2015.8 -140.4 2015.8 -219V-500H2113.8V0H2019.7V-78C1981.8 -20 1926.2 11 1860.2 11C1748.1 11 1661.8 -83 1661.8 -205ZM2261.8 -604L2359.8 -650V-500H2467.8V-420.3H2359.8V-142C2359.8 -104 2381.8 -79.7 2421.8 -79.7H2467.8V0H2397.8C2299.8 0 2261.8 -42 2261.8 -126V-420.3H2177.8V-500H2261.8Z"/></g></g>
   </svg>
 </div>
 <script>
@@ -1402,10 +1419,10 @@
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="mark" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" fill="none" stroke="var(--mark-ink)" stroke-width="5"/><circle cx="18.5" cy="15" r="4" fill="var(--mark-eye)"/></symbol>
-    <symbol id="wordmark" viewBox="-1 -55 202.41 56"><path d="M23.92 -45.88A11.25 11.25 0 1 0 15.05 -27.7A11.95 11.95 0 1 1 5.64 -8.39M68.43 -32.41A16.2 16.2 0 1 0 68.43 -7.59M82.17 -20A16.2 16.2 0 0 0 114.57 -20A16.2 16.2 0 0 0 82.17 -20ZM129.39 -36.2V-20A16.2 16.2 0 0 0 161.79 -20M161.79 -36.2V-3.8M184.61 -48.2V-14.2A10.4 10.4 0 0 0 195.01 -3.8H196.61M176.61 -36.2H194.21" fill="none" stroke="var(--mark-ink)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="102.52" cy="-21.51" r="6.84" fill="var(--mark-eye)"/></symbol>
+    <symbol id="mark" viewBox="0 0 32 32"><path fill="var(--mark)" fill-rule="evenodd" d="M11.24 29.73C4.15 28.78 2 25.13 2 16C2 5.08 5.08 2 16 2C25.13 2 28.78 4.15 29.73 11.24C29.83 12.26 29.25 12.76 28.26 12.49C22.01 10.79 15.75 9.09 9.49 7.39C7.76 6.91 6.91 7.76 7.39 9.49C9.09 15.75 10.79 22.01 12.49 28.26C12.76 29.25 12.26 29.83 11.24 29.73ZM22 27C19.24 27 17 24.76 17 22C17 19.24 19.24 17 22 17C24.76 17 27 19.24 27 22C27 24.76 24.76 27 22 27Z"/></symbol>
+    <symbol id="wordmark" viewBox="0 -720.0 3422.8 735.0"><g transform="translate(-67.59 -782.59) scale(1.6898)"><path fill="var(--mark)" fill-rule="evenodd" d="M185.47 468.22C73.8 454.15 40 398.1 40 256C40 87.52 87.52 40 256 40C398.1 40 454.15 73.8 468.22 185.47C469.9 204.59 458.74 213.74 440.32 208.33C351.35 182.23 262.38 156.12 173.41 130.02C136.56 119.21 119.21 136.56 130.02 173.41C156.12 262.38 182.23 351.35 208.33 440.32C213.74 458.74 204.59 469.9 185.47 468.22ZM350 428C306.92 428 272 393.08 272 350C272 306.92 306.92 272 350 272C393.08 272 428 306.92 428 350C428 393.08 393.08 428 350 428Z"/></g><g transform="translate(955.0)"><path fill="var(--mark-ink)" d="M381.3 -565.2C355.1 -609.6 304.4 -627.4 255 -627.4C190.5 -627.4 122.1 -587.7 122.1 -517C122.1 -444.1 214.1 -426.5 270.9 -409.1C382.6 -375 510 -330.4 510 -190C510 -56.7 381.6 15.4 261.1 15.4C177.7 15.4 86.7 -17.5 38.2 -88.7L115.3 -141.2C146.5 -95.4 207.3 -72.6 261.1 -72.6C329.7 -72.6 404.2 -114.3 404.2 -190C404.2 -264.2 295.6 -287.6 239.1 -304.9C129.4 -338.4 19.4 -381.9 19.4 -517C19.4 -643.8 139.2 -715.4 255 -715.4C336.1 -715.4 418.8 -685.3 461.7 -612.5ZM963.3 -350.9C931.1 -399.2 879.3 -428 821 -428C721.2 -428 654 -346.4 654 -250C654 -153.6 721.2 -72 821 -72C879.3 -72 931.1 -100.8 963.3 -149.1L1036.5 -100.2C988.2 -27.9 907.1 11 821 11C673.5 11 556 -101.3 556 -250C556 -398.7 673.5 -511 821 -511C907.1 -511 988.2 -472.1 1036.5 -399.8ZM1334.8 -511C1484.5 -511 1599.8 -397.5 1599.8 -250C1599.8 -102.5 1484.5 11 1334.8 11C1185.1 11 1069.8 -102.5 1069.8 -250C1069.8 -397.5 1185.1 -511 1334.8 -511ZM1334.8 -428C1240.4 -428 1167.8 -350.6 1167.8 -250C1167.8 -149.4 1240.4 -72 1334.8 -72C1429.2 -72 1501.8 -149.4 1501.8 -250C1501.8 -350.6 1429.2 -428 1334.8 -428ZM1661.8 -500H1759.8V-205C1759.8 -129.9 1813.1 -72 1882.2 -72C1957.7 -72 2015.8 -140.4 2015.8 -219V-500H2113.8V0H2019.7V-78C1981.8 -20 1926.2 11 1860.2 11C1748.1 11 1661.8 -83 1661.8 -205ZM2261.8 -604L2359.8 -650V-500H2467.8V-420.3H2359.8V-142C2359.8 -104 2381.8 -79.7 2421.8 -79.7H2467.8V0H2397.8C2299.8 0 2261.8 -42 2261.8 -126V-420.3H2177.8V-500H2261.8Z"/></g></symbol>
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></symbol>
-    <symbol id="ic-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+    <symbol id="ic-opps" viewBox="0 0 24 24"><path d="M4 6h9M4 11h4M4 16h4"/><circle cx="15.5" cy="13.5" r="4.5"/><path d="M18.8 16.8L21 19"/></symbol>
     <symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
     <symbol id="ic-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
     <symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
@@ -1428,7 +1445,7 @@
   <div class="auth-main">
     <header class="auth-top">
       <div class="auth-brand">
-        <span><svg class="wordmark" viewBox="0 0 202.41 56" role="img" aria-label="Scout"><use href="#wordmark"/></svg><small data-i18n="ws.tagline"></small></span>
+        <svg class="wordmark" viewBox="0 0 3422.8 735" role="img" aria-label="Scout"><use href="#wordmark"/></svg>
       </div>
       <div class="auth-tools">
         <div class="auth-lang" role="group" data-i18n-aria="prefs.language">
@@ -1474,46 +1491,34 @@
         <button type="submit" class="btn primary auth-submit" id="authSubmit"></button>
         <button type="button" class="btn auth-alt" id="authAlt" data-i18n="auth.change.logout" hidden></button>
       </form>
-      <p class="auth-forgot" id="authForgot" hidden data-i18n="auth.forgot"></p>
+      <p class="auth-forgot" id="authForgot" hidden><b data-i18n="auth.forgot.lead"></b> <span data-i18n="auth.forgot"></span></p>
     </div>
     <footer class="auth-foot" data-i18n="auth.foot"></footer>
   </div>
   <aside class="auth-hero" aria-labelledby="authHeroTitle">
-    <div class="auth-radar" aria-hidden="true"><div class="auth-scope">
-      <div class="auth-sweep"></div>
-      <svg class="auth-rings" viewBox="0 0 560 560" focusable="false">
-        <circle cx="280" cy="280" r="270"/><circle cx="280" cy="280" r="205"/><circle cx="280" cy="280" r="140"/><circle cx="280" cy="280" r="78"/>
-        <path d="M280 10V550M10 280H550"/>
-      </svg>
-      <span class="auth-blip b1"></span><span class="auth-blip b2 hot"></span><span class="auth-blip b3"></span><span class="auth-blip b4 soon"></span><span class="auth-blip b5"></span>
-      <span class="auth-tag t1"><span data-i18n="auth.hero.tag.match"></span></span>
-      <span class="auth-tag t2"><span data-i18n="auth.hero.tag.closing"></span></span>
-    </div></div>
-    <div class="auth-pitch">
-      <p class="auth-kicker" data-i18n="auth.hero.kicker"></p>
-      <h2 id="authHeroTitle" data-i18n="auth.hero.title"></h2>
-      <ul>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-radar"/></svg><span><b data-i18n="auth.hero.p1"></b><small data-i18n="auth.hero.p1.sub"></small></span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-calendar"/></svg><span><b data-i18n="auth.hero.p2"></b><small data-i18n="auth.hero.p2.sub"></small></span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-lock"/></svg><span><b data-i18n="auth.hero.p3"></b><small data-i18n="auth.hero.p3.sub"></small></span></li>
-      </ul>
+    <div class="auth-pitch"><h2 id="authHeroTitle" data-i18n="auth.hero.title"></h2><p data-i18n="auth.hero.sub"></p></div>
+    <div class="demo" aria-hidden="true">
+      <div class="demo-search"><svg viewBox="0 0 24 24"><use href="#ic-search"/></svg><span><span data-i18n="auth.demo.query"></span><i></i></span></div>
+      <div class="demo-card"><span class="demo-row"><span class="demo-kind" data-i18n="auth.demo.tender"></span><span class="demo-when" data-i18n="auth.demo.days9"></span></span><b class="demo-title" data-i18n="auth.demo.title1"></b><span class="demo-org">Municipalidad de Quilpué</span><span class="demo-row sum"><span class="demo-amount">$18.400.000</span><span class="demo-fit"><svg viewBox="0 0 32 32"><use href="#mark"/></svg><span data-i18n="auth.hero.tag.match"></span></span></span></div>
+      <div class="demo-card"><span class="demo-row"><span class="demo-kind" data-i18n="auth.demo.quick"></span><span class="demo-when soon" data-i18n="auth.demo.tomorrow"></span></span><b class="demo-title" data-i18n="auth.demo.title2"></b><span class="demo-org">Corporación Municipal de Viña del Mar</span><span class="demo-row sum"><span class="demo-amount">$1.250.000</span></span></div>
+      <div class="demo-card"><span class="demo-row"><span class="demo-kind" data-i18n="auth.demo.tender"></span><span class="demo-when" data-i18n="auth.demo.days12"></span></span><b class="demo-title" data-i18n="auth.demo.title3"></b><span class="demo-org">Servicio de Salud Valparaíso</span><span class="demo-row sum"><span class="demo-amount">$96.000.000</span></span></div>
     </div>
   </aside>
 </section>
 <p class="insecure-banner" id="insecureBanner" role="alert" data-i18n="auth.insecure" hidden></p>
 <div class="shell" id="appShell" hidden>
   <aside class="side" id="sideNav">
-    <div class="ws" id="wsBrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span><span><svg class="wordmark" viewBox="0 0 202.41 56" role="img" aria-label="Scout"><use href="#wordmark"/></svg><small data-i18n="ws.tagline">Radar de licitaciones</small></span></div>
+    <div class="ws" id="wsBrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span><span><svg class="wordmark" viewBox="0 0 3422.8 735" role="img" aria-label="Scout"><use href="#wordmark"/></svg><small data-i18n="ws.tagline">Licitaciones y Compra Ágil</small></span></div>
     <button type="button" class="ws-btn" id="orgSwitcher" aria-haspopup="menu" aria-expanded="false" aria-controls="orgMenu" hidden>
       <span class="org-badge" id="orgBadge" aria-hidden="true"></span>
-      <span class="ws-org-text"><b id="orgName"></b><small>Scout</small></span>
+      <span class="ws-org-text"><b id="orgName"></b></span>
       <svg class="org-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
     </button>
     <div>
       <div class="group-title" data-i18n="nav.group.work">Trabajo</div>
       <nav role="tablist" aria-orientation="vertical" data-i18n-aria="nav.group.work" aria-label="Trabajo">
       <button role="tab" id="tab-inicio" data-tab="inicio" aria-controls="inicio" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-home"/></svg><span data-i18n="nav.home">Inicio</span></button>
-      <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-radar"/></svg><span data-i18n="nav.radar">Radar</span></button>
+      <button role="tab" id="tab-radar" data-tab="radar" aria-controls="radar" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-opps"/></svg><span data-i18n="nav.radar">Oportunidades</span></button>
       <button role="tab" id="tab-seguimiento" data-tab="seguimiento" aria-controls="seguimiento" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-list"/></svg><span data-i18n="nav.list">Mi lista</span></button>
       <button role="tab" id="tab-calendario" data-tab="calendario" aria-controls="calendario" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-calendar"/></svg><span data-i18n="nav.calendar">Calendario</span></button>
       <button role="tab" id="tab-documentos" data-tab="documentos" aria-controls="documentos" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-file"/></svg><span data-i18n="nav.documents">Documentos</span></button>
@@ -1853,10 +1858,9 @@
           <div><b data-i18n="prefs.accent"></b><small data-i18n="prefs.accent.help"></small></div>
           <div class="ctl">
             <div class="swatches" role="radiogroup" data-i18n-aria="prefs.accent" aria-label="Color">
-              <button type="button" role="radio" aria-checked="false" data-accent-set="vigia" style="--sw:#0B7372"></button>
+              <button type="button" role="radio" aria-checked="false" data-accent-set="indigo" style="--sw:#4338ca"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="cielo" style="--sw:#1d6fd1"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="cobalto" style="--sw:#3550e0"></button>
-              <button type="button" role="radio" aria-checked="false" data-accent-set="indigo" style="--sw:#5446e0"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="violeta" style="--sw:#7a3fe0"></button>
               <button type="button" role="radio" aria-checked="false" data-accent-set="turquesa" style="--sw:#0f7f93"></button>
             </div>
@@ -2254,7 +2258,7 @@ const MESSAGES = {
     "title": "Scout · Licitaciones públicas para tu negocio",
     "skip": "Saltar al contenido",
     "nav.label": "Secciones",
-    "nav.radar": "Radar",
+    "nav.radar": "Oportunidades",
     "nav.list": "Mi lista",
     "nav.explore": "Explorar",
     "nav.profile": "Mi perfil",
@@ -2266,7 +2270,7 @@ const MESSAGES = {
     "prefs.auto": "Auto",
     "prefs.dark": "Oscuro",
     "prefs.language": "Idioma",
-    "ws.tagline": "Radar de licitaciones",
+    "ws.tagline": "Licitaciones y Compra Ágil",
     "nav.group.work": "Trabajo",
     "nav.group.discover": "Descubrir",
     "topbar.theme": "Cambiar tema",
@@ -2332,7 +2336,7 @@ const MESSAGES = {
     "detail.label": "Ficha de la licitación",
     "detail.notfound.title": "No encontramos esta licitación",
     "detail.notfound.text": "Puede que no esté en la base cargada.",
-    "detail.notfound.action": "Volver al radar",
+    "detail.notfound.action": "Volver a Oportunidades",
     "detail.error.title": "No pudimos cargar la licitación",
     "detail.error.text": "Inténtalo de nuevo en unos segundos.",
     "detail.description": "Descripción",
@@ -2543,7 +2547,7 @@ const MESSAGES = {
     "map.none": "Sin adjudicaciones registradas en los datos cargados.",
     "map.error.title": "No pudimos cargar el mapa",
     "map.unknown_amount": "monto no informado",
-    "prof.subtitle": "Cuéntanos qué haces con precisión. Mientras más específico, menos ruido en tu radar. A la derecha ves el efecto al instante.",
+    "prof.subtitle": "Cuéntanos qué haces con precisión. Mientras más específico, mejores resultados. A la derecha ves el efecto al instante.",
     "prof.what.title": "¿Qué haces exactamente?",
     "prof.what.help": "Escribe tu actividad con tus palabras y elige lo que corresponde. Cada opción es un tipo de producto o servicio oficial.",
     "prof.activity": "Mi actividad",
@@ -2560,7 +2564,7 @@ const MESSAGES = {
     "prof.exclude": "No mostrar si dice",
     "prof.exclude.placeholder": "arriendo, jardinería, industrial",
     "prof.exclude.help": "Se busca en el nombre y en los productos, no en la descripción.",
-    "prof.learn": "Descartaste {count} que mencionan «{word}». ¿Excluir «{word}» de tu radar?",
+    "prof.learn": "Descartaste {count} que mencionan «{word}». ¿Excluir «{word}» de tus resultados?",
     "prof.learn.count.one": "{n} licitación",
     "prof.learn.count.other": "{n} licitaciones",
     "prof.learn.yes": "Excluir «{word}»",
@@ -2577,7 +2581,7 @@ const MESSAGES = {
     "prof.saved.flash": "Cambios guardados",
     "money.upto": "Hasta {amount}",
     "filter.without": "Sin «{word}»",
-    "pv.title": "Así se ve tu radar",
+    "pv.title": "Esto es lo que vas a encontrar",
     "pv.help": "Cada filtro reduce las licitaciones abiertas.",
     "pv.all": "Abiertas hoy",
     "pv.rubro": "En lo que haces",
@@ -2592,11 +2596,11 @@ const MESSAGES = {
     "pv.gauge.mid": "Perfil medio: aún puedes afinar con una categoría más específica o palabras.",
     "pv.gauge.broad": "Perfil amplio: verás mucho ruido. Elige una categoría específica.",
     "pv.samples": "Algunas que calzan",
-    "pv.show": "Ver las {n} en el radar",
+    "pv.show": "Ver las {n} oportunidades",
     "pv.empty": "Elige qué haces para ver cuántas licitaciones calzan.",
     "nav.home": "Inicio",
     "home.title": "Inicio",
-    "home.subtitle": "{date} · lo que necesita tu atención y cómo va tu radar.",
+    "home.subtitle": "{date} · lo que necesita tu atención y tus oportunidades abiertas.",
     "home.attention": "Requiere tu atención",
     "home.changes": "Qué cambió",
     "sched.title": "Fechas importantes",
@@ -2632,22 +2636,22 @@ const MESSAGES = {
     "change.detail": "Cambios recientes",
     "home.attention.all": "Ir a Mi lista",
     "home.attention.empty.title": "No tienes nada pendiente",
-    "home.attention.empty.text": "Guarda licitaciones desde el radar o Explorar y aquí verás cuáles cierran primero.",
+    "home.attention.empty.text": "Guarda licitaciones desde Oportunidades o Explorar y aquí verás cuáles cierran primero.",
     "home.open": "Abrir",
     "home.docs": "{done} de {total} documentos listos",
     "home.new": "Nuevas para ti",
     "home.new.since": "desde {date}",
-    "home.new.all": "Ver en el radar",
-    "home.new.empty": "Nada nuevo desde tu última visita. Revisa el radar o afina tu perfil.",
+    "home.new.all": "Ver en Oportunidades",
+    "home.new.empty": "Nada nuevo desde tu última visita. Revisa Oportunidades o afina tu perfil.",
     "home.funnel": "Tu embudo",
     "home.funnel.hint": "Tu tasa de éxito aparece cuando marques al menos 3 resultados. Hoy tienes {n}.",
     "home.funnel.rate": "Has ganado {won} de {total} licitaciones con resultado ({pct}%).",
-    "home.radar": "Tu radar",
+    "home.radar": "Para ti",
     "home.radar.matches": "Calzan con tu perfil",
     "home.radar.today": "Cierran en 24 horas",
     "home.radar.week": "Cierran en 7 días",
     "home.radar.profile": "Afinar mi perfil",
-    "home.radar.see": "Ver el radar",
+    "home.radar.see": "Ver oportunidades",
     "home.rivals": "Competidores que sigues",
     "home.rivals.all": "Ver en el Mapa",
     "home.error": "No pudimos cargar tu inicio. Inténtalo de nuevo en unos segundos.",
@@ -2667,7 +2671,7 @@ const MESSAGES = {
     "cal.legend.soon": "En 2 a 5 días",
     "cal.legend.later": "Más adelante",
     "cal.legend.won": "Adjudicada",
-    "cal.empty": "Sin plazos próximos. Guarda licitaciones desde el radar para verlas aquí.",
+    "cal.empty": "Sin plazos próximos. Guarda una oportunidad para verla aquí.",
     "cal.google": "+ Google",
     "cal.google.title": "Agregar a Google Calendar",
     "cal.error": "No pudimos cargar tus plazos.",
@@ -2824,7 +2828,7 @@ const MESSAGES = {
     "set.export.title": "Exportar",
     "set.export.help": "Un archivo Excel con tu lista, tus notas y tus competidores.",
     "set.export.saved": "Mi lista",
-    "set.export.radar": "Radar",
+    "set.export.radar": "Oportunidades",
     "set.export.watchlist": "Competidores",
     "set.import.title": "Traer datos desde una planilla",
     "set.import.help": "Excel o CSV. Scout reconoce qué contiene y no borra nada: solo agrega o actualiza. Estados aceptados: Por revisar, Pendiente de postular, Postulé, Adjudicada, No ganada, Descartada (o saved, pending, applied, won, lost, discarded).",
@@ -2881,8 +2885,7 @@ const MESSAGES = {
     "date.prev.year": "Año anterior",
     "date.next.year": "Año siguiente",
     "prefs.accent": "Tema de color",
-    "prefs.accent.help": "Colores de fondo, barra lateral y botones.",
-    "accent.vigia": "Vigía",
+    "prefs.accent.help": "Colores de fondo, barra lateral y detalles.",
     "accent.violeta": "Violeta",
     "accent.turquesa": "Turquesa",
     "accent.cobalto": "Cobalto",
@@ -2890,7 +2893,7 @@ const MESSAGES = {
     "accent.indigo": "Índigo",
     "set.export.button": "Descargar Excel",
     "set.export.more": "Más formatos",
-    "set.export.radar.xlsx": "Radar (Excel)",
+    "set.export.radar.xlsx": "Oportunidades (Excel)",
     "set.import.choose": "Elegir archivo",
     "set.import.drop": "o arrastra el archivo hasta aquí",
     "set.import.template.follows": "Plantilla de Mi lista",
@@ -2998,13 +3001,13 @@ const MESSAGES = {
     "ob.ticket.todo": "Sin él Scout no puede traer licitaciones nuevas. Es gratis.",
     "ob.ticket.go": "Conectar",
     "ob.profile": "Cuéntanos qué haces",
-    "ob.profile.done": "Tu perfil ya filtra el radar.",
+    "ob.profile.done": "Tu perfil ya filtra los resultados.",
     "ob.profile.todo": "Elige tu actividad y Scout filtra las licitaciones que calzan.",
     "ob.profile.go": "Ir a Mi perfil",
     "ob.save": "Guarda tu primera licitación",
     "ob.save.done": "Ya tienes licitaciones en Mi lista.",
-    "ob.save.todo": "Usa el marcador en cualquier fila del radar. Después la sigues en Mi lista.",
-    "ob.save.go": "Abrir el radar",
+    "ob.save.todo": "Usa el marcador en cualquier oportunidad. Después la sigues en Mi lista.",
+    "ob.save.go": "Ver oportunidades",
     "ob.digest": "Recibe un resumen cada semana",
     "ob.digest.done": "Activo, llega a {email}.",
     "ob.digest.todo": "Las nuevas y los plazos que se vienen, en tu correo.",
@@ -3049,7 +3052,7 @@ const MESSAGES = {
     "board.title": "Mi lista",
     "board.subtitle": "Lo que guardaste, ordenado por cómo va tu postulación. Arrastra o cambia el estado para no perder plazos.",
     "board.empty.title": "Aún no tienes nada en tu lista",
-    "board.empty.text": "Guarda licitaciones desde el radar o desde Explorar y síguelas aquí.",
+    "board.empty.text": "Guarda licitaciones desde Oportunidades o desde Explorar y síguelas aquí.",
     "board.empty.action": "Explorar licitaciones",
     "board.alert": "{count} esta semana. La más próxima: {next}.",
     "board.alert.count.one": "{n} licitación pendiente de postular cierra",
@@ -3118,7 +3121,7 @@ const MESSAGES = {
     "radar.empty.nodata.title": "Aún no hay licitaciones cargadas",
     "radar.empty.nodata.text": "Scout las descarga de Mercado Público en segundo plano. Si es tu primer uso, vuelve en unos minutos; si sigue vacío, revisa el ticket y la conexión en Ajustes.",
     "radar.empty.nodata.text.ask": "Scout las descarga de Mercado Público en segundo plano. Si es tu primer uso, vuelve en unos minutos; si sigue vacío, pide a quien administra Scout que revise el ticket de Mercado Público.",
-    "radar.empty.action": "Ver el radar",
+    "radar.empty.action": "Ver oportunidades",
     "radar.empty.clear": "Quitar todos los filtros",
     "radar.error.title": "No pudimos conectar con Scout",
     "radar.error.text": "Revisa que el servidor siga en marcha e inténtalo de nuevo.",
@@ -3144,7 +3147,8 @@ const MESSAGES = {
     "auth.setup.submit": "Crear cuenta",
     "auth.login.title": "Iniciar sesión",
     "auth.login.sub": "Ingresa con tu usuario y contraseña de Scout.",
-    "auth.forgot": "¿Olvidaste tu contraseña? Pídele una nueva a quien administra Scout. Si eres el dueño, la documentación explica cómo recuperar el acceso.",
+    "auth.forgot.lead": "¿Olvidaste tu contraseña?",
+    "auth.forgot": "Pídele una nueva a quien administra Scout. Si eres el dueño, la documentación explica cómo recuperar el acceso.",
     "auth.insecure": "Inicio de sesión desactivado (SCOUT_INSECURE_NO_AUTH=1): cualquiera que llegue a este servidor puede ver y cambiar todos los datos. Solo para pruebas y demos.",
     "auth.login.submit": "Entrar",
     "auth.username": "Usuario",
@@ -3177,17 +3181,19 @@ const MESSAGES = {
     "auth.who": "Sesión iniciada como",
     "auth.reveal": "Mostrar contraseña",
     "auth.caps": "Bloq Mayús está activado.",
-    "auth.foot": "Licitaciones de Mercado Público, Chile",
-    "auth.hero.kicker": "Radar de licitaciones",
-    "auth.hero.title": "Las licitaciones que calzan con tu negocio, cada día.",
-    "auth.hero.p1": "Radar diario",
-    "auth.hero.p1.sub": "Las licitaciones nuevas, ordenadas según tu perfil.",
-    "auth.hero.p2": "Plazos a la vista",
-    "auth.hero.p2.sub": "Tu lista y un calendario con cada fecha de cierre.",
-    "auth.hero.p3": "Tus datos quedan contigo",
-    "auth.hero.p3.sub": "Funciona en tu computador o en tu propio servidor.",
+    "auth.foot": "Licitaciones y Compra Ágil de Mercado Público, Chile. Tus datos quedan contigo.",
+    "auth.hero.title": "Di qué vendes.\nScout encuentra dónde ofertar.",
     "auth.hero.tag.match": "Calza con tu perfil",
-    "auth.hero.tag.closing": "Cierra pronto",
+    "auth.hero.sub": "Licitaciones y Compra Ágil, en una sola búsqueda.",
+    "auth.demo.query": "aseo",
+    "auth.demo.tender": "Licitación",
+    "auth.demo.quick": "Compra Ágil",
+    "auth.demo.days9": "Cierra en 9 días",
+    "auth.demo.tomorrow": "Cierra mañana",
+    "auth.demo.days12": "Cierra en 12 días",
+    "auth.demo.title1": "Servicio de aseo para oficinas municipales",
+    "auth.demo.title2": "Insumos de aseo para jardines infantiles",
+    "auth.demo.title3": "Aseo de dependencias hospitalarias",
     "users.nav": "Usuarios",
     "users.title": "Usuarios",
     "users.help": "Administra quién puede entrar y qué permisos tiene cada persona.",
@@ -3223,7 +3229,7 @@ const MESSAGES = {
     "perm.group.settings": "Configuración",
     "perm.group.administration": "Administración",
     "perm.view": "Ver licitaciones y la lista",
-    "perm.view.desc": "Entrar a Scout y ver el radar, la lista, los documentos y la actividad.",
+    "perm.view.desc": "Entrar a Scout y ver las oportunidades, la lista, los documentos y la actividad.",
     "perm.edit_list": "Editar la lista",
     "perm.edit_list.desc": "Guardar, descartar y mover licitaciones, escribir notas e importar listas.",
     "perm.propose_bid": "Proponer postulaciones",
@@ -3466,7 +3472,7 @@ const MESSAGES = {
     "title": "Scout · Public tenders for your business",
     "skip": "Skip to content",
     "nav.label": "Sections",
-    "nav.radar": "Radar",
+    "nav.radar": "Opportunities",
     "nav.list": "My list",
     "nav.explore": "Explore",
     "nav.profile": "My profile",
@@ -3478,7 +3484,7 @@ const MESSAGES = {
     "prefs.auto": "Auto",
     "prefs.dark": "Dark",
     "prefs.language": "Language",
-    "ws.tagline": "Tender radar",
+    "ws.tagline": "Tenders and Compra Ágil",
     "nav.group.work": "Work",
     "nav.group.discover": "Discover",
     "topbar.theme": "Change theme",
@@ -3544,7 +3550,7 @@ const MESSAGES = {
     "detail.label": "Tender details",
     "detail.notfound.title": "We couldn't find this tender",
     "detail.notfound.text": "It may not be in the loaded data.",
-    "detail.notfound.action": "Back to the radar",
+    "detail.notfound.action": "Back to Opportunities",
     "detail.error.title": "We couldn't load the tender",
     "detail.error.text": "Try again in a few seconds.",
     "detail.description": "Description",
@@ -3755,7 +3761,7 @@ const MESSAGES = {
     "map.none": "No awards recorded in the loaded data.",
     "map.error.title": "We couldn't load the map",
     "map.unknown_amount": "amount not reported",
-    "prof.subtitle": "Tell us what you do precisely. The more specific, the less noise in your radar. On the right you see the effect right away.",
+    "prof.subtitle": "Tell us what you do precisely. The more specific, the better your results. On the right you see the effect right away.",
     "prof.what.title": "What exactly do you do?",
     "prof.what.help": "Describe your activity in your own words and pick what fits. Each option is an official type of product or service.",
     "prof.activity": "My activity",
@@ -3772,7 +3778,7 @@ const MESSAGES = {
     "prof.exclude": "Hide if it says",
     "prof.exclude.placeholder": "rental, gardening, industrial",
     "prof.exclude.help": "Looked up in the name and products, not in the description.",
-    "prof.learn": "You discarded {count} that mention «{word}». Hide «{word}» from your radar?",
+    "prof.learn": "You discarded {count} that mention «{word}». Hide «{word}» from your results?",
     "prof.learn.count.one": "{n} tender",
     "prof.learn.count.other": "{n} tenders",
     "prof.learn.yes": "Hide «{word}»",
@@ -3789,7 +3795,7 @@ const MESSAGES = {
     "prof.saved.flash": "Changes saved",
     "money.upto": "Up to {amount}",
     "filter.without": "Without «{word}»",
-    "pv.title": "How your radar looks",
+    "pv.title": "What you will find",
     "pv.help": "Each filter narrows down the open tenders.",
     "pv.all": "Open today",
     "pv.rubro": "In what you do",
@@ -3804,11 +3810,11 @@ const MESSAGES = {
     "pv.gauge.mid": "Medium profile: you can still refine with a more specific category or words.",
     "pv.gauge.broad": "Broad profile: you will see a lot of noise. Pick a specific category.",
     "pv.samples": "Some that match",
-    "pv.show": "See the {n} in the radar",
+    "pv.show": "See the {n} opportunities",
     "pv.empty": "Pick what you do to see how many tenders match.",
     "nav.home": "Home",
     "home.title": "Home",
-    "home.subtitle": "{date} · what needs your attention and how your radar is doing.",
+    "home.subtitle": "{date} · what needs your attention and your open opportunities.",
     "home.attention": "Needs your attention",
     "home.changes": "What changed",
     "sched.title": "Key dates",
@@ -3844,22 +3850,22 @@ const MESSAGES = {
     "change.detail": "Recent changes",
     "home.attention.all": "Go to My list",
     "home.attention.empty.title": "Nothing pending",
-    "home.attention.empty.text": "Save tenders from the radar or Explore and you will see which close first here.",
+    "home.attention.empty.text": "Save tenders from Opportunities or Explore and you will see which close first here.",
     "home.open": "Open",
     "home.docs": "{done} of {total} documents ready",
     "home.new": "New for you",
     "home.new.since": "since {date}",
-    "home.new.all": "See in the radar",
-    "home.new.empty": "Nothing new since your last visit. Check the radar or refine your profile.",
+    "home.new.all": "See in Opportunities",
+    "home.new.empty": "Nothing new since your last visit. Check Opportunities or refine your profile.",
     "home.funnel": "Your funnel",
     "home.funnel.hint": "Your success rate appears once you mark at least 3 results. Today you have {n}.",
     "home.funnel.rate": "You won {won} of {total} tenders with a result ({pct}%).",
-    "home.radar": "Your radar",
+    "home.radar": "For you",
     "home.radar.matches": "Match your profile",
     "home.radar.today": "Close within 24 hours",
     "home.radar.week": "Close within 7 days",
     "home.radar.profile": "Refine my profile",
-    "home.radar.see": "See the radar",
+    "home.radar.see": "See opportunities",
     "home.rivals": "Competitors you follow",
     "home.rivals.all": "See in the Map",
     "home.error": "We couldn't load your home. Try again in a few seconds.",
@@ -3879,7 +3885,7 @@ const MESSAGES = {
     "cal.legend.soon": "In 2 to 5 days",
     "cal.legend.later": "Later",
     "cal.legend.won": "Awarded",
-    "cal.empty": "No upcoming deadlines. Save tenders from the radar to see them here.",
+    "cal.empty": "No upcoming deadlines. Save an opportunity to see it here.",
     "cal.google": "+ Google",
     "cal.google.title": "Add to Google Calendar",
     "cal.error": "We couldn't load your deadlines.",
@@ -4036,7 +4042,7 @@ const MESSAGES = {
     "set.export.title": "Export",
     "set.export.help": "One Excel file with your list, your notes and your competitors.",
     "set.export.saved": "My list",
-    "set.export.radar": "Radar",
+    "set.export.radar": "Opportunities",
     "set.export.watchlist": "Competitors",
     "set.import.title": "Bring in data from a spreadsheet",
     "set.import.help": "Excel or CSV. Scout works out what it holds and never deletes anything: it only adds or updates. Accepted statuses: saved, pending, applied, won, lost, discarded (or the Spanish names).",
@@ -4093,8 +4099,7 @@ const MESSAGES = {
     "date.prev.year": "Previous year",
     "date.next.year": "Next year",
     "prefs.accent": "Color theme",
-    "prefs.accent.help": "Background, sidebar and button colors.",
-    "accent.vigia": "Vigía",
+    "prefs.accent.help": "Background, sidebar and highlight colors.",
     "accent.violeta": "Violet",
     "accent.turquesa": "Turquoise",
     "accent.cobalto": "Cobalt",
@@ -4102,7 +4107,7 @@ const MESSAGES = {
     "accent.indigo": "Indigo",
     "set.export.button": "Download Excel",
     "set.export.more": "More formats",
-    "set.export.radar.xlsx": "Radar (Excel)",
+    "set.export.radar.xlsx": "Opportunities (Excel)",
     "set.import.choose": "Choose file",
     "set.import.drop": "or drag the file here",
     "set.import.template.follows": "My list template",
@@ -4210,13 +4215,13 @@ const MESSAGES = {
     "ob.ticket.todo": "Without it Scout cannot fetch new tenders. It is free.",
     "ob.ticket.go": "Connect",
     "ob.profile": "Tell us what you do",
-    "ob.profile.done": "Your profile already filters the radar.",
+    "ob.profile.done": "Your profile already filters the results.",
     "ob.profile.todo": "Pick your activity and Scout filters the tenders that match.",
     "ob.profile.go": "Go to My profile",
     "ob.save": "Save your first tender",
     "ob.save.done": "You already have tenders in My list.",
-    "ob.save.todo": "Use the bookmark on any radar row. Then follow it in My list.",
-    "ob.save.go": "Open the radar",
+    "ob.save.todo": "Use the bookmark on any opportunity. Then follow it in My list.",
+    "ob.save.go": "See opportunities",
     "ob.digest": "Get a summary every week",
     "ob.digest.done": "On, it goes to {email}.",
     "ob.digest.todo": "The new ones and the coming deadlines, in your email.",
@@ -4261,7 +4266,7 @@ const MESSAGES = {
     "board.title": "My list",
     "board.subtitle": "What you saved, sorted by how your bid is going. Drag a card or change its status so you never miss a deadline.",
     "board.empty.title": "Nothing in your list yet",
-    "board.empty.text": "Save tenders from the radar or Explore and follow them here.",
+    "board.empty.text": "Save tenders from Opportunities or Explore and follow them here.",
     "board.empty.action": "Explore tenders",
     "board.alert": "{count} this week. Closest: {next}.",
     "board.alert.count.one": "{n} tender pending to bid on closes",
@@ -4330,7 +4335,7 @@ const MESSAGES = {
     "radar.empty.nodata.title": "No tenders loaded yet",
     "radar.empty.nodata.text": "Scout downloads them from Mercado Público in the background. If this is your first run, check back in a few minutes; if it stays empty, check the ticket and the connection in Settings.",
     "radar.empty.nodata.text.ask": "Scout downloads them from Mercado Público in the background. If this is your first run, check back in a few minutes; if it stays empty, ask whoever manages Scout to check the Mercado Público ticket.",
-    "radar.empty.action": "Back to the radar",
+    "radar.empty.action": "See opportunities",
     "radar.empty.clear": "Clear all filters",
     "radar.error.title": "We could not reach Scout",
     "radar.error.text": "Check that the server is still running and try again.",
@@ -4356,7 +4361,8 @@ const MESSAGES = {
     "auth.setup.submit": "Create account",
     "auth.login.title": "Sign in",
     "auth.login.sub": "Sign in with your Scout username and password.",
-    "auth.forgot": "Forgot your password? Ask whoever manages Scout for a new one. If you are the owner, the documentation explains how to regain access.",
+    "auth.forgot.lead": "Forgot your password?",
+    "auth.forgot": "Ask whoever manages Scout for a new one. If you are the owner, the documentation explains how to regain access.",
     "auth.insecure": "Sign-in is turned off (SCOUT_INSECURE_NO_AUTH=1): anyone who reaches this server can see and change all data. For tests and demos only.",
     "auth.login.submit": "Sign in",
     "auth.username": "Username",
@@ -4389,17 +4395,19 @@ const MESSAGES = {
     "auth.who": "Signed in as",
     "auth.reveal": "Show password",
     "auth.caps": "Caps Lock is on.",
-    "auth.foot": "Public tenders from Mercado Público, Chile",
-    "auth.hero.kicker": "Tender radar",
-    "auth.hero.title": "The public tenders that fit your business, every day.",
-    "auth.hero.p1": "Daily radar",
-    "auth.hero.p1.sub": "New tenders, ranked against your profile.",
-    "auth.hero.p2": "Deadlines in sight",
-    "auth.hero.p2.sub": "Your list and a calendar with every closing date.",
-    "auth.hero.p3": "Your data stays with you",
-    "auth.hero.p3.sub": "Runs on your computer or on your own server.",
+    "auth.foot": "Tenders and Compra Ágil from Mercado Público, Chile. Your data stays with you.",
+    "auth.hero.title": "Say what you sell.\nScout finds where to bid.",
     "auth.hero.tag.match": "Fits your profile",
-    "auth.hero.tag.closing": "Closing soon",
+    "auth.hero.sub": "Tenders and Compra Ágil, in a single search.",
+    "auth.demo.query": "cleaning",
+    "auth.demo.tender": "Tender",
+    "auth.demo.quick": "Compra Ágil",
+    "auth.demo.days9": "Closes in 9 days",
+    "auth.demo.tomorrow": "Closes tomorrow",
+    "auth.demo.days12": "Closes in 12 days",
+    "auth.demo.title1": "Cleaning service for municipal offices",
+    "auth.demo.title2": "Cleaning supplies for kindergartens",
+    "auth.demo.title3": "Cleaning of hospital facilities",
     "users.nav": "Users",
     "users.title": "Users",
     "users.help": "Manage who can sign in and what each person is allowed to do.",
@@ -4435,7 +4443,7 @@ const MESSAGES = {
     "perm.group.settings": "Settings",
     "perm.group.administration": "Administration",
     "perm.view": "See tenders and the list",
-    "perm.view.desc": "Sign in to Scout and see the radar, the list, documents and activity.",
+    "perm.view.desc": "Sign in to Scout and see opportunities, the list, documents and activity.",
     "perm.edit_list": "Edit the list",
     "perm.edit_list.desc": "Save, discard and move tenders, write notes and import lists.",
     "perm.propose_bid": "Propose bids",
@@ -4778,7 +4786,7 @@ function setupAccent() {
       next.focus();
     });
   });
-  setAccent(document.documentElement.dataset.accent || "vigia");
+  setAccent(document.documentElement.dataset.accent || "indigo");
 }
 
 function setupPreferences() {
@@ -7552,7 +7560,7 @@ async function renderOnboarding() {
   box.replaceChildren(section);
 }
 
-const TOUR_VISUALS = ["<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g fill=\"none\" stroke=\"var(--accent)\" stroke-opacity=\".25\" stroke-width=\"1.5\"><circle cx=\"170\" cy=\"95\" r=\"34\"/><circle cx=\"170\" cy=\"95\" r=\"62\"/><circle cx=\"170\" cy=\"95\" r=\"90\"/></g><g class=\"tv-s\"><path d=\"M170 95L170 5A90 90 0 0 1 233 31Z\" fill=\"var(--accent)\" opacity=\".16\"/><line x1=\"170\" y1=\"95\" x2=\"170\" y2=\"5\" stroke=\"var(--accent)\" stroke-width=\"2\"/></g><g fill=\"var(--accent)\"><circle class=\"tv-bl\" cx=\"215\" cy=\"55\" r=\"6\"/><circle class=\"tv-bl tv-b2\" cx=\"125\" cy=\"135\" r=\"6\"/><circle class=\"tv-bl tv-b3\" cx=\"130\" cy=\"50\" r=\"6\"/><circle cx=\"170\" cy=\"95\" r=\"6\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><rect x=\"40\" y=\"10\" width=\"260\" height=\"30\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><g><rect class=\"tv-pop\" x=\"48\" y=\"17\" width=\"58\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/><rect class=\"tv-pop tv-p2\" x=\"112\" y=\"17\" width=\"70\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/><rect class=\"tv-pop tv-p3\" x=\"188\" y=\"17\" width=\"54\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/></g>\n<g class=\"tv-rw\"><rect x=\"40\" y=\"52\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"61\" width=\"120\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"73\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-fade\"><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"92\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"101\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"113\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"132\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"141\" width=\"100\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"153\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"40\" y=\"14\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"23\" width=\"130\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"35\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"23\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"58\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"67\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"79\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"67\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"102\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"111\" width=\"110\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"123\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"111\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r4\"><rect x=\"40\" y=\"146\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"155\" width=\"140\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"167\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"155\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g font-size=\"9\" font-weight=\"700\" fill=\"var(--accent)\" text-anchor=\"middle\"><text x=\"262\" y=\"31\">Compra Ágil</text><text x=\"262\" y=\"75\">Licitación</text><text x=\"262\" y=\"119\">Compra Ágil</text><text x=\"262\" y=\"163\">Licitación</text></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><rect x=\"50\" y=\"8\" width=\"240\" height=\"174\" rx=\"14\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"50\" y=\"8\" width=\"240\" height=\"34\" rx=\"14\" fill=\"var(--accent-soft)\"/><rect x=\"66\" y=\"21\" width=\"70\" height=\"8\" rx=\"4\" fill=\"var(--accent)\"/>\n<g fill=\"var(--mute)\" opacity=\".35\"><circle cx=\"76\" cy=\"68\" r=\"3\"/><circle cx=\"76\" cy=\"96\" r=\"3\"/><circle cx=\"76\" cy=\"124\" r=\"3\"/><circle cx=\"76\" cy=\"152\" r=\"3\"/><circle cx=\"107\" cy=\"68\" r=\"3\"/><circle cx=\"107\" cy=\"96\" r=\"3\"/><circle cx=\"107\" cy=\"124\" r=\"3\"/><circle cx=\"107\" cy=\"152\" r=\"3\"/><circle cx=\"138\" cy=\"68\" r=\"3\"/><circle cx=\"138\" cy=\"96\" r=\"3\"/><circle cx=\"138\" cy=\"124\" r=\"3\"/><circle cx=\"138\" cy=\"152\" r=\"3\"/><circle cx=\"169\" cy=\"68\" r=\"3\"/><circle cx=\"169\" cy=\"96\" r=\"3\"/><circle cx=\"169\" cy=\"124\" r=\"3\"/><circle cx=\"169\" cy=\"152\" r=\"3\"/><circle cx=\"200\" cy=\"68\" r=\"3\"/><circle cx=\"200\" cy=\"96\" r=\"3\"/><circle cx=\"200\" cy=\"124\" r=\"3\"/><circle cx=\"200\" cy=\"152\" r=\"3\"/><circle cx=\"231\" cy=\"68\" r=\"3\"/><circle cx=\"231\" cy=\"96\" r=\"3\"/><circle cx=\"231\" cy=\"124\" r=\"3\"/><circle cx=\"231\" cy=\"152\" r=\"3\"/><circle cx=\"262\" cy=\"68\" r=\"3\"/><circle cx=\"262\" cy=\"96\" r=\"3\"/><circle cx=\"262\" cy=\"124\" r=\"3\"/><circle cx=\"262\" cy=\"152\" r=\"3\"/></g>\n<circle class=\"tv-pulse\" cx=\"169\" cy=\"96\" r=\"9\" fill=\"var(--accent)\"/><circle cx=\"169\" cy=\"96\" r=\"9\" fill=\"var(--accent)\"/><text x=\"169\" y=\"99.5\" font-size=\"9\" font-weight=\"700\" fill=\"var(--accent-ink)\" text-anchor=\"middle\">!</text>\n<rect x=\"200\" y=\"124\" width=\"64\" height=\"18\" rx=\"9\" fill=\"var(--warn-soft)\"/><rect x=\"208\" y=\"131\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--warn)\"/></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g fill=\"var(--surface)\" stroke=\"var(--line)\"><rect x=\"30\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/><rect x=\"127\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/><rect x=\"224\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/></g>\n<g fill=\"var(--mute)\" opacity=\".5\"><rect x=\"42\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/><rect x=\"139\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/><rect x=\"236\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/></g>\n<rect x=\"40\" y=\"96\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--accent-soft)\"/><rect x=\"234\" y=\"44\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--ok-soft)\"/>\n<g class=\"tv-mv\"><rect x=\"40\" y=\"44\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--accent)\"/><rect x=\"48\" y=\"53\" width=\"38\" height=\"5\" rx=\"2\" fill=\"var(--accent-ink)\"/><rect x=\"48\" y=\"64\" width=\"24\" height=\"4\" rx=\"2\" fill=\"var(--accent-ink)\" opacity=\".6\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"40\" y=\"12\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"21\" width=\"120\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"33\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"54\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"63\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"75\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"96\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"105\" width=\"100\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"117\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r4\"><rect x=\"40\" y=\"138\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"147\" width=\"130\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"159\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g>\n<g><rect class=\"tv-pop\" x=\"250\" y=\"21\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/><rect class=\"tv-pop tv-p2\" x=\"250\" y=\"63\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/><rect class=\"tv-pop tv-p3\" x=\"250\" y=\"105\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--warn-soft)\"/><rect class=\"tv-pop tv-p3\" x=\"250\" y=\"147\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"36\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"48\" y=\"36\" width=\"40\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"48\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"48\" y=\"62\" width=\"50\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"48\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g>\n<g class=\"tv-rw tv-r2\"><rect x=\"128\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"140\" y=\"36\" width=\"44\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"140\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"140\" y=\"62\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"140\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--warn-soft)\"/></g>\n<g class=\"tv-rw tv-r3\"><rect x=\"220\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"232\" y=\"36\" width=\"36\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"232\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"232\" y=\"62\" width=\"46\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"232\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g>\n<g fill=\"none\" stroke=\"var(--ok)\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"tv-tk\" d=\"M58 148l4 4 8-8\"/><path class=\"tv-tk tv-t3\" d=\"M242 148l4 4 8-8\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><circle cx=\"104\" cy=\"95\" r=\"42\" fill=\"var(--accent-soft)\"/><g class=\"tv-sp\"><g transform=\"translate(104 95) scale(2.3) translate(-12 -12)\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></g></g><path d=\"M152 95h40\" fill=\"none\" stroke=\"var(--accent)\" stroke-opacity=\".45\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"2 7\"/><rect x=\"200\" y=\"50\" width=\"108\" height=\"92\" rx=\"12\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"224\" y=\"68\" width=\"60\" height=\"42\" rx=\"6\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\" stroke-width=\"2\"/><path d=\"M226 72l28 22 28-22\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\" stroke-linejoin=\"round\"/><rect x=\"224\" y=\"120\" width=\"44\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".6\"/><circle class=\"tv-pop tv-p3\" cx=\"302\" cy=\"54\" r=\"8\" fill=\"var(--accent)\"/></svg>"];
+const TOUR_VISUALS = ["<svg aria-hidden='true' viewBox='0 0 340 190'><rect x='40' y='12' width='260' height='40' rx='12' fill='var(--surface)' stroke='var(--line-strong)'/><g fill='none' stroke='var(--mute)' stroke-width='2' stroke-linecap='round'><circle cx='62' cy='31' r='7'/><path d='M67 36l5 5'/></g><rect x='84' y='28' width='74' height='8' rx='4' fill='var(--ink)'/><rect x='163' y='22' width='2.5' height='20' rx='1' fill='var(--accent)'/><g class='tv-rw'><rect x='40' y='62' width='260' height='36' rx='10' fill='var(--surface)' stroke='var(--accent)' stroke-width='1.5'/><rect x='56' y='72' width='150' height='7' rx='3' fill='var(--ink)' opacity='.8'/><rect x='56' y='85' width='90' height='5' rx='2' fill='var(--mute)' opacity='.5'/><circle cx='276' cy='80' r='6' fill='var(--accent)'/></g><g class='tv-rw tv-r2'><rect x='40' y='104' width='260' height='36' rx='10' fill='var(--surface)' stroke='var(--line)' stroke-width='1'/><rect x='56' y='114' width='128' height='7' rx='3' fill='var(--ink)' opacity='.8'/><rect x='56' y='127' width='68' height='5' rx='2' fill='var(--mute)' opacity='.5'/><rect x='252' y='119' width='32' height='6' rx='3' fill='var(--mute)' opacity='.35'/></g><g class='tv-rw tv-r3'><rect x='40' y='146' width='260' height='36' rx='10' fill='var(--surface)' stroke='var(--line)' stroke-width='1'/><rect x='56' y='156' width='140' height='7' rx='3' fill='var(--ink)' opacity='.8'/><rect x='56' y='169' width='80' height='5' rx='2' fill='var(--mute)' opacity='.5'/><rect x='252' y='161' width='32' height='6' rx='3' fill='var(--mute)' opacity='.35'/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><rect x=\"40\" y=\"10\" width=\"260\" height=\"30\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><g><rect class=\"tv-pop\" x=\"48\" y=\"17\" width=\"58\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/><rect class=\"tv-pop tv-p2\" x=\"112\" y=\"17\" width=\"70\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/><rect class=\"tv-pop tv-p3\" x=\"188\" y=\"17\" width=\"54\" height=\"16\" rx=\"8\" fill=\"var(--accent)\"/></g>\n<g class=\"tv-rw\"><rect x=\"40\" y=\"52\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"61\" width=\"120\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"73\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-fade\"><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"92\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"101\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"113\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"132\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"141\" width=\"100\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"153\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"40\" y=\"14\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"23\" width=\"130\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"35\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"23\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"58\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"67\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"79\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"67\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"102\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"111\" width=\"110\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"123\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"111\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g class=\"tv-rw tv-r4\"><rect x=\"40\" y=\"146\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"155\" width=\"140\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"167\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"238\" y=\"155\" width=\"48\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/></g><g font-size=\"9\" font-weight=\"700\" fill=\"var(--accent)\" text-anchor=\"middle\"><text x=\"262\" y=\"31\">Compra Ágil</text><text x=\"262\" y=\"75\">Licitación</text><text x=\"262\" y=\"119\">Compra Ágil</text><text x=\"262\" y=\"163\">Licitación</text></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><rect x=\"50\" y=\"8\" width=\"240\" height=\"174\" rx=\"14\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"50\" y=\"8\" width=\"240\" height=\"34\" rx=\"14\" fill=\"var(--accent-soft)\"/><rect x=\"66\" y=\"21\" width=\"70\" height=\"8\" rx=\"4\" fill=\"var(--accent)\"/>\n<g fill=\"var(--mute)\" opacity=\".35\"><circle cx=\"76\" cy=\"68\" r=\"3\"/><circle cx=\"76\" cy=\"96\" r=\"3\"/><circle cx=\"76\" cy=\"124\" r=\"3\"/><circle cx=\"76\" cy=\"152\" r=\"3\"/><circle cx=\"107\" cy=\"68\" r=\"3\"/><circle cx=\"107\" cy=\"96\" r=\"3\"/><circle cx=\"107\" cy=\"124\" r=\"3\"/><circle cx=\"107\" cy=\"152\" r=\"3\"/><circle cx=\"138\" cy=\"68\" r=\"3\"/><circle cx=\"138\" cy=\"96\" r=\"3\"/><circle cx=\"138\" cy=\"124\" r=\"3\"/><circle cx=\"138\" cy=\"152\" r=\"3\"/><circle cx=\"169\" cy=\"68\" r=\"3\"/><circle cx=\"169\" cy=\"96\" r=\"3\"/><circle cx=\"169\" cy=\"124\" r=\"3\"/><circle cx=\"169\" cy=\"152\" r=\"3\"/><circle cx=\"200\" cy=\"68\" r=\"3\"/><circle cx=\"200\" cy=\"96\" r=\"3\"/><circle cx=\"200\" cy=\"124\" r=\"3\"/><circle cx=\"200\" cy=\"152\" r=\"3\"/><circle cx=\"231\" cy=\"68\" r=\"3\"/><circle cx=\"231\" cy=\"96\" r=\"3\"/><circle cx=\"231\" cy=\"124\" r=\"3\"/><circle cx=\"231\" cy=\"152\" r=\"3\"/><circle cx=\"262\" cy=\"68\" r=\"3\"/><circle cx=\"262\" cy=\"96\" r=\"3\"/><circle cx=\"262\" cy=\"124\" r=\"3\"/><circle cx=\"262\" cy=\"152\" r=\"3\"/></g>\n<circle class=\"tv-pulse\" cx=\"169\" cy=\"96\" r=\"9\" fill=\"var(--accent)\"/><circle cx=\"169\" cy=\"96\" r=\"9\" fill=\"var(--accent)\"/><text x=\"169\" y=\"99.5\" font-size=\"9\" font-weight=\"700\" fill=\"var(--accent-ink)\" text-anchor=\"middle\">!</text>\n<rect x=\"200\" y=\"124\" width=\"64\" height=\"18\" rx=\"9\" fill=\"var(--warn-soft)\"/><rect x=\"208\" y=\"131\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--warn)\"/></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g fill=\"var(--surface)\" stroke=\"var(--line)\"><rect x=\"30\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/><rect x=\"127\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/><rect x=\"224\" y=\"12\" width=\"86\" height=\"166\" rx=\"10\"/></g>\n<g fill=\"var(--mute)\" opacity=\".5\"><rect x=\"42\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/><rect x=\"139\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/><rect x=\"236\" y=\"24\" width=\"34\" height=\"5\" rx=\"2\"/></g>\n<rect x=\"40\" y=\"96\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--accent-soft)\"/><rect x=\"234\" y=\"44\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--ok-soft)\"/>\n<g class=\"tv-mv\"><rect x=\"40\" y=\"44\" width=\"66\" height=\"34\" rx=\"8\" fill=\"var(--accent)\"/><rect x=\"48\" y=\"53\" width=\"38\" height=\"5\" rx=\"2\" fill=\"var(--accent-ink)\"/><rect x=\"48\" y=\"64\" width=\"24\" height=\"4\" rx=\"2\" fill=\"var(--accent-ink)\" opacity=\".6\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"40\" y=\"12\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"21\" width=\"120\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"33\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r2\"><rect x=\"40\" y=\"54\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"63\" width=\"150\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"75\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r3\"><rect x=\"40\" y=\"96\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"105\" width=\"100\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"117\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g><g class=\"tv-rw tv-r4\"><rect x=\"40\" y=\"138\" width=\"260\" height=\"34\" rx=\"9\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"54\" y=\"147\" width=\"130\" height=\"7\" rx=\"3\" fill=\"var(--ink)\" opacity=\".8\"/><rect x=\"54\" y=\"159\" width=\"70\" height=\"5\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/></g>\n<g><rect class=\"tv-pop\" x=\"250\" y=\"21\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/><rect class=\"tv-pop tv-p2\" x=\"250\" y=\"63\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--accent-soft)\"/><rect class=\"tv-pop tv-p3\" x=\"250\" y=\"105\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--warn-soft)\"/><rect class=\"tv-pop tv-p3\" x=\"250\" y=\"147\" width=\"42\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><g class=\"tv-rw\"><rect x=\"36\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"48\" y=\"36\" width=\"40\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"48\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"48\" y=\"62\" width=\"50\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"48\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g>\n<g class=\"tv-rw tv-r2\"><rect x=\"128\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"140\" y=\"36\" width=\"44\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"140\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"140\" y=\"62\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"140\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--warn-soft)\"/></g>\n<g class=\"tv-rw tv-r3\"><rect x=\"220\" y=\"22\" width=\"84\" height=\"146\" rx=\"10\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"232\" y=\"36\" width=\"36\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".7\"/><rect x=\"232\" y=\"52\" width=\"60\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"232\" y=\"62\" width=\"46\" height=\"4\" rx=\"2\" fill=\"var(--mute)\" opacity=\".5\"/><rect x=\"232\" y=\"140\" width=\"56\" height=\"16\" rx=\"8\" fill=\"var(--ok-soft)\"/></g>\n<g fill=\"none\" stroke=\"var(--ok)\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"tv-tk\" d=\"M58 148l4 4 8-8\"/><path class=\"tv-tk tv-t3\" d=\"M242 148l4 4 8-8\"/></g></svg>", "<svg aria-hidden=\"true\" viewBox=\"0 0 340 190\"><circle cx=\"104\" cy=\"95\" r=\"42\" fill=\"var(--accent-soft)\"/><g class=\"tv-sp\"><g transform=\"translate(104 95) scale(2.3) translate(-12 -12)\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></g></g><path d=\"M152 95h40\" fill=\"none\" stroke=\"var(--accent)\" stroke-opacity=\".45\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"2 7\"/><rect x=\"200\" y=\"50\" width=\"108\" height=\"92\" rx=\"12\" fill=\"var(--surface)\" stroke=\"var(--line)\"/><rect x=\"224\" y=\"68\" width=\"60\" height=\"42\" rx=\"6\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\" stroke-width=\"2\"/><path d=\"M226 72l28 22 28-22\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\" stroke-linejoin=\"round\"/><rect x=\"224\" y=\"120\" width=\"44\" height=\"6\" rx=\"3\" fill=\"var(--ink)\" opacity=\".6\"/><circle class=\"tv-pop tv-p3\" cx=\"302\" cy=\"54\" r=\"8\" fill=\"var(--accent)\"/></svg>"];
 const TOUR_STEPS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
 let tourIndex = -1;
 let tourOpener = null;
@@ -9473,7 +9481,7 @@ async function showDetail(code) {
 const TABS = ["inicio", "radar", "seguimiento", "calendario", "documentos", "explorar", "perfil", "mapa", "ajustes"];
 
 const NAV_KEYS = { inicio: "nav.home", radar: "nav.radar", seguimiento: "nav.list", calendario: "nav.calendar", documentos: "nav.documents", explorar: "nav.explore", perfil: "nav.profile", mapa: "nav.map", ajustes: "nav.settings" };
-const NAV_ICONS = { inicio: "home", radar: "radar", seguimiento: "list", calendario: "calendar", documentos: "file", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
+const NAV_ICONS = { inicio: "home", radar: "opps", seguimiento: "list", calendario: "calendar", documentos: "file", explorar: "compass", perfil: "user", mapa: "map", ajustes: "gear" };
 
 function show(tab) {
   $("crumb").textContent = t(NAV_KEYS[tab]);
@@ -9558,7 +9566,7 @@ function paletteGroups(query) {
   const tenders = palette.tenders.map((tender) => ({
     label: sentenceCase(tender.name),
     hint: titleCase(tender.agency),
-    icon: "radar",
+    icon: "opps",
     run: () => { location.hash = "#licitacion/" + encodeURIComponent(tender.code); },
   }));
   return [
@@ -10007,6 +10015,7 @@ function showPasswordChangeScreen(notice) {
   $("authConfirmWrap").hidden = false;
   $("authOrgWrap").hidden = true;
   $("authForgot").hidden = true;
+  $("authScreen").classList.remove("peek");
   $("authAlt").hidden = false;
   $("authEyebrow").hidden = true;
   const who = authState.user && authState.user.username;
@@ -10046,6 +10055,7 @@ function showAuthScreen(isSetup, notice) {
   $("authConfirmWrap").hidden = !isSetup;
   $("authOrgWrap").hidden = !(isSetup && authState.shared);
   $("authForgot").hidden = isSetup;
+  $("authScreen").classList.toggle("peek", !isSetup);
   $("authOrg").value = "";
   $("authPass").autocomplete = isSetup ? "new-password" : "current-password";
   $("authPass").value = "";
@@ -11437,7 +11447,6 @@ function applyTeamUi() {
   const isTeam = authState.mode === "team" && Boolean(authState.user);
   $("sideUser").hidden = !isTeam;
   $("accountCard").hidden = !isTeam;
-  $("wsBrand").hidden = isTeam;
   $("orgSwitcher").hidden = !isTeam;
   if (isTeam) {
     const currentRole = roleLabel(authState.user.role);

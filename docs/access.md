@@ -40,7 +40,7 @@ A role is a set of permissions. The catalogue is fixed in code (`scout.domain.ac
 
 | Group | Permission | Allows |
 |---|---|---|
-| Tenders | `view` | Sign in and see the radar, the list, documents, activity. Every role has it. |
+| Tenders | `view` | Sign in and see opportunities, the list, documents, activity. Every role has it. |
 | Tenders | `edit_list` | Save, discard and move tenders, notes, tracking, imports, watchlist. |
 | Bids | `propose_bid` | Send a tender for approval. |
 | Bids | `decide_bid` | Approve or reject proposals and set a tender to *Applied*. |
@@ -92,7 +92,7 @@ All enforced on the server, in `application/manage_members.py` and `application/
 
 ## First run
 
-1. **Setup page.** While the database has no users, the page shows *Crea tu cuenta* / *Create your account* and asks for a username and a password (and, on a shared server, the organization name). This also happens the first time an existing database from a version without sign-in is opened: all its data is kept as it was. The first organization is organization 1, whose follows, tracking, documents, watchlist, digest subscription, calendar feed and ticket already live in the main database file and data folder, so nothing is moved. A radar profile kept in the browser by those versions is saved to the server the first time the owner signs in, if the server has none yet. Creating the owner, the organization, its roles and the membership is one SQLite `BEGIN IMMEDIATE` transaction that first checks that no user exists, so two simultaneous setups cannot both succeed: the second gets `409 setup_done` (covered by `test_simultaneous_setups_create_a_single_owner`).
+1. **Setup page.** While the database has no users, the page shows *Crea tu cuenta* / *Create your account* and asks for a username and a password (and, on a shared server, the organization name). This also happens the first time an existing database from a version without sign-in is opened: all its data is kept as it was. The first organization is organization 1, whose follows, tracking, documents, watchlist, digest subscription, calendar feed and ticket already live in the main database file and data folder, so nothing is moved. A business profile kept in the browser by those versions is saved to the server the first time the owner signs in, if the server has none yet. Creating the owner, the organization, its roles and the membership is one SQLite `BEGIN IMMEDIATE` transaction that first checks that no user exists, so two simultaneous setups cannot both succeed: the second gets `409 setup_done` (covered by `test_simultaneous_setups_create_a_single_owner`).
 2. **Hosted bootstrap.** A provider can create the owner from the environment so the setup page is never exposed:
 
    | Variable | Meaning |

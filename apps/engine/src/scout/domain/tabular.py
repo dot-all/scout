@@ -76,7 +76,7 @@ STATUS_LABELS_ES: dict[FollowStatus, str] = {
 
 SHEET_NAMES: dict[str, tuple[str, str]] = {
     "saved": ("Mi lista", "My list"),
-    "radar": ("Radar", "Radar"),
+    "radar": ("Oportunidades", "Opportunities"),
     "watchlist": ("Competidores", "Competitors"),
 }
 

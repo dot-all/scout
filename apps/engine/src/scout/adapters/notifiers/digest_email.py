@@ -39,7 +39,7 @@ def render_digest_text(digest: Digest) -> str:
             ]
         if digest.total_new > len(digest.new_matches):
             extra = digest.total_new - len(digest.new_matches)
-            lines += ["", f"y {extra} más en tu radar."]
+            lines += ["", f"y {extra} oportunidades más en Scout."]
         blocks.append("\n".join(lines))
     if digest.deadlines:
         lines = ["PLAZOS DE LAS QUE SIGUES"]
@@ -83,7 +83,9 @@ def render_digest_html(digest: Digest) -> str:
             )
         if digest.total_new > len(digest.new_matches):
             extra = digest.total_new - len(digest.new_matches)
-            parts.append(f"<p style='color:#6e6e73;font-size:13px'>y {extra} más en tu radar.</p>")
+            parts.append(
+                f"<p style='color:#6e6e73;font-size:13px'>y {extra} oportunidades más en Scout.</p>"
+            )
     if digest.deadlines:
         parts.append(heading("Plazos de las que sigues"))
         for deadline in digest.deadlines:

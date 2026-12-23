@@ -1639,7 +1639,7 @@ def create_app(
             agency_codes=tuple(agency_code or ()),
         )
         table = exporter.radar(profile, open_at=now() if open_only else None, sort=sort, lang=lang)
-        return _tabular_response(table, "scout-radar", fmt, delimiter)
+        return _tabular_response(table, "scout-opportunities", fmt, delimiter)
 
     @app.post("/import/follows", dependencies=[Depends(require_local)])
     async def import_follows(request: Request, apply: bool = False) -> ImportReportOut:
