@@ -594,6 +594,7 @@
   .set-row small { display: block; margin-top: 2px; color: var(--mute); font-size: 13px; }
   .set-row .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
   .set-row .ctl input { flex: 1; min-width: 0; }
+  .set-row .ctl input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   .ticket-form .ticket-msg { grid-column: 1 / -1; min-height: 0; margin: 0; }
   .ticket-form .ticket-msg:empty { display: none; }
   .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -1194,6 +1195,11 @@
   @media (max-width: 400px) { .auth-card h1 { font-size: 26px; } }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
+  .side-update { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 600; text-decoration: none; }
+  .side-update:hover { background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent) 12%); }
+  .side-update svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  :root[data-side="mini"] .side-update span { display: none; }
+  :root[data-side="mini"] .side-update { justify-content: center; }
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
   .side-user-info { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; min-width: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color .12s ease-out; }
   .side-user-info:hover, .side-user-info[aria-expanded="true"] { background: var(--hover); }
@@ -1437,6 +1443,7 @@
     <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
     <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
     <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
     <symbol id="ic-gear" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
     <symbol id="ic-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
     <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -1538,6 +1545,7 @@
     </div>
     <div class="side-grow"></div>
     <div>
+      <a class="side-update" id="updateNotice" href="https://github.com/dot-all/scout/releases/latest" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-download"/></svg><span id="updateNoticeText"></span></a>
       <nav role="tablist" aria-orientation="vertical" data-i18n-aria="nav.settings" aria-label="Ajustes">
       <button role="tab" id="tab-ajustes" data-tab="ajustes" aria-controls="ajustes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gear"/></svg><span data-i18n="nav.settings">Ajustes</span></button>
       </nav>
@@ -2137,6 +2145,10 @@
         <div class="set-row">
           <div><b data-i18n="set.about.version"></b></div>
           <div class="ctl"><span class="mono" id="appVersion">MIT</span></div>
+        </div>
+        <div class="set-row" id="updateRow" hidden>
+          <div><b data-i18n="set.about.updates"></b><small data-i18n="set.about.updates.help"></small></div>
+          <div class="ctl"><input type="checkbox" id="updateCheck" data-i18n-aria="set.about.updates" aria-label="Buscar actualizaciones"></div>
         </div>
         <div class="set-row" id="desktopServerRow" hidden>
           <div><b data-i18n="set.about.server"></b><small id="desktopServer"></small></div>
@@ -2863,6 +2875,9 @@ const MESSAGES = {
     "set.reset.confirm": "¿Restablecer el perfil, los filtros, el tema y el idioma?",
     "set.about.title": "Acerca de Scout",
     "set.about.version": "Versión",
+    "set.about.updates": "Buscar actualizaciones",
+    "set.about.updates.help": "Una vez al día Scout pregunta a GitHub si hay una versión nueva. No envía ningún dato tuyo.",
+    "update.available": "Nueva versión {version}",
     "set.about.server": "Dónde se usa Scout",
     "set.about.server.local": "Solo en este computador.",
     "set.about.server.team": "Conectado al servidor de equipo {server}.",
@@ -4077,6 +4092,9 @@ const MESSAGES = {
     "set.reset.confirm": "Reset the profile, filters, theme and language?",
     "set.about.title": "About Scout",
     "set.about.version": "Version",
+    "set.about.updates": "Check for updates",
+    "set.about.updates.help": "Once a day Scout asks GitHub whether a newer version exists. It sends none of your data.",
+    "update.available": "New version {version}",
     "set.about.server": "Where Scout runs",
     "set.about.server.local": "Only on this computer.",
     "set.about.server.team": "Connected to the team server {server}.",
@@ -6546,7 +6564,37 @@ $("boardExport").addEventListener("click", () => {
   ], $("boardExport"));
 });
 
+const UPDATES_KEY = "scout.updates";
+
+function updatesEnabled() {
+  try { return localStorage.getItem(UPDATES_KEY) !== "off"; } catch { return true; }
+}
+
+async function checkForUpdate() {
+  $("updateNotice").hidden = true;
+  $("updateRow").hidden = authState.shared;
+  if (authState.shared || !updatesEnabled()) return;
+  try {
+    const response = await fetch("/update");
+    if (!response.ok) return;
+    const body = await response.json();
+    if (!body.available) return;
+    $("updateNoticeText").textContent = t("update.available", { version: body.latest });
+    $("updateNotice").href = body.url;
+    $("updateNotice").hidden = false;
+  } catch { /* offline or unavailable */ }
+}
+
+function setupUpdates() {
+  $("updateCheck").checked = updatesEnabled();
+  $("updateCheck").addEventListener("change", () => {
+    try { localStorage.setItem(UPDATES_KEY, $("updateCheck").checked ? "on" : "off"); } catch { /* private mode */ }
+    checkForUpdate();
+  });
+}
+
 function setupAbout() {
+  setupUpdates();
   fetch("/health").then((response) => response.json()).then((body) => {
     if (body.version) $("appVersion").textContent = `${body.version} · MIT`;
   }).catch(() => {});
@@ -11642,6 +11690,7 @@ async function enterApp() {
     adoptBrowserProfile();
   }
   applyTeamUi();
+  checkForUpdate();
   renderFilters();
   placePill(false);
   load(true);

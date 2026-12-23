@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 import threading
 import time
@@ -10,6 +11,7 @@ from typing import TextIO
 import uvicorn
 from fastapi import FastAPI
 
+from scout import __version__
 from scout.adapters.files.local_files import LocalFileStore
 from scout.adapters.http.app import create_app
 from scout.adapters.notifiers.digest_email import (
@@ -32,6 +34,7 @@ from scout.adapters.persistence.sqlite_refresh_log import SqliteRefreshLog
 from scout.adapters.persistence.sqlite_subscription import SqliteSubscriptionRepository
 from scout.adapters.persistence.sqlite_tracking import SqliteTrackingRepository
 from scout.adapters.persistence.sqlite_watchlist import SqliteWatchlistRepository
+from scout.adapters.releases.github import GithubReleaseFeed
 from scout.adapters.secrets import open_secret_store
 from scout.adapters.secrets.file_store import EncryptedFileStore
 from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
@@ -39,6 +42,7 @@ from scout.adapters.sources.compra_agil.client import CompraAgilSource
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.adapters.sources.mercado_publico.ticket_check import MercadoPublicoTicketVerifier
 from scout.application.build_digest import BuildDigest
+from scout.application.check_update import CheckUpdate
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.import_tenders import ImportResult, ImportTenders
 from scout.application.ingest_active_tenders import IngestActiveTenders, IngestResult
@@ -222,6 +226,14 @@ def _org_secrets(database_path: Path, organization_id: int) -> SecretStore:
     return EncryptedFileStore(database_path.parent / "orgs" / str(organization_id))
 
 
+def update_check_off() -> bool:
+    return os.environ.get("SCOUT_NO_UPDATE_CHECK") == "1"
+
+
+def build_update_check() -> CheckUpdate:
+    return CheckUpdate(GithubReleaseFeed(), __version__, datetime.now)
+
+
 def build_app(
     repository: TenderRepository,
     database_path: Path,
@@ -328,6 +340,7 @@ def build_app(
         activity=activity,
         proposals=proposals,
         changes=SqliteChangeLog(database_path),
+        updates=None if team or update_check_off() else build_update_check(),
         shared=team,
     )
 
