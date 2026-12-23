@@ -1202,11 +1202,12 @@
   @media (max-width: 400px) { .auth-card h1 { font-size: 26px; } }
   .insecure-banner { position: sticky; top: 0; z-index: 90; margin: 0; padding: 8px var(--space-4); background: #b4232b; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
 
-  .top-update { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-  .top-update:hover { background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent) 12%); }
-  .top-update[hidden] { display: none; }
-  .top-update svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 720px) { .top-update span { display: none; } .top-update { padding: 0 8px; } }
+  .update-bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 38px; padding: 6px 16px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 13px; font-weight: 500; }
+  .update-bar[hidden] { display: none; }
+  .update-bar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .update-bar a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+  .update-bar button { display: grid; place-items: center; width: 26px; height: 26px; margin-left: 6px; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+  .update-bar button:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
   .side-user { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
   .side-user-info { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; min-width: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color .12s ease-out; }
   .side-user-info:hover, .side-user-info[aria-expanded="true"] { background: var(--hover); }
@@ -1569,11 +1570,16 @@
   </aside>
 
   <div class="column">
+    <div class="update-bar" id="updateNotice" role="status" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-download"/></svg>
+      <span id="updateNoticeText"></span>
+      <a id="updateLink" href="https://github.com/dot-all/scout/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="update.get">Descargar</a>
+      <button type="button" id="updateDismiss" data-i18n-aria="update.dismiss" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <header class="topbar">
       <button class="iconbtn sidetoggle" id="sideToggle" type="button" aria-controls="sideNav" aria-expanded="true" data-i18n-aria="topbar.side" aria-label="Contraer menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/></svg></button>
       <div class="crumb"><span>Scout</span><span aria-hidden="true">/</span><b id="crumb"></b></div>
       <button class="cmdk" id="openPalette" type="button" data-i18n-aria="palette.label" aria-label="Buscador y comandos"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="width:16px;height:16px"><use href="#ic-search"/></svg><span data-i18n="palette.open">Buscar o ir a…</span><kbd id="kbdHint">Ctrl K</kbd></button>
-      <a class="top-update" id="updateNotice" href="https://github.com/dot-all/scout/releases/latest" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-download"/></svg><span id="updateNoticeText"></span></a>
       <span class="refresh-note" id="refreshNote" role="status" aria-live="polite"></span>
       <button class="iconbtn" id="refreshBtn" type="button" data-i18n-aria="refresh.label" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/></svg></button>
       <button class="iconbtn" id="themeToggle" type="button" data-i18n-aria="topbar.theme" aria-label="Cambiar tema"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-moon"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sun"/></svg></button>
@@ -2939,7 +2945,9 @@ const MESSAGES = {
     "set.about.version": "Versión",
     "set.about.updates": "Buscar actualizaciones",
     "set.about.updates.help": "Una vez al día Scout pregunta a GitHub si hay una versión nueva. No envía ningún dato tuyo.",
-    "update.available": "Nueva versión {version}",
+    "update.available": "Hay una nueva versión de Scout: {version}",
+    "update.get": "Descargar",
+    "update.dismiss": "Cerrar aviso",
     "set.about.server": "Dónde se usa Scout",
     "set.about.server.local": "Solo en este computador.",
     "set.about.server.team": "Conectado al servidor de equipo {server}.",
@@ -4190,7 +4198,9 @@ const MESSAGES = {
     "set.about.version": "Version",
     "set.about.updates": "Check for updates",
     "set.about.updates.help": "Once a day Scout asks GitHub whether a newer version exists. It sends none of your data.",
-    "update.available": "New version {version}",
+    "update.available": "A new version of Scout is out: {version}",
+    "update.get": "Download",
+    "update.dismiss": "Dismiss notice",
     "set.about.server": "Where Scout runs",
     "set.about.server.local": "Only on this computer.",
     "set.about.server.team": "Connected to the team server {server}.",
@@ -6669,6 +6679,12 @@ $("boardExport").addEventListener("click", () => {
 });
 
 const UPDATES_KEY = "scout.updates";
+const DISMISSED_KEY = "scout.updates.dismissed";
+let updateVersion = "";
+
+function dismissedUpdate() {
+  try { return localStorage.getItem(DISMISSED_KEY) || ""; } catch { return ""; }
+}
 
 function updatesEnabled() {
   try { return localStorage.getItem(UPDATES_KEY) !== "off"; } catch { return true; }
@@ -6684,12 +6700,17 @@ async function checkForUpdate() {
     const body = await response.json();
     if (!body.available) return;
     $("updateNoticeText").textContent = t("update.available", { version: body.latest });
-    $("updateNotice").href = body.url;
-    $("updateNotice").hidden = false;
+    $("updateLink").href = body.url;
+    updateVersion = body.latest;
+    $("updateNotice").hidden = dismissedUpdate() === body.latest;
   } catch { /* offline or unavailable */ }
 }
 
 function setupUpdates() {
+  $("updateDismiss").addEventListener("click", () => {
+    try { localStorage.setItem(DISMISSED_KEY, updateVersion); } catch { /* private mode */ }
+    $("updateNotice").hidden = true;
+  });
   $("updateCheck").checked = updatesEnabled();
   $("updateCheck").addEventListener("change", () => {
     try { localStorage.setItem(UPDATES_KEY, $("updateCheck").checked ? "on" : "off"); } catch { /* private mode */ }
