@@ -219,3 +219,19 @@ def test_award_lines_are_stored_and_replaced_per_tender() -> None:
     repository.replace_award_lines([AwardLine("t1", "s1", 7, "unidad", 3.0, 450.0, "CLP", day)])
 
     assert stored_lines(repository) == [("t1", 450.0, "2026-01-05"), ("t2", 800.0, "2026-01-05")]
+
+
+def test_unit_prices_are_the_pesos_lines_of_one_product_since_a_date() -> None:
+    repository = SqliteAwardRepository()
+    repository.replace_award_lines(
+        [
+            AwardLine("t1", "s1", 7, "unidad", 3.0, 400.0, "CLP", date(2026, 1, 5)),
+            AwardLine("t2", "s1", 7, "unidad", 1.0, 9.0, "CLP", date(2025, 1, 5)),
+            AwardLine("t3", "s1", 7, "unidad", 1.0, 9.0, "USD", date(2026, 1, 5)),
+            AwardLine("t4", "s1", 8, "unidad", 1.0, 9.0, "CLP", date(2026, 1, 5)),
+        ]
+    )
+
+    samples = repository.unit_prices(7, date(2026, 1, 1))
+
+    assert [(s.tender_code, s.unit, s.unit_price) for s in samples] == [("t1", "unidad", 400.0)]

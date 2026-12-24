@@ -1,8 +1,10 @@
 from collections.abc import Sequence
+from datetime import date
 from typing import Protocol
 
 from scout.domain.agency_profile import AgencyAwardSummary
 from scout.domain.award import AgencyTotal, Award, AwardLine, SupplierTotal
+from scout.domain.price_benchmark import UnitPriceSample
 
 
 class AwardRepository(Protocol):
@@ -12,6 +14,10 @@ class AwardRepository(Protocol):
 
     def replace_award_lines(self, lines: Sequence[AwardLine]) -> None:
         """Store the awarded lines, replacing any already stored for the same tenders."""
+        ...
+
+    def unit_prices(self, product_code: int, since: date) -> Sequence[UnitPriceSample]:
+        """Unit prices in pesos of the lines of a product awarded on or after a date."""
         ...
 
     def for_tender(self, tender_code: str) -> Sequence[Award]: ...

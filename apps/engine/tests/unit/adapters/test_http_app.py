@@ -1,12 +1,12 @@
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
 from scout import __version__
 from scout.adapters.http.app import create_app
-from scout.domain.award import Award
+from scout.domain.award import Award, AwardLine
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 from tests.unit.fakes import (
     FakeAwardRepository,
@@ -656,3 +656,43 @@ def test_radar_and_export_keep_quick_buys_under_rubro_and_commune_filters(path: 
     response = client.get(path, params={"segment": 78, "commune": "Maipú"})
 
     assert "9-1-COT26" in response.text
+
+
+def test_price_benchmark_returns_one_entry_per_unit_with_the_tenders_behind_it() -> None:
+    repository = FakeRepository()
+    awards = FakeAwardRepository()
+    day = date(2026, 6, 1)
+    awards.replace_award_lines(
+        [
+            AwardLine("t1", "s1", 7, "unidad", 1.0, 100.0, "CLP", day),
+            AwardLine("t2", "s1", 7, "unidad", 1.0, 300.0, "CLP", day),
+            AwardLine("t3", "s1", 7, "global", 1.0, 5.0, "CLP", day),
+        ]
+    )
+    client = TestClient(
+        create_app(
+            repository,
+            awards,
+            FakeFollowRepository(),
+            FakeTrackingRepository(),
+            now=lambda: NOW,
+            insecure_no_auth=True,
+        )
+    )
+
+    body = client.get("/price-benchmark/7").json()
+
+    assert body == [
+        {
+            "product_code": 7,
+            "unit": "unidad",
+            "minimum": 100.0,
+            "typical_low": 150.0,
+            "median": 200.0,
+            "typical_high": 250.0,
+            "maximum": 300.0,
+            "lines": 2,
+            "tenders": 2,
+        }
+    ]
+    assert client.get("/price-benchmark/8").json() == []

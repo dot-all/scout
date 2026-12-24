@@ -1,7 +1,7 @@
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from scout.domain.activity import ActivityAction, ActivityEntry
@@ -12,6 +12,7 @@ from scout.domain.document import Document
 from scout.domain.follow import Follow, FollowStatus
 from scout.domain.matching import Match
 from scout.domain.outcome import is_void
+from scout.domain.price_benchmark import UnitPriceSample
 from scout.domain.proposal import Proposal, ProposalState
 from scout.domain.subscription import DigestSubscription
 from scout.domain.tender import Tender
@@ -198,6 +199,13 @@ class FakeAwardRepository:
     def replace_award_lines(self, lines: Sequence[AwardLine]) -> None:
         codes = {line.tender_code for line in lines}
         self.lines = [x for x in self.lines if x.tender_code not in codes] + list(lines)
+
+    def unit_prices(self, product_code: int, since: date) -> Sequence[UnitPriceSample]:
+        return [
+            UnitPriceSample(x.tender_code, x.unit, x.unit_price)
+            for x in self.lines
+            if x.product_code == product_code and x.currency == "CLP" and x.awarded_on >= since
+        ]
 
     def for_tender(self, tender_code: str) -> Sequence[Award]:
         return sorted(

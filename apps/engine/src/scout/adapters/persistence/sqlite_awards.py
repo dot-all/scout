@@ -1,10 +1,12 @@
 import sqlite3
 import threading
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 
 from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
 from scout.domain.award import AgencyTotal, Award, AwardLine, SupplierTotal
+from scout.domain.price_benchmark import UnitPriceSample
 from scout.domain.text import normalize
 
 PESOS = "CLP"
@@ -88,6 +90,15 @@ class SqliteAwardRepository:
                     for line in lines
                 ],
             )
+
+    def unit_prices(self, product_code: int, since: date) -> Sequence[UnitPriceSample]:
+        with self._lock:
+            rows = self._connection.execute(
+                "SELECT tender_code, unit, unit_price FROM award_lines"
+                " WHERE product_code = ? AND currency = ? AND awarded_on >= ?",
+                (product_code, PESOS, since.isoformat()),
+            ).fetchall()
+        return [UnitPriceSample(*row) for row in rows]
 
     def for_tender(self, tender_code: str) -> Sequence[Award]:
         with self._lock:
