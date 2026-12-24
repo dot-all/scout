@@ -40,6 +40,7 @@ from scout.application.competitors import TrackCompetitors
 from scout.application.export_data import ExportData
 from scout.application.find_matching_tenders import FindMatchingTenders
 from scout.application.get_agency_profile import GetAgencyProfile
+from scout.application.get_price_benchmark import GetPriceBenchmark
 from scout.application.import_data import ImportFollows, ImportWatchlist
 from scout.application.load_open_data import LoadOpenData, LoadStatus
 from scout.application.manage_access import ManageAccess
@@ -361,6 +362,18 @@ class AgencyTopSupplierOut(BaseModel):
     amount: float
     share_of_amount: float
     share_of_tenders: float
+
+
+class PriceBenchmarkOut(BaseModel):
+    product_code: int
+    unit: str
+    minimum: float
+    typical_low: float
+    median: float
+    typical_high: float
+    maximum: float
+    lines: int
+    tenders: int
 
 
 class AgencyProfileOut(BaseModel):
@@ -712,6 +725,7 @@ def create_app(
     finder = FindMatchingTenders(repository)
     filters = SearchFilters(repository)
     agency_profiles = GetAgencyProfile(awards)
+    price_benchmarks = GetPriceBenchmark(awards, lambda: now().date())
     exporter = ExportData(repository, follows, tracking, watchlist)
     follows_importer = ImportFollows(repository, follows, tracking)
     watchlist_importer: ImportWatchlist | None = None
@@ -988,6 +1002,10 @@ def create_app(
             )
             for s in found
         ]
+
+    @app.get("/price-benchmark/{product_code}")
+    def price_benchmark(product_code: int) -> list[PriceBenchmarkOut]:
+        return [PriceBenchmarkOut(**asdict(b)) for b in price_benchmarks.run(product_code)]
 
     @app.get("/agencies/{agency_code}/profile")
     def agency_profile(
