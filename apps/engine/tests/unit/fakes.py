@@ -6,7 +6,7 @@ from typing import Any
 
 from scout.domain.activity import ActivityAction, ActivityEntry
 from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
-from scout.domain.award import AgencyTotal, Award, SupplierTotal
+from scout.domain.award import AgencyTotal, Award, AwardLine, SupplierTotal
 from scout.domain.digest import Digest
 from scout.domain.document import Document
 from scout.domain.follow import Follow, FollowStatus
@@ -186,6 +186,7 @@ class FakeTrackingRepository:
 class FakeAwardRepository:
     def __init__(self, tender_product_codes: dict[str, tuple[int, ...]] | None = None) -> None:
         self.awards: list[Award] = []
+        self.lines: list[AwardLine] = []
         self.tender_product_codes: dict[str, tuple[int, ...]] = (
             dict(tender_product_codes) if tender_product_codes else {}
         )
@@ -193,6 +194,10 @@ class FakeAwardRepository:
     def replace_awards(self, awards: Sequence[Award]) -> None:
         codes = {award.tender_code for award in awards}
         self.awards = [a for a in self.awards if a.tender_code not in codes] + list(awards)
+
+    def replace_award_lines(self, lines: Sequence[AwardLine]) -> None:
+        codes = {line.tender_code for line in lines}
+        self.lines = [x for x in self.lines if x.tender_code not in codes] + list(lines)
 
     def for_tender(self, tender_code: str) -> Sequence[Award]:
         return sorted(

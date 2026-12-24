@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
-from scout.domain.award import Award
+from scout.domain.award import Award, AwardLine
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 from scout.domain.text import normalize
 
@@ -34,6 +34,14 @@ AWARD_COLUMNS = frozenset(
     {
         "CodigoExterno", "CodigoProveedor", "NombreProveedor", "Oferta seleccionada",
         "MontoLineaAdjudica", "Moneda de la Oferta", "CodigoOrganismo", "NombreOrganismo",
+    }
+)  # fmt: skip
+
+LINE_COLUMNS = frozenset(
+    {
+        "CodigoExterno", "CodigoProveedor", "Oferta seleccionada", "CodigoProductoONU",
+        "UnidadMedida", "CantidadAdjudicada", "MontoLineaAdjudica", "Moneda de la Oferta",
+        "FechaAdjudicacion",
     }
 )  # fmt: skip
 
@@ -185,3 +193,49 @@ def read_awards(path: Path) -> Iterator[Award]:
         if award.amount > MAX_PLAUSIBLE_AMOUNT:
             award = replace(award, amount=0.0)
         yield award
+
+
+def read_award_lines(path: Path) -> Iterator[AwardLine]:
+    """Yield each awarded line with what was paid per unit, as the amount over the quantity.
+
+    Lines without a positive quantity or amount, a product code or an award date say
+    nothing about a unit price and are skipped. A file without the line columns yields
+    nothing, so the rest of the import still works.
+    """
+    csv.field_size_limit(MAX_FIELD_SIZE)
+    with path.open(encoding=ENCODING, newline="") as handle:
+        reader = csv.DictReader(handle, delimiter=DELIMITER)
+        if LINE_COLUMNS - set(reader.fieldnames or ()):
+            return
+        for raw in reader:
+            line = parse_award_line(clean(raw))
+            if line is not None:
+                yield line
+
+
+def parse_award_line(row: Row) -> AwardLine | None:
+    code = row["CodigoExterno"].strip()
+    supplier = row["CodigoProveedor"].strip()
+    if row["Oferta seleccionada"].strip() != SELECTED or not code or not supplier:
+        return None
+    quantity = parse_amount(row["CantidadAdjudicada"])
+    amount = parse_amount(row["MontoLineaAdjudica"])
+    awarded = parse_date(row["FechaAdjudicacion"])
+    if not quantity or quantity <= 0 or not amount or not 0 < amount <= MAX_PLAUSIBLE_AMOUNT:
+        return None
+    if awarded is None:
+        return None
+    try:
+        product_code = int(row["CodigoProductoONU"])
+    except ValueError:
+        return None
+    return AwardLine(
+        tender_code=code,
+        supplier_code=supplier,
+        product_code=product_code,
+        unit=normalize(row["UnidadMedida"]),
+        quantity=quantity,
+        unit_price=amount / quantity,
+        currency=parse_currency(row["Moneda de la Oferta"]),
+        awarded_on=awarded.date(),
+    )

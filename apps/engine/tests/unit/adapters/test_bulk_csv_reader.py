@@ -5,15 +5,20 @@ import pytest
 
 from scout.adapters.sources.bulk_csv.reader import (
     AWARD_COLUMNS,
+    LINE_COLUMNS,
     REQUIRED_COLUMNS,
     BulkFileError,
     parse_amount,
     parse_currency,
+    read_award_lines,
     read_awards,
     read_tenders,
 )
 
-COLUMNS = sorted(REQUIRED_COLUMNS | AWARD_COLUMNS) + ["RutProveedor", "RazonSocialProveedor"]
+COLUMNS = sorted(REQUIRED_COLUMNS | AWARD_COLUMNS | LINE_COLUMNS) + [
+    "RutProveedor",
+    "RazonSocialProveedor",
+]
 
 
 def make_row(**overrides: str) -> dict[str, str]:
@@ -44,6 +49,9 @@ def make_row(**overrides: str) -> dict[str, str]:
         "Oferta seleccionada": "Seleccionada",
         "MontoLineaAdjudica": "1000",
         "Moneda de la Oferta": "Peso Chileno",
+        "UnidadMedida": "Unidad",
+        "CantidadAdjudicada": "1",
+        "FechaAdjudicacion": "2025-12-01",
     }
     return {**row, **overrides}
 
@@ -174,3 +182,52 @@ def test_rows_with_missing_or_extra_fields_do_not_break_the_import(tmp_path: Pat
     assert [tender.code for tender in tenders] == ["2827-140-LR24", "9-9-LE25"]
     assert tenders[0].buyer.region == ""
     assert [award.tender_code for award in awards] == ["9-9-LE25"]
+
+
+def test_a_line_awarded_in_part_is_priced_per_unit_awarded(tmp_path: Path) -> None:
+    rows = [
+        make_row(Codigoitem="1", Cantidad="10", CantidadAdjudicada="3", MontoLineaAdjudica="1200"),
+        make_row(Codigoitem="2", CodigoProductoONU="50202301", MontoLineaAdjudica="800"),
+    ]
+
+    lines = list(read_award_lines(write_csv(tmp_path / "lic.csv", rows)))
+
+    assert [(line.product_code, line.quantity, line.unit_price) for line in lines] == [
+        (76121501, 3.0, 400.0),
+        (50202301, 1.0, 800.0),
+    ]
+    assert (lines[0].unit, lines[0].currency, lines[0].awarded_on.isoformat()) == (
+        "unidad",
+        "CLP",
+        "2025-12-01",
+    )
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"Oferta seleccionada": "No Seleccionada"},
+        {"CantidadAdjudicada": ""},
+        {"CantidadAdjudicada": "0"},
+        {"MontoLineaAdjudica": ""},
+        {"MontoLineaAdjudica": "0"},
+        {"MontoLineaAdjudica": "7779240000000000"},
+        {"FechaAdjudicacion": ""},
+        {"CodigoProductoONU": "x"},
+    ],
+)
+def test_lines_that_say_nothing_about_a_unit_price_are_skipped(
+    tmp_path: Path, overrides: dict[str, str]
+) -> None:
+    path = write_csv(tmp_path / "lic.csv", [make_row(**overrides)])
+
+    assert list(read_award_lines(path)) == []
+
+
+def test_a_file_without_the_line_columns_still_imports_without_lines(tmp_path: Path) -> None:
+    columns = [c for c in COLUMNS if c not in LINE_COLUMNS - AWARD_COLUMNS]
+    row = {k: v for k, v in make_row().items() if k in columns}
+    path = write_csv(tmp_path / "lic.csv", [row], columns=columns)
+
+    assert list(read_award_lines(path)) == []
+    assert len(list(read_awards(path))) == 1

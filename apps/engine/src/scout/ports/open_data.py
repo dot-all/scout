@@ -1,7 +1,7 @@
 from collections.abc import Callable, Iterator
 from typing import Protocol
 
-from scout.domain.award import Award
+from scout.domain.award import Award, AwardLine
 from scout.domain.tender_detail import TenderDetail
 
 ByteProgress = Callable[[int, int], None]
@@ -23,6 +23,8 @@ class MonthFile(Protocol):
     def tenders(self) -> Iterator[TenderDetail]: ...
 
     def awards(self) -> Iterator[Award]: ...
+
+    def award_lines(self) -> Iterator[AwardLine]: ...
 
     def close(self) -> None:
         """Removes the temporary files."""

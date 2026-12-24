@@ -6,8 +6,13 @@ from pathlib import Path
 
 import httpx
 
-from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
-from scout.domain.award import Award
+from scout.adapters.sources.bulk_csv.reader import (
+    BulkFileError,
+    read_award_lines,
+    read_awards,
+    read_tenders,
+)
+from scout.domain.award import Award, AwardLine
 from scout.domain.tender_detail import TenderDetail
 from scout.ports.open_data import (
     ByteProgress,
@@ -39,6 +44,12 @@ class CsvMonthFile:
     def awards(self) -> Iterator[Award]:
         try:
             yield from read_awards(self._csv_path)
+        except BulkFileError as error:
+            raise OpenDataFormatError(str(error)) from error
+
+    def award_lines(self) -> Iterator[AwardLine]:
+        try:
+            yield from read_award_lines(self._csv_path)
         except BulkFileError as error:
             raise OpenDataFormatError(str(error)) from error
 

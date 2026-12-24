@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 
 
 @dataclass(frozen=True)
@@ -12,6 +13,20 @@ class Award:
     agency_name: str
     amount: float
     currency: str
+
+
+@dataclass(frozen=True)
+class AwardLine:
+    """One awarded line of a tender: what was paid per unit of a product."""
+
+    tender_code: str
+    supplier_code: str
+    product_code: int
+    unit: str
+    quantity: float
+    unit_price: float
+    currency: str
+    awarded_on: date
 
 
 @dataclass(frozen=True)
