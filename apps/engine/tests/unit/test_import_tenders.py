@@ -1,5 +1,7 @@
+from datetime import date
+
 from scout.application.import_tenders import ImportTenders
-from scout.domain.award import Award
+from scout.domain.award import Award, AwardLine
 from tests.unit.fakes import FakeAwardRepository, FakeRepository, make_detail
 
 
@@ -39,3 +41,15 @@ def test_importing_again_replaces_instead_of_duplicating_awards() -> None:
     use_case.run([], [make_award("1-1-LE26", 250.0)])
 
     assert [award.amount for award in awards.awards] == [250.0]
+
+
+def test_awarded_lines_are_replaced_per_tender() -> None:
+    awards = FakeAwardRepository()
+    use_case = ImportTenders(FakeRepository(), awards)
+    first = AwardLine("1-1-LE26", "9", 1, "unidad", 3.0, 400.0, "CLP", date(2026, 1, 5))
+    second = AwardLine("1-1-LE26", "9", 1, "unidad", 3.0, 500.0, "CLP", date(2026, 1, 5))
+
+    use_case.run([], [], [first])
+    use_case.run([], [], [second])
+
+    assert awards.lines == [second]

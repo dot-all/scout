@@ -11,7 +11,7 @@ from scout.application.load_open_data import (
     LoadStep,
     last_months,
 )
-from scout.domain.award import Award
+from scout.domain.award import Award, AwardLine
 from scout.domain.tender_detail import TenderDetail
 from scout.ports.open_data import (
     ByteProgress,
@@ -35,6 +35,9 @@ class FakeMonth:
         return iter(
             Award(code, "1", "Proveedor", "9", "Organismo", 100.0, "CLP") for code in self.codes
         )
+
+    def award_lines(self) -> Iterator[AwardLine]:
+        return iter(())
 
     def close(self) -> None:
         self.closed = True

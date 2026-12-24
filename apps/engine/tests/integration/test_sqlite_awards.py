@@ -1,8 +1,9 @@
+from datetime import date
 from pathlib import Path
 
 from scout.adapters.persistence.sqlite import SqliteTenderRepository
 from scout.adapters.persistence.sqlite_awards import SqliteAwardRepository
-from scout.domain.award import Award
+from scout.domain.award import Award, AwardLine
 from scout.domain.tender_detail import Buyer, TenderDetail, TenderItem
 
 
@@ -196,3 +197,25 @@ def test_supplier_name_and_for_suppliers_lookup() -> None:
     found = repository.for_suppliers(["s2", "s3", "s2"])
     assert sorted((a.tender_code, a.supplier_code) for a in found) == [("t3", "s2"), ("t5", "s3")]
     assert repository.for_suppliers([]) == []
+
+
+def stored_lines(repository: SqliteAwardRepository) -> list[tuple[str, float, str]]:
+    rows = repository._connection.execute(  # noqa: SLF001
+        "SELECT tender_code, unit_price, awarded_on FROM award_lines"
+        " ORDER BY tender_code, unit_price"
+    ).fetchall()
+    return [tuple(row) for row in rows]  # type: ignore[misc]
+
+
+def test_award_lines_are_stored_and_replaced_per_tender() -> None:
+    repository = SqliteAwardRepository()
+    day = date(2026, 1, 5)
+    repository.replace_award_lines(
+        [
+            AwardLine("t1", "s1", 7, "unidad", 3.0, 400.0, "CLP", day),
+            AwardLine("t2", "s1", 7, "unidad", 1.0, 800.0, "CLP", day),
+        ]
+    )
+    repository.replace_award_lines([AwardLine("t1", "s1", 7, "unidad", 3.0, 450.0, "CLP", day)])
+
+    assert stored_lines(repository) == [("t1", 450.0, "2026-01-05"), ("t2", 800.0, "2026-01-05")]

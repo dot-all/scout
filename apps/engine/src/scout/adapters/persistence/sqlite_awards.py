@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from scout.domain.agency_profile import AgencyAwardSummary, rubro_product_ranges
-from scout.domain.award import AgencyTotal, Award, SupplierTotal
+from scout.domain.award import AgencyTotal, Award, AwardLine, SupplierTotal
 from scout.domain.text import normalize
 
 PESOS = "CLP"
@@ -20,6 +20,18 @@ CREATE TABLE IF NOT EXISTS awards (
     currency TEXT NOT NULL,
     PRIMARY KEY (tender_code, supplier_code)
 );
+CREATE TABLE IF NOT EXISTS award_lines (
+    tender_code TEXT NOT NULL,
+    supplier_code TEXT NOT NULL,
+    product_code INTEGER NOT NULL,
+    unit TEXT NOT NULL,
+    quantity REAL NOT NULL,
+    unit_price REAL NOT NULL,
+    currency TEXT NOT NULL,
+    awarded_on TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS award_lines_by_tender ON award_lines(tender_code);
+CREATE INDEX IF NOT EXISTS award_lines_by_product ON award_lines(product_code, unit, awarded_on);
 CREATE INDEX IF NOT EXISTS awards_by_agency ON awards(agency_code);
 CREATE INDEX IF NOT EXISTS awards_by_supplier ON awards(supplier_code);
 """
@@ -51,6 +63,29 @@ class SqliteAwardRepository:
                         a.currency,
                     )
                     for a in awards
+                ],
+            )
+
+    def replace_award_lines(self, lines: Sequence[AwardLine]) -> None:
+        codes = sorted({line.tender_code for line in lines})
+        with self._lock, self._connection:
+            self._connection.executemany(
+                "DELETE FROM award_lines WHERE tender_code = ?", [(c,) for c in codes]
+            )
+            self._connection.executemany(
+                "INSERT INTO award_lines VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    (
+                        line.tender_code,
+                        line.supplier_code,
+                        line.product_code,
+                        line.unit,
+                        line.quantity,
+                        line.unit_price,
+                        line.currency,
+                        line.awarded_on.isoformat(),
+                    )
+                    for line in lines
                 ],
             )
 

@@ -2,12 +2,16 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from scout.domain.agency_profile import AgencyAwardSummary
-from scout.domain.award import AgencyTotal, Award, SupplierTotal
+from scout.domain.award import AgencyTotal, Award, AwardLine, SupplierTotal
 
 
 class AwardRepository(Protocol):
     def replace_awards(self, awards: Sequence[Award]) -> None:
         """Store the awards, replacing any already stored for the same tenders."""
+        ...
+
+    def replace_award_lines(self, lines: Sequence[AwardLine]) -> None:
+        """Store the awarded lines, replacing any already stored for the same tenders."""
         ...
 
     def for_tender(self, tender_code: str) -> Sequence[Award]: ...

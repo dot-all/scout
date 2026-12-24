@@ -39,7 +39,12 @@ from scout.adapters.releases.github import GithubReleaseFeed
 from scout.adapters.secrets import open_secret_store
 from scout.adapters.secrets.file_store import EncryptedFileStore
 from scout.adapters.sources.bulk_csv.open_data import ChileCompraOpenData, open_uploaded
-from scout.adapters.sources.bulk_csv.reader import BulkFileError, read_awards, read_tenders
+from scout.adapters.sources.bulk_csv.reader import (
+    BulkFileError,
+    read_award_lines,
+    read_awards,
+    read_tenders,
+)
 from scout.adapters.sources.compra_agil.client import CompraAgilSource
 from scout.adapters.sources.mercado_publico.client import MercadoPublicoSource
 from scout.adapters.sources.mercado_publico.ticket_check import MercadoPublicoTicketVerifier
@@ -135,7 +140,9 @@ def run_ingest_quick_buys(
 def run_import(
     repository: TenderRepository, awards: AwardRepository, path: Path, out: TextIO
 ) -> ImportResult:
-    result = ImportTenders(repository, awards).run(read_tenders(path), read_awards(path))
+    result = ImportTenders(repository, awards).run(
+        read_tenders(path), read_awards(path), read_award_lines(path)
+    )
     print(
         f"read: {result.read} | already stored: {result.already_known} | "
         f"saved now: {result.saved} | awards: {result.awards}",

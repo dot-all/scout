@@ -151,7 +151,9 @@ class LoadOpenData:
     def _import(self, month_file: MonthFile, months_done: int) -> None:
         self._update(step=LoadStep.IMPORTING)
         try:
-            result = self._importer.run(month_file.tenders(), month_file.awards())
+            result = self._importer.run(
+                month_file.tenders(), month_file.awards(), month_file.award_lines()
+            )
         finally:
             month_file.close()
         status = self.status()
